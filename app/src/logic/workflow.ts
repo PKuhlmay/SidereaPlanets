@@ -1,6 +1,8 @@
 // Step logic of the window: the seven steps of the step bar, which one is done, possible or locked, which one opens
 // next, and the texts that go with them (docs/design.md, "Schrittleiste", "Schrittpanel" and "Zustände").
 
+import { framesText } from "./text";
+
 /** How far the calculation has come: the results that exist. */
 export type Step = "empty" | "loaded" | "points" | "aligned" | "limited" | "stacked";
 
@@ -212,7 +214,7 @@ export function imageCaption(
   const frame = `Frame ${data.frame + 1} of ${data.frameCount}`;
   if (kind === "frame" || !stacked) return frame;
   if (kind === "wavelet" && data.processed && !before) return "Sharpened stack";
-  return `Stack of ${data.stackSize} frames`;
+  return `Stack of ${framesText(data.stackSize ?? 0)}`;
 }
 
 /** What the results of the steps are made of. */
@@ -233,15 +235,15 @@ export interface ResultData {
 export function stepResult(id: ViewStep, d: ResultData): string {
   switch (id) {
     case "open":
-      return `${d.fileName} · ${d.frameCount} frames`;
+      return `${d.fileName} · ${framesText(d.frameCount)}`;
     case "alignpoints":
       return `${d.alignpoints} points`;
     case "align":
-      return `${d.rated} frames rated`;
+      return `${framesText(d.rated)} rated`;
     case "limit":
-      return `${d.kept} of ${d.frameCount} frames kept`;
+      return `${d.kept} of ${framesText(d.frameCount)} kept`;
     case "stack":
-      return `${d.stackSize ?? 0} frames · ${d.stackWidth}×${d.stackHeight}`;
+      return `${framesText(d.stackSize ?? 0)} · ${d.stackWidth}×${d.stackHeight}`;
     case "wavelets":
       return "Sharpening applied";
     case "save":

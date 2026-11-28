@@ -70,9 +70,10 @@ function run(id: ViewStep) {
     </div>
 
     <footer class="foot">
-      <!-- After Save image: the file name, then the way to the next recording -->
+      <!-- After Save image: the file name, Save Image for another file, then the way to the next recording -->
       <template v-if="finished">
         <p class="result">✓ {{ resultOf(id) }}</p>
+        <SaveImageMenu source="wavelet" :disabled="busy" />
         <button type="button" class="btn next wide" :disabled="busy" title="Choose the video or the images to work on." @click="chooseFiles">
           Select Another Recording…
         </button>

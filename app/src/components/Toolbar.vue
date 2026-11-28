@@ -3,7 +3,7 @@ import { computed, ref, watch } from "vue";
 import { ui } from "../appCommands";
 import { cpu } from "../compute";
 import { cancelJob, togglePause } from "../jobs";
-import type { ProcessingArea } from "../logic/settings";
+import { PROCESSING_AREAS } from "../logic/settings";
 import { helpShortcut } from "../logic/keys";
 import { chord, isMac } from "../logic/platform";
 import { recentLabel } from "../logic/recent";
@@ -34,7 +34,6 @@ watch(
   () => settingsMenu.value?.show(),
 );
 
-const processingAreas: ProcessingArea[] = [2048, 1024, 512, 256, 128];
 const areaLabel = (size: number) => `${size} × ${size} px`;
 
 // The entries of the Settings menu that no step reads yet: their values are only stored, so they are locked. Menus
@@ -85,7 +84,7 @@ const lockedSettings = [
             Preview Area <span class="v arrow">{{ areaLabel(settings.menu.processingArea) }}</span>
           </button>
           <div class="menu fly">
-            <label v-for="size in processingAreas" :key="size" class="mi">
+            <label v-for="size in PROCESSING_AREAS" :key="size" class="mi">
               <input v-model="settings.menu.processingArea" type="radio" name="processing-area" :value="size" />{{ areaLabel(size) }}
             </label>
           </div>
@@ -195,8 +194,8 @@ const lockedSettings = [
   gap: 10px;
 }
 .select {
-  margin-right: 8px;
-  padding: 0 18px;
+  margin-right: 4px;
+  padding: 0 14px;
 }
 .cpus {
   display: flex;

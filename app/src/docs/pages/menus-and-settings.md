@@ -15,7 +15,7 @@ The recordings you opened last, newest first (up to ten). A click opens the file
 
 | Entry | Choices | Default |
 |---|---|---|
-| Preview Area | 2048 × 2048 px · 1024 × 1024 px · 512 × 512 px · 256 × 256 px · 128 × 128 px | 512 × 512 px |
+| Preview Area | 2048 × 2048 px · 1024 × 1024 px · 512 × 512 px · 256 × 256 px · 128 × 128 px | 512 × 512 px; the size you choose is kept between runs |
 | Theme | Dark · Light (not on the Mac, which follows macOS) | Dark |
 | Show Advanced Controls | check box: opens the *Advanced* section of every step panel when you tick it. You can close and open each section on its own afterwards; unticking leaves them as they are | off |
 | Show CPU and Memory Usage | check box: the CPU load of the app as a share of all cores and the memory it holds, at the left end of the status bar. It is measured once a second while the window is visible; unticked, the field goes and nothing is measured | on |
@@ -33,10 +33,10 @@ Below them, under *Not available yet*, the menu lists dimmed entries that no ste
 The Mac has a menu bar as well as the toolbar; every item does what the same button of the window does and is dimmed when the button is locked.
 
 - **Siderea Planets ▸ About Siderea Planets** opens the same About dialog as the toolbar (version, license, source code). **Check for Updates…** looks for a new version, see [Updates](updates). **Settings… (⌘,)** opens the *Settings* menu of the toolbar. The theme follows the appearance of macOS, light or dark, also while the app runs, so there is no *Theme* entry. The field **CPUs** stays in the toolbar.
-- **File** has **Select Recording… (⌘O)**, **Open Recent** (the list of *Recent Recordings*), **Open Project…**, **Save Image… (⌘S)** and **Save Project…**. **Save Image…** writes the stacked or sharpened image in the file type chosen last (*TIFF (16 bit)* at the start), without asking for the type again; it is dimmed until the stack exists.
+- **File** has **Select Recording… (⌘O)**, **Open Recent** (the list of *Recent Recordings*; it is dimmed while a calculation runs), **Open Project…**, **Save Image… (⌘S)** and **Save Project…**. **Save Image…** writes the stacked or sharpened image in the file type chosen last (*TIFF (16 bit)* at the start), without asking for the type again; it is dimmed until the stack exists.
 - **Edit** has Undo, Redo, Cut, Copy, Paste and Select All for the number and text fields.
 - **View** has **Zoom In (⌘+)**, **Zoom Out (⌘-)**, **Zoom to Fit (⌘0)** and **Actual Size (⌘1)** for the image, and full screen.
-- **Run** has **Cancel (⌘.)**, **Pause** (it reads **Resume** while paused) and **Go to Step** with the seven steps (⌥⌘1 to ⌥⌘7), which open a step like a click on the step bar.
+- **Run** has **Cancel (⌘.)**, **Pause** (it reads **Resume** while paused) and **Go to Step** with the seven steps, named as in the step bar (*Open*, *Alignpoints*, *Align*, *Best Frames*, *Stack*, *Wavelets*, *Save*; ⌥⌘1 to ⌥⌘7), which open a step like a click on the step bar.
 - **Window** has Minimize and Zoom. **Help ▸ Siderea Planets Help (⇧⌘H)** opens this documentation.
 
 Double-clicking a project file (`.sidereaplanets`) in Finder, or choosing **Open With ▸ Siderea Planets**, opens the project. Dropping a recording or a project file on the window opens it too.

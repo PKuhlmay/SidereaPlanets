@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { runAction } from "../actions";
-import { toggleFunction } from "../colour";
-import { functionHelp, isFunctionBuilt } from "../logic/colour";
+import { isMono, toggleFunction } from "../colour";
+import { functionHelp, isFunctionLocked } from "../logic/colour";
 import {
   BRIGHTNESS_RANGE,
   CONTRAST_RANGE,
@@ -18,6 +18,8 @@ import NumberField from "./NumberField.vue";
 // Remember · Restore · Difference live here.
 const wavelet = settings.wavelet;
 const hasImage = computed(() => (session.processedImage ?? session.stackImage) !== null);
+// Grayscale recordings have no color channels to align or balance: those two buttons are locked.
+const mono = computed(() => isMono());
 const hasCopy = computed(() => session.clipboardImage !== null);
 
 const contrast = computed({
@@ -45,8 +47,8 @@ function resetContrast() {
           type="button"
           class="btn wrap"
           :aria-pressed="name === 'Crop' ? session.crop.editing : wavelet.functions.includes(name)"
-          :disabled="!isFunctionBuilt(name)"
-          :title="functionHelp(name)"
+          :disabled="isFunctionLocked(name, mono)"
+          :title="functionHelp(name, mono)"
           @click="toggleFunction(name)"
         >
           {{ breakable(name) }}

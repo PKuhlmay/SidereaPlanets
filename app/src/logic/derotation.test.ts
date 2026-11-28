@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyDerotationSection,
+  derotationProblemText,
   derotationRequest,
   derotationSection,
   derotationSummary,
@@ -80,10 +81,27 @@ describe("derotationSummary", () => {
 
   it("shows a problem of the core instead of the numbers", () => {
     expect(derotationSummary(info(0, 0, "De-rotation needs the start time of the recording"))).toEqual({
-      text: "De-rotation needs the start time of the recording",
+      text: "De-rotation needs the start time of the recording. Enter it under De-rotate images, in the field Start time.",
       hint: null,
       isProblem: true,
     });
+    expect(derotationSummary(info(0, 0, "frame 7 has no time stamp")).text).toBe("frame 7 has no time stamp");
+  });
+});
+
+describe("derotationProblemText", () => {
+  it("tells where the missing start time is entered", () => {
+    expect(derotationProblemText("De-rotation needs the start time of the recording")).toBe(
+      "De-rotation needs the start time of the recording. Enter it under De-rotate images, in the field Start time.",
+    );
+  });
+
+  it("does not add it twice and leaves other problems alone", () => {
+    const once = derotationProblemText("De-rotation needs the start time of the recording");
+    expect(derotationProblemText(once)).toBe(once);
+    expect(derotationProblemText("De-rotation needs time stamps or a frame rate, and this recording has neither")).toBe(
+      "De-rotation needs time stamps or a frame rate, and this recording has neither",
+    );
   });
 });
 

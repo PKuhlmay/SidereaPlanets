@@ -57,12 +57,14 @@ A planet turns while you record it: Jupiter once in about 9 hours 56 minutes, wh
 
 It pays off for recordings that last more than a minute or two. When the planet turns by less than 1° in the frames you keep, the panel says *Too short to matter*, and the result hardly changes.
 
+The check box stays as you set it when you open another recording; the planet and the start time are suggested again for the new file.
+
 Settings, shown below the check box when it is on:
 
 | Setting | What it is |
 |---|---|
 | Planet | Jupiter, Saturn or Mars. Siderea Planets suggests the planet when its name is in the file name. It decides how fast the planet turns and how flattened it is |
-| Start time | When the first frame was taken. It is only asked for when the file has no time for each frame (most AVI videos; SER files from most capture programs do have the times and the field stays away). The field shows the time of your computer; below it you see the same time in UTC. The suggestion is the time the file was last saved minus the length of the recording, and the line says so: check it. Only the date and the time of day to within a few minutes matter, because they decide how the axis of the planet is tilted towards the Earth |
+| Start time | When the first frame was taken. Fill in every part of the field, the date and the time; the value counts once it is complete. If it is missing, Stack stops and tells you to enter it here. It is only asked for when the file has no time for each frame (most AVI videos; SER files from most capture programs do have the times and the field stays away). The field shows the time of your computer; below it you see the same time in UTC. The suggestion is the time the file was last saved minus the length of the recording, and the line says so: check it. Only the date and the time of day to within a few minutes matter, because they decide how the axis of the planet is tilted towards the Earth |
 | Camera angle (°) | 0 when celestial north is up in your picture (east is then on the left). If you turned the camera, enter how far, in degrees counter-clockwise on the screen |
 | Mirrored image | On when your picture is a mirror image, as a single mirror in the light path makes it: east is on the right when north is up. Wrong settings turn the planet the wrong way and make the stack worse, so check the outline (below) |
 

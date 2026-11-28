@@ -17,6 +17,7 @@ import { imageKind } from "./logic/workflow";
 import { advance } from "./steps";
 import { doAllIsUpToDate, keepWaveletValuesForNextStack, runDoAll } from "./wavelet";
 import { session, settings, status } from "./state";
+import { savedVideoText } from "./logic/text";
 
 export type ImageSource = "stack" | "wavelet";
 
@@ -106,7 +107,7 @@ async function saveVideo({ job: name, command, suffix }: VideoKind): Promise<voi
       } finally {
         unlisten();
       }
-      return `Saved ${fileName(saved.path)} (${saved.frames} frames)`;
+      return savedVideoText(fileName(saved.path), saved.frames);
     });
   } catch (e) {
     status.result = failureText(name, e);

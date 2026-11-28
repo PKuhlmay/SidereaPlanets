@@ -82,7 +82,7 @@ function onStartTime(event: Event) {
                 <input class="when" type="datetime-local" :value="localInputValue(stack.startTime)" @change="onStartTime" />
               </label>
               <div v-if="stack.startTime !== null" class="note">{{ utcText(stack.startTime) }}{{ startTimeIsGuess ? " · taken from the file date, check it" : "" }}</div>
-              <div v-else class="note">Enter the time of the first frame</div>
+              <div v-else class="note">Enter date and time of the first frame, every part of the field</div>
             </div>
             <label
               class="row"

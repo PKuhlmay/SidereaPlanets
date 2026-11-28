@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+// @ts-expect-error type error without @types/node package
+import { readFileSync } from "node:fs";
+import { viewSteps } from "./workflow";
 import { commandEnabled, menuUpdate, parseMenuId, type CommandState } from "./commands";
 
 const idle: CommandState = {
@@ -80,5 +83,15 @@ describe("menuUpdate", () => {
   it("tells whether Pause reads Resume", () => {
     expect(menuUpdate(idle).paused).toBe(false);
     expect(menuUpdate({ ...idle, busy: true, paused: true }).paused).toBe(true);
+  });
+});
+
+// The native menu is built in Rust (src-tauri/src/menu.rs) and names the steps itself; they have to read as the step bar does.
+describe("Run > Go to Step in the native menu", () => {
+  const source = (readFileSync as (file: URL, encoding: "utf8") => string)(new URL("../../src-tauri/src/menu.rs", import.meta.url), "utf8");
+  const steps = [...source.matchAll(/^\s*\("([a-z]+)", "([^"]+)"\),$/gm)].map((m) => ({ id: m[1], label: m[2] }));
+
+  it("lists the seven steps with the ids and the names of the step bar", () => {
+    expect(steps).toEqual(viewSteps.map((s) => ({ id: s.id, label: s.label })));
   });
 });

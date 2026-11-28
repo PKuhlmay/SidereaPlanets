@@ -82,7 +82,7 @@ describe("the step panel Stack", () => {
       "Start time",
       "When the first frame was taken, in the time zone of this computer. The file has no time for its frames.",
       " · taken from the file date, check it",
-      "Enter the time of the first frame",
+      "Enter date and time of the first frame, every part of the field",
       "Camera angle (°)",
       "How far the camera was turned, in degrees counter-clockwise on the screen. 0 means celestial north is up in the picture.",
       "The picture is a mirror image, as a single mirror in the light path makes it: east is on the right when north is up.",

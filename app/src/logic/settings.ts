@@ -26,6 +26,8 @@ export interface WaveletLayer {
 
 export const LAYER_COUNT = 6;
 export const LAYER_RANGE = { min: -50, max: 1000 };
+/** The fields Denoise and Sharpen of a layer take 0 to 100 (docs: Wavelet sharpening). */
+export const LAYER_VALUE_RANGE = { min: 0, max: 100 };
 export const LUMINANCE = { red: 0.299, green: 0.587, blue: 0.114 };
 
 // Contrast/Brightness: the sliders start at 250 and 0 while the fields show 100 and 0. The ratio 2.5 follows
@@ -138,6 +140,14 @@ export const defaultTone = (): ToneSettings => ({
   gamma: 1,
   mix: { matrix: [...IDENTITY_MIX], preserveBrightness: false },
 });
+
+/** The sizes of the Preview Area in Settings, in pixels of the side of the square. */
+export const PROCESSING_AREAS: readonly ProcessingArea[] = [2048, 1024, 512, 256, 128];
+
+/** The remembered Preview Area; 512 for nothing stored or anything that is not one of the sizes. */
+export function parseProcessingArea(raw: string | null): ProcessingArea {
+  return PROCESSING_AREAS.find((size) => String(size) === raw) ?? 512;
+}
 
 export const defaultLayer = (): WaveletLayer => ({ enabled: true, denoise: 0, sharpen: 0.1, level: 10 });
 

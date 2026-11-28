@@ -6,6 +6,7 @@ import { initCpus } from "./compute";
 import { startDerotation } from "./derotation";
 import { HELP_QUERY } from "./helpWindow";
 import { handleContextMenu, handleHelpShortcut } from "./shortcuts";
+import { startPreviewAreaStore } from "./previewArea";
 import { restoreTheme } from "./theme";
 import "../../docs/design/tokens.css";
 import "./styles.css";
@@ -20,6 +21,8 @@ createApp(helpWindow ? HelpApp : App).mount("#app");
 document.addEventListener("contextmenu", handleContextMenu);
 if (helpWindow) window.addEventListener("keydown", handleHelpShortcut);
 
+// Settings > Preview Area comes back as it was left.
+if (!helpWindow) startPreviewAreaStore();
 // The CPUs field needs the number of cores from the backend.
 if (!helpWindow) void initCpus();
 // De-rotate images asks the core for span, rotation and disc whenever its settings or the kept frames change.

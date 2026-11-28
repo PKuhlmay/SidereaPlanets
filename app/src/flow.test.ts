@@ -411,6 +411,34 @@ describe("Set Alignpoints, Align, Limit, Stack", () => {
     expect(session.view).toBe("wavelets");
   });
 
+  it("sends the start time of the field with Stack when De-rotate images is on", async () => {
+    await runAction("setAlignpoints");
+    await runAction("align");
+    await runAction("limit");
+    Object.assign(settings.stack, { derotate: true, startTime: 1_700_000_000 });
+    await runAction("stack");
+    expect(calls("stack")[0]?.args).toMatchObject({
+      settings: { derotation: { startTimeUtc: 1_700_000_000, useFileTimestamps: true } },
+    });
+    Object.assign(settings.stack, { derotate: false, startTime: null });
+  });
+
+  it("says where to enter the start time when Stack misses it", async () => {
+    await runAction("setAlignpoints");
+    await runAction("align");
+    await runAction("limit");
+    Object.assign(settings.stack, { derotate: true, startTime: null });
+    backend.handlers.stack = () => {
+      throw new Error("De-rotation needs the start time of the recording");
+    };
+    await runAction("stack");
+    Object.assign(settings.stack, { derotate: false });
+    expect(status.result).toBe(
+      "Stack failed: De-rotation needs the start time of the recording. Enter it under De-rotate images, in the field Start time.",
+    );
+    expect(session.step).toBe("limited");
+  });
+
   it("registers the stack against the frame the points were set on, not against frame 1", async () => {
     session.frame = 3;
     await runAction("setAlignpoints");

@@ -7,6 +7,9 @@ import {
   functionNames,
   LAYER_COUNT,
   LAYER_RANGE,
+  LAYER_VALUE_RANGE,
+  parseProcessingArea,
+  PROCESSING_AREAS,
 } from "./settings";
 import { functionHelp, isFunctionBuilt } from "./colour";
 
@@ -143,5 +146,25 @@ describe("Contrast/Brightness", () => {
   it("keeps the slider within 1 to 1000", () => {
     expect(contrastSlider(0)).toBe(1);
     expect(contrastSlider(1000)).toBe(1000);
+  });
+});
+
+describe("the fields Denoise and Sharpen of a layer", () => {
+  it("take 0 to 100, as the page Wavelet sharpening says", () => {
+    expect(LAYER_VALUE_RANGE).toEqual({ min: 0, max: 100 });
+  });
+});
+
+describe("the remembered Preview Area", () => {
+  it("is every size of the menu as it was stored", () => {
+    for (const size of PROCESSING_AREAS) expect(parseProcessingArea(String(size))).toBe(size);
+  });
+
+  it("is 512 for nothing stored and for anything that is not a size of the menu", () => {
+    expect(parseProcessingArea(null)).toBe(512);
+    expect(parseProcessingArea("")).toBe(512);
+    expect(parseProcessingArea("300")).toBe(512);
+    expect(parseProcessingArea("256.5")).toBe(512);
+    expect(parseProcessingArea("big")).toBe(512);
   });
 });

@@ -2,6 +2,7 @@
 // `runJob("Align", async (job) => { ... job.progress(done, total, "Aligning frame: 4") ... return "Alignment finished" })`.
 
 import { invoke } from "@tauri-apps/api/core";
+import { derotationProblemText } from "./logic/derotation";
 import { timeLeft } from "./logic/workflow";
 import { status } from "./state";
 
@@ -23,7 +24,7 @@ const commands = (name: string) => {
 };
 
 /** The text of an error from the backend: a rejected command gives a string, a thrown error its message. */
-export const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+export const errorText = (error: unknown): string => derotationProblemText(error instanceof Error ? error.message : String(error));
 
 /** A failure in the status bar: what failed, then the text of the error ("Align failed: …"). */
 export const failureText = (what: string, error: unknown): string => `${what} failed: ${errorText(error)}`;

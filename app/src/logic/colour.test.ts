@@ -4,6 +4,7 @@ import {
   differencePixels,
   histogramKey,
   histogramMax,
+  isFunctionLocked,
   histogramPath,
   isNeutral,
   clampWeight,
@@ -193,5 +194,24 @@ describe("toneCards", () => {
     expect(isToneCard("Histogram")).toBe(true);
     expect(isToneCard("RGB Align")).toBe(true);
     expect(isToneCard("View Zoomed")).toBe(false);
+  });
+});
+
+describe("isFunctionLocked", () => {
+  it("locks RGB Align and RGB Balance for a grayscale recording, and nothing else that works", () => {
+    expect(isFunctionLocked("RGB Align", true)).toBe(true);
+    expect(isFunctionLocked("RGB Balance", true)).toBe(true);
+    for (const name of ["Histogram", "Gamma", "Color Mixing", "Masking", "Flip and Rotate", "View Compare", "Crop"]) {
+      expect(isFunctionLocked(name, true), name).toBe(false);
+    }
+  });
+
+  it("leaves them open for a color recording", () => {
+    expect(isFunctionLocked("RGB Align", false)).toBe(false);
+    expect(isFunctionLocked("RGB Balance", false)).toBe(false);
+  });
+
+  it("keeps the buttons that do nothing yet locked", () => {
+    expect(isFunctionLocked("View Zoomed", false)).toBe(true);
   });
 });

@@ -204,8 +204,8 @@ watch(
   display: flex;
   flex-direction: column;
   height: 100vh;
+  /* The window minimum is 1120×600 including the title bar, so the page can be shorter than 600 px: no min-height, the panels scroll instead. */
   min-width: 1120px;
-  min-height: 600px;
 }
 .work-view {
   display: flex;

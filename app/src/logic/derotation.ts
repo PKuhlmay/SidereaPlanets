@@ -61,6 +61,14 @@ export function derotationRequest(stack: Stack): DerotationRequest | null {
   };
 }
 
+const START_TIME_HINT = "Enter it under De-rotate images, in the field Start time.";
+
+/** The text of a problem with De-rotate images, with the place where the user can fix it. */
+export function derotationProblemText(text: string): string {
+  if (!text.includes("needs the start time of the recording") || text.includes(START_TIME_HINT)) return text;
+  return `${text}. ${START_TIME_HINT}`;
+}
+
 /** The planet a file name names ("JUPITER.AVI", "2023-sat_ir.ser"), as `Planet::from_name` of the core. */
 export function planetFromName(name: string): Planet | null {
   const lower = name.toLowerCase();
@@ -81,7 +89,7 @@ export function spanText(seconds: number): string {
 
 /** The line under the settings: span and rotation with a hint when that is too little to matter; or what is missing. */
 export function derotationSummary(info: DerotationInfo): { text: string; hint: string | null; isProblem: boolean } {
-  if (info.problem) return { text: info.problem, hint: null, isProblem: true };
+  if (info.problem) return { text: derotationProblemText(info.problem), hint: null, isProblem: true };
   return {
     text: `Span ${spanText(info.spanSeconds)} · rotation ${info.rotationDegrees.toFixed(1)}°`,
     hint: info.rotationDegrees < NEGLIGIBLE_DEGREES ? "Too short to matter" : null,

@@ -182,6 +182,10 @@ const viewFunctions = ["View Compare", "Crop"];
 /** Whether an Adjustments button does something; the others are dimmed and locked. */
 export const isFunctionBuilt = (name: string): boolean => isToneCard(name) || viewFunctions.includes(name);
 
+/** Whether an Adjustments button is locked for this recording: RGB Align and RGB Balance need a color image. */
+export const isFunctionLocked = (name: string, mono: boolean): boolean =>
+  !isFunctionBuilt(name) || (mono && (name === "RGB Align" || name === "RGB Balance"));
+
 const functionHelps: Record<ToneCard, string> = {
   Histogram: "Black point, white point and brightness of the image.",
   Gamma: "Brightens or darkens the midtones.",
@@ -200,4 +204,7 @@ const viewHelps: Record<string, string> = {
 };
 
 /** The tooltip of an Adjustments button: what its card does, or that the button is locked. */
-export const functionHelp = (name: string): string => (isToneCard(name) ? functionHelps[name] : (viewHelps[name] ?? "Not available yet"));
+export const functionHelp = (name: string, mono = false): string => {
+  if (mono && isFunctionBuilt(name) && isFunctionLocked(name, mono)) return "Needs a color image";
+  return isToneCard(name) ? functionHelps[name] : (viewHelps[name] ?? "Not available yet");
+};

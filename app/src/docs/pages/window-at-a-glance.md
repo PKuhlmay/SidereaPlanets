@@ -51,7 +51,7 @@ Hover over a button or a setting to see a short explanation. Settings that do no
 
 Outside a calculation, exactly one button in the whole window is filled in amber: the button at the bottom of the step panel. When a step has run, the next step opens by itself and its button is the filled one. After **Select Recording** this is Alignpoints, after **Do All** it is Save. While a calculation runs, the button is locked and only **Cancel** is filled.
 
-After **Save Image** the Save step stays open and shows the result; instead of *Then:* it offers **Select Another Recording…**.
+After **Save Image** the Save step stays open and shows the result; instead of *Then:* it offers **Save Image** again and **Select Another Recording…**.
 
 ## The step bar
 

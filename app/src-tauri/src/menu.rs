@@ -13,7 +13,7 @@ const STEPS: [(&str, &str); 7] = [
     ("open", "Open"),
     ("alignpoints", "Alignpoints"),
     ("align", "Align"),
-    ("limit", "Limit"),
+    ("limit", "Best Frames"),
     ("stack", "Stack"),
     ("wavelets", "Wavelets"),
     ("save", "Save"),
@@ -180,14 +180,44 @@ pub fn update_menu(app: AppHandle, update: MenuUpdate) -> Result<(), String> {
     }
     let mut shown = menu.recent.lock().map_err(|e| e.to_string())?;
     if *shown != update.recent {
-        rebuild_recent(&app, &menu.recent_menu, &update.recent).map_err(|e| e.to_string())?;
-        *shown = update.recent;
+        rebuild_recent(&app, &menu.recent_menu, &update.recent, &update.enabled)
+            .map_err(|e| e.to_string())?;
+        *shown = update.recent.clone();
+    } else {
+        // The list is the same, but a calculation may have started or ended: the entries are not in `items`.
+        for (index, entry) in menu
+            .recent_menu
+            .items()
+            .map_err(|e| e.to_string())?
+            .iter()
+            .enumerate()
+        {
+            if let MenuItemKind::MenuItem(item) = entry
+                && item.id().as_ref().starts_with("recent:")
+            {
+                item.set_enabled(recent_enabled(&update.enabled, index))
+                    .map_err(|e| e.to_string())?;
+            }
+        }
     }
     Ok(())
 }
 
+/// Whether the entry `recent:<index>` of Open Recent is enabled. The frontend sends every id; one it does not name stays enabled.
+fn recent_enabled(enabled: &HashMap<String, bool>, index: usize) -> bool {
+    enabled
+        .get(&format!("recent:{index}"))
+        .copied()
+        .unwrap_or(true)
+}
+
 /// Replaces the entries of Open Recent: one per recording (`recent:<index>`), or a dimmed note when there is none.
-fn rebuild_recent(app: &AppHandle, submenu: &Submenu<Wry>, labels: &[String]) -> tauri::Result<()> {
+fn rebuild_recent(
+    app: &AppHandle,
+    submenu: &Submenu<Wry>,
+    labels: &[String],
+    enabled: &HashMap<String, bool>,
+) -> tauri::Result<()> {
     for entry in submenu.items()? {
         match entry {
             MenuItemKind::MenuItem(item) => submenu.remove(&item)?,
@@ -207,15 +237,17 @@ fn rebuild_recent(app: &AppHandle, submenu: &Submenu<Wry>, labels: &[String]) ->
     }
     for (index, label) in labels.iter().enumerate() {
         let id = format!("recent:{index}");
-        submenu.append(&MenuItem::with_id(app, id, label, true, None::<&str>)?)?;
+        let on = recent_enabled(enabled, index);
+        submenu.append(&MenuItem::with_id(app, id, label, on, None::<&str>)?)?;
     }
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{HELP_ACCELERATOR, ZOOM_IN_ACCELERATOR};
+    use super::{HELP_ACCELERATOR, STEPS, ZOOM_IN_ACCELERATOR, recent_enabled};
     use muda::accelerator::{Accelerator, Code, Modifiers};
+    use std::collections::HashMap;
 
     fn parse(text: &str) -> Accelerator {
         text.parse()
@@ -234,5 +266,33 @@ mod tests {
         let help = parse(HELP_ACCELERATOR);
         assert_eq!(help.key(), Code::KeyH);
         assert_eq!(help.modifiers(), Modifiers::META | Modifiers::SHIFT);
+    }
+
+    #[test]
+    fn open_recent_follows_the_enabled_flags_of_the_frontend() {
+        let enabled = HashMap::from([
+            ("recent:0".to_owned(), false),
+            ("recent:1".to_owned(), true),
+        ]);
+        assert!(!recent_enabled(&enabled, 0));
+        assert!(recent_enabled(&enabled, 1));
+        assert!(recent_enabled(&enabled, 2));
+    }
+
+    #[test]
+    fn go_to_step_names_the_steps_as_the_step_bar_does() {
+        let names: Vec<&str> = STEPS.iter().map(|(_, name)| *name).collect();
+        assert_eq!(
+            names,
+            [
+                "Open",
+                "Alignpoints",
+                "Align",
+                "Best Frames",
+                "Stack",
+                "Wavelets",
+                "Save"
+            ]
+        );
     }
 }

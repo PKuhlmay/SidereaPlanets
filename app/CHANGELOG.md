@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### English
+
+- Mac: **Run ▸ Go to Step** names the fourth step *Best Frames*, as the step bar does. **Open Recent** is dimmed while a calculation runs.
+- Wavelets: the fields *Denoise* and *Sharpen* of a layer take 0 to 100; a value outside is cut back.
+- Wavelets: for a grayscale recording the Adjustments buttons *RGB Align* and *RGB Balance* are grayed out.
+- At the smallest window size the status bar stays visible and the *CPUs* field is no longer cut off.
+- *Settings ▸ Preview Area* is kept between runs.
+- Save: after the first save *Save Image* stays available in the step panel.
+- The status bar after *Save Averaged Video* and *Save Aligned Video* says *1 frame* instead of *1 frames*, and likewise in the other places that count frames.
+- De-rotate images: when the start time is missing, the message says to enter it under *De-rotate images*, in the field *Start time*; the field asks for date and time in full.
+
+### Deutsch
+
+- Mac: **Run ▸ Go to Step** nennt den vierten Schritt *Best Frames*, wie die Schrittleiste. **Open Recent** ist während einer Berechnung ausgegraut.
+- Wavelets: die Felder *Denoise* und *Sharpen* einer Ebene nehmen 0 bis 100 an; ein Wert außerhalb wird zurückgeschnitten.
+- Wavelets: bei einer Graustufen-Aufnahme sind die Adjustments-Knöpfe *RGB Align* und *RGB Balance* ausgegraut.
+- Bei der kleinsten Fenstergröße bleibt die Statusleiste sichtbar, und das Feld *CPUs* wird nicht mehr abgeschnitten.
+- *Settings ▸ Preview Area* bleibt zwischen zwei Starts erhalten.
+- Save: nach dem ersten Speichern bleibt *Save Image* im Schrittpanel verfügbar.
+- Die Statusleiste nach *Save Averaged Video* und *Save Aligned Video* meldet *1 frame* statt *1 frames*, ebenso an den anderen Stellen, die Frames zählen.
+- De-rotate images: fehlt die Startzeit, sagt die Meldung, dass sie unter *De-rotate images* im Feld *Start time* einzutragen ist; das Feld verlangt Datum und Uhrzeit vollständig.
+
 ## 1.0.0 — 2026-11-28
 
 ### English

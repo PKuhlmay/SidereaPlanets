@@ -8,6 +8,7 @@ import { failureText } from "./jobs";
 import { planetFromName } from "./logic/derotation";
 import { pushRecent, fileName, firstFile } from "./logic/recent";
 import { session, settings, status, type RecordingInfo } from "./state";
+import { framesText } from "./logic/text";
 
 // Filters and order of the "Open file(s)" dialog (docs/formats.md).
 const fileFilters = [
@@ -91,7 +92,7 @@ export async function openRecording(paths: string[]) {
     // The list then lasts for this run only.
   }
   await showFrame(0);
-  status.result = `Loaded ${info.frameCount} frames`;
+  status.result = `Loaded ${framesText(info.frameCount)}`;
 }
 
 /** Puts the window into the state "recording loaded". */
