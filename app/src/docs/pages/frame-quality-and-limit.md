@@ -33,10 +33,10 @@ Under the settings the step shows the quality of all frames as bars, the sharpes
 |---|---|---|
 | At least % of the best quality | Frames whose quality is at least this share of the best frame's. With 80, a frame stays when it is at least 80% as sharp as the best one | Percent value, default 80 |
 | Best % of frames | This share of all frames, the sharpest ones, rounded up. With 10 frames and 30%, three frames stay | Percent value |
-| Best number of frames | This many frames, the sharpest ones | Number of frames, default 200 |
 | Best frames per point | Every alignpoint keeps its own sharpest frames, this many: the frames in which that point is sharpest. A frame stays when at least one point keeps it | Number of frames |
+| Best number of frames | This many frames, the sharpest ones | Number of frames, default 200 |
 
-The number of frames is only free in the two modes that count frames, **Best number of frames** and **Best frames per point**. If the number is larger than the number of frames, all frames stay.
+The number of frames is only free in the two modes that count frames, **Best frames per point** and **Best number of frames**. If the number is larger than the number of frames, all frames stay.
 
 **Best frames per point** suits a planet whose parts are sharp in different frames: the left side may be best in one frame and the right side in another. Each point judges only its own box. The Stack step takes the frames that stay for the whole image.
 

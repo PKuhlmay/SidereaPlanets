@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fileName, MAX_RECENT, pushRecent, recentLabel } from "./recent";
+import { fileName, firstFile, MAX_RECENT, naturalSortPaths, pushRecent, recentLabel } from "./recent";
 
 describe("pushRecent", () => {
   it("puts the newest selection first", () => {
@@ -33,5 +33,37 @@ describe("recentLabel", () => {
   it("adds the number of further files of a sequence", () => {
     expect(recentLabel(["C:\\x\\a.png"])).toBe("a.png");
     expect(recentLabel(["C:\\x\\a.png", "C:\\x\\b.png", "C:\\x\\c.png"])).toBe("a.png (+2)");
+  });
+});
+
+describe("naturalSortPaths", () => {
+  it("orders numbers by value, so frame2 comes before frame10", () => {
+    expect(naturalSortPaths(["/x/frame10.png", "/x/frame2.png", "/x/frame1.png"])).toEqual(["/x/frame1.png", "/x/frame2.png", "/x/frame10.png"]);
+  });
+
+  it("ignores case in the text and puts fewer leading zeros first for the same value", () => {
+    expect(naturalSortPaths(["/x/B1.png", "/x/a1.png"])).toEqual(["/x/a1.png", "/x/B1.png"]);
+    expect(naturalSortPaths(["/x/a001.png", "/x/a1.png"])).toEqual(["/x/a1.png", "/x/a001.png"]);
+  });
+
+  it("leaves the given array alone", () => {
+    const given = ["/x/b.png", "/x/a.png"];
+    naturalSortPaths(given);
+    expect(given).toEqual(["/x/b.png", "/x/a.png"]);
+  });
+});
+
+describe("firstFile", () => {
+  it("is the first file after sorting, not the file that was picked first", () => {
+    expect(firstFile(["C:\\x\\img_0003.tif", "C:\\x\\img_0001.tif", "C:\\x\\img_0002.tif"])).toBe("C:\\x\\img_0001.tif");
+    expect(firstFile(["/x/b.png", "/x/a.png"])).toBe("/x/a.png");
+  });
+
+  it("is empty without files", () => {
+    expect(firstFile([])).toBe("");
+  });
+
+  it("names a series in the Recent Recordings menu by its first file after sorting", () => {
+    expect(recentLabel(["/x/img_0003.tif", "/x/img_0001.tif"])).toBe("img_0001.tif (+1)");
   });
 });

@@ -13,16 +13,21 @@ Press **Select Recording** in the step *Open* (or in the toolbar) and pick a rec
 |---|---|---|
 | SER | .ser | 8 to 16 bit, mono and color |
 | AVI video | .avi | Uncompressed, Lagarith, MJPEG, HuffYUV |
-| Still frames | .bmp .jpg .tif .png .fit | Not available yet |
+| Still frames | .bmp .jpg .jpeg .tif .tiff .png | One image, or several images as one series |
+| FITS frames | .fit .fits .fts | One image, or several images as one series |
 
 > Your recording is only read, never changed.
 
 ## Step by step
 
 1. Press **Select Recording** at the bottom of the step panel, or at the top left of the toolbar. Both do the same. The panel also lists the files you opened last under *Recent Recordings*; a click opens one of them.
-2. Choose a .ser or .avi file. The file type list in the dialog offers these two kinds of video.
+2. Choose a .ser or .avi file, or one or more images. The file type list in the dialog offers *Video (\*.avi \*.ser)*, *Still frames (\*.bmp \*.jpg \*.tif \*.png)*, *FITS frames (\*.fit \*.fits \*.fts)* and *All files*. To open a series of images, select all of its files at once in the dialog, or drop them on the window.
 3. The recording opens and the step *Alignpoints* follows. Name, size, number of frames and codec appear at the right of the step bar, for example `1024×680 · 10 frames · DIB`. The step *Open* then lists the file in detail: format, codec, size, bit depth, number of frames, color and frame rate, and observer, instrument and telescope where the file has them.
 
 To open another recording later, click the step *Open* again, or press **Select Recording** in the toolbar. A new recording starts the work over. When you are done with a recording, the step *Open* offers **Select Another Recording…**.
+
+## Series of images
+
+Several image files open as **one recording with one frame per file**, for example the frames a camera saved as single PNG or TIFF files. The files are ordered by name with numbers counted by their value, so `frame2` comes before `frame10`. The name shown in the window title and in the step bar is the first file in that order, whichever file you picked first. PNG, TIFF, BMP, JPEG and FITS files can be mixed, as long as every image has the same size and the same color layout (mono or color) as the first one; otherwise the frame that does not fit is refused with a message. A video file cannot be mixed with images. Alpha channels are ignored, and images deeper than 8 bit are kept at up to 16 bit.
 
 More details on the files are on the page [Supported formats](supported-formats).

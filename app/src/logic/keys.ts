@@ -4,6 +4,8 @@
 //   steps    Windows and Linux: Alt+1 to Alt+7; Mac: ⌥⌘1 to ⌥⌘7 (as the menu Run ▸ Go to Step)
 //   frames   ← →; primary+[ and primary+] (found by position of the key: a German keyboard has no bracket there)
 //   actions  primary+O select, +S save image, +, settings, +. cancel, +plus / +minus zoom, +0 fit, +1 actual size
+//   help     Mac: ⇧⌘H; Windows and Linux: F1. Both sit on a letter or a function key, so a US and a German keyboard have them in the
+//            same place (Shift+Cmd+/ is Shift+Cmd+ß on a German keyboard)
 
 import type { CommandId } from "./commands";
 import { viewSteps, type ViewStep } from "./workflow";
@@ -45,6 +47,12 @@ export function keyCommand(press: KeyPress): KeyCommand | null {
   if (press.release && isReloadKey(press, primary) && !foreign) return { kind: "block" };
   if (foreign) return null;
 
+  if (press.mac) {
+    if (primary && press.shiftKey && !press.altKey && press.key.toLowerCase() === "h") return { kind: "action", action: "help" };
+  } else if (press.key === "F1" && !primary && !press.altKey && !press.shiftKey) {
+    return { kind: "action", action: "help" };
+  }
+
   if (!primary && !press.altKey && !press.shiftKey && !press.inField) {
     if (press.key === "ArrowLeft") return { kind: "frame", by: -1 };
     if (press.key === "ArrowRight") return { kind: "frame", by: 1 };
@@ -57,7 +65,8 @@ export function keyCommand(press: KeyPress): KeyCommand | null {
   }
 
   if (!primary || press.altKey) return null;
-  if (!press.shiftKey) {
+  // A German keyboard has the plus key at the position of the right bracket: the character wins there, so Cmd+plus zooms.
+  if (!press.shiftKey && press.key !== "+") {
     if (press.code === "BracketLeft") return { kind: "frame", by: -1 };
     if (press.code === "BracketRight") return { kind: "frame", by: 1 };
   }
@@ -83,3 +92,6 @@ export const stepShortcut = (id: ViewStep, mac: boolean): string => {
   const number = viewSteps.findIndex((s) => s.id === id) + 1;
   return mac ? `⌥⌘${number}` : `Alt+${number}`;
 };
+
+/** The shortcut of Help for its tooltip: "⇧⌘H" on the Mac, "F1" elsewhere. */
+export const helpShortcut = (mac: boolean): string => (mac ? "⇧⌘H" : "F1");

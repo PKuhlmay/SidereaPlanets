@@ -4,6 +4,7 @@ import { ui } from "../appCommands";
 import { cpu } from "../compute";
 import { cancelJob, togglePause } from "../jobs";
 import type { ProcessingArea } from "../logic/settings";
+import { helpShortcut } from "../logic/keys";
 import { chord, isMac } from "../logic/platform";
 import { recentLabel } from "../logic/recent";
 import { applyTheme } from "../theme";
@@ -157,7 +158,7 @@ const lockedSettings = [
     </div>
 
     <div class="zone right">
-      <button type="button" class="btn ghost" @click="onHelp">
+      <button type="button" class="btn ghost" :title="`Open the documentation (${helpShortcut(isMac)})`" @click="onHelp">
         <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
           <path d="M8 3.5C6.5 2.5 4.5 2.3 1.5 2.5v10c3-.2 5 0 6.5 1zm0 0c1.5-1 3.5-1.2 6.5-1v10c-3-.2-5 0-6.5 1" />
         </svg>

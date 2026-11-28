@@ -4,8 +4,8 @@
     "windows": [
       {
         "title": "Siderea Planets",
-        "width": 1240,
-        "height": 660,
+        "width": 1280,
+        "height": 800,
         "minWidth": 1120,
         "minHeight": 600
       }

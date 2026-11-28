@@ -19,6 +19,14 @@ const STEPS: [(&str, &str); 7] = [
     ("save", "Save"),
 ];
 
+/// Zoom In shows as Cmd+plus. The main-keyboard plus is a different key on every layout (Shift+= on a US keyboard, the key
+/// right of ü on a German one) and the string `Cmd+=` shows as another character there, so the menu names the plus of the number
+/// pad; the window takes the keys of the main keyboard itself (`app/src/logic/keys.ts`: Cmd+plus and Cmd+=).
+const ZOOM_IN_ACCELERATOR: &str = "Cmd+NumpadAdd";
+
+/// Help: Cmd+Shift+/ is Cmd+Shift+ß on a German keyboard, so Help sits on a letter (`helpShortcut` in `app/src/logic/keys.ts`).
+const HELP_ACCELERATOR: &str = "Cmd+Shift+H";
+
 /// The items the frontend switches on and off, found by their id, and the open-recent list as it is shown now.
 pub struct NativeMenu {
     items: HashMap<String, MenuItem<Wry>>,
@@ -89,7 +97,7 @@ pub fn install(app: &App) -> tauri::Result<()> {
         .build()?;
 
     let view_menu = SubmenuBuilder::new(handle, "View")
-        .item(&item("zoomIn", "Zoom In", Some("Cmd+="))?)
+        .item(&item("zoomIn", "Zoom In", Some(ZOOM_IN_ACCELERATOR))?)
         .item(&item("zoomOut", "Zoom Out", Some("Cmd+-"))?)
         .item(&item("zoomFit", "Zoom to Fit", Some("Cmd+0"))?)
         .item(&item("zoomActual", "Actual Size", Some("Cmd+1"))?)
@@ -116,7 +124,11 @@ pub fn install(app: &App) -> tauri::Result<()> {
         .build()?;
 
     let help_menu = SubmenuBuilder::new(handle, "Help")
-        .item(&item("help", "Siderea Planets Help", Some("Cmd+Shift+/"))?)
+        .item(&item(
+            "help",
+            "Siderea Planets Help",
+            Some(HELP_ACCELERATOR),
+        )?)
         .build()?;
 
     let menu = Menu::with_items(
@@ -198,4 +210,29 @@ fn rebuild_recent(app: &AppHandle, submenu: &Submenu<Wry>, labels: &[String]) ->
         submenu.append(&MenuItem::with_id(app, id, label, true, None::<&str>)?)?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{HELP_ACCELERATOR, ZOOM_IN_ACCELERATOR};
+    use muda::accelerator::{Accelerator, Code, Modifiers};
+
+    fn parse(text: &str) -> Accelerator {
+        text.parse()
+            .unwrap_or_else(|e| panic!("{text} does not parse: {e}"))
+    }
+
+    #[test]
+    fn zoom_in_is_shown_as_cmd_plus_and_not_as_the_equals_key() {
+        let zoom_in = parse(ZOOM_IN_ACCELERATOR);
+        assert_eq!(zoom_in.key(), Code::NumpadAdd);
+        assert_eq!(zoom_in.modifiers(), Modifiers::META);
+    }
+
+    #[test]
+    fn help_sits_on_a_letter_so_that_it_is_the_same_key_on_a_us_and_a_german_keyboard() {
+        let help = parse(HELP_ACCELERATOR);
+        assert_eq!(help.key(), Code::KeyH);
+        assert_eq!(help.modifiers(), Modifiers::META | Modifiers::SHIFT);
+    }
 }

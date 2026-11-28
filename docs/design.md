@@ -88,7 +88,7 @@ Schaltflächen, 600 für Gruppenüberschriften, die angezeigte Pille der Schritt
 | Frame-Leiste | 40 px | Nur in den Schritten Alignpoints, Align und Best Frames |
 | Statusleiste | 28 px | Immer sichtbar |
 
-Mindestgröße des Fensters: 1120×600. Darunter wird nichts umgebrochen oder ausgeblendet.
+Startgröße des Fensters auf allen Plattformen 1280×800, Mindestgröße 1120×600. Darunter wird nichts umgebrochen oder ausgeblendet.
 
 Eine eigene Titelleiste gibt es nicht, das Fenster nutzt die des Betriebssystems. Ihr Text nach dem Laden:
 `Siderea Planets — ‹Dateiname›`, während einer Berechnung zusätzlich Schritt und Prozent (`Siderea Planets · Align 40%`),
@@ -103,7 +103,7 @@ Das Fenster ist auf allen Plattformen dasselbe; der Mac bekommt zusätzlich, was
   Step), Window, Help. Jeder Eintrag löst dasselbe aus wie die gleichnamige Schaltfläche im Fenster und ist gesperrt, wenn sie es ist; die
   Befehle (`app/src/logic/commands.ts`) sind die einzige Stelle, an der das Fenster Aktionen vergibt. Unter Windows und Linux gibt es keine Menüleiste,
   die Werkzeugleiste trägt alles.
-- **Tastenkürzel**: ⌘ auf dem Mac, Strg sonst (Tooltips nennen das Kürzel der Plattform); Liste und Unterschiede (Schritte mit ⌥⌘1 bis
+- **Tastenkürzel**: ⌘ auf dem Mac, Strg sonst (Tooltips nennen das Kürzel der Plattform; Help hat ⇧⌘H bzw. F1, auf einem Buchstaben und einer Funktionstaste, weil ⇧⌘/ auf einer deutschen Tastatur ⇧⌘ß wäre); Liste und Unterschiede (Schritte mit ⌥⌘1 bis
   ⌥⌘7 bzw. Alt+1 bis Alt+7) stehen auf der Anwenderseite *Menus and settings*.
 - **Thema**: Auf dem Mac folgt das Fenster dem Erscheinungsbild von macOS, auch während es läuft; der Eintrag Theme im Menü Settings entfällt dort.
   Sonst wählt man Dark oder Light, die Wahl wird gemerkt.
@@ -307,7 +307,7 @@ der Zeilen 8 px. Er erscheint, wenn die Suche beim Start oder Check for Updates�
   (Hauptschaltfläche in `--accent`, beim Öffnen fokussiert; ist sie gesperrt, bekommt Later den Fokus). Escape heißt Later; Tab bleibt
   im Dialog.
 - Zustände: *Gesperrt* während einer Berechnung (Tooltip „A calculation is running. …“) und wenn sich die Installation nicht selbst
-  aktualisieren kann (.deb): dann steht zusätzlich ein Hinweis im Stil der Hinweiszeile (`--accent-soft`, 3 px Streifen links) mit
+  aktualisieren kann (.deb, portable EXE unter Windows, erkannt am fehlenden `uninstall.exe` neben dem Programm): dann steht zusätzlich ein Hinweis im Stil der Hinweiszeile (`--accent-soft`, 3 px Streifen links) mit
   der Adresse der Release-Seite. *Installiert gerade*: alle drei Schaltflächen gesperrt, darüber „Downloading… ‹n›%“ mit 6-px-Balken
   in `--accent` auf `--raised`, bei unbekannter Größe „Downloading…“; läuft noch eine Berechnung, „Waiting for the calculation to finish…“
   ohne Balken. *Fehler*: derselbe Hinweis mit dem Text, die Schaltflächen sind wieder frei.
@@ -358,6 +358,10 @@ Sechs Felder, durch Linien getrennt, Schrift 12 px in `--muted`, Meldungen in `-
 5. „Time used … · Time left …“
 6. Version · Commit · Bauzeit, z. B. `0.1.0 · a4e826b · 2026-11-13 13:38` (Ortszeit auf die Minute, Unbekanntes fällt
    weg), Tooltip „Version of Siderea Planets and the time this build was made.“ Commit und Bauzeit setzt `app/vite.config.ts` beim Bau des Frontends
+
+Reicht die Breite nicht, behält das Ergebnis (Feld 3) seinen Text in voller Länge (höchstens 60 % der Leiste, eine längere Fehlermeldung wird mit „…“
+gekürzt); dafür geben die weniger wichtigen Felder nach, jedes mit „…“ gekürzt (die Aktion am stärksten, dann Version und Zeit). Fortschritt und Auslastung behalten
+ihre Breite, das Positionsfeld fehlt, solange es leer ist.
 
 Die Texte der Meldungen stehen im Frontend (`app/src`); der Ablauf, zu dem sie gehören, in `docs/workflow.md`.
 

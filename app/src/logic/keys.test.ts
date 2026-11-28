@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keyCommand, stepShortcut } from "./keys";
+import { helpShortcut, keyCommand, stepShortcut } from "./keys";
 
 const key = (k: string, more: Partial<Parameters<typeof keyCommand>[0]> = {}) =>
   keyCommand({ key: k, code: "", altKey: false, ctrlKey: false, metaKey: false, shiftKey: false, inField: false, mac: false, ...more });
@@ -79,6 +79,43 @@ describe("keyCommand on the Mac", () => {
     expect(mac("-", { metaKey: true })).toEqual({ kind: "action", action: "zoomOut" });
     expect(mac("0", { metaKey: true })).toEqual({ kind: "action", action: "zoomFit" });
     expect(mac("1", { metaKey: true })).toEqual({ kind: "action", action: "zoomActual" });
+  });
+});
+
+describe("Help shortcut (works on a US and a German keyboard)", () => {
+  it("opens Help with Shift+Cmd+H on the Mac, found by the letter whatever the layout", () => {
+    expect(mac("H", { metaKey: true, shiftKey: true, code: "KeyH" })).toEqual({ kind: "action", action: "help" });
+    expect(mac("h", { metaKey: true, shiftKey: true, code: "KeyH" })).toEqual({ kind: "action", action: "help" });
+    // Cmd+H alone hides the app, Cmd+Shift+/ is no shortcut any more (it is Shift+Cmd+ß on a German keyboard).
+    expect(mac("h", { metaKey: true, code: "KeyH" })).toBeNull();
+    expect(mac("?", { metaKey: true, shiftKey: true, code: "Slash" })).toBeNull();
+    expect(mac("H", { ctrlKey: true, shiftKey: true, code: "KeyH" })).toBeNull();
+  });
+
+  it("opens Help with F1 on Windows and Linux, also while a field has the focus", () => {
+    expect(key("F1", { code: "F1" })).toEqual({ kind: "action", action: "help" });
+    expect(key("F1", { code: "F1", inField: true })).toEqual({ kind: "action", action: "help" });
+    expect(key("F1", { code: "F1", ctrlKey: true })).toBeNull();
+  });
+
+  it("does not take F1 on the Mac", () => {
+    expect(mac("F1", { code: "F1" })).toBeNull();
+  });
+
+  it("names the shortcut for the tooltip, per platform", () => {
+    expect(helpShortcut(true)).toBe("⇧⌘H");
+    expect(helpShortcut(false)).toBe("F1");
+  });
+});
+
+describe("Zoom In on a German keyboard", () => {
+  it("zooms with Cmd and the plus key, which needs no Shift there", () => {
+    expect(mac("+", { metaKey: true, code: "BracketRight" })).toEqual({ kind: "action", action: "zoomIn" });
+    expect(key("+", { ctrlKey: true, code: "BracketRight" })).toEqual({ kind: "action", action: "zoomIn" });
+  });
+
+  it("still pages with the other bracket key, which is the key left of the plus key there", () => {
+    expect(mac("ü", { metaKey: true, code: "BracketLeft" })).toEqual({ kind: "frame", by: -1 });
   });
 });
 

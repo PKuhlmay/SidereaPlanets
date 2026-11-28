@@ -60,6 +60,16 @@ const countMode = computed(() => align.limitMode === "framesPerPoint" || align.l
   justify-content: space-between;
   min-height: 29px;
 }
+/* The label may wrap so that the row never gets wider than the panel (a scroll bar takes room from it on Windows); the field
+   keeps its size and the radio button its round shape. */
+.mode .chk {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+}
+.mode .chk input {
+  flex: none;
+}
 .best {
   width: 100%;
   margin-top: 8px;

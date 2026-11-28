@@ -5,7 +5,7 @@ order: 10
 ---
 # Supported formats
 
-What Siderea Planets can read today. Everything else that is planned is marked **Not available yet**.
+What Siderea Planets can read today. Anything that is planned but does not work yet is marked **Not available yet**.
 
 ## SER
 
@@ -23,7 +23,14 @@ Raw video from astronomy cameras. Bit depths from 8 to 16 bit, mono as well as R
 
 ## Single images
 
-Still frames in BMP, JPEG, TIFF, PNG and FITS format, opened as a sequence: **Not available yet**.
+Still frames in BMP, JPEG, TIFF, PNG and FITS format. One file opens as a recording of one frame. Several files, selected together in the dialog or dropped on the window, open as one series with one frame per file, in natural order by name (`frame2` before `frame10`).
+
+| Format | Endings | Notes |
+|---|---|---|
+| BMP, JPEG, TIFF, PNG | .bmp, .jpg .jpeg, .tif .tiff, .png | 8 bit and deeper (up to 16 bit), mono and color; alpha is ignored |
+| FITS | .fit, .fits, .fts | Mono and color (three planes) |
+
+All frames of a series must have the size and the color layout of the first one. See [Select a recording](select-a-recording).
 
 ## Wavelet scheme files
 

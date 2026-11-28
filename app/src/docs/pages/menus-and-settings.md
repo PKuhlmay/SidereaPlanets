@@ -33,11 +33,11 @@ Below them, under *Not available yet*, the menu lists dimmed entries that no ste
 The Mac has a menu bar as well as the toolbar; every item does what the same button of the window does and is dimmed when the button is locked.
 
 - **Siderea Planets ▸ About Siderea Planets** opens the same About dialog as the toolbar (version, license, source code). **Check for Updates…** looks for a new version, see [Updates](updates). **Settings… (⌘,)** opens the *Settings* menu of the toolbar. The theme follows the appearance of macOS, light or dark, also while the app runs, so there is no *Theme* entry. The field **CPUs** stays in the toolbar.
-- **File** has **Select Recording… (⌘O)**, **Open Recent** (the list of *Recent Recordings*), **Open Project…**, **Save Image… (⌘S)** and **Save Project…**. **Save Image…** writes the stacked or sharpened image in the file type chosen last (TIFF 16-bit at the start), without asking for the type again; it is dimmed until the stack exists.
+- **File** has **Select Recording… (⌘O)**, **Open Recent** (the list of *Recent Recordings*), **Open Project…**, **Save Image… (⌘S)** and **Save Project…**. **Save Image…** writes the stacked or sharpened image in the file type chosen last (*TIFF (16 bit)* at the start), without asking for the type again; it is dimmed until the stack exists.
 - **Edit** has Undo, Redo, Cut, Copy, Paste and Select All for the number and text fields.
 - **View** has **Zoom In (⌘+)**, **Zoom Out (⌘-)**, **Zoom to Fit (⌘0)** and **Actual Size (⌘1)** for the image, and full screen.
 - **Run** has **Cancel (⌘.)**, **Pause** (it reads **Resume** while paused) and **Go to Step** with the seven steps (⌥⌘1 to ⌥⌘7), which open a step like a click on the step bar.
-- **Window** has Minimize and Zoom. **Help ▸ Siderea Planets Help (⌘?)** opens this documentation.
+- **Window** has Minimize and Zoom. **Help ▸ Siderea Planets Help (⇧⌘H)** opens this documentation.
 
 Double-clicking a project file (`.sidereaplanets`) in Finder, or choosing **Open With ▸ Siderea Planets**, opens the project. Dropping a recording or a project file on the window opens it too.
 
@@ -53,10 +53,11 @@ The shortcuts use **⌘ (Cmd)** on the Mac and **Ctrl** on Windows and Linux. Th
 | Cancel a calculation | ⌘. | Ctrl+. |
 | Open step 1 to 7 | ⌥⌘1 to ⌥⌘7 | Alt+1 to Alt+7 |
 | Previous and next frame | ← → or ⌘[ and ⌘] | ← → or Ctrl+[ and Ctrl+] |
+| Open this Help | ⇧⌘H | F1 |
 | Zoom in, zoom out | ⌘+ and ⌘- | Ctrl+plus and Ctrl+minus |
 | Fit the image, show it at 100% | ⌘0 and ⌘1 | Ctrl+0 and Ctrl+1 |
 
-A shortcut that does not fit the moment does nothing: during a calculation only Cancel works, and the arrow keys leave a text or number field to its cursor. The bracket keys are found by their place on the keyboard, so they work with a German keyboard too (the keys right of the letter P).
+A shortcut that does not fit the moment does nothing: during a calculation only Cancel works, and the arrow keys leave a text or number field to its cursor. The bracket keys are found by their place on the keyboard, so they work with a German keyboard too (the keys right of the letter P). There the second one is the plus key, which zooms in, so use → for the next frame; ⌘ü still goes back. Help sits on a letter and on F1 so that it is the same key on a US and on a German keyboard (the usual ⇧⌘/ would be ⇧⌘ß there).
 
 ## Number fields
 

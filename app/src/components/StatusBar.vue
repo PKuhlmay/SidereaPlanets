@@ -31,18 +31,19 @@ const build = appBuildLabel();
       <div class="bar"><i :style="{ width: `${status.progress * 100}%` }" /></div>
       <span>{{ Math.round(status.progress * 100) }}%</span>
     </div>
-    <div class="msg">{{ status.action }}</div>
-    <div class="msg" :title="status.result">{{ status.result }}</div>
-    <div>{{ status.position }}</div>
-    <div>Time used {{ formatDuration(status.timeUsed) }} · Time left {{ formatDuration(status.timeLeft) }}</div>
+    <div class="msg action" :title="status.action">{{ status.action }}</div>
+    <div class="msg result" :title="status.result">{{ status.result }}</div>
+    <div v-if="status.position" class="pos">{{ status.position }}</div>
+    <div class="time">Time used {{ formatDuration(status.timeUsed) }} · Time left {{ formatDuration(status.timeLeft) }}</div>
     <div class="build" title="Version of Siderea Planets and the time this build was made.">{{ build }}</div>
   </footer>
 </template>
 
 <style scoped>
+/* A row of fields. The result is the message to read, so it keeps the width of its text; when the window is narrow the less important
+   fields give way first, each cut with an ellipsis: the action, then the version, then the time. The progress and the readout keep theirs. */
 .statusbar {
-  display: grid;
-  grid-template-columns: 210px 1fr 1fr auto auto auto;
+  display: flex;
   align-items: center;
   height: 28px;
   font-size: var(--fs-s);
@@ -51,13 +52,12 @@ const build = appBuildLabel();
   background: var(--panel);
   border-top: 1px solid var(--line);
 }
-/* with the readout in front: it takes what it needs, the progress keeps its width */
 .statusbar.usage {
-  grid-template-columns: auto 210px 1fr 1fr auto auto auto;
   container-type: inline-size;
 }
-.usage-field {
+.statusbar > .usage-field {
   display: flex;
+  flex: none;
   gap: 14px;
 }
 .usage-field b {
@@ -80,6 +80,8 @@ const build = appBuildLabel();
   }
 }
 .statusbar > * {
+  flex: 0 1 auto;
+  min-width: 0;
   padding: 0 12px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -91,7 +93,28 @@ const build = appBuildLabel();
 .msg {
   color: var(--text);
 }
+/* the action shrinks first and takes free room; the result keeps its text */
+.action {
+  flex: 1 4 auto;
+}
+/* in full up to 60 % of the bar; a longer error is cut */
+.result {
+  flex: 1 0 auto;
+  max-width: 60%;
+}
+.pos {
+  flex: none;
+}
+.time {
+  flex: 0 2 auto;
+}
+.build {
+  flex: 0 3 auto;
+}
 .prog {
+  flex: none;
+  width: 210px;
+  box-sizing: border-box;
   display: flex;
   gap: 8px;
   align-items: center;

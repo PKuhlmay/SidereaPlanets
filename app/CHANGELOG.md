@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### English
+
+- The status bar keeps the message of the result readable ("Siderea Planets is up to date", "Keeping 10 of 10 frames") when the window is narrow; the action, the time and the version give way first.
+- A series of images is named after its first file in the order the frames are read, not after the file that was picked last, in the window title, the step bar and Recent Recordings.
+- Select Recording opens PNG, TIFF, BMP, JPEG and FITS images, singly or as a series; Help describes this now, and the lists of file types of Save Image and of the four modes of Best Frames in the order the app shows them.
+- Best Frames: the label *At least % of the best quality* wraps instead of pushing the number field out of the panel, so the panel no longer scrolls sideways.
+- Windows: the portable version (the ZIP) no longer offers Install and Restart; the dialog points to the release page like it does for the Linux .deb package.
+- Mac: Zoom In shows as ⌘+ in the menu View, and ⌘+ also zooms on a German keyboard.
+- Help opens with F1 (Mac: ⇧⌘H) on every keyboard layout. The former ⇧⌘/ is ⇧⌘ß on a German keyboard.
+- Mac: the window opens at 1280 × 800, like on Windows, so the step panel and the Adjustments panel need less scrolling.
+
+### Deutsch
+
+- Die Statusleiste hält die Meldung des Ergebnisses lesbar („Siderea Planets is up to date“, „Keeping 10 of 10 frames“), wenn das Fenster schmal ist; zuerst geben die Aktion, die Zeit und die Version nach.
+- Eine Bildserie heißt nach ihrer ersten Datei in der Reihenfolge, in der die Frames gelesen werden, nicht nach der zuletzt gewählten Datei: im Fenstertitel, in der Schrittleiste und in Recent Recordings.
+- Select Recording öffnet PNG-, TIFF-, BMP-, JPEG- und FITS-Bilder, einzeln oder als Serie; die Hilfe beschreibt das jetzt, dazu die Liste der Dateitypen von Save Image und die vier Modi von Best Frames in der Reihenfolge der App.
+- Best Frames: Die Beschriftung *At least % of the best quality* bricht um, statt das Zahlenfeld aus dem Panel zu schieben; das Panel scrollt nicht mehr zur Seite.
+- Windows: Die portable Version (die ZIP-Datei) bietet Install and Restart nicht mehr an; der Dialog verweist wie beim Linux-Paket .deb auf die Release-Seite.
+- Mac: Zoom In zeigt im Menü Darstellung ⌘+, und ⌘+ zoomt auch auf einer deutschen Tastatur.
+- Help öffnet sich mit F1 (Mac: ⇧⌘H) auf jeder Tastaturbelegung. Das frühere ⇧⌘/ ist auf einer deutschen Tastatur ⇧⌘ß.
+- Mac: Das Fenster öffnet mit 1280 × 800 wie unter Windows, sodass das Schrittpanel und das Panel Adjustments weniger scrollen müssen.
+
 ## 1.0.0 — 2026-11-28
 
 ### English

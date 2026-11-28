@@ -6,7 +6,7 @@ import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { clearCrop } from "./cropTool";
 import { failureText } from "./jobs";
 import { planetFromName } from "./logic/derotation";
-import { pushRecent, fileName } from "./logic/recent";
+import { pushRecent, fileName, firstFile } from "./logic/recent";
 import { session, settings, status, type RecordingInfo } from "./state";
 
 // Filters and order of the "Open file(s)" dialog (docs/formats.md).
@@ -81,7 +81,8 @@ export async function openRecording(paths: string[]) {
     status.result = failureText("Open", e);
     return;
   }
-  startSession(info, fileName(paths[0] ?? ""));
+  // An image series is read in natural order: its name is the first file after sorting, not the one picked first.
+  startSession(info, fileName(firstFile(paths)));
   session.paths = [...paths];
   recent.list = pushRecent(recent.list, paths);
   try {

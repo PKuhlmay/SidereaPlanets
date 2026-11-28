@@ -30,7 +30,7 @@ export interface UpdaterDeps {
   /** Asks the release feed; null when this version is the newest. Rejects when the feed cannot be reached. */
   check(): Promise<AvailableUpdate | null>;
   relaunch(): Promise<void>;
-  /** Whether this installation can replace itself (false for a Linux .deb). */
+  /** Whether this installation can replace itself (false for a Linux .deb and the portable Windows EXE). */
   installSupported(): Promise<boolean>;
   /** A calculation (Align, Stack, Wavelets …) is running. */
   isBusy(): boolean;

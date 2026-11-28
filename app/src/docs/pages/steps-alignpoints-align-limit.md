@@ -23,7 +23,7 @@ The steps follow each other in this order: **Align** is possible after **Set Ali
 |---|---|---|
 | Alignpoints | The **Threshold** slider (*more points* to *fewer points*, afterwards *Threshold · 82 points* or similar), Min. distance between points (px), Min. distance from image edge (px), **Draw Region** | The group *Point Placement*: Brightness measure with Min. brightness (0–255) and Max. brightness (0–255), Number of alignpoints, Keep points inside the scan frame. See [Align your frames](align-your-frames) |
 | Align | Box size per point (px), Max. point shift (px) | *Alignment mode* with **No Align** and **Scan Frames**, and the rest of the alignment settings: Show Alignment, Align by center of gravity, Brightness threshold, Estimate rotation |
-| Best Frames | The four modes At least % of the best quality, Best % of frames, Best number of frames and Best frames per point, each with its field, and the quality chart. See [Frame quality and Best Frames](frame-quality-and-limit) | Nothing |
+| Best Frames | The four modes At least % of the best quality, Best % of frames, Best frames per point and Best number of frames, each with its field, and the quality chart. See [Frame quality and Best Frames](frame-quality-and-limit) | Nothing |
 
 **Draw Region** works, see [Align your frames](align-your-frames). **No Align** and **Scan Frames** are dimmed and marked **Not available yet**.
 

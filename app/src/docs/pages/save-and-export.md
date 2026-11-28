@@ -5,23 +5,25 @@ order: 8
 ---
 # Save and export
 
-Press **Save Image** to write a result to a file. It is the button of the step *Save* (the sharpened image). For the stacked image, click the step *Stack* in the step bar once the stack is done: **Save Image** then sits under the result. The file dialog is the one of your operating system. **⌘S** (Windows and Linux: **Ctrl+S**) does the same without the list: it saves in the file type you chose last, TIFF 16-bit at the start.
+Press **Save Image** to write a result to a file. It is the button of the step *Save* (the sharpened image). For the stacked image, click the step *Stack* in the step bar once the stack is done: **Save Image** then sits under the result. The file dialog is the one of your operating system. **⌘S** (Windows and Linux: **Ctrl+S**) does the same without the list: it saves in the file type you chose last, *TIFF (16 bit)* at the start.
 
 In the step *Save* the file looks like the image in the window: the values of RGB Align, Color Mixing, RGB Balance, Histogram, Gamma and Contrast/Brightness are applied to the sharpened image before it is written, at full precision (not from the 8 bit picture on screen). With all of them at their start values the sharpened image is written unchanged. The step *Stack* saves the stack without these values. The sharpened image is the result of **Do All**. You do not have to run it before you save: see below.
 
 ## Choosing the format
 
-Pressing **Save Image** first opens a short list of file types, such as *TIFF 16-bit (.tif)…*: seven for the stacked image (step Stack), five for the sharpened image (step Save). Pick one and the file dialog of your operating system opens for that type. The file type decides the format, not the ending you type: if the ending does not fit, Siderea Planets replaces it. The dialog suggests the name of your recording and opens in its folder.
+Pressing **Save Image** first opens a short list of file types, such as *TIFF (16 bit) · .tif…*: seven for the stacked image (step Stack), five for the sharpened image (step Save). Pick one and the file dialog of your operating system opens for that type. The file type decides the format, not the ending you type: if the ending does not fit, Siderea Planets replaces it. The dialog suggests the name of your recording and opens in its folder.
 
-| Format | Ending | Bit depth | Stack step | Save step |
+The list shows the types in this order:
+
+| File type | Ending | What it writes | Stack step | Save step |
 |---|---|---|---|---|
-| BMP | .bmp | 8 bit per channel | Works | Works |
-| JPEG | .jpg | 8 bit per channel, lossy | Works | Works |
-| TIFF | .tif | 16 bit per channel, uncompressed | Works | Works |
-| PNG | .png | 16 bit per channel | Works | Works |
-| FITS | .fit | 16 bit integer | Works | Works |
-| FITS | .fit | 32 bit integer | Works | Not offered |
-| FITS | .fit | 32 bit floating point | Works | Not offered |
+| BMP (8 bit) | .bmp | 8 bit per channel | Offered | Offered |
+| JPEG (8 bit) | .jpg | 8 bit per channel, lossy | Offered | Offered |
+| FITS (16 bit) | .fit | 16 bit integer | Offered | Offered |
+| FITS (32 bit) | .fit | 32 bit integer | Offered | Not offered |
+| TIFF (16 bit) | .tif | 16 bit per channel, uncompressed | Offered | Offered |
+| PNG (16 bit) | .png | 16 bit per channel | Offered | Offered |
+| FITS (32 bit float) | .fit | 32 bit floating point | Offered | Not offered |
 
 - **For further processing** in other programs choose TIFF or PNG (16 bit), or FITS if the program expects astronomy files. They keep the fine tonal steps that sharpening produces.
 - **For sharing** choose JPEG. It is smaller, but loses some detail.

@@ -28,7 +28,8 @@ The update is checked against a signature before it is installed; a download tha
 |---|---|
 | macOS app | yes |
 | Windows installer | yes |
+| Windows portable version (the ZIP) | no |
 | Linux AppImage | yes |
 | Linux `.deb` package | no |
 
-The `.deb` package belongs to your package manager, so Siderea Planets cannot replace it. The dialog still tells you about the new version, with the address of the release page, where you download the new `.deb` and install it as before. If you want an app that updates itself on Linux, use the AppImage.
+The `.deb` package belongs to your package manager, and the portable Windows version is a single EXE that was never installed, so Siderea Planets cannot replace either of them. The dialog still tells you about the new version, with the address of the release page: download the new `.deb` and install it as before, or unpack the new ZIP over the old one. If you want an app that updates itself, use the Windows installer or, on Linux, the AppImage.
