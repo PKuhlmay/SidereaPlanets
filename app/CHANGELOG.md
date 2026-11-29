@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.0.1 — 2026-11-29
+
 ### English
 
 - Mac: **Run ▸ Go to Step** names the fourth step *Best Frames*, as the step bar does. **Open Recent** is dimmed while a calculation runs.
