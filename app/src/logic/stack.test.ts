@@ -38,6 +38,7 @@ describe("buildStackRequest", () => {
       scanFrame: null,
       estimateRotation: false,
       centreOfGravity: null,
+      stretchHistogram: false,
     });
   });
 
@@ -48,6 +49,12 @@ describe("buildStackRequest", () => {
     const request = buildStackRequest({ ...session(), scanFrame }, settings);
     expect(request.scanFrame).toEqual(scanFrame);
     expect(request.estimateRotation).toBe(true);
+  });
+
+  it("asks for the stretch after stacking only when the check box is on", () => {
+    const settings = createSettings();
+    settings.stack.stretchHistogram = true;
+    expect(buildStackRequest(session(), settings).stretchHistogram).toBe(true);
   });
 
   it("lines the frames up by the centre of gravity like Align when the option is on", () => {

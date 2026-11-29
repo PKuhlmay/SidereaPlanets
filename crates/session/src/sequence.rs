@@ -96,7 +96,7 @@ impl Session {
             return Err(SessionError::NoAlignpoints);
         }
         let frame_count = self.frame_count()?;
-        let reference_frame = self.read(stack.reference_frame)?;
+        let reference_frame = self.reference_picture(stack.reference_frame)?;
         let reference = stack.reference(&reference_frame);
         let known = self.align.results_for(stack.points.len(), frame_count);
 

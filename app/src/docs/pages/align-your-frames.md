@@ -10,7 +10,7 @@ A planet wobbles from frame to frame: the air makes it dance, the mount drifts. 
 ## Step by step
 
 1. [Select a recording](select-a-recording). The first frame shows in the image area and the step *Alignpoints* opens.
-2. Move to a frame that is sharp and shows the planet well, with **Go to frame** or the slider at the bottom. This frame is the reference for all others. After a first Align, **Go to Best Frame** takes you to the sharpest one, see [Frame quality and Best Frames](frame-quality-and-limit).
+2. Move to a frame that is sharp and shows the planet well, with **Go to frame** or the slider at the bottom. This frame is the reference for all others. After a first Align, **Go to Best Frame** takes you to the sharpest one, see [Frame quality and Best Frames](frame-quality-and-limit). Instead of a frame you can load a **reference image**, see [Darkframe, flatfield and reference image](calibration).
 3. Press **Set Alignpoints**. Red points appear on the planet, and the label of the Threshold slider reads *Threshold · 82 points* or similar. The step *Align* opens.
 4. Optional: open the step *Alignpoints* again and move the **Threshold** slider towards *fewer points* to keep fewer, steadier points, or towards *more points* to keep more. More on this under *Alignpoints* below.
 5. Optional: before **Set Alignpoints**, press **Draw Region** in the step *Alignpoints* and drag a rectangle over the image, to align on one area only. The points then land inside the rectangle. More on this under *Region of interest* below.

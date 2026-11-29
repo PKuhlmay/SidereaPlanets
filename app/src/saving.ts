@@ -4,9 +4,11 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { reactive } from "vue";
+import { restoreCalibration } from "./calibration";
 import { saveCrop } from "./cropTool";
 import { saveGeometry } from "./geometryView";
 import { failureText, runJob } from "./jobs";
+import { readCalibrationSection } from "./logic/calibration";
 import { colourPayload, isNeutral } from "./logic/colour";
 import { directoryOf, stem } from "./logic/exporting";
 import { applyProject, buildProject, type ProjectFile } from "./logic/projectfile";
@@ -181,5 +183,7 @@ async function useProject(loaded: LoadedProject): Promise<void> {
   if (!(await openRecording(project.recording))) return;
   applyProject(settings, project);
   keepWaveletValuesForNextStack();
-  status.result = `Opened ${fileName(loaded.path)}`;
+  // The darkframe, flatfield and reference image the project names are loaded again; one that is gone is reported, the rest opens.
+  const problems = await restoreCalibration(readCalibrationSection(project.sections.calibration));
+  status.result = [`Opened ${fileName(loaded.path)}`, ...problems].join(" · ");
 }

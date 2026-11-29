@@ -129,7 +129,12 @@ impl Session {
             Plan {
                 derotator,
                 offsets: selected.iter().map(|t| t - reference_time).collect(),
-                reference_offset: reference_time_of_frame[0] - reference_time,
+                // A loaded reference image has no time of its own: it counts as taken at the reference time.
+                reference_offset: if self.has_reference_image()? {
+                    0.0
+                } else {
+                    reference_time_of_frame[0] - reference_time
+                },
                 span_seconds: last - first,
             },
             view,
@@ -144,7 +149,7 @@ impl Session {
         reference_frame: u32,
         frames: &[u32],
     ) -> Result<DerotationInfo, SessionError> {
-        let reference = self.read(reference_frame)?;
+        let reference = self.reference_picture(reference_frame)?;
         match self.derotation_plan(settings, reference_frame, frames, &reference) {
             Ok((plan, view)) => Ok(DerotationInfo {
                 span_seconds: plan.span_seconds,

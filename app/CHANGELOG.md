@@ -20,6 +20,11 @@
 - Mac: SER and AVI videos, FITS frames and still frames (BMP, JPEG, TIFF, PNG) can be opened with **Open With** in Finder and by dropping them on the Dock icon, like project files. Siderea Planets becomes the default app for SER files only.
 - Mac: the keyboard focus is shown as the soft ring of macOS, number fields have chevron arrows, and sliders have a round white knob. Number fields, the progress bar and the result line of the status bar are announced properly by VoiceOver.
 - The pointer over the image area is an arrow where there is no image, and over the cards on the image.
+- Open: a **darkframe** and a **flatfield** can be loaded under *Calibration* (one image, or a video or a series that is averaged). Every frame is corrected with them before it is aligned and stacked.
+- Alignpoints: under *Advanced*, a **reference image** can be loaded. The alignpoints are set on it and all frames are lined up on it.
+- Stack: *Stretch histogram after stacking* now works. It spreads the stack from its darkest to its brightest value over the full range.
+- Project files now also remember the files of the darkframe, the flatfield and the reference image.
+- Stack: the options that did nothing are gone: *Output size*, *Resampling*, *Drizzling*, and under *Create AVI* the options *Codec*, *Compression quality*, *Frame size*, *Use prefilters* and *Method*. The stack always has the size of the frames and the videos are always uncompressed.
 
 ### Deutsch
 
@@ -39,6 +44,11 @@
 - Mac: SER- und AVI-Videos, FITS-Frames und Einzelbilder (BMP, JPEG, TIFF, PNG) lassen sich wie Projektdateien mit **Öffnen mit** im Finder und per Ablegen auf dem Dock-Symbol öffnen. Standard-App wird Siderea Planets nur für SER-Dateien.
 - Mac: der Tastaturfokus zeigt den weichen Ring von macOS, Zahlenfelder haben Winkelpfeile, und Regler einen runden weißen Griff. VoiceOver meldet Zahlenfelder, den Fortschrittsbalken und die Ergebniszeile der Statusleiste richtig.
 - Der Zeiger über dem Bildbereich ist ein Pfeil, wo kein Bild ist, und über den Karten auf dem Bild.
+- Open: unter *Calibration* lassen sich ein **Darkframe** und ein **Flatfield** laden (ein Bild, oder ein Video oder eine Serie, die gemittelt wird). Jedes Frame wird damit korrigiert, bevor es ausgerichtet und gestackt wird.
+- Alignpoints: unter *Advanced* lässt sich ein **Referenzbild** laden. Die Alignpoints werden auf ihm gesetzt, und alle Frames werden an ihm ausgerichtet.
+- Stack: *Stretch histogram after stacking* funktioniert jetzt. Es dehnt das Summenbild von seinem dunkelsten bis zum hellsten Wert über den ganzen Bereich.
+- Projektdateien merken sich jetzt auch die Dateien von Darkframe, Flatfield und Referenzbild.
+- Stack: die Optionen ohne Wirkung sind entfernt: *Output size*, *Resampling*, *Drizzling* und unter *Create AVI* die Optionen *Codec*, *Compression quality*, *Frame size*, *Use prefilters* und *Method*. Der Stack hat immer die Größe der Frames, und die Videos sind immer unkomprimiert.
 
 ## 1.0.1 — 2026-11-29
 

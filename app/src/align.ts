@@ -40,7 +40,7 @@ function showPoints(answer: AlignpointsAnswer) {
  * time (`discard_results` in lib.rs). The steps after it are locked again; a step panel showing one of them moves to the
  * next open step (steps.ts).
  */
-function discardResults() {
+export function discardResults() {
   session.bestFrameHint = null;
   clearCrop();
   session.frames.forEach((f) => Object.assign(f, { checked: true, quality: null, difference: null, rotation: null }));

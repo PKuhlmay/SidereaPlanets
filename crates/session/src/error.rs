@@ -16,6 +16,8 @@ pub enum SessionError {
     NotAligned,
     #[error("stack first")]
     NotStacked,
+    #[error("no reference image is loaded")]
+    NoReferenceImage,
     #[error("no image to sharpen")]
     NoImageToSharpen,
     #[error("no image to adjust")]

@@ -1,0 +1,64 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import { canLoadCalibration, chooseCalibration, removeCalibration } from "../calibration";
+import { calibrationLabels, fileText, type CalibrationKind } from "../logic/calibration";
+import { session } from "../state";
+
+// One row of the Calibration group (Open step) or of the Reference Image group (Alignpoints step): what is loaded, and the
+// buttons to load a file and to take it out again. The loading itself is in calibration.ts.
+const props = defineProps<{ kind: CalibrationKind; help: string }>();
+
+const label = computed(() => calibrationLabels[props.kind]);
+const file = computed(() => session.calibration[props.kind]);
+// Pressable with a recording open and nothing running.
+const can = computed(() => canLoadCalibration());
+</script>
+
+<template>
+  <div class="cal">
+    <div class="head" :title="help">
+      <span class="name">{{ label }}</span>
+      <span class="file" :class="{ none: !file }" :title="file ? file.name : undefined">{{ fileText(file) }}</span>
+    </div>
+    <div class="buttons">
+      <button type="button" class="btn small" :disabled="!can" :aria-label="`Load ${label.toLowerCase()}`" :title="help" @click="chooseCalibration(kind)">
+        {{ file ? "Replace…" : "Load…" }}
+      </button>
+      <button type="button" class="btn small" :disabled="!can || !file" :aria-label="`Remove ${label.toLowerCase()}`" @click="removeCalibration(kind)">
+        Remove
+      </button>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.cal {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0;
+}
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.name {
+  font-weight: 600;
+}
+.file {
+  overflow: hidden;
+  font-size: var(--fs-s);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.none {
+  color: var(--muted);
+}
+.buttons {
+  display: flex;
+  gap: 6px;
+}
+</style>

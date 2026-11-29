@@ -2,6 +2,7 @@
 
 pub mod align;
 mod batch;
+pub mod calibration;
 pub mod color;
 pub mod crop;
 pub mod derotate;

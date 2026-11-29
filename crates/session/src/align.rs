@@ -17,14 +17,14 @@ use std::{sync::Mutex, time::Instant};
 #[derive(Default)]
 pub(crate) struct AlignState {
     /// All points that satisfy the spacing rules, strongest first.
-    candidates: Mutex<Vec<AlignPoint>>,
+    pub(crate) candidates: Mutex<Vec<AlignPoint>>,
     /// How many of the weakest candidates are dropped (the *Threshold* slider).
-    threshold: Mutex<usize>,
+    pub(crate) threshold: Mutex<usize>,
     /// *Keep Alignpoints inside ScanFrame*: only the points inside this region are in use; `None` keeps all.
     keep_inside: Mutex<Option<Roi>>,
     /// Index of the frame the points were set on; it is the reference for *Align*.
     reference_frame: Mutex<u32>,
-    results: Mutex<Vec<FrameAlignment>>,
+    pub(crate) results: Mutex<Vec<FrameAlignment>>,
     pub(crate) control: JobControl,
 }
 
@@ -221,7 +221,7 @@ impl Session {
         frame: u32,
         settings: &PointSettings,
     ) -> Result<Alignpoints, SessionError> {
-        let image = self.read(frame)?;
+        let image = self.reference_picture(frame)?;
         let params = settings.params();
         let candidates = self.compute.install(|| find_alignpoints(&image, &params));
         let state = &self.align;
@@ -269,7 +269,7 @@ impl Session {
         self.discard_results();
         let total = self.frame_count()?;
         let reference = Reference::with_roi(
-            &self.read(reference_frame)?,
+            &self.reference_picture(reference_frame)?,
             &points,
             &AlignParams {
                 box_size: settings.box_size,

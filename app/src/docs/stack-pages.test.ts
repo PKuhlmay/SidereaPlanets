@@ -7,24 +7,22 @@ const files = import.meta.glob("./pages/step-stack.md", { query: "?raw", import:
 const page = parsePage("step-stack", Object.values(files)[0]);
 const stackStep = (readFileSync as (file: URL, encoding: "utf8") => string)(new URL("../components/StackStep.vue", import.meta.url), "utf8");
 
-/** Options of the Stack step that the backend ignores (docs/stacking.md, "Nicht umgesetzt"). */
-const notAvailable = ["Output size: Smallest common area", "Output size: Largest area", "Output size: Region", "Stretch histogram after stacking", "Resampling", "Drizzling"];
 /** Options that work: the stack reads them (`StackSettings` in stack_commands.rs). */
-const works = ["Output size: Default", "Use nearest points", "Correct geometry", "Even out frame brightness", "Ignore edge pixels \\(px\\)"];
+const works = ["Use nearest points", "Correct geometry", "Even out frame brightness", "Stretch histogram after stacking", "Ignore edge pixels \\(px\\)"];
+/** What the Stack step no longer offers (docs/stacking.md, "Nicht umgesetzt"): neither in the panel nor in the page. */
+const removed = ["Resampling", "Drizzling", "Output size", "Smallest common area", "Largest area", "Use prefilters", "Codec", "Compression quality", "Frame size", "Compressed", "Method"];
 
 describe("documentation of the step Stack", () => {
-  it("lists every option that does nothing yet as a table row that is not available yet, so the page greys it out", () => {
-    const html = renderBody(page.body);
-    for (const name of notAvailable) {
-      expect(html, name).toMatch(new RegExp(String.raw`<tr class="off">\s*<td>${name}</td>`));
-    }
-  });
-
-  it("does not grey out an option that works", () => {
+  it("lists the options that work as table rows that are not greyed out, Stretch histogram after stacking among them", () => {
     const html = renderBody(page.body);
     for (const name of works) {
       expect(html, name).toMatch(new RegExp(String.raw`<tr>\s*<td>${name}</td>`));
     }
+    expect(html).not.toContain('<tr class="off">');
+  });
+
+  it("no longer mentions what was taken out of the step", () => {
+    for (const word of removed) expect(page.body, word).not.toContain(word);
   });
 
   it("describes De-rotate images as working, not as a locked option", () => {
@@ -54,21 +52,17 @@ describe("the step panel Stack", () => {
     return found;
   };
 
-  it("locks every option that does nothing yet and keeps it out of the settings", () => {
-    const locked = ["Smallest common area", "Largest area", "Region", "Stretch histogram after stacking", "Resampling", "Drizzling"];
-    for (const label of [...locked, "Use prefilters", "Compressed"]) {
-      expect(line(label), label).toContain("disabled");
-      expect(line(label), label).not.toContain("v-model");
-    }
+  it("offers no locked option and none of what was taken out", () => {
+    expect(stackStep).not.toContain("Not available yet");
+    // A static `disabled` attribute; `:disabled="…"` on the video buttons depends on the Align step and is fine.
+    expect(stackStep).not.toMatch(/\sdisabled[\s/>]/);
+    for (const word of removed) expect(stackStep, word).not.toContain(word);
+    expect(stackStep).not.toContain("stackSize");
+    expect(stackStep).not.toContain("compressQuality");
   });
 
-  it("marks each locked option as not available yet, in its tooltip and, where the row has room, in a note", () => {
-    const count = (text: string): number => stackStep.split(text).length - 1;
-    // Six locked options of Stacking, three locked frame sizes, Compressed, Use prefilters, Codec and Compression quality.
-    expect(count(`title="Not available yet`)).toBe(13);
-    // A note in the row of every locked option except the side-by-side Use prefilters and the two locked fields.
-    expect(count(`class="factor">Not available yet</span>`)).toBe(10);
-    expect(stackStep).not.toContain(`title="Not available yet. Turns the frames back against the rotation of the planet."`);
+  it("has Stretch histogram after stacking as a working check box", () => {
+    expect(line("Stretch histogram after stacking")).toContain(`v-model="stack.stretchHistogram"`);
   });
 
   it("has De-rotate images as a working check box with its settings", () => {
@@ -93,7 +87,7 @@ describe("the step panel Stack", () => {
   });
 
   it("leaves the options that work switchable", () => {
-    for (const label of ["Default", "Correct geometry", "Even out frame brightness", "Sort by quality", "Moving average"]) {
+    for (const label of ["Correct geometry", "Even out frame brightness", "Stretch histogram after stacking", "Sort by quality"]) {
       expect(line(label), label).not.toContain("disabled");
       expect(line(label), label).toContain("v-model");
     }

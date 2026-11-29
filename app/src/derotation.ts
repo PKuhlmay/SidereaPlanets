@@ -32,7 +32,8 @@ function refresh(): void {
       if (current !== generation) return;
       session.derotation = info;
       // The disc was measured in the reference frame: the Stack step shows that frame until the stack is there.
-      if (info.disc && session.view === "stack" && session.step !== "stacked" && session.frame !== referenceFrame) void showFrame(referenceFrame);
+      // With a reference image loaded the image area shows that instead (logic/calibration.ts, showsReference).
+      if (info.disc && session.view === "stack" && session.step !== "stacked" && session.frame !== referenceFrame && !session.calibration.reference) void showFrame(referenceFrame);
     } catch (e) {
       if (current !== generation) return;
       session.derotation = null;
@@ -57,6 +58,7 @@ export function startDerotation(): void {
       session.info,
       session.step,
       session.referenceFrame,
+      session.calibration.reference?.name ?? null,
       session.frames.map((f) => (f.checked ? f.index : -1)).join(","),
     ],
     refresh,

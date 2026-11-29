@@ -5,10 +5,11 @@ import { recentLabel } from "../logic/recent";
 import { recordingRows, rowExplanation } from "../logic/recordingDetails";
 import { clearRecent, openRecording, recent } from "../recording";
 import { session, status } from "../state";
+import CalibrationRow from "./CalibrationRow.vue";
 import StepPanel from "./StepPanel.vue";
 
-// Step 1 Open: the loaded recording with its file info and the files opened last; a click on one opens it (like Recent
-// Recordings in the toolbar).
+// Step 1 Open: the loaded recording with its file info, the Calibration group (darkframe and flatfield, docs/stacking.md) and the
+// files opened last; a click on one opens it (like Recent Recordings in the toolbar).
 const rows = computed(() => (session.info ? recordingRows(session.info) : []));
 </script>
 
@@ -22,6 +23,17 @@ const rows = computed(() => (session.info ? recordingRows(session.info) : []));
           <dd>{{ row.value }}</dd>
         </template>
       </dl>
+    </div>
+    <div v-if="session.info" class="grp">
+      <div class="gh" title="Frames taken with the lens covered (darkframe) and of an evenly lit surface (flatfield) correct the recording before it is aligned and stacked.">Calibration</div>
+      <CalibrationRow
+        kind="darkframe"
+        help="Subtracted from every frame: takes out hot pixels and the glow of the sensor. One image, or a video or a series of images that is averaged. It must have the size of the recording."
+      />
+      <CalibrationRow
+        kind="flatfield"
+        help="Every frame is divided by it: evens out vignetting and dust shadows. One image, or a video or a series of images that is averaged. It must have the size of the recording."
+      />
     </div>
     <div class="grp">
       <div class="gh">Recent Recordings</div>

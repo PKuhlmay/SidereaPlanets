@@ -12,6 +12,7 @@
 //! - File dialogs, the recording list and everything else that is about windows is not here.
 
 mod align;
+mod calibration;
 mod color;
 mod compute;
 mod derotate;
@@ -29,6 +30,7 @@ pub use align::{
     AlignSettings, Aligned, Alignpoints, FrameRating, Intensity, LimitSettings, Limited, Point,
     PointSettings, RoiSettings,
 };
+pub use calibration::{CalibrationFile, CalibrationInfo};
 pub use color::{
     BalancePercent, ChannelShift, ChannelShifts, ColorMix, ColorSettings, HistogramData,
     HistogramPoints,

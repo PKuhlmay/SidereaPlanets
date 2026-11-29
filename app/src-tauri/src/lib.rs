@@ -5,6 +5,7 @@
 
 mod align_commands;
 mod bench_commands;
+mod calibration_commands;
 mod color_commands;
 mod export_commands;
 mod geometry_commands;
@@ -232,6 +233,14 @@ pub fn run() {
             align_commands::cancel_processing,
             align_commands::pause_processing,
             align_commands::limit,
+            calibration_commands::calibration_info,
+            calibration_commands::load_darkframe,
+            calibration_commands::load_flatfield,
+            calibration_commands::load_reference_image,
+            calibration_commands::remove_darkframe,
+            calibration_commands::remove_flatfield,
+            calibration_commands::remove_reference_image,
+            calibration_commands::reference_image,
             stack_commands::stack,
             stack_commands::derotation_info,
             stack_commands::stacked_image,

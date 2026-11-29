@@ -75,6 +75,7 @@ fn settings(derotation: Option<DerotationSettings>) -> StackSettings {
         estimate_rotation: false,
         derotation,
         centre_of_gravity: None,
+        stretch_histogram: false,
     }
 }
 
@@ -239,4 +240,27 @@ fn the_request_of_the_window_parses_with_and_without_derotation() {
     assert_eq!(d.camera_angle_deg, 12.5);
     assert_eq!(d.start_time_utc, Some(1_700_000_000.5));
     assert!(d.use_file_timestamps && !d.mirrored);
+}
+
+#[test]
+fn a_loaded_reference_image_counts_as_taken_at_the_middle_of_the_recording() {
+    let times: Vec<f64> = SECONDS.iter().map(|t| start() + t).collect();
+    let session = Session::new().unwrap();
+    session
+        .open_recording(&[ser("reference.ser", &frames(), Some(&times))])
+        .unwrap();
+    // The image is the middle frame, which is the reference time of the stack. The frame number given to Stack (0, five
+    // minutes before) must not turn it: the image has no time of its own.
+    let image = planets_io::export::save_image(
+        &frames()[1],
+        &temp("middle.png"),
+        planets_io::export::ExportFormat::Png16,
+    )
+    .unwrap();
+    session.load_reference_image(&image).unwrap();
+    let mut request = settings(Some(jupiter_settings()));
+    request.reference_frame = 0;
+    session.stack(&request, &NoProgress).unwrap();
+    let with = disc_psnr(&session);
+    assert!(with > 30.0, "with {with} dB");
 }

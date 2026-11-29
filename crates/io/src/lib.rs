@@ -2,6 +2,7 @@
 
 pub mod avi;
 pub mod avi_write;
+pub mod calibration;
 pub mod codec;
 pub mod export;
 pub mod fits;

@@ -21,7 +21,7 @@ The steps follow each other in this order: **Align** is possible after **Set Ali
 
 | Step | Settings you see first | Under Advanced |
 |---|---|---|
-| Alignpoints | The **Threshold** slider (*more points* to *fewer points*, afterwards *Threshold · 82 points* or similar), Min. distance between points (px), Min. distance from image edge (px), **Draw Region** | The group *Point Placement*: Brightness measure with Min. brightness (0–255) and Max. brightness (0–255), Number of alignpoints, Keep points inside the scan frame. See [Align your frames](align-your-frames) |
+| Alignpoints | The **Threshold** slider (*more points* to *fewer points*, afterwards *Threshold · 82 points* or similar), Min. distance between points (px), Min. distance from image edge (px), **Draw Region** | The group *Point Placement*: Brightness measure with Min. brightness (0–255) and Max. brightness (0–255), Number of alignpoints, Keep points inside the scan frame, and the group *Reference Image* with **Load…** and **Remove** (see [Darkframe, flatfield and reference image](calibration)). See [Align your frames](align-your-frames) |
 | Align | Box size per point (px), Max. point shift (px) | *Alignment mode* with **No Align** and **Scan Frames**, and the rest of the alignment settings: Show Alignment, Align by center of gravity, Brightness threshold, Estimate rotation |
 | Best Frames | The four modes At least % of the best quality, Best % of frames, Best frames per point and Best number of frames, each with its field, and the quality chart. See [Frame quality and Best Frames](frame-quality-and-limit) | Nothing |
 
@@ -37,7 +37,7 @@ In these three steps **Show ▾** at the top right of the image holds: Show Full
 
 ## Frame bar
 
-At the bottom: the state (*Loaded*, after Align *Aligned*), **Go to frame**, the arrows for the previous and the next frame, a slider over all frames and the position, for example `Frame 5 of 10`. Moving the slider shows that frame in the image. The arrows are locked at the first and the last frame. On the keyboard the left and right arrow keys do the same, as long as no field has the focus; **⌘[** and **⌘]** (Windows and Linux: **Ctrl+[** and **Ctrl+]**) do it even in a field; on the Mac **⌥⌘←** and **⌥⌘→** (menu **View ▸ Previous Frame** and **Next Frame**) do too. The frame bar is there in Alignpoints, Align and Best Frames only.
+At the bottom: the state (*Loaded*, after Align *Aligned*), **Go to frame**, the arrows for the previous and the next frame, a slider over all frames and the position, for example `Frame 5 of 10`. Moving the slider shows that frame in the image. The arrows are locked at the first and the last frame. On the keyboard the left and right arrow keys do the same, as long as no field has the focus; **⌘[** and **⌘]** (Windows and Linux: **Ctrl+[** and **Ctrl+]**) do it even in a field; on the Mac **⌥⌘←** and **⌥⌘→** (menu **View ▸ Previous Frame** and **Next Frame**) do too. The frame bar is there in Alignpoints, Align and Best Frames only. In the step Alignpoints it is hidden while a reference image is loaded, because the image area then shows that image and not a frame.
 
 ## Frame List and Quality Graph
 

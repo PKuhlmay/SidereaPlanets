@@ -30,26 +30,24 @@ At the edge of the image some frames do not reach, because they were shifted. Th
 
 ## Settings in the step panel
 
-You see first: Output size, Use nearest points and Correct geometry. Everything else is under **Advanced**: the other stacking options, **Resampling**, **Drizzling** and the group *Create AVI*.
-
-Options that do nothing yet are locked: they are dimmed, cannot be switched on, show the tooltip *Not available yet* and say so at the right of the row. Locked options do not change the result, so you cannot set them by mistake.
+You see first: Use nearest points and Correct geometry. Everything else is under **Advanced**: the other stacking options and the group *Create AVI*.
 
 | Setting | Default | Status |
 |---|---|---|
-| Output size: Default | selected | Works. The stack has the size of the frames |
-| Output size: Smallest common area | locked | Not available yet |
-| Output size: Largest area | locked | Not available yet |
-| Output size: Region | locked | Not available yet |
 | Use nearest points | 3 | Works. How many of the nearest alignpoints decide the shift of a pixel: more give a smoother correction, fewer follow the local movement more closely |
 | Correct geometry | on | Works. Shifts each part of the picture by its own movement; off, the whole frame moves by one value |
 | Even out frame brightness | off | Works. Brightens or dims each frame to the brightness of the reference frame before adding, useful when clouds pass by |
-| Stretch histogram after stacking | off | Not available yet. The check box is locked |
+| Stretch histogram after stacking | off | Works. Spreads the stack over the full range after it is made (see below) |
 | De-rotate images | off | Works. Turns every frame back to the middle of the recording (see *De-rotate images* below) |
 | Ignore edge pixels (px) | 0 | Works. Leaves this border of every frame out of the stack |
-| Resampling | off | Not available yet. The check box is locked; the method (Bell, Bspline, Lanczos, Mitchell) and the factor belong to it |
-| Drizzling | off | Not available yet. The check box is locked; the factor belongs to it |
 
-The stack always keeps the size of the frames. **Output size** other than Default, **Stretch histogram after stacking**, **Resampling** and **Drizzling** are locked and marked *Not available yet*. **Resampling** and **Drizzling** would enlarge the result.
+The stack always has the size of the frames.
+
+### Stretch histogram after stacking
+
+A stack of a planet is as bright as its frames: the sky is dark and the brightest part of the planet often stays well below white. With this check box the stack is stretched right after it is made: its darkest value becomes black and its brightest value becomes white, and everything in between is spread evenly. The same stretch is used for red, green and blue, so the colors keep their balance. A stack that has no range (one gray value everywhere) stays as it is, and so does one that already reaches from black to white.
+
+The stretched stack is the image the Wavelets step sharpens and the Stack step saves. It is a quick way to see faint detail; you can also set black and white points yourself later with **Histogram** in the Wavelets step, see [Color and tones](color-and-tones). The check box is stored in the project file.
 
 ## De-rotate images
 
@@ -88,17 +86,12 @@ In this step **Show ▾** at the top right of the image holds: Show Full Image �
 
 ## Create AVI
 
-Under **Advanced** in the Stack step. It saves the aligned frames as a video, for example for animations or other software.
+Under **Advanced** in the Stack step. It saves the aligned frames as a video, for example for animations or other software. The video is always written uncompressed, in the size of the reference frame.
 
 | Setting | Default |
 |---|---|
-| Codec | DIB (locked: the video is always uncompressed) |
-| Compression quality | 7500 (locked, no effect) |
 | Frame rate (fps) | 25 |
-| Frame size (aligned video) | Source size. Smallest common area, Largest area and Region are locked: **Not available yet** |
-| Sort by quality | off |
-| Use prefilters | off (locked: **Not available yet**) |
-| Method (averaged video) | Moving average |
-| Average of … frames | 5 |
+| Sort by quality (aligned video) | off |
+| Average of … frames (averaged video) | 5 |
 
-**Save Aligned Video…** writes the frames that stay after Best Frames as a video, **Save Averaged Video…** a moving average over several of them. Both are described on the page [Save and export](save-and-export). They need the Align step to be done. *Source size* here means the size of the source frames.
+**Save Aligned Video…** writes the frames that stay after Best Frames as a video, **Save Averaged Video…** a moving average over several of them. Both are described on the page [Save and export](save-and-export). They need the Align step to be done.

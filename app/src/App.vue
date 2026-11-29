@@ -32,6 +32,7 @@ import { openDroppedFiles } from "./openFromOutside";
 import { startResourceMonitor } from "./resource";
 import { startUpdateCheck } from "./updater";
 import { handleShortcut } from "./shortcuts";
+import { showsReference } from "./logic/calibration";
 import { pickToneImage } from "./logic/colour";
 import { frameBarSteps, imageCaption, imageKind, pickImage, windowTitle } from "./logic/workflow";
 import { session, settings, status } from "./state";
@@ -47,12 +48,16 @@ const cropShown = computed(() =>
 );
 
 const kind = computed(() => imageKind(session.view));
+// A loaded reference image is what the alignpoints are set on, so the image area shows it there (logic/calibration.ts).
+const referenceShown = computed(() => session.referenceImage !== null && showsReference(session.view, session.step, session.calibration));
 const image = computed(() =>
-  pickImage(session.view, session.step, before.value, {
-    frame: session.frameImage,
-    stack: session.stackImage,
-    processed: session.processedImage,
-  }),
+  referenceShown.value
+    ? session.referenceImage
+    : pickImage(session.view, session.step, before.value, {
+        frame: session.frameImage,
+        stack: session.stackImage,
+        processed: session.processedImage,
+      }),
 );
 const wavelet = computed(() => kind.value === "wavelet");
 startColour();
@@ -93,7 +98,9 @@ const withFunctions = computed(() => session.view === "wavelets" && settings.wav
 const emptyText = computed(() => (session.step === "empty" ? "Select a recording or drop a video or images here" : "No image to show yet"));
 // The caption at the top left gives way while the image is split: the labels Before and After say what is where.
 const caption = computed(() =>
-  shown.value && !comparing.value
+  referenceShown.value
+    ? `Reference image · ${session.calibration.reference?.name ?? ""}`
+    : shown.value && !comparing.value
     ? imageCaption(session.view, session.step, before.value, {
         frame: session.frame,
         frameCount: session.info?.frameCount ?? 0,
@@ -103,7 +110,7 @@ const caption = computed(() =>
     : "",
 );
 // The frame bar belongs to the steps that work on single frames.
-const withFrameBar = computed(() => frameBarSteps.includes(session.view));
+const withFrameBar = computed(() => frameBarSteps.includes(session.view) && !(session.view === "alignpoints" && referenceShown.value));
 
 watch(
   () => session.view,

@@ -76,6 +76,28 @@ pub fn stretch_levels(image: &mut Image, levels: Levels) {
         .for_each(|v| *v = ((*v - levels.black) / span).clamp(0.0, 1.0));
 }
 
+/// Stretch histogram after stacking: spreads the range of the image, from its darkest to its brightest sample over all
+/// channels, over `0.0..=1.0`. One linear map for every channel, so the colour balance stays as it is. An image without any
+/// range (all samples equal, or empty) is left alone. Returns whether the image was changed.
+pub fn stretch_to_full_range(image: &mut Image) -> bool {
+    let (low, high) = image
+        .data
+        .iter()
+        .filter(|v| v.is_finite())
+        .fold((f32::MAX, f32::MIN), |(low, high), &v| {
+            (low.min(v), high.max(v))
+        });
+    if low >= high || (low == 0.0 && high == 1.0) {
+        return false;
+    }
+    let span = high - low;
+    image
+        .data
+        .par_iter_mut()
+        .for_each(|v| *v = ((*v - low) / span).clamp(0.0, 1.0));
+    true
+}
+
 /// The levels that cut off the darkest and brightest `clip` share (`0.0..0.5`) of the pixels,
 /// measured on the luminance. For an image without any range the default levels are returned.
 pub fn auto_levels(image: &Image, clip: f32) -> Levels {
@@ -270,5 +292,39 @@ mod tests {
         for (got, want) in img.data.iter().zip(expected) {
             assert!((got - want).abs() < 1e-6);
         }
+    }
+
+    #[test]
+    fn the_full_range_stretch_maps_darkest_to_black_and_brightest_to_white() {
+        let mut img = gray(&[0.2, 0.4, 0.6]);
+        assert!(stretch_to_full_range(&mut img));
+        for (got, want) in img.data.iter().zip([0.0, 0.5, 1.0]) {
+            assert!((got - want).abs() < 1e-6, "{:?}", img.data);
+        }
+    }
+
+    #[test]
+    fn the_full_range_stretch_uses_one_map_for_all_channels() {
+        // Red spans 0.1..0.5, green 0.2..0.6: the range is 0.1..0.6 for both, so the colour balance is kept.
+        let mut img = Image {
+            width: 2,
+            height: 1,
+            channels: 3,
+            data: vec![0.1, 0.2, 0.2, 0.5, 0.6, 0.2],
+        };
+        assert!(stretch_to_full_range(&mut img));
+        let want = [0.0, 0.2, 0.2, 0.8, 1.0, 0.2];
+        for (got, want) in img.data.iter().zip(want) {
+            assert!((got - want).abs() < 1e-6, "{:?}", img.data);
+        }
+    }
+
+    #[test]
+    fn the_full_range_stretch_leaves_an_image_without_range_alone() {
+        let mut img = gray(&[0.4, 0.4, 0.4]);
+        assert!(!stretch_to_full_range(&mut img));
+        assert_eq!(img.data, vec![0.4, 0.4, 0.4]);
+        let mut already = gray(&[0.0, 0.5, 1.0]);
+        assert!(!stretch_to_full_range(&mut already));
     }
 }

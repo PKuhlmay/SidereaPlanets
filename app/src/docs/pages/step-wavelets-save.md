@@ -12,7 +12,7 @@ Steps 6 and 7: bring out fine detail in the stacked image, then write the result
 | Button | Where | What it does | Status |
 |---|---|---|---|
 | Do All | Wavelets, bottom of the panel | Applies the settings to the whole image. Then the Save step opens | Works, with progress; **Cancel** and **Pause** work, see [Progress, Cancel and Pause](progress-cancel-pause) |
-| Update Preview | Wavelets, left of Do All | Calculates the preview area with the current settings | Works. **Cancel** drops the result |
+| Update Preview | Wavelets, left of Do All | Calculates the preview area with the current settings. It only refreshes the preview: what **Save Image** writes is the result of **Do All** with the same settings | Works. **Cancel** drops the result |
 | Save Image | Save, bottom of the panel | Saves the sharpened image with the current settings, with the color and tone values applied; runs **Do All** first if the settings changed since the last one (see [Save and export](save-and-export)) | Works |
 | Realign with Processed | Wavelets, under Advanced | Aligns again with the sharpened image | Dimmed: Not available yet |
 | Stack Again | Wavelets, under Advanced | Stacks again | Dimmed: Not available yet |
@@ -22,7 +22,7 @@ Steps 6 and 7: bring out fine detail in the stacked image, then write the result
 | Crop | Adjustments panel | Opens the crop tool: choose the part of the image that is saved, see [Cropping before you save](save-and-export) | Works |
 | Crop… | Save, in the panel | The same crop tool | Works |
 
-Save is possible as soon as the stack exists: if **Do All** has not run for the current values, **Save Image** runs it first.
+Save is possible as soon as the stack exists: if **Do All** has not run for the current values, **Save Image** runs it first. The settings of the Wavelets step are stored in the project file, see [Save and export](save-and-export).
 
 ## Settings in the Wavelets step
 

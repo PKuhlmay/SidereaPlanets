@@ -27,11 +27,15 @@ Funktion *Limit* des Rechenkerns (`crates/session/src/align.rs`); die Namen im C
 3. Ob die Aufnahme farbig ist, erkennt die App am Inhalt (Mono oder Farbe) und setzt danach das Häkchen **Color**; eine Rückfrage gibt
    es nicht.
 4. Danach ist **Set Alignpoints** möglich. **Align**, **Keep Best Frames** und alle weiteren Schritte sind gesperrt.
+5. Optional, im Schritt Open unter *Calibration*: ein **Darkframe** und ein **Flatfield** laden. Jeder Frame wird dann beim Lesen kalibriert
+   (Darkframe abziehen, durch das normierte Flatfield teilen), alle folgenden Schritte arbeiten mit den kalibrierten Frames. Einzelheiten und
+   Grenzen: `docs/stacking.md`, „Darkframe und Flatfield“.
 
 ## 2. Alignpoints, Align und Best Frames
 
 ### 2.1 Set Alignpoints
-- Setzt automatisch Ausrichtungspunkte auf das aktuelle Frame, als rote Punkte über dem Bild.
+- Setzt automatisch Ausrichtungspunkte auf das aktuelle Frame, als rote Punkte über dem Bild. Ist unter Advanced ein **Referenzbild**
+  geladen, setzt es sie stattdessen auf dieses Bild, und Align und Stack richten alle Frames daran aus (`docs/stacking.md`, „Referenzbild“).
 - Wie viele Punkte entstehen, hängt von *Min. distance between points*, *Min. distance from image edge*,
   *Brightness measure* mit *Min. brightness* und *Max. brightness* und vom Regler *Threshold* ab. Eine Region (**Draw Region**) schränkt
   die Punkte auf einen Bildausschnitt ein.
@@ -104,9 +108,8 @@ die Eigendrehung des Planeten; die behandelt *De-rotate images* (`docs/stacking.
 
 - **Stack** summiert die behaltenen Frames. Die Statusleiste meldet danach „Stacked n frames · 1024×680“ und
   „Value range 0–255“, im Bild steht das Summenbild.
-- Optional, vor dem Stacken einstellbar: die Stacking Options (Ausgabegröße, *Use nearest points*, *Correct geometry*, *Even out
-  frame brightness*, *De-rotate images*, *Ignore edge pixels*). *Resampling* und *Drizzling* sind angelegt, aber noch ohne Funktion
-  (gesperrt).
+- Optional, vor dem Stacken einstellbar: die Stacking Options (*Use nearest points*, *Correct geometry*, *Even out frame
+  brightness*, *Stretch histogram after stacking*, *De-rotate images*, *Ignore edge pixels*). Das Ergebnis hat immer die Größe der Frames.
 - Unabhängig vom Stacken lassen sich ausgerichtete oder gemittelte Sequenzen als AVI speichern (Gruppe *Create AVI* unter Advanced).
 - Der Schritt Wavelets ist nach dem Stacken möglich.
 
@@ -121,6 +124,9 @@ die Eigendrehung des Planeten; die behandelt *De-rotate images* (`docs/stacking.
   Häkchen *Run Do All automatically* geschieht das kurz nach jeder Änderung.
 - Wavelets gilt als erledigt, solange das Ergebnis von Do All zu den aktuellen Werten passt. Ändert man danach eine Ebene, ist
   Wavelets wieder der nächste offene Schritt.
+- Update Preview ist nur die Vorschau; gespeichert wird das Ergebnis von **Do All** mit denselben Werten: *Save Image* holt Do All
+  vor dem Schreiben nach, wenn es für die aktuellen Werte nicht gelaufen ist. Die Werte selbst stehen in der Projektdatei
+  (Abschnitt `wavelet`) und gelten nach *Open Project…* wieder.
 - Wavelet-Einstellungen lassen sich als Schema speichern und laden (*Save Scheme…*, *Load Scheme…*), Dateiformat siehe `docs/formats.md`.
 - *Realign with Processed* und *Stack Again* sind angelegt, aber noch ohne Funktion (gesperrt).
 
@@ -137,7 +143,8 @@ die Eigendrehung des Planeten; die behandelt *De-rotate images* (`docs/stacking.
 ## 6. Ergänzende Funktionen außerhalb der Schritte
 
 - **Recent Recordings**: zuletzt geöffnete Aufnahmen.
-- **Open Project…** und **Save Project…** (Werkzeugleiste): die Aufnahme und die Einstellungen einer Sitzung als Projektdatei,
+- **Open Project…** und **Save Project…** (Werkzeugleiste): die Aufnahme, die Einstellungen einer Sitzung und die Dateien von Darkframe,
+  Flatfield und Referenzbild als Projektdatei,
   siehe `docs/formats.md`.
 - **Settings**: *Preview Area*, *Theme*, *Show Advanced Controls* (öffnet den Abschnitt Advanced in jedem Schritt), *Show CPU and Memory
   Usage*. Einträge ohne Funktion sind gesperrt und unter „Not available yet“ zusammengefasst.

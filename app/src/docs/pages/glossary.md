@@ -30,7 +30,10 @@ The words of planetary photography in plain language, with the name each one has
 | Threshold | Threshold (more points / fewer points) | How strong a detail must be to get an alignpoint. Move the slider left for more points, right for fewer |
 | Brightness measure | Brightness measure (Default, 3×3 area, Lowest pixel value) | How the brightness at a point is measured when alignpoints are placed: at the center pixel, as the mean of the 3×3 pixels around it, or as the darkest of those pixels |
 | Box size | Box size per point (px) | The edge length of the square around each alignpoint that is searched for in the other frames |
-| Output size | Output size | The size of the stacked image. By default it has the size of the frames |
+| Stretch histogram | Stretch histogram after stacking | Spreads the stack over the full range, from its darkest value (black) to its brightest value (white), the same for all colors. See [The Stack step](step-stack) |
+| Darkframe | Calibration ▸ Darkframe | A picture taken with the lens covered. It is subtracted from every frame and takes out hot pixels and the glow of the sensor. See [Darkframe, flatfield and reference image](calibration) |
+| Flatfield | Calibration ▸ Flatfield | A picture of an evenly lit surface. Every frame is divided by it, which evens out vignetting and dust shadows. See [Darkframe, flatfield and reference image](calibration) |
+| Reference image | Advanced ▸ Reference Image (step Alignpoints) | A picture you load that takes the place of the reference frame: the alignpoints are set on it and every frame is lined up on it. See [Darkframe, flatfield and reference image](calibration) |
 | Correct geometry | Correct geometry | Shifts each part of the image by its own movement, which undoes the wobble of the air. When it is off, every frame moves as a whole |
 | Layer spacing | Layer spacing (Linear, Dyadic) | How the wavelet layers grow in size. Linear: evenly. Dyadic: each layer doubles in size |
 | Wavelet scheme | Load Scheme…, Save Scheme… (`.rwv`) | The values of all wavelet layers, stored in a file so that you can use them again |

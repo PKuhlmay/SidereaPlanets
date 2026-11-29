@@ -3,6 +3,7 @@
 use crate::{
     SessionError,
     align::AlignState,
+    calibration::CalibrationState,
     color::ColorState,
     compute::{ComputeState, logical_cores},
     export::ExportState,
@@ -72,6 +73,7 @@ pub struct Session {
     pub(crate) recording: Mutex<Option<Recording>>,
     pub(crate) compute: ComputeState,
     pub(crate) align: AlignState,
+    pub(crate) calibration: CalibrationState,
     pub(crate) stack: StackState,
     pub(crate) wavelet: WaveletState,
     pub(crate) color: ColorState,
@@ -85,6 +87,7 @@ impl Session {
             recording: Mutex::default(),
             compute: ComputeState::with_threads(logical_cores())?,
             align: AlignState::default(),
+            calibration: CalibrationState::default(),
             stack: StackState::default(),
             wavelet: WaveletState::default(),
             color: ColorState::default(),
@@ -96,12 +99,16 @@ impl Session {
     /// The recording replaces the open one; results built on the old one stay until the next
     /// Set Alignpoints (the window starts over at Open).
     pub fn open_recording(&self, paths: &[PathBuf]) -> Result<RecordingInfo, SessionError> {
-        let recording = Recording::open_files(paths).map_err(SessionError::failed)?;
+        let mut recording = Recording::open_files(paths).map_err(SessionError::failed)?;
         let mut info: RecordingInfo = recording.info().into();
         if let ([path], None) = (paths, info.start_time) {
             info.start_time = start_time_from_file_date(path, info.frame_count, info.fps);
             info.start_time_from_file_date = info.start_time.is_some();
         }
+        // A darkframe, flatfield or reference image of another size or color does not belong to this recording.
+        let first = recording.read_frame(0).map_err(SessionError::failed)?;
+        self.calibration
+            .keep_only_fitting(planets_core::calibration::layout(&first))?;
         *crate::error::lock(&self.recording)? = Some(recording);
         Ok(info)
     }
@@ -111,8 +118,15 @@ impl Session {
         Ok(RgbaImage::from_image(&self.read(index)?))
     }
 
-    /// One frame at full precision, for the calculations.
+    /// One frame at full precision, for the calculations: the darkframe is subtracted and the flatfield divided out when
+    /// they are loaded.
     pub(crate) fn read(&self, index: u32) -> Result<Image, SessionError> {
+        let frame = self.read_raw(index)?;
+        self.calibration.apply(frame)
+    }
+
+    /// One frame as the recording holds it.
+    pub(crate) fn read_raw(&self, index: u32) -> Result<Image, SessionError> {
         let mut guard = crate::error::lock(&self.recording)?;
         let recording = guard.as_mut().ok_or(SessionError::NoRecording)?;
         recording.read_frame(index).map_err(SessionError::failed)
@@ -136,6 +150,21 @@ impl Session {
         self.wavelet.clear();
         self.color.clear();
         self.export.clear();
+    }
+
+    /// The darkframe, the flatfield or the reference image changed: the registration and everything built on it was made
+    /// without them. The alignpoints stay.
+    pub(crate) fn forget_results(&self) -> Result<(), SessionError> {
+        crate::error::lock(&self.align.results)?.clear();
+        self.discard_results();
+        Ok(())
+    }
+
+    /// The reference changed: the alignpoints belonged to the old one, so they go too.
+    pub(crate) fn forget_alignment(&self) -> Result<(), SessionError> {
+        crate::error::lock(&self.align.candidates)?.clear();
+        *crate::error::lock(&self.align.threshold)? = 0;
+        self.forget_results()
     }
 
     /// Stops a running operation; it then returns [`SessionError::Cancelled`]. Without a running operation the

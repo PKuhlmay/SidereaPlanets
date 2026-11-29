@@ -67,14 +67,14 @@ Dateidialog des Betriebssystems):
   (`adjustments` bei `save_image` und `save_image_as`), der Befehl rechnet `planets_core::color::adjust` auf dem
   Bild in voller Genauigkeit, nicht auf der 8-Bit-Anzeige. Sind alle Werte neutral, wird das Bild unverändert geschrieben.
   Das Summenbild als Quelle wird ohne diese Werte geschrieben. Die Werte (`wavelet.tone`: RGB Balance, Black/White point, Gamma; `wavelet.contrast`, `wavelet.brightness`) stehen in der Projektdatei; beim Öffnen werden sie auf die Bereiche ihrer Regler begrenzt, Black point bleibt unter White point.
-- Die Bildgröße bleibt beim Stacken mit Standardwerten gleich, solange weder Resampling noch Drizzling an ist.
+- Die Bildgröße des Stacks ist immer die der Frames.
 - Geschrieben wird in eine Datei mit Endung `.part` und danach umbenannt, ein Fehler lässt eine vorhandene Datei also unverändert.
 - Nicht umgesetzt: eine FITS-Ausgabe mit je einer Datei je Kanal, *Save to Subdir* und *Record Processing Information in Filename*.
 
 ### Create AVI
 
 Der Schreiber `planets_io::avi_write::AviWriter` erzeugt unkomprimierte AVI (24 Bit), Bild für Bild und damit auch für
-tausende Frames. Es gibt keine Codec-Auswahl und keine Kompressionsqualität, weil die App keine Systemcodecs benutzt. Grenze
+tausende Frames. Es gibt keine Codec-Auswahl und keine Kompressionsqualität, weil die App keine Systemcodecs benutzt; die Oberfläche bietet beides nicht an. Grenze
 4 GiB (kein OpenDML); ein Video, das darüber käme, bricht mit Meldung ab und lässt keine Datei zurück.
 
 Umsetzung: Befehle `choose_video_path` (Dateidialog, Endung `.avi`), `save_aligned` und `save_integrated`
@@ -89,8 +89,9 @@ Umsetzung: Befehle `choose_video_path` (Dateidialog, Endung `.avi`), `save_align
 - **Save Averaged Video…** (*Method: Moving average*): gleitender Mittelwert über je *Average of n frames* aufeinanderfolgende
   ausgerichtete Frames; jedes Videobild ist der Mittelwert eines Fensters, das um einen Frame weiterrückt. Bei N Frames entstehen
   N − n + 1 Bilder; sind es weniger als n, ein Bild mit dem Mittelwert aller (Entwurfsentscheidung).
-- **Bildrate** ist *Frame rate (fps)* (Standard 25). Die Bildgröße ist immer die des Bezugsframes. Nicht umgesetzt: Codec,
-  Kompressionsqualität, andere Bildgrößen, Vorfilter, die Methode *Compressed*.
+- **Bildrate** ist *Frame rate (fps)* (Standard 25). Die Bildgröße ist immer die des Bezugsframes. Es gibt, und die Oberfläche bietet
+  deshalb nicht an: Codec, Kompressionsqualität, andere Bildgrößen, Vorfilter, die Methode *Compressed*. Sind ein Darkframe oder Flatfield
+  geladen, sind die Frames des Videos kalibriert (`docs/stacking.md`).
 
 ## Wavelet-Schema (`.rwv`)
 
@@ -146,9 +147,12 @@ JSON, UTF-8, Endung **`.sidereaplanets`**, Felder in camelCase:
   wie sie beim Speichern waren (absolut); fehlt eine Datei beim Öffnen, meldet `project_load` sie in `missingFiles`.
 - `sections`: je Schritt ein frei aufgebauter JSON-Wert. Wer einen Schritt baut, legt dessen Aufbau fest und liest und schreibt ihn mit
   `Project::section` und `Project::set_section`. Abschnitte, die ein Programm nicht kennt, bleiben beim Speichern erhalten. Namen:
-  `align`, `stack`, `wavelet`, `colour` (Konstanten `SECTION_*`). Fehlt ein Abschnitt, gelten die Standardwerte.
+  `align`, `stack`, `wavelet`, `colour` (Konstanten `SECTION_*`), dazu die der Oberfläche `refine`, `geometry`, `derotation` und `calibration`.
+  Fehlt ein Abschnitt, gelten die Standardwerte.
 - Inhalt der Abschnitte in der Oberfläche (`app/src/logic/projectfile.ts`): `align`, `stack` und `wavelet` enthalten alle
   Einstellungen des Schritts mit ihren Namen aus `settings.ts` (bei `align` ohne den Schwellenwert, der zu den Punkten des aktuellen
-  Frames gehört), `colour` die beiden Häkchen `colour` und `lrgb`. Beim Öffnen werden nur Schlüssel übernommen, die es gibt und die
+  Frames gehört), `colour` die beiden Häkchen `colour` und `lrgb`, `calibration` die Pfade `darkframe` (Liste), `flatfield` (Liste) und `reference` (Pfad oder `null`)
+  der geladenen Dateien (Aufbau und Verhalten beim Öffnen: `docs/stacking.md`, „Darkframe und Flatfield“). Einstellungen, die die Oberfläche
+  nicht mehr kennt (etwa `resampling` oder `codec` aus älteren Dateien), werden beim Öffnen ignoriert. Beim Öffnen werden nur Schlüssel übernommen, die es gibt und die
   denselben Typ haben; alles andere behält den Standardwert.
 - Nicht in der Datei: die Bilder selbst (Ergebnis von Align und Stack). Sie werden beim Öffnen neu berechnet.

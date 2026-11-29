@@ -1,6 +1,7 @@
 // The project file (.sidereaplanets, docs/formats.md): the recording and the settings of the steps. Results of Align and Stack
 // are not stored, they are calculated again.
 
+import { calibrationSection } from "./calibration";
 import { applyDerotationSection, DEROTATION_KEYS, derotationSection } from "./derotation";
 import { applyGeometrySection, geometrySection } from "./geometry";
 import { BRIGHTNESS_RANGE, CONTRAST_RANGE, IDENTITY_MIX, REFINE_LIMITS, TONE_LIMITS, type createSettings } from "./settings";
@@ -36,6 +37,7 @@ export function buildProject(recording: string[], settings: Settings): ProjectFi
       refine: copy(settings.refine),
       geometry: geometrySection(settings.geometry),
       derotation: derotationSection(settings.stack),
+      calibration: calibrationSection(settings.calibration),
     },
   };
 }

@@ -470,7 +470,11 @@ die Einteilung in wichtig und Advanced ist die Vorgabe dieses Dokuments.
 - Wichtig: **Recent Recordings**, die zuletzt geöffneten Dateien als Zeilen (Name, darunter der Ordner in 12 px `--muted`), ein
   Klick öffnet die Datei; leer „No recent recordings“ in `--muted`. Darunter **Clear Recent** (kleine Textschaltfläche, nur bei nicht leerer
   Liste), im Menü Recent Recordings der Werkzeugleiste als letzter Eintrag nach einer Trennlinie, im Mac-Menü Open Recent als **Clear Menu**. Nach dem Laden steht darüber die geladene Datei mit
-  Codec, Größe und Frame-Zahl.
+  Codec, Größe und Frame-Zahl. Mit geöffneter Aufnahme folgt darunter die Gruppe **Calibration** (Überschrift wie die anderen
+  Gruppen, Tooltip erklärt Darkframe und Flatfield) mit zwei Zeilen **Darkframe** und **Flatfield**: Name fett, darunter in 12 px
+  die Datei mit Größe („dark.ser · 1024×680“) oder „None“ in `--muted` (zu lang: mit „…“ gekürzt, voller Name im Tooltip), darunter zwei
+  kleine Standard-Schaltflächen **Load…** (mit Datei **Replace…**) und **Remove** (ohne Datei gesperrt). Dieselbe Zeile (`CalibrationRow.vue`)
+  steht für das Referenzbild im Schritt Alignpoints. Die Schaltflächen sind ohne Aufnahme und während einer Berechnung gesperrt.
 - Advanced: entfällt.
 - Aktion: **Select Recording…** (der Knopf öffnet Videos und Bildserien). Select Recording… und Recent Recordings in der Werkzeugleiste bleiben und tun dasselbe.
 - Bildbereich vor dem Laden: mittig „Select a recording or drop a video or images here“ in `--muted`.
@@ -484,8 +488,10 @@ die Einteilung in wichtig und Advanced ist die Vorgabe dieses Dokuments.
   **Draw Region** als Umschalter in voller Breite
   (Set Alignpoints braucht die Region; zeichnen lässt sie sich vor und nach Set Alignpoints, bis Align gelaufen ist).
 - Advanced: der Rest der Gruppe Point Placement: Brightness measure mit Min. brightness (0–255) und Max. brightness (0–255), je eine Zeile, Number of alignpoints,
-  Keep points inside the scan frame (Häkchen, Tooltip beschreibt die Wirkung).
-- Aktion: **Set Alignpoints**. Frame-Leiste sichtbar.
+  Keep points inside the scan frame (Häkchen, Tooltip beschreibt die Wirkung); darunter die Gruppe **Reference Image** (eine Zeile `CalibrationRow`, siehe Schritt Open).
+  Ist ein Referenzbild geladen, zeigt der Bildbereich in diesem Schritt es statt eines Frames (Beschriftung „Reference image · ‹Name›“),
+  und die Frame-Leiste entfällt (`docs/stacking.md`, „Referenzbild“).
+- Aktion: **Set Alignpoints**. Frame-Leiste sichtbar (nicht mit Referenzbild).
 
 ### 3 Align
 
@@ -533,17 +539,12 @@ Der Schritt heißt in Pille, Panelkopf und Menü Go to Step **Best Frames**, sei
 
 *„Adds the kept frames into one image with far less noise.“*
 
-- Wichtig: Output size (Default · Smallest common area · Largest area · Region); Use nearest points; Correct geometry.
-- Advanced: die übrigen Stacking-Optionen; Resampling und Drizzling; ihre Zusatzfelder
-  (Methode und Faktor bzw. Faktor) erscheinen erst mit dem Häkchen, rechts daneben in derselben Zeile. Beide sind noch nicht
-  umgesetzt: die Häkchen sind gesperrt (Tooltip und Hinweis „Not available yet“ rechts in der Zeile), die Zusatzfelder
-  bleiben deshalb ausgeblendet; die Gruppe Create AVI vollständig mit Save Aligned Video… und Save Averaged Video… (Compression quality, Frame rate (fps), die Radios unter der Überschrift Frame size).
-- Ebenso gesperrt, weil das Backend sie nicht auswertet: Smallest common area, Largest area und Region (Default bleibt
-  wählbar) und Stretch histogram after stacking. Gleiche Behandlung wie Resampling: ausgegraut, Tooltip und
-  „Not available yet“ rechts in der Zeile (bei langem Namen darunter, rechtsbündig), Wert bleibt im Datenmodell. **De-rotate images** ist frei
-  (Abschnitt [Derotation](#derotation)). Es wirken:
-  Use nearest points, Correct geometry, Even out frame brightness und Ignore edge pixels (px).
-  Gesperrt sind auch Codec, Compression quality, die Frame-size-Radios außer Source size und Use prefilters.
+- Wichtig: Use nearest points; Correct geometry.
+- Advanced: die übrigen Stacking-Optionen (Even out frame brightness, Stretch histogram after stacking, De-rotate images, Ignore edge pixels (px));
+  die Gruppe Create AVI mit Frame rate (fps), Save Aligned Video… mit Sort by quality und Save Averaged Video… mit Average of n frames.
+  **Alles, was hier steht, wirkt** (PLANETS-27): Eine andere Ausgabegröße, Resampling, Drizzling, Codec, Compression quality, andere
+  Bildgrößen des Videos, Use prefilters und die Methode Compressed gibt es nicht und werden nicht angeboten (`docs/stacking.md`, „Nicht
+  umgesetzt“). **De-rotate images** ist frei (Abschnitt [Derotation](#derotation)).
 - Aktion: **Stack**. Im erledigten Schritt steht unter dem Ergebnis **Save Image** als Standard-Schaltfläche für das
   Summenbild.
 
@@ -860,4 +861,4 @@ dieses Dokument im selben Commit.
 ## Zustände in der App ansehen (Dev-Build)
 
 Im Dev-Build (`pnpm tauri dev` oder `pnpm exec vite`) springt `app/src/preview.ts` mit URL-Parametern in einen Zustand, mit erzeugten Daten statt einer Aufnahme: `step`, `view`, `theme=light`, `busy`, `show`
-(framelist, graph, resampling, drizzling, procarea, alignpoints, nosections), `layers`, `functions`, `update` (notes, nonotes, deb, error: der Update-Dialog mit erfundenen Release-Notes, auch ohne Schritt). Im Release-Build fehlt das Modul.
+(framelist, graph, procarea, alignpoints, nosections), `layers`, `functions`, `update` (notes, nonotes, deb, error: der Update-Dialog mit erfundenen Release-Notes, auch ohne Schritt). Im Release-Build fehlt das Modul.

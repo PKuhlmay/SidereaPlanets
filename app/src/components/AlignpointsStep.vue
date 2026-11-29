@@ -5,6 +5,7 @@ import { refreshPointRegion, setThreshold } from "../align";
 import { bestFrameHint } from "../logic/align";
 import { atLeast } from "../logic/workflow";
 import { session, settings, status } from "../state";
+import CalibrationRow from "./CalibrationRow.vue";
 import NumberField from "./NumberField.vue";
 import StepPanel from "./StepPanel.vue";
 
@@ -17,7 +18,7 @@ const canDrawRoi = computed(() => (session.step === "loaded" || session.step ===
 </script>
 
 <template>
-  <StepPanel id="alignpoints" :more="5">
+  <StepPanel id="alignpoints" :more="6">
     <!-- After Go to Best Frame: which frame is shown, until Set Alignpoints or Align runs again -->
     <p v-if="session.bestFrameHint !== null" class="hint">{{ bestFrameHint(session.bestFrameHint) }}</p>
     <div class="thr" title="How strong a detail must be to get an alignpoint; left keeps more points, right fewer.">
@@ -74,6 +75,13 @@ const canDrawRoi = computed(() => (session.step === "loaded" || session.step ===
         <div class="inl" title="Only the alignpoints inside the scan frame (Scan Frames, step Align) are used; the others are dropped. Without a scan frame it changes nothing.">
           <label class="chk"><input v-model="align.keepInsideScanFrame" type="checkbox" @change="refreshPointRegion()" />Keep points inside the scan frame</label>
         </div>
+      </div>
+      <div class="grp">
+        <div class="gh">Reference Image</div>
+        <CalibrationRow
+          kind="reference"
+          help="A picture of the size of the recording, for example a sharper image from an earlier stack: the alignpoints are set on it and every frame is lined up on it. It replaces the frame that is shown when you press Set Alignpoints."
+        />
       </div>
     </template>
   </StepPanel>

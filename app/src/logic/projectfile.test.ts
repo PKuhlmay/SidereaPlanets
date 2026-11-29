@@ -16,6 +16,23 @@ describe("buildProject", () => {
     expect(project.sections.colour).toEqual({ colour: true, lrgb: true });
   });
 
+  it("holds the files of the darkframe, the flatfield and the reference image in a section of their own", () => {
+    const settings = createSettings();
+    Object.assign(settings.calibration, { darkframe: ["/a/dark.ser"], flatfield: ["/a/f1.png", "/a/f2.png"], reference: "/a/ref.tif" });
+    const project = JSON.parse(JSON.stringify(buildProject(["x.ser"], settings)));
+    expect(project.sections.calibration).toEqual({ darkframe: ["/a/dark.ser"], flatfield: ["/a/f1.png", "/a/f2.png"], reference: "/a/ref.tif" });
+    expect(project.sections.stack).not.toHaveProperty("darkframe");
+  });
+
+  it("stores the stretch after stacking with the other stacking options", () => {
+    const settings = createSettings();
+    settings.stack.stretchHistogram = true;
+    expect(buildProject([], settings).sections.stack).toMatchObject({ stretchHistogram: true });
+    const restored = createSettings();
+    applyProject(restored, JSON.parse(JSON.stringify(buildProject([], settings))));
+    expect(restored.stack.stretchHistogram).toBe(true);
+  });
+
   it("is a copy of the settings", () => {
     const settings = createSettings();
     const project = buildProject([], settings);
@@ -25,6 +42,18 @@ describe("buildProject", () => {
 });
 
 describe("applyProject", () => {
+  it("opens a project of an earlier version that still lists the settings taken out of the Stack step", () => {
+    const restored = createSettings();
+    const old = {
+      formatVersion: 1,
+      recording: ["x.ser"],
+      sections: { stack: { nearestPoints: 7, stackSize: "roi", resampling: true, drizzling: true, codec: "cvid", compressQuality: 1, alignedSize: "roi", usePrefilters: true, integratedMethod: "compressed" } },
+    };
+    applyProject(restored, old);
+    expect(restored.stack.nearestPoints).toBe(7);
+    for (const key of ["stackSize", "resampling", "drizzling", "codec", "usePrefilters", "integratedMethod"]) expect(restored.stack).not.toHaveProperty(key);
+  });
+
   it("restores what buildProject stored", () => {
     const saved = createSettings();
     saved.align.minDistance = 45;

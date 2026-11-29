@@ -121,6 +121,93 @@ wavelet_reference --test align_reference -- --nocapture` vor dem Erzeugen zeigt,
 Letzter Lauf (2026-11-27, Referenzen frisch erzeugt): Stack und beide Wavelet-Ergebnisse **unendlich dB** (bitgleich), Qualitätsreihenfolge
 1, 3, 10, 2, 8, 9, 4, 5, 6, 7, 87 Kandidaten und 78 Alignpoints.
 
+## Darkframe und Flatfield
+
+Umgesetzt in `crates/core/src/calibration.rs` (Rechnung), `crates/io/src/calibration.rs` (Dateien), `crates/session/src/calibration.rs`
+(Zustand der Sitzung), Befehle in `app/src-tauri/src/calibration_commands.rs`, Oberfläche im Schritt Open, Gruppe *Calibration*.
+
+**Wo gerechnet wird.** Jeder Frame wird kalibriert, **wenn er aus der Aufnahme gelesen wird** (`Session::read`): Set Alignpoints,
+Align, Limit, Stack, *Save Aligned*, *Save Integrated* und die Anzeige des Frames arbeiten alle mit dem kalibrierten Frame. Die
+Aufnahmedatei bleibt unverändert. Ohne Darkframe und Flatfield liest `read` den Frame unverändert.
+
+**Rechnung** (Samples `0,0..=1,0`, `Calibration::calibrate`), je Pixel und Kanal in dieser Reihenfolge:
+
+1. `v = max(v − dark, 0)`: Darkframe abziehen, nicht unter Schwarz.
+2. `v = min(v / gain, 1)`: durch den Gain des Flatfields teilen, nicht über Weiß.
+
+**Normiertes Flatfield** (`normalized_flat`): Der Gain ist das Flatfield, **je Kanal durch den eigenen Mittelwert geteilt**, damit der
+mittlere Gain 1 ist. Das Flatfield gleicht also nur das Licht aus (Vignettierung, Staubschatten) und ändert die Gesamthelligkeit nicht.
+Weil jeder Kanal durch seinen eigenen Mittelwert geteilt wird, nimmt es auch einen Farbstich der Lichtquelle des Flats heraus. Gains
+unter `FLAT_FLOOR = 0,1` (tote Pixel, Staubschatten ohne Licht) werden auf 0,1 gehoben, damit ein Frame dort höchstens zehnfach
+verstärkt wird (Entwurfsentscheidung). Ein Flatfield mit Mittelwert 0 in einem Kanal wird abgelehnt („the flatfield is black …“).
+**Das Darkframe wird nicht vom Flatfield abgezogen:** wer ein eigenes Flat-Dark braucht, zieht es vorher ab und lädt das fertige Flat.
+
+**Dateien.** Ein Darkframe oder Flatfield ist **ein Standbild** (BMP, JPEG, TIFF, PNG, FITS) oder der **Mittelwert aller Frames** eines
+Videos (AVI, SER) oder einer Bildserie (`planets_io::calibration::load_master`, Frame für Frame gelesen, Summe in `f64`). Frames
+verschiedener Größe oder Farbe in einer Serie werden abgelehnt.
+
+**Passung.** Darkframe und Flatfield müssen in Breite, Höhe und Kanalzahl (Mono oder Farbe) zum Frame 0 der Aufnahme passen; sonst wird
+die Datei abgelehnt und nichts geladen. Die Meldung nennt beide Größen („the darkframe is 48×48 with 1 channel (gray), the recording
+is 96×96 with 1 channel (gray)“). Wird eine andere Aufnahme geöffnet, bleibt, was zu ihr passt, und was nicht passt, wird verworfen
+(`CalibrationState::keep_only_fitting`); das Fenster liest danach mit `calibration_info` nach.
+
+**Folgen für die Ergebnisse.** Laden, Ersetzen und Entfernen ändern jeden Frame. Die Ergebnisse von Align und alles darauf (Limit,
+Stack, Wavelets, Farbe, Speicherbilder) werden verworfen (`Session::forget_results`, wie bei einem neuen Align); die Alignpoints
+bleiben. Das Fenster tut dasselbe (`discardResults`, Schritt fällt von aligned auf points zurück) und liest den gezeigten Frame neu.
+
+**Projektdatei.** Abschnitt `calibration`: `{ "darkframe": [Pfade], "flatfield": [Pfade], "reference": Pfad | null }`, die Pfade, aus denen
+geladen wurde (die Bilder stehen nicht in der Datei). Beim Öffnen werden die Dateien neu geladen (`restoreCalibration`); fehlt eine, steht
+das in der Statusleiste, und der Rest des Projekts öffnet sich. Ältere Dateien ohne den Abschnitt öffnen ohne Kalibrierung.
+
+**Tests.** `crates/core/src/calibration.rs` (Rechnung, Normierung, Reihenfolge, Grenzen, Mittelwert), `crates/io/src/calibration.rs`
+(Dateien), `crates/session/tests/calibration.rs` (Anzeige, Stack, Passung, Verwerfen, andere Aufnahme),
+`app/src/calibration.test.ts` (Fenster und Projekt). Alle waren zuerst rot.
+
+## Referenzbild
+
+Normalerweise ist das Frame, das beim Drücken von *Set Alignpoints* gezeigt wird, das Bezugsframe: Die Alignpoints liegen auf ihm, und
+alle Frames werden an ihm ausgerichtet (`StackSettings::reference_frame`). Ein **Referenzbild** ersetzt dieses Frame durch ein geladenes
+Bild. Geladen wird im Schritt Alignpoints unter Advanced (Gruppe *Reference Image*).
+
+**Festlegung.**
+
+- Ein **Standbild** (BMP, JPEG, TIFF, PNG, FITS), genau in Breite, Höhe und Kanalzahl der Aufnahme (gleiche Prüfung wie bei Darkframe und
+  Flatfield, Name „reference image“). Ein Video oder eine Serie wird abgelehnt (`planets_io::calibration::load_reference`).
+- Es wird **unverändert** benutzt, Darkframe und Flatfield wirken nicht auf es: Es ist ein fertiges Bild (zum Beispiel der gespeicherte
+  Stack eines früheren Laufs) und wurde schon kalibriert, wenn es aus kalibrierten Frames entstand.
+- `Session::reference_picture(index)` liefert es statt `read(index)`. Das gilt für **Set Alignpoints** (die Punkte werden auf dem
+  Referenzbild gesucht, die übergebene Frame-Nummer ist ohne Belang), **Align**, **Stack**, *Save Aligned* und *Save Integrated*
+  (Registrierung gegen das Referenzbild; der Stack liegt dort, wo der Planet im Referenzbild liegt) und **De-rotate images**.
+- Die Helligkeitsangleichung (*Even out frame brightness*) gleicht auf den Mittelwert des Referenzbilds an (`Stacker::new` nimmt ihn aus dem
+  Bezugsbild).
+- **Derotation:** Das Referenzbild hat keine eigene Zeit. Es gilt als zur Referenzzeit aufgenommen, der Mitte der behaltenen Frames, auf
+  die alle Frames gedreht werden; sein Versatz ist 0 (`Plan::reference_offset`). Die Scheibe wird auf ihm gemessen. Ohne Referenzbild
+  zählt die Zeit des Bezugsframes.
+- **Neues oder entferntes Referenzbild verwirft die Alignpoints** (sie lagen auf dem alten Bezug) und alles darauf: im Backend
+  `Session::forget_alignment`, im Fenster Rückfall auf den Schritt `loaded`.
+- **Anzeige:** Der Bildbereich zeigt es im Schritt Alignpoints und im Schritt Stack, bis es einen Stack gibt (`showsReference` in
+  `app/src/logic/calibration.ts`), mit der Beschriftung *Reference image · ‹Name›*; die Frame-Leiste fehlt im Schritt Alignpoints dann.
+  In Align und Best Frames zeigt der Bildbereich weiter die Frames.
+- **Projektdatei:** nur der Pfad, im Abschnitt `calibration` (siehe oben).
+
+**Tests.** `crates/session/tests/calibration.rs` (Punkte und Ausrichtung gegen das Bild, Größe, Verwerfen, unkalibriert),
+`crates/session/tests/derotation.rs` (`a_loaded_reference_image_counts_as_taken_at_the_middle_of_the_recording`: ohne den Versatz 0 liegt
+der Stack bei 27,9 dB, der Test verlangt über 30 dB), `app/src/calibration.test.ts`.
+
+## Histogramm nach dem Stacken strecken
+
+*Stretch histogram after stacking* im Schritt Stack (Advanced, Einstellung `stretchHistogram`, `StackSettings::stretch_histogram`).
+`planets_core::tone::stretch_to_full_range`: Das Summenbild wird **linear so gedehnt, dass sein dunkelster Wert 0 und sein hellster Wert 1
+wird**. Dunkelster und hellster Wert werden über **alle Kanäle zusammen** gesucht und für alle Kanäle gleich angewendet, damit der
+Farbabgleich bleibt (`(v − min) / (max − min)`, begrenzt auf 0..1). Es gibt kein Abschneiden von Ausreißern (anders als *Auto* der
+Histogram-Karte): das Summenbild ist ein Mittelwert, ein einzelner heißer Pixel überlebt dort nicht als Spitze. Ein Bild ohne Spanne
+(alle Werte gleich) und eines, das schon von 0 bis 1 reicht, bleibt unverändert. Die Dehnung geschieht in `Session::stack` unmittelbar
+nach dem Stacken, **vor** dem Weitergeben an Wavelets, Farbe und Export: Sie ist Teil des Summenbilds, das *Save Image* im Schritt Stack
+schreibt. Aus- und wieder Anschalten braucht einen neuen Stack. *Save Aligned* und *Save Integrated* sind Videos von Frames und strecken nicht.
+
+**Tests.** `tone.rs` (`the_full_range_stretch_*`), `crates/session/tests/calibration.rs` (`the_stack_can_be_stretched_to_the_full_range`),
+`app/src/logic/stack.test.ts`.
+
 ## Derotation
 
 Planeten drehen sich während der Aufnahme: Jupiter in 9 h 55 min 40,6 s (System II), Saturn in 10 h 33 min 38 s (System III), Mars in
@@ -189,18 +276,18 @@ Saturn nur um 0,9°: das Panel sagt „Too short to matter“.
 
 ## Nicht umgesetzt
 
-Nicht Teil der Akzeptanzkriterien; jeweils nur der Name ist vorgesehen:
+Nicht Teil von Siderea Planets und **aus der Oberfläche genommen** (PLANETS-27), samt den Einstellungen im Datenmodell:
 
-- *StackSize* (Minimized, Maximized, R.of Interest), *Stretch histogram after stacking*. In der App
-  sind sie gesperrt und mit „Not available yet“ gekennzeichnet (Default bei StackSize bleibt wählbar und ist das, was der
-  Stack tut); die Einstellungen `stackSize` und `stretchHistogram` bleiben im Datenmodell, sind aber nicht Teil
-  von `StackRequest` und das Backend kennt sie nicht. *De-rotate images* ist gebaut (Abschnitt „Derotation“; im
-  Stack-Reiter wählbar).
-- **Resampling** (Bell, Bspline, Lanczos, Mitchell, Faktor) und **Drizzling**, die das Ergebnis vergrößern. In der App sind
-  beide Häkchen gesperrt und mit „Not available yet“ gekennzeichnet; die Einstellungen `resampling`/`drizzling` bleiben im
-  Datenmodell, das Backend ignoriert sie.
-- **Create AVI** (*Save Aligned*, *Save Integrated*): gebaut, siehe `docs/formats.md`, Abschnitt „Create AVI“.
-- Stackgraph und Stacklist.
+- Eine andere **Ausgabegröße** des Stacks (*StackSize*: kleinste gemeinsame Fläche, größte Fläche, Region). Der Stack hat immer die
+  Größe der Frames.
+- **Resampling** (Bell, Bspline, Lanczos, Mitchell, Faktor) und **Drizzling**, die das Ergebnis vergrößern.
+- Bei *Create AVI* die Auswahl von **Codec** und **Kompressionsqualität**, **andere Bildgrößen**, **Vorfilter** und die Methode
+  *Compressed* des gemittelten Videos. Das Video ist immer unkomprimiert in der Größe des Bezugsframes (`docs/formats.md`, „Create AVI“).
+  *Create AVI* selbst (*Save Aligned*, *Save Integrated*) ist gebaut.
+- Stackgraph und Stacklist (*Show Stack Graph*, *Show Stack List*, weiter gesperrt).
+
+Ältere Projektdateien, die die entfernten Schlüssel noch im Abschnitt `stack` tragen, öffnen ohne Fehler: Beim Öffnen werden nur Schlüssel
+übernommen, die es gibt (`mergeKnown`).
 
 ## Offene Punkte
 

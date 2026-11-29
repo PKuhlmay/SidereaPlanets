@@ -107,6 +107,7 @@ pub fn stack_settings(points: &Alignpoints) -> StackSettings {
         estimate_rotation: false,
         derotation: None,
         centre_of_gravity: None,
+        stretch_histogram: false,
     }
 }
 

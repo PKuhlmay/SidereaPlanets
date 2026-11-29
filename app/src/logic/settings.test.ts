@@ -35,27 +35,26 @@ describe("defaults", () => {
 
   it("Stack tab", () => {
     expect(s.stack).toMatchObject({
-      stackSize: "default",
       nearestPoints: 3,
       normalize: false,
       correctGeometry: true,
       stretchHistogram: false,
       derotate: false,
       edgePixels: 0,
-      resampling: false,
-      resampleMethod: "lanczos",
-      resampleFactor: 2.0,
-      drizzling: false,
-      drizzleFactor: 0.5,
-      codec: "DIB",
-      compressQuality: 7500,
       framerate: 25,
-      alignedSize: "source",
       sortOnQuality: false,
-      usePrefilters: false,
-      integratedMethod: "moving",
       averageFrames: 5,
     });
+  });
+
+  it("keeps no setting for what the Stack step no longer offers", () => {
+    const gone = ["stackSize", "resampling", "resampleMethod", "resampleFactor", "drizzling", "drizzleFactor", "codec", "compressQuality", "alignedSize", "usePrefilters", "integratedMethod"];
+    for (const key of gone) expect(s.stack, key).not.toHaveProperty(key);
+    expect(s.menu).not.toHaveProperty("darkframeFactor");
+  });
+
+  it("starts without darkframe, flatfield and reference image", () => {
+    expect(s.calibration).toEqual({ darkframe: [], flatfield: [], reference: null });
   });
 
   it("Wavelet tab", () => {
@@ -83,7 +82,6 @@ describe("defaults", () => {
       stretchFit: "ask",
       luminance: { red: 0.299, green: 0.587, blue: 0.114 },
       biasSubtract: 0,
-      darkframeFactor: 1,
       autodetectColour: false,
     });
     expect(s.menu.automatic).toEqual({ alignToWavelet: false, alignToStack: false, stackToWavelet: false });

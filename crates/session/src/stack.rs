@@ -15,6 +15,7 @@ use planets_core::{
     Image,
     align::{AlignParams, Reference, Roi},
     stack::{Derotation, StackError, StackParams, points_from_positions, stack_sequence_derotated},
+    tone::stretch_to_full_range,
 };
 use serde::{Deserialize, Serialize};
 use std::{sync::Mutex, time::Instant};
@@ -82,6 +83,9 @@ pub struct StackSettings {
     /// *Align by center of gravity* of the Align step: its *Brightness threshold* (0..=255), absent means off.
     #[serde(default)]
     pub centre_of_gravity: Option<f32>,
+    /// *Stretch histogram after stacking*: the stack is spread over the full range `0..=1`. Absent means off.
+    #[serde(default)]
+    pub stretch_histogram: bool,
 }
 
 impl StackSettings {
@@ -137,7 +141,7 @@ impl Session {
         if settings.points.is_empty() {
             return Err(SessionError::NoAlignpoints);
         }
-        let reference_frame = self.read(settings.reference_frame)?;
+        let reference_frame = self.reference_picture(settings.reference_frame)?;
         // With de-rotation the reference frame is turned to the middle of the recording too, so that the alignpoints see the same
         // features in every frame.
         let plan = match &settings.derotation {
@@ -197,10 +201,14 @@ impl Session {
             frames: stacked.frames,
             elapsed_ms: started.elapsed().as_millis() as u64,
         };
+        let mut image = stacked.image;
+        if settings.stretch_histogram {
+            stretch_to_full_range(&mut image);
+        }
         // The Wavelet tab sharpens the stacked image and *Save image* writes it.
-        self.wavelet.set_source(stacked.image.clone())?;
-        self.export.set_stack(stacked.image.clone());
-        *lock(&self.stack.result)? = Some(stacked.image);
+        self.wavelet.set_source(image.clone())?;
+        self.export.set_stack(image.clone());
+        *lock(&self.stack.result)? = Some(image);
         Ok(summary)
     }
 

@@ -6,11 +6,11 @@
 //   Stack      stack
 //   Wavelets   process, doAll, loadScheme, saveScheme (registered below, wavelet.ts); resetWavelets is done in the panel
 //   Functions  functions panels, copyTo, loadTo, difference
-//   Saving     saveImage, saveAligned, saveIntegrated (saving.ts); the
-//              darkframe/flatfield/reference menu entries are still open
+//   Saving     saveImage, saveAligned, saveIntegrated (saving.ts)
+//   Calibration  darkframe, flatfield and reference image are loaded and removed by their rows (calibration.ts), not by actions
 //
 // Buttons whose function does not exist (No Align, Realign with Processed, the Preview button of a layer,
-// Clear List, the darkframe, flatfield and reference entries, Show MACRO/Batch Window) are locked and marked
+// Clear List, Show MACRO/Batch Window) are locked and marked
 // "Not available yet"; they have no action here.
 //
 // A handler normally calls runJob (jobs.ts) so that progress, Cancel and Pause work.

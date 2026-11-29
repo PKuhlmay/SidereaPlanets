@@ -64,6 +64,13 @@ export async function showFrame(index: number) {
   }
 }
 
+// Work that follows opening a recording, registered by the modules that need it (calibration.ts keeps the list of darkframe,
+// flatfield and reference image in step with what the backend keeps for the new recording).
+const openedHooks: Array<() => Promise<void>> = [];
+export function onRecordingOpened(hook: () => Promise<void>): void {
+  openedHooks.push(hook);
+}
+
 /** Select: asks for files and opens them. */
 export async function chooseFiles() {
   // Several still frames together form one sequence, so multiple selection is allowed.
@@ -87,6 +94,7 @@ export async function openRecording(paths: string[]): Promise<boolean> {
   session.paths = [...paths];
   recent.list = pushRecent(recent.list, paths);
   storeRecent();
+  for (const hook of openedHooks) await hook();
   await showFrame(0);
   status.result = `Loaded ${framesText(info.frameCount)}`;
   return true;

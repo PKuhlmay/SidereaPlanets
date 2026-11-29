@@ -5,10 +5,6 @@ import { defaultGeometry } from "./geometry";
 
 export type Intensity = "default" | "area3x3" | "lowest";
 export type LimitMode = "lowestQuality" | "bestPercent" | "framesPerPoint" | "bestCount";
-export type StackSize = "default" | "minimized" | "maximized" | "roi";
-export type ResampleMethod = "bell" | "bspline" | "lanczos" | "mitchell";
-export type AlignedSize = "source" | "minimum" | "maximum" | "roi";
-export type IntegratedMethod = "moving" | "compressed";
 export type WaveletScheme = "dyadic" | "linear";
 export type WaveletFilter = "default" | "gaussian";
 export type ProcessingArea = 2048 | 1024 | 512 | 256 | 128;
@@ -46,8 +42,6 @@ export const functionNames = [
   "Resize Image", "Denoise/Deringing", "Wavelet Filter",
   "Masking", "Show Line Graph", "Crop",
 ] as const;
-
-export const codecs = ["DIB", "cvid", "i420", "iyuv", "mrle", "msvc", "uyvy", "yuy2", "yvu9", "yvyu"] as const;
 
 export interface Shift {
   x: number;
@@ -156,7 +150,6 @@ export function createSettings() {
     /** Placeholder until the backend reports the number of cores; compute.ts then sets all of them. */
     cpus: 1,
     menu: {
-      darkframeFactor: 1,
       recordInFilename: false,
       autodetectColour: false,
       processingArea: 512 as ProcessingArea,
@@ -208,12 +201,6 @@ export function createSettings() {
       showAlignSections: true,
       showStackgraph: false,
       showStacklist: false,
-      resampling: false,
-      resampleMethod: "lanczos" as ResampleMethod,
-      resampleFactor: 2.0,
-      drizzling: false,
-      drizzleFactor: 0.5,
-      stackSize: "default" as StackSize,
       nearestPoints: 3,
       normalize: false,
       correctGeometry: true,
@@ -226,13 +213,8 @@ export function createSettings() {
       mirrored: false,
       startTime: null as number | null,
       edgePixels: 0,
-      codec: "DIB" as string,
-      compressQuality: 7500,
       framerate: 25,
-      alignedSize: "source" as AlignedSize,
       sortOnQuality: false,
-      usePrefilters: false,
-      integratedMethod: "moving" as IntegratedMethod,
       averageFrames: 5,
     },
     wavelet: {
@@ -255,6 +237,11 @@ export function createSettings() {
       holdContrast: false,
       tone: defaultTone(),
     },
+    /**
+     * The files of the darkframe, the flatfield and the reference image (the section `calibration` of the project file). The
+     * pictures live in the backend; these are the paths they were loaded from, so that a project can load them again.
+     */
+    calibration: { darkframe: [] as string[], flatfield: [] as string[], reference: null as string | null },
     /** Denoise/Deringing and Masking: applied to the sharpened image before all other cards; the section `refine` of the project file. */
     refine: defaultRefine(),
     /** Flip and Rotate and Resize Image: the last steps of Save Image; the section `geometry` of the project file. */

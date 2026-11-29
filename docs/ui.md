@@ -64,6 +64,12 @@ Qualität, nach Align nach Qualität sortiert), **Quality Graph** (Liniendiagram
 Der Schritt zeigt nach dem Laden die Datei mit Codec, Größe und Frame-Zahl, davor nichts. Aktion: **Select Recording…**; erledigt
 **Select Another Recording…**.
 
+| Gruppe | Element | Art | Anmerkung |
+|---|---|---|---|
+| Calibration (nur mit geöffneter Aufnahme) | Darkframe: **Load…** (danach **Replace…**) · **Remove** | zwei Schaltflächen, darüber „‹Datei› · B×H“ oder „None“ | ein Bild, oder Video/Serie, deren Frames gemittelt werden; wird von jedem Frame abgezogen (`docs/stacking.md`, „Darkframe und Flatfield“) |
+| | Flatfield: **Load…** · **Remove** | wie oben | jeder Frame wird durch das normierte Flatfield geteilt; Größe und Farbe müssen zur Aufnahme passen |
+| Recent Recordings | | Liste | öffnet die Aufnahme |
+
 ## Schritt Alignpoints
 
 Aktion **Set Alignpoints** (erledigt „Set Alignpoints Again“).
@@ -79,6 +85,7 @@ Aktion **Set Alignpoints** (erledigt „Set Alignpoints Again“).
 | | Max. brightness (0–255) | Zahl | 230 | |
 | | Number of alignpoints | Zahl | 0 | nur Anzeige |
 | | Keep points inside the scan frame | Häkchen | aus | lässt nur die Punkte im Scan Frame in Gebrauch, siehe `docs/workflow.md` 2.4; ohne Scan Frame ohne Wirkung |
+| Advanced: Reference Image | **Load…** (danach **Replace…**) · **Remove** | Schaltflächen, darüber „‹Datei› · B×H“ oder „None“ | ein Standbild von der Größe der Aufnahme ersetzt das Bezugsframe; die Alignpoints liegen auf ihm, alle Frames werden an ihm ausgerichtet; der Bildbereich zeigt es in diesem Schritt (`docs/stacking.md`, „Referenzbild“) |
 
 ## Schritt Align
 
@@ -114,23 +121,16 @@ Aktion **Stack** (erledigt „Stack Again“).
 
 | Gruppe | Element | Art | Standard | Anmerkung |
 |---|---|---|---|---|
-| wichtig | Output size | Auswahl | Default | Default · Smallest common area · Largest area · Region; nur Default wirkt, die übrigen sind gesperrt |
-| | Use nearest points | Zahl | 3 | |
+| wichtig | Use nearest points | Zahl | 3 | |
 | | Correct geometry | Häkchen | **an** | |
 | Advanced: Stacking Options | Even out frame brightness | Häkchen | aus | gleicht die Helligkeit der Frames vor dem Stacken an |
-| | Stretch histogram after stacking | Häkchen | aus | gesperrt |
+| | Stretch histogram after stacking | Häkchen | aus | dehnt das Summenbild nach dem Stacken von seinem dunkelsten bis zum hellsten Wert über 0 bis 1, für alle Kanäle gleich (`docs/stacking.md`, „Histogramm nach dem Stacken strecken“) |
 | | De-rotate images | Häkchen | aus | öffnet Planet (Jupiter · Saturn · Mars), Start time, Camera angle (°), Mirrored image (`docs/stacking.md`) |
 | | Ignore edge pixels (px) | Zahl | 0 | |
-| | Resampling · Drizzling | Häkchen | aus | gesperrt |
-| Advanced: Create AVI | Codec | Auswahl | DIB | gesperrt, das Video ist immer unkomprimiert |
-| | Compression quality | Zahl | 7500 | gesperrt |
-| | Frame rate (fps) | Zahl | 25 | |
+| Advanced: Create AVI | Frame rate (fps) | Zahl | 25 | |
 | | **Save Aligned Video…** | Schaltfläche | | speichert die behaltenen Frames, ausgerichtet |
-| | Frame size | Auswahl | **Source size** | Source size · Smallest common area · Largest area · Region; nur Source size (Größe des Bezugsframes) wirkt |
 | | Sort by quality | Häkchen | aus | beste Frames zuerst |
-| | Use prefilters | Häkchen | aus | gesperrt |
 | | **Save Averaged Video…** | Schaltfläche | | gleitender Mittelwert über mehrere ausgerichtete Frames |
-| | Method | Auswahl | Moving average | Moving average · Compressed (gesperrt) |
 | | Average of [n] frames | Zahl | 5 | |
 
 ## Schritt Wavelets

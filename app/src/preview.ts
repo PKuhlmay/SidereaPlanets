@@ -3,7 +3,7 @@
 //
 //   ?step=empty|loaded|points|aligned|limited|stacked|processed|saved
 //   ?view=open|alignpoints|align|limit|stack|wavelets|save  (without it the next open step)  ?advanced=1
-//   ?theme=light  ?busy=40  ?show=framelist,graph,resampling,drizzling,procarea,alignpoints,nosections
+//   ?theme=light  ?busy=40  ?show=framelist,graph,procarea,alignpoints,nosections
 //   ?layers=32,22,14,10,10,10  ?functions=Histogram,Gamma  (cards open in the Wavelets step; their values come from
 //   the engine, so the cards need the app, not the plain browser)
 //   ?update=notes|nonotes|deb|error  (the dialog of a new version, also without any step)
@@ -108,7 +108,7 @@ function previewUpdate(kind: string): void {
     "",
     "Known issues",
     "- Resize Image does not remember its last value.",
-    "- Drizzle is still locked.",
+    "- Open Project does not remember the last folder.",
     "- The Linux .deb does not update itself.",
   ].join("\n");
   updates.state.update = { version: "0.2.0", notes: kind === "nonotes" ? "" : notes, canInstall: kind !== "deb" };
@@ -163,8 +163,6 @@ export async function applyPreview(search: string) {
   const show = (params.get("show") ?? "").split(",");
   settings.align.showFramelist = show.includes("framelist");
   settings.align.showRegistrationgraph = show.includes("graph");
-  settings.stack.resampling = show.includes("resampling");
-  settings.stack.drizzling = show.includes("drizzling");
   settings.wavelet.showProcessingArea = show.includes("procarea");
   settings.wavelet.showAlignpoints = show.includes("alignpoints");
   if (show.includes("nosections")) settings.stack.showAlignSections = false;

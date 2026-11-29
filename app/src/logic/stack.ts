@@ -23,6 +23,8 @@ export interface StackRequest {
   estimateRotation: boolean;
   /** Brightness threshold of Align by center of gravity, null while it is off. */
   centreOfGravity: number | null;
+  /** Stretch histogram after stacking: the stack is spread over the full range. */
+  stretchHistogram: boolean;
   /** De-rotate images; left out while the check box is off. */
   derotation?: DerotationRequest;
 }
@@ -48,6 +50,7 @@ export function buildStackRequest(session: Session, settings: Settings): StackRe
     scanFrame: session.scanFrame,
     estimateRotation: settings.align.estimateRotation,
     centreOfGravity: centreOfGravityThreshold(settings.align),
+    stretchHistogram: settings.stack.stretchHistogram,
   };
 }
 

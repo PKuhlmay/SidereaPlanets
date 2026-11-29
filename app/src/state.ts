@@ -3,6 +3,7 @@
 
 import { reactive } from "vue";
 import type { Rect } from "./logic/align";
+import { emptyCalibration, type CalibrationInfo } from "./logic/calibration";
 import type { CropFormat, CropRectangle } from "./logic/crop";
 import type { DerotationInfo } from "./logic/derotation";
 import type { LeaveKind } from "./logic/discard";
@@ -89,6 +90,9 @@ export const session = reactive({
   alignpoints: [] as Alignpoint[],
   /** The frame the alignpoints were set on; Align and Stack register the other frames against it. */
   referenceFrame: 0,
+  /** The darkframe, the flatfield and the reference image the backend holds, and the picture of the reference image. */
+  calibration: emptyCalibration() as CalibrationInfo,
+  referenceImage: null as ImageData | null,
   /** How many points satisfy the spacing rules before the threshold: the upper end of the Threshold slider (0 = none set). */
   alignpointTotal: 0,
   frames: [] as FrameEntry[],
