@@ -57,3 +57,24 @@ export function recentLabel(paths: string[]): string {
   const first = firstFile(paths);
   return paths.length > 1 ? `${fileName(first)} (+${paths.length - 1})` : fileName(first);
 }
+
+/** The longest folder the menu shows; a longer one loses its middle. */
+const MAX_FOLDER = 60;
+const FOLDER_HEAD = 24;
+
+/** The folder of a file, without the file name; empty for a bare name. */
+function folderOf(path: string): string {
+  const cut = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
+  return cut > 0 ? path.slice(0, cut) : "";
+}
+
+/**
+ * Menu text of Open Recent in the menu bar: the name and, after a dash, the folder of the file, so that the path can be
+ * read although a native menu item has no tooltip. A long folder keeps its start and its end.
+ */
+export function recentMenuLabel(paths: string[]): string {
+  const folder = folderOf(firstFile(paths));
+  if (!folder) return recentLabel(paths);
+  const shown = folder.length > MAX_FOLDER ? `${folder.slice(0, FOLDER_HEAD)}…${folder.slice(-(MAX_FOLDER - FOLDER_HEAD - 1))}` : folder;
+  return `${recentLabel(paths)} — ${shown}`;
+}

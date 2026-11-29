@@ -5,7 +5,9 @@
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::sync::Mutex;
-use tauri::menu::{Menu, MenuItem, MenuItemKind, PredefinedMenuItem, Submenu, SubmenuBuilder};
+use tauri::menu::{
+    CheckMenuItem, Menu, MenuItem, MenuItemKind, PredefinedMenuItem, Submenu, SubmenuBuilder,
+};
 use tauri::{App, AppHandle, Emitter, Manager, Wry};
 
 /// The step ids and their names, in the order of the step bar (`viewSteps` in `app/src/logic/workflow.ts`).
@@ -27,20 +29,42 @@ const ZOOM_IN_ACCELERATOR: &str = "Cmd+NumpadAdd";
 /// Help: Cmd+Shift+/ is Cmd+Shift+ß on a German keyboard, so Help sits on a letter (`helpShortcut` in `app/src/logic/keys.ts`).
 const HELP_ACCELERATOR: &str = "Cmd+Shift+H";
 
-/// The items the frontend switches on and off, found by their id, and the open-recent list as it is shown now.
+/// Pause and Resume: Cmd+P (the app has nothing to print, so the key is free).
+const PAUSE_ACCELERATOR: &str = "Cmd+P";
+
+/// Previous Frame and Next Frame: Option+Cmd and the arrow keys. Cmd+[ and Cmd+] are the obvious keys, but a German keyboard types
+/// "[" as Option+5, so Cmd+[ there is Option+Cmd+5, which is Go to Step 5; the arrow keys sit in the same place on every layout.
+const PREVIOUS_FRAME_ACCELERATOR: &str = "Cmd+Alt+Left";
+const NEXT_FRAME_ACCELERATOR: &str = "Cmd+Alt+Right";
+
+/// The items the frontend switches on and off, found by their id, and the lists that are rebuilt as they are shown now: Open Recent
+/// and View > Show Image.
 pub struct NativeMenu {
     items: HashMap<String, MenuItem<Wry>>,
     recent_menu: Submenu<Wry>,
     recent: Mutex<Vec<String>>,
+    show_menu: Submenu<Wry>,
+    show: Mutex<Vec<ShowEntry>>,
 }
 
-/// What the frontend tells the menu: which ids are enabled, the name of the pause item and the recordings opened last.
+/// One check mark of View > Show Image: the id comes back as `menu-action` (`show:<setting>`).
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct ShowEntry {
+    id: String,
+    title: String,
+    checked: bool,
+    enabled: bool,
+}
+
+/// What the frontend tells the menu: which ids are enabled, the name of the pause item, the recordings opened last (each already
+/// with its folder, a native menu has no tooltip) and the check marks of Show Image for the image on screen.
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MenuUpdate {
     enabled: HashMap<String, bool>,
     paused: bool,
     recent: Vec<String>,
+    show: Vec<ShowEntry>,
 }
 
 /// Builds the menu bar and starts forwarding its clicks to the frontend. Called on macOS only.
@@ -73,6 +97,8 @@ pub fn install(app: &App) -> tauri::Result<()> {
         .build()?;
 
     let recent_menu = SubmenuBuilder::new(handle, "Open Recent").build()?;
+    let show_menu = SubmenuBuilder::new(handle, "Show Image").build()?;
+    rebuild_show(handle, &show_menu, &[])?;
     let file_menu = SubmenuBuilder::new(handle, "File")
         .item(&item(
             "selectRecording",
@@ -104,6 +130,19 @@ pub fn install(app: &App) -> tauri::Result<()> {
         .item(&item("zoomFit", "Zoom to Fit", Some("Cmd+0"))?)
         .item(&item("zoomActual", "Actual Size", Some("Cmd+1"))?)
         .separator()
+        .item(&item(
+            "prevFrame",
+            "Previous Frame",
+            Some(PREVIOUS_FRAME_ACCELERATOR),
+        )?)
+        .item(&item(
+            "nextFrame",
+            "Next Frame",
+            Some(NEXT_FRAME_ACCELERATOR),
+        )?)
+        .separator()
+        .item(&show_menu)
+        .separator()
         .fullscreen()
         .build()?;
 
@@ -115,7 +154,7 @@ pub fn install(app: &App) -> tauri::Result<()> {
     }
     let run_menu = SubmenuBuilder::new(handle, "Run")
         .item(&item("cancel", "Cancel", Some("Cmd+."))?)
-        .item(&item("togglePause", "Pause", None)?)
+        .item(&item("togglePause", "Pause", Some(PAUSE_ACCELERATOR))?)
         .separator()
         .item(&steps.build()?)
         .build()?;
@@ -160,12 +199,14 @@ pub fn install(app: &App) -> tauri::Result<()> {
         items,
         recent_menu,
         recent: Mutex::new(Vec::new()),
+        show_menu,
+        show: Mutex::new(Vec::new()),
     });
     Ok(())
 }
 
-/// Enables and disables the items, names the pause item and rebuilds the Open Recent list when it changed. Does nothing
-/// where there is no menu bar.
+/// Enables and disables the items, names the pause item and rebuilds the Open Recent list and Show Image when they changed. Does
+/// nothing where there is no menu bar.
 #[tauri::command]
 pub fn update_menu(app: AppHandle, update: MenuUpdate) -> Result<(), String> {
     let Some(menu) = app.try_state::<NativeMenu>() else {
@@ -179,6 +220,11 @@ pub fn update_menu(app: AppHandle, update: MenuUpdate) -> Result<(), String> {
     if let Some(pause) = menu.items.get("togglePause") {
         let text = if update.paused { "Resume" } else { "Pause" };
         pause.set_text(text).map_err(|e| e.to_string())?;
+    }
+    let mut shown_show = menu.show.lock().map_err(|e| e.to_string())?;
+    if *shown_show != update.show {
+        rebuild_show(&app, &menu.show_menu, &update.show).map_err(|e| e.to_string())?;
+        *shown_show = update.show.clone();
     }
     let mut shown = menu.recent.lock().map_err(|e| e.to_string())?;
     if *shown != update.recent {
@@ -261,15 +307,7 @@ fn rebuild_recent(
     labels: &[String],
     enabled: &HashMap<String, bool>,
 ) -> tauri::Result<()> {
-    for entry in submenu.items()? {
-        match entry {
-            MenuItemKind::MenuItem(item) => submenu.remove(&item)?,
-            MenuItemKind::Submenu(item) => submenu.remove(&item)?,
-            MenuItemKind::Predefined(item) => submenu.remove(&item)?,
-            MenuItemKind::Check(item) => submenu.remove(&item)?,
-            MenuItemKind::Icon(item) => submenu.remove(&item)?,
-        }
-    }
+    clear(submenu)?;
     for row in recent_rows(labels, enabled) {
         match row {
             RecentRow::Note(text) => {
@@ -291,10 +329,48 @@ fn rebuild_recent(
     Ok(())
 }
 
+/// Removes every entry of a submenu.
+fn clear(submenu: &Submenu<Wry>) -> tauri::Result<()> {
+    for entry in submenu.items()? {
+        match entry {
+            MenuItemKind::MenuItem(item) => submenu.remove(&item)?,
+            MenuItemKind::Submenu(item) => submenu.remove(&item)?,
+            MenuItemKind::Predefined(item) => submenu.remove(&item)?,
+            MenuItemKind::Check(item) => submenu.remove(&item)?,
+            MenuItemKind::Icon(item) => submenu.remove(&item)?,
+        }
+    }
+    Ok(())
+}
+
+/// Replaces the entries of View > Show Image: one check mark per entry, or a dimmed note while the image area has no Show menu.
+fn rebuild_show(
+    app: &AppHandle,
+    submenu: &Submenu<Wry>,
+    entries: &[ShowEntry],
+) -> tauri::Result<()> {
+    clear(submenu)?;
+    if entries.is_empty() {
+        submenu.append(&MenuItem::new(app, "Nothing to Show", false, None::<&str>)?)?;
+    }
+    for entry in entries {
+        submenu.append(&CheckMenuItem::with_id(
+            app,
+            &entry.id,
+            &entry.title,
+            entry.enabled,
+            entry.checked,
+            None::<&str>,
+        )?)?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::{
-        HELP_ACCELERATOR, RecentRow, STEPS, ZOOM_IN_ACCELERATOR, recent_enabled, recent_rows,
+        HELP_ACCELERATOR, NEXT_FRAME_ACCELERATOR, PAUSE_ACCELERATOR, PREVIOUS_FRAME_ACCELERATOR,
+        RecentRow, STEPS, ZOOM_IN_ACCELERATOR, recent_enabled, recent_rows,
     };
     use muda::accelerator::{Accelerator, Code, Modifiers};
     use std::collections::HashMap;
@@ -316,6 +392,24 @@ mod tests {
         let help = parse(HELP_ACCELERATOR);
         assert_eq!(help.key(), Code::KeyH);
         assert_eq!(help.modifiers(), Modifiers::META | Modifiers::SHIFT);
+    }
+
+    #[test]
+    fn pause_sits_on_cmd_p() {
+        let pause = parse(PAUSE_ACCELERATOR);
+        assert_eq!(pause.key(), Code::KeyP);
+        assert_eq!(pause.modifiers(), Modifiers::META);
+    }
+
+    #[test]
+    fn the_frame_keys_are_option_cmd_and_the_arrows_because_cmd_bracket_is_option_cmd_5_on_a_german_keyboard()
+     {
+        let previous = parse(PREVIOUS_FRAME_ACCELERATOR);
+        let next = parse(NEXT_FRAME_ACCELERATOR);
+        assert_eq!(previous.key(), Code::ArrowLeft);
+        assert_eq!(next.key(), Code::ArrowRight);
+        assert_eq!(previous.modifiers(), Modifiers::META | Modifiers::ALT);
+        assert_eq!(next.modifiers(), Modifiers::META | Modifiers::ALT);
     }
 
     #[test]

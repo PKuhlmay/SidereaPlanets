@@ -9,9 +9,11 @@ A menu closes with Escape or a click outside. An entry with an arrow opens a sub
 
 ## Recent Recordings
 
-The recordings you opened last, newest first (up to ten). A click opens the file again. When there are none yet, the menu says *No recent recordings*. The list is kept between runs. **Clear Recent** at the end of the menu (and under the list in the step *Open*) empties it; the files themselves stay where they are, and the recording that is open stays open.
+The recordings you opened last, newest first (up to ten). A click opens the file again. In the menu bar of the Mac (**File ▸ Open Recent**) every entry names the folder after the file name, for example *JUPITER.SER — /Users/me/Astro/2026-11-27*, because a native menu cannot show a tooltip; a long folder is shortened in the middle. In the toolbar menu the folder is in the tooltip. When there are none yet, the menu says *No recent recordings*. The list is kept between runs. **Clear Recent** at the end of the menu (and under the list in the step *Open*) empties it; the files themselves stay where they are, and the recording that is open stays open.
 
 ## Settings
+
+On Windows and Linux the toolbar has a **Settings** menu with the entries below (**Ctrl+,** opens it). On the Mac there is no such menu: **Siderea Planets ▸ Settings… (⌘,)** opens a **Settings window** of its own with **CPUs**, **Preview Area**, **Show Advanced Controls**, **Show CPU and Memory Usage** and **Check for updates automatically**; a change takes effect at once and is kept as described below. Escape closes the window.
 
 | Entry | Choices | Default |
 |---|---|---|
@@ -26,20 +28,20 @@ Below them, under *Not available yet*, the menu lists dimmed entries that no ste
 
 ## Toolbar
 
-**Select Recording…** opens a recording, like the button in the step *Open*; you can also drop a video or images onto the window. **Open Project…** and **Save Project…** next to the menus open and save a project file (see [Save and export](save-and-export)). **Open Project…** is locked while a calculation runs; **Save Project…** is also locked until a recording is open. The field **CPUs** (CPU cores to use) is the number of threads that all calculations use: Set Alignpoints, Align, Stack, Save Aligned Video and Save Averaged Video, the wavelet preview and Do All, the color and tone panels and saving an image. It starts at the number of logical cores of your computer and goes from 1 up to that number; a smaller or larger value is set to the nearest one. So all cores are used from the start; lower the number if the computer should stay free for other work. A change applies to the next calculation, a running one finishes with the number it started with. The value is not saved in the project file, because the number of cores belongs to the computer. **About** shows the version of Siderea Planets, its license (GPL-3.0-or-later) and a link to the source code; **Third-party licenses** in the same dialog lists the licenses of the components the program contains. Escape closes the dialog.
+**Select Recording…** opens a recording, like the button in the step *Open*; you can also drop a video or images onto the window. **Open Project…** and **Save Project…** next to the menus open and save a project file (see [Save and export](save-and-export)). **Open Project…** is locked while a calculation runs; **Save Project…** is also locked until a recording is open. The field **CPUs** (CPU cores to use; on the Mac it is in the Settings window instead of the toolbar) is the number of threads that all calculations use: Set Alignpoints, Align, Stack, Save Aligned Video and Save Averaged Video, the wavelet preview and Do All, the color and tone panels and saving an image. It starts at the number of logical cores of your computer and goes from 1 up to that number; a smaller or larger value is set to the nearest one. So all cores are used from the start; lower the number if the computer should stay free for other work. A change applies to the next calculation, a running one finishes with the number it started with. The value is not saved in the project file, because the number of cores belongs to the computer. **About** shows the version of Siderea Planets, its license (GPL-3.0-or-later) and a link to the source code; **Third-party licenses** in the same dialog lists the licenses of the components the program contains. Escape closes the dialog.
 
 ## On the Mac
 
 The Mac has a menu bar as well as the toolbar; every item does what the same button of the window does and is dimmed when the button is locked.
 
-- **Siderea Planets ▸ About Siderea Planets** opens the same About dialog as the toolbar (version, license, source code). **Check for Updates…** looks for a new version, see [Updates](updates). **Settings… (⌘,)** opens the *Settings* menu of the toolbar. **Quit Siderea Planets (⌘Q)** asks first when a result is not saved (see [Save and export](save-and-export)). The theme follows the appearance of macOS, light or dark, also while the app runs, so there is no *Theme* entry. The field **CPUs** stays in the toolbar.
-- **File** has **Select Recording… (⌘O)**, **Open Recent** (the list of *Recent Recordings*; it is dimmed while a calculation runs, and **Clear Menu** at its end empties it), **Open Project…**, **Save Image… (⌘S)** and **Save Project…**. **Save Image…** writes the stacked or sharpened image in the file type chosen last (*TIFF (16 bit)* at the start), without asking for the type again; it is dimmed until the stack exists.
+- **Siderea Planets ▸ About Siderea Planets** opens the same About dialog as the toolbar (version, license, source code). **Check for Updates…** looks for a new version, see [Updates](updates). **Settings… (⌘,)** opens the Settings window (see *Settings* above). **Quit Siderea Planets (⌘Q)** asks first when a result is not saved (see [Save and export](save-and-export)). The theme follows the appearance of macOS, light or dark, also while the app runs, so there is no *Theme* entry. The Mac toolbar has neither the *Settings* menu nor the field *CPUs*; both are in the Settings window.
+- **File** has **Select Recording… (⌘O)**, **Open Recent** (the list of *Recent Recordings*, with the folder of each file; it is dimmed while a calculation runs, and **Clear Menu** at its end empties it), **Open Project…**, **Save Image… (⌘S)** and **Save Project…**. **Save Image…** writes the stacked or sharpened image in the file type chosen last (*TIFF (16 bit)* at the start), without asking for the type again; it is dimmed until the stack exists.
 - **Edit** has Undo, Redo, Cut, Copy, Paste and Select All for the number and text fields.
-- **View** has **Zoom In (⌘+)**, **Zoom Out (⌘-)**, **Zoom to Fit (⌘0)** and **Actual Size (⌘1)** for the image, and full screen.
-- **Run** has **Cancel (⌘.)**, **Pause** (it reads **Resume** while paused) and **Go to Step** with the seven steps, named as in the step bar (*Open*, *Alignpoints*, *Align*, *Best Frames*, *Stack*, *Wavelets*, *Save*; ⌥⌘1 to ⌥⌘7), which open a step like a click on the step bar.
+- **View** has **Zoom In (⌘+)**, **Zoom Out (⌘-)**, **Zoom to Fit (⌘0)** and **Actual Size (⌘1)** for the image; **Previous Frame (⌥⌘←)** and **Next Frame (⌥⌘→)**, which work in the steps with the frame bar; **Show Image**, the check marks of the **Show ▾** menu at the top right of the image (see [The image area](image-area)) for the step you are on, so that you can switch them without the mouse; and full screen. *Show Image* says *Nothing to Show* until a recording is open and the step is not *Open*.
+- **Run** has **Cancel (⌘.)**, **Pause (⌘P)** (it reads **Resume** while paused) and **Go to Step** with the seven steps, named as in the step bar (*Open*, *Alignpoints*, *Align*, *Best Frames*, *Stack*, *Wavelets*, *Save*; ⌥⌘1 to ⌥⌘7), which open a step like a click on the step bar.
 - **Window** has Minimize and Zoom. **Help ▸ Siderea Planets Help (⇧⌘H)** opens this documentation.
 
-Double-clicking a project file (`.sidereaplanets`) in Finder, or choosing **Open With ▸ Siderea Planets**, opens the project. On Windows and Linux a double-click in the file manager does the same, once the app is installed with its installer or package; if Siderea Planets is already running, the project opens in that window. Dropping a recording or a project file on the window opens it too.
+Double-clicking a project file (`.sidereaplanets`) in Finder, or choosing **Open With ▸ Siderea Planets**, opens the project. **Open With** and a drop on the Dock icon (or on the app in Finder) also work for recordings: SER and AVI videos, FITS frames and still frames (BMP, JPEG, TIFF, PNG). Several image files dropped together open as one series. Siderea Planets is the default app for SER files only; for the other types it is offered under **Open With** and does not replace the program you have chosen. On Windows and Linux a double-click on a project file in the file manager does the same, once the app is installed with its installer or package; if Siderea Planets is already running, the project opens in that window. Dropping a recording or a project file on the window opens it too.
 
 ## Keyboard shortcuts
 
@@ -51,13 +53,14 @@ The shortcuts use **⌘ (Cmd)** on the Mac and **Ctrl** on Windows and Linux. Th
 | Save Image… (in the file type chosen last) | ⌘S | Ctrl+S |
 | Settings menu | ⌘, | Ctrl+, |
 | Cancel a calculation | ⌘. | Ctrl+. |
+| Pause or resume a calculation | ⌘P | Ctrl+P |
 | Open step 1 to 7 | ⌥⌘1 to ⌥⌘7 | Alt+1 to Alt+7 |
-| Previous and next frame | ← → or ⌘[ and ⌘] | ← → or Ctrl+[ and Ctrl+] |
+| Previous and next frame | ← → or ⌥⌘← and ⌥⌘→ or ⌘[ and ⌘] | ← → or Ctrl+[ and Ctrl+] |
 | Open this Help | ⇧⌘H | F1 |
 | Zoom in, zoom out | ⌘+ and ⌘- | Ctrl+plus and Ctrl+minus |
 | Fit the image, show it at 100% | ⌘0 and ⌘1 | Ctrl+0 and Ctrl+1 |
 
-A shortcut that does not fit the moment does nothing: during a calculation only Cancel works, and the arrow keys leave a text or number field to its cursor. The bracket keys are found by their place on the keyboard, so they work with a German keyboard too (the keys right of the letter P). There the second one is the plus key, which zooms in, so use → for the next frame; ⌘ü still goes back. Help sits on a letter and on F1 so that it is the same key on a US and on a German keyboard (the usual ⇧⌘/ would be ⇧⌘ß there).
+A shortcut that does not fit the moment does nothing: during a calculation only Cancel works, and the arrow keys leave a text or number field to its cursor. The bracket keys are found by their place on the keyboard, so they work with a German keyboard too (the keys right of the letter P). There the second one is the plus key, which zooms in, so use → for the next frame; ⌘ü still goes back. The menu names **⌥⌘←** and **⌥⌘→** for Previous and Next Frame because ⌘[ would be ⌥⌘5 on a German keyboard, the shortcut of step 5; the arrow keys are in the same place on every keyboard. Help sits on a letter and on F1 so that it is the same key on a US and on a German keyboard (the usual ⇧⌘/ would be ⇧⌘ß there).
 
 ## Number fields
 

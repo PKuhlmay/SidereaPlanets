@@ -2,8 +2,9 @@
 // bar, and the commands of the Mac menu bar have a key on every platform. "Primary" is Cmd on the Mac and Ctrl elsewhere.
 //
 //   steps    Windows and Linux: Alt+1 to Alt+7; Mac: ⌥⌘1 to ⌥⌘7 (as the menu Run ▸ Go to Step)
-//   frames   ← →; primary+[ and primary+] (found by position of the key: a German keyboard has no bracket there)
-//   actions  primary+O select, +S save image, +, settings, +. cancel, +plus / +minus zoom, +0 fit, +1 actual size
+//   frames   ← →; primary+[ and primary+] (found by position of the key: a German keyboard has no bracket there); Mac: ⌥⌘← and
+//            ⌥⌘→ as in the menu View (⌘[ is ⌥⌘5 on a German keyboard, which the menu would take for the step)
+//   actions  primary+O select, +S save image, +, settings, +. cancel, +P pause or resume, +plus / +minus zoom, +0 fit, +1 actual size
 //   help     Mac: ⇧⌘H; Windows and Linux: F1. Both sit on a letter or a function key, so a US and a German keyboard have them in the
 //            same place (Shift+Cmd+/ is Shift+Cmd+ß on a German keyboard)
 
@@ -58,6 +59,12 @@ export function keyCommand(press: KeyPress): KeyCommand | null {
     if (press.key === "ArrowRight") return { kind: "frame", by: 1 };
   }
 
+  // The Mac menu View pages with ⌥⌘ and the arrow keys: free on every layout, also while a field has the focus.
+  if (press.mac && primary && press.altKey && !press.shiftKey) {
+    if (press.code === "ArrowLeft") return { kind: "frame", by: -1 };
+    if (press.code === "ArrowRight") return { kind: "frame", by: 1 };
+  }
+
   // The steps: Alt and the digit, on the Mac with Cmd as well.
   if (press.altKey && !press.shiftKey && primary === press.mac) {
     const digit = /^(?:Digit|Numpad)([1-7])$/.exec(press.code)?.[1];
@@ -77,6 +84,7 @@ export function keyCommand(press: KeyPress): KeyCommand | null {
     s: "saveImage",
     ",": "settings",
     ".": "cancel",
+    p: "togglePause",
     "=": "zoomIn",
     "+": "zoomIn",
     "-": "zoomOut",

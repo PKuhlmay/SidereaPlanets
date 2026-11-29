@@ -12,6 +12,14 @@
 - Opening another recording, closing the window and quitting now ask first when the stack or the sharpened image has not been saved; Cancel keeps it. On the Mac, **Quit Siderea Planets (⌘Q)** is an entry of the app menu that asks too.
 - *Recent Recordings* can be emptied: **Clear Recent** in the toolbar menu and under the list in the step *Open*, **Clear Menu** in the Mac menu *Open Recent*.
 - Windows and Linux: a double-click on a project file (`.sidereaplanets`) opens it in Siderea Planets, also at startup and, if the app is already running, in the open window.
+- Mac: **Settings… (⌘,)** opens a Settings window of its own with *CPUs*, *Preview Area*, *Show Advanced Controls*, *Show CPU and Memory Usage* and *Check for updates automatically*. The Settings menu and the *CPUs* field are no longer in the toolbar on the Mac; Windows and Linux keep them.
+- Mac: a double-click (double-tap) on the image switches between *Fit* and 100 %. The two-finger double-tap of the trackpad is not passed on to the app by macOS.
+- Mac: the menu **View** has **Previous Frame (⌥⌘←)**, **Next Frame (⌥⌘→)** and **Show Image** with the check marks of the *Show* menu of the image area for the step you are on.
+- Mac: **Pause** and **Resume** have a shortcut, **⌘P** (Windows and Linux: **Ctrl+P**).
+- Mac: **File ▸ Open Recent** names the folder after each file name.
+- Mac: SER and AVI videos, FITS frames and still frames (BMP, JPEG, TIFF, PNG) can be opened with **Open With** in Finder and by dropping them on the Dock icon, like project files. Siderea Planets becomes the default app for SER files only.
+- Mac: the keyboard focus is shown as the soft ring of macOS, number fields have chevron arrows, and sliders have a round white knob. Number fields, the progress bar and the result line of the status bar are announced properly by VoiceOver.
+- The pointer over the image area is an arrow where there is no image, and over the cards on the image.
 
 ### Deutsch
 
@@ -23,6 +31,14 @@
 - Eine andere Aufnahme öffnen, das Fenster schließen und Beenden fragen jetzt vorher nach, wenn der Stack oder das geschärfte Bild nicht gespeichert ist; Cancel behält es. Auf dem Mac ist **Quit Siderea Planets (⌘Q)** ein Eintrag des App-Menüs, der ebenfalls fragt.
 - *Recent Recordings* lässt sich leeren: **Clear Recent** im Menü der Werkzeugleiste und unter der Liste im Schritt *Open*, **Clear Menu** im Mac-Menü *Open Recent*.
 - Windows und Linux: ein Doppelklick auf eine Projektdatei (`.sidereaplanets`) öffnet sie in Siderea Planets, auch beim Start und, wenn die App schon läuft, im offenen Fenster.
+- Mac: **Settings… (⌘,)** öffnet ein eigenes Einstellungsfenster mit *CPUs*, *Preview Area*, *Show Advanced Controls*, *Show CPU and Memory Usage* und *Check for updates automatically*. Das Menü Settings und das Feld *CPUs* sind auf dem Mac nicht mehr in der Werkzeugleiste; Windows und Linux behalten sie.
+- Mac: ein Doppelklick (Doppeltippen) auf das Bild schaltet zwischen *Fit* und 100 % um. Das Doppeltippen mit zwei Fingern auf dem Trackpad gibt macOS nicht an die App weiter.
+- Mac: das Menü **View** hat **Previous Frame (⌥⌘←)**, **Next Frame (⌥⌘→)** und **Show Image** mit den Häkchen des Menüs *Show* am Bild für den Schritt, in dem man ist.
+- Mac: **Pause** und **Resume** haben ein Kürzel, **⌘P** (Windows und Linux: **Strg+P**).
+- Mac: **File ▸ Open Recent** nennt hinter jedem Dateinamen den Ordner.
+- Mac: SER- und AVI-Videos, FITS-Frames und Einzelbilder (BMP, JPEG, TIFF, PNG) lassen sich wie Projektdateien mit **Öffnen mit** im Finder und per Ablegen auf dem Dock-Symbol öffnen. Standard-App wird Siderea Planets nur für SER-Dateien.
+- Mac: der Tastaturfokus zeigt den weichen Ring von macOS, Zahlenfelder haben Winkelpfeile, und Regler einen runden weißen Griff. VoiceOver meldet Zahlenfelder, den Fortschrittsbalken und die Ergebniszeile der Statusleiste richtig.
+- Der Zeiger über dem Bildbereich ist ein Pfeil, wo kein Bild ist, und über den Karten auf dem Bild.
 
 ## 1.0.1 — 2026-11-29
 

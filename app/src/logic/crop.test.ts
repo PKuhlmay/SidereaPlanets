@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ASPECTS,
   centreCrossArm,
+  cropCursor,
   centred,
   clamped,
   cropAspect,
@@ -238,5 +239,23 @@ describe("holding, centring and the size", () => {
   it("reads width times height in pixels and gives the core its rectangle", () => {
     expect(sizeText(rect(100, 50, 900, 650))).toBe("800 × 600 px");
     expect(cropToCore(rect(100, 50, 900, 650))).toEqual({ x: 100, y: 50, width: 800, height: 600 });
+  });
+});
+
+describe("cropCursor", () => {
+  it("gives every handle the resize cursor of its direction and the body the move cursor", () => {
+    expect(cropCursor("left")).toBe("ew-resize");
+    expect(cropCursor("right")).toBe("ew-resize");
+    expect(cropCursor("top")).toBe("ns-resize");
+    expect(cropCursor("bottom")).toBe("ns-resize");
+    expect(cropCursor("topLeft")).toBe("nwse-resize");
+    expect(cropCursor("bottomRight")).toBe("nwse-resize");
+    expect(cropCursor("topRight")).toBe("nesw-resize");
+    expect(cropCursor("bottomLeft")).toBe("nesw-resize");
+    expect(cropCursor("body")).toBe("move");
+  });
+
+  it("is a crosshair where a drag draws a new rectangle", () => {
+    expect(cropCursor(null)).toBe("crosshair");
   });
 });

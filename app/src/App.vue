@@ -33,7 +33,7 @@ import { startResourceMonitor } from "./resource";
 import { startUpdateCheck } from "./updater";
 import { handleShortcut } from "./shortcuts";
 import { pickToneImage } from "./logic/colour";
-import { imageCaption, imageKind, pickImage, windowTitle } from "./logic/workflow";
+import { frameBarSteps, imageCaption, imageKind, pickImage, windowTitle } from "./logic/workflow";
 import { session, settings, status } from "./state";
 import "./steps";
 
@@ -103,7 +103,7 @@ const caption = computed(() =>
     : "",
 );
 // The frame bar belongs to the steps that work on single frames.
-const withFrameBar = computed(() => ["alignpoints", "align", "limit"].includes(session.view));
+const withFrameBar = computed(() => frameBarSteps.includes(session.view));
 
 watch(
   () => session.view,

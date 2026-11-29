@@ -90,3 +90,8 @@ export function wheelIntent(event: WheelInput, mac: boolean): WheelIntent {
   // `0 - x` rather than `-x`: no negative zero for a scroll in one direction only.
   return { kind: "pan", dx: 0 - event.deltaX * unit, dy: 0 - event.deltaY * unit };
 }
+
+/** The view after a double click or the smart zoom of the trackpad: Fit while the image is zoomed, else 100 % around the pointer. */
+export function toggledView(view: View, fitted: boolean, box: Size, image: Size, at: { px: number; py: number }): View {
+  return fitted ? zoomAt(view, 1 / view.scale, at.px, at.py) : fitView(box, image);
+}

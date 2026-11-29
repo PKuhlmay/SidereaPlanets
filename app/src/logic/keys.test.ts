@@ -41,6 +41,34 @@ describe("keyCommand on Windows and Linux", () => {
   });
 });
 
+describe("Pause", () => {
+  it("pauses and resumes with Ctrl+P on Windows and Linux and with Cmd+P on the Mac", () => {
+    expect(key("p", { ctrlKey: true, code: "KeyP" })).toEqual({ kind: "action", action: "togglePause" });
+    expect(mac("p", { metaKey: true, code: "KeyP" })).toEqual({ kind: "action", action: "togglePause" });
+    expect(mac("P", { metaKey: true, code: "KeyP" })).toEqual({ kind: "action", action: "togglePause" });
+  });
+
+  it("needs the platform modifier and nothing else", () => {
+    expect(key("p", { code: "KeyP" })).toBeNull();
+    expect(key("p", { metaKey: true, code: "KeyP" })).toBeNull();
+    expect(mac("p", { ctrlKey: true, code: "KeyP" })).toBeNull();
+    expect(mac("p", { metaKey: true, shiftKey: true, code: "KeyP" })).toBeNull();
+  });
+});
+
+describe("Previous and Next Frame with Option and Cmd on the Mac", () => {
+  it("pages with Option, Cmd and the arrow keys, which are free on every keyboard layout (Cmd+[ is Option+Cmd+5 on a German keyboard)", () => {
+    expect(mac("ArrowLeft", { altKey: true, metaKey: true, code: "ArrowLeft" })).toEqual({ kind: "frame", by: -1 });
+    expect(mac("ArrowRight", { altKey: true, metaKey: true, code: "ArrowRight", inField: true })).toEqual({ kind: "frame", by: 1 });
+  });
+
+  it("does not take them without Cmd or Option, or on Windows and Linux", () => {
+    expect(mac("ArrowLeft", { altKey: true, code: "ArrowLeft" })).toBeNull();
+    expect(mac("ArrowLeft", { metaKey: true, code: "ArrowLeft" })).toBeNull();
+    expect(key("ArrowLeft", { altKey: true, ctrlKey: true, code: "ArrowLeft" })).toBeNull();
+  });
+});
+
 describe("keyCommand on the Mac", () => {
   it("opens step 1 to 7 with Option and Cmd and the digit, whatever character the layout gives Option and the digit", () => {
     expect(mac("¡", { altKey: true, metaKey: true, code: "Digit1" })).toEqual({ kind: "step", step: "open" });

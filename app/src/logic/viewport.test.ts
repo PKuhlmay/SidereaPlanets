@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actualSize, dragView, fitView, formatZoom, imagePixel, MAX_SCALE, MIN_SCALE, processingArea, wheelIntent, zoomAt } from "./viewport";
+import { actualSize, dragView, fitView, formatZoom, imagePixel, MAX_SCALE, MIN_SCALE, processingArea, toggledView, wheelIntent, zoomAt } from "./viewport";
 
 const image = { w: 1024, h: 680 };
 
@@ -120,5 +120,25 @@ describe("wheelIntent", () => {
       expect(up.kind === "zoom" && up.factor).toBeGreaterThan(1);
       expect(down.kind === "zoom" && down.factor).toBeLessThan(1);
     }
+  });
+});
+
+describe("toggledView (double click, smart zoom)", () => {
+  const box = { w: 1000, h: 700 };
+  const fitted = fitView(box, image);
+
+  it("shows 100 % from the fitted view and keeps the image point under the pointer in place", () => {
+    const at = { px: 300, py: 200 };
+    const next = toggledView(fitted, true, box, image, at);
+    expect(next.scale).toBeCloseTo(1);
+    const before = { x: (at.px - fitted.x) / fitted.scale, y: (at.py - fitted.y) / fitted.scale };
+    expect(next.x + before.x * next.scale).toBeCloseTo(at.px);
+    expect(next.y + before.y * next.scale).toBeCloseTo(at.py);
+  });
+
+  it("fits the image again from 100 % or any other zoom", () => {
+    const zoomed = { scale: 1, x: -120, y: -40 };
+    expect(toggledView(zoomed, false, box, image, { px: 10, py: 10 })).toEqual(fitView(box, image));
+    expect(toggledView({ scale: 3, x: -900, y: -300 }, false, box, image, { px: 10, py: 10 })).toEqual(fitView(box, image));
   });
 });

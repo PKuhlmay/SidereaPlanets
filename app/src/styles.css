@@ -42,6 +42,18 @@ input[type="range"] {
   outline-offset: 1px;
 }
 
+/* Mac: the focus ring of macOS, a soft ring right around the control instead of a line with a gap. Number fields draw it around the whole
+   field (NumberField.vue), text inputs and selects by their own outline. */
+:root.mac :focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 0;
+}
+:root.mac input[type="text"]:focus,
+:root.mac select:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 0;
+}
+
 /* scrollbars: narrow, no arrow buttons, thumb in the line colours of the tokens (docs/design.md, "Scrollbalken") */
 *::-webkit-scrollbar {
   width: 10px;
@@ -294,6 +306,28 @@ input[type="range"]::-webkit-slider-thumb {
 input[type="range"]:disabled {
   opacity: 0.45;
   cursor: default;
+}
+/* Mac: a slightly larger round knob with a soft shadow, light in both themes, as the system sliders have it; the track stays as it is
+   (not coloured left of the knob, see docs/design.md). */
+:root.mac input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+}
+:root.mac input[type="range"]::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  background: #fff;
+  border: 0.5px solid rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+:root.mac input[type="range"]:focus-visible {
+  outline: none;
+}
+:root.mac input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    0 0 0 3px var(--focus-ring);
 }
 
 select {

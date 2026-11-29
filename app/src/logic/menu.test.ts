@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openerClass, showItems } from "./menu";
+import { openerClass, showEntries, showItems } from "./menu";
 
 describe("openerClass", () => {
   it("gives every opener of a menu the arrow, whatever kind of button it is", () => {
@@ -28,5 +28,33 @@ describe("showItems (Show menu at the top right of the image)", () => {
   it("calls the processing area of the Wavelets and Save steps the preview area", () => {
     expect(titles("wavelet", true)).toEqual(["Show Alignpoints", "Show Preview Area"]);
     expect(titles("wavelet", false)).toEqual(["Show Full Image"]);
+  });
+});
+
+describe("showEntries (View > Show Image in the menu bar)", () => {
+  const shown = { visible: true, hasRoi: true };
+
+  it("lists the entries that work for the kind of image, with their check marks", () => {
+    const entries = showEntries("frame", { showRoi: true, showAlignpoints: false, showFramelist: true }, shown);
+    expect(entries.map((e) => [e.key, e.title, e.checked])).toEqual([
+      ["showRoi", "Show Region", true],
+      ["showAlignpoints", "Show Alignpoints", false],
+      ["showFramelist", "Show Frame List", true],
+      ["showRegistrationgraph", "Show Quality Graph", false],
+    ]);
+  });
+
+  it("leaves out the entries that change nothing yet", () => {
+    expect(showEntries("stack", { showAlignSections: true }, shown).map((e) => e.key)).toEqual(["showAlignSections"]);
+    expect(showEntries("wavelet", {}, shown).map((e) => e.key)).toEqual(["showAlignpoints", "showProcessingArea"]);
+  });
+
+  it("dims Show Region until a region is drawn, like the check box of the image area", () => {
+    expect(showEntries("frame", {}, { visible: true, hasRoi: false })[0]).toMatchObject({ key: "showRoi", enabled: false });
+    expect(showEntries("frame", {}, shown)[0]).toMatchObject({ key: "showRoi", enabled: true });
+  });
+
+  it("is empty where the image area has no Show menu (no recording, step Open)", () => {
+    expect(showEntries("frame", {}, { visible: false, hasRoi: false })).toEqual([]);
   });
 });

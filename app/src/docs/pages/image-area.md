@@ -9,6 +9,8 @@ The image sits on a dark background in the middle of the window. It shows the fr
 
 ## Show menu
 
+On the Mac the same check marks are in the menu bar under **View ▸ Show Image**.
+
 **Show ▾** at the top right of the image holds the check boxes that decide what is shown on the image. Which ones it holds depends on the step:
 
 | Steps | Check boxes |
@@ -30,6 +32,9 @@ In the Wavelets step **Adjust ›** sits to the left of **Show ▾**. It hides a
 | Move | Drag the image. On the Mac scrolling with two fingers moves it as well |
 | Fit | **Fit** in the zoom bar shows the whole image (**⌘0**, Windows and Linux **Ctrl+0**) |
 | 100% | Click the scale in the zoom bar (**⌘1**, Windows and Linux **Ctrl+1**). It shows the zoom in percent of the image pixels |
+| Fit or 100% | Double-click the image (double-tap with one finger on the trackpad): from the fitted view it zooms to 100% around the pointer, from any other zoom it fits the image again. Not while you draw a region or edit the crop rectangle |
+
+The pointer shows what a drag does: an open hand over the image (a closed hand while you move it), a crosshair while you draw a region or a crop rectangle, and the resize arrow of the edge or corner under the pointer on the crop rectangle. Where there is no image the pointer stays an arrow.
 
 A recording starts fitted and follows the size of the window until you zoom or move (a click on the image without dragging does not count). Each time you go to another step the image is fitted again, because the space around it changes from step to step. Beyond 200% single pixels are shown as squares.
 

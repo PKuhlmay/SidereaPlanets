@@ -27,7 +27,7 @@ function onHelp(event: MouseEvent) {
 }
 const busy = computed(() => status.busy !== null);
 
-// Cmd+, (Settings… in the Mac menu bar) and Ctrl+, open the Settings menu.
+// Ctrl+, opens the Settings menu. The Mac has no such menu in the toolbar: Cmd+, (Settings… in the menu bar) opens a window of its own.
 const settingsMenu = ref<InstanceType<typeof MenuButton> | null>(null);
 watch(
   () => ui.settingsRequest,
@@ -79,7 +79,7 @@ const lockedSettings = [
         </template>
       </MenuButton>
 
-      <MenuButton ref="settingsMenu" v-slot="{ close }" label="Settings" wide :title="`Settings (${chord(',', isMac)})`">
+      <MenuButton v-if="!isMac" ref="settingsMenu" v-slot="{ close }" label="Settings" wide :title="`Settings (${chord(',', isMac)})`">
         <div class="sw">
           <button
             type="button"
@@ -157,7 +157,13 @@ const lockedSettings = [
 
     <div class="zone mid">
       <button type="button" class="btn" :class="{ next: busy }" :disabled="!busy" :title="`Stop the calculation (${chord('.', isMac)})`" @click="cancelJob">Cancel</button>
-      <button type="button" class="btn" :disabled="!busy" title="Pause the calculation; press again to resume" @click="togglePause">
+      <button
+        type="button"
+        class="btn"
+        :disabled="!busy"
+        :title="`Pause the calculation; press again to resume (${chord('P', isMac)})`"
+        @click="togglePause"
+      >
         {{ status.busy?.paused ? "Resume" : "Pause" }}
       </button>
     </div>
@@ -170,7 +176,7 @@ const lockedSettings = [
         Help
       </button>
       <button type="button" class="btn ghost" title="Version, license and source code of Siderea Planets" @click="about.open = true">About</button>
-      <label class="cpus" title="CPU cores to use for all calculations">
+      <label v-if="!isMac" class="cpus" title="CPU cores to use for all calculations">
         CPUs <NumberField v-model="settings.cpus" :min="1" :max="cpu.max" :width="52" label="CPU cores to use" />
       </label>
     </div>

@@ -182,6 +182,9 @@ export function againDiscards(id: ViewStep, p: Progress): boolean {
 /** What the image area shows in a step: the current frame, the stack, or the sharpened stack. */
 export type ImageKind = "frame" | "stack" | "wavelet";
 
+/** The steps that show the frame bar under the image: they work on single frames. */
+export const frameBarSteps: readonly ViewStep[] = ["alignpoints", "align", "limit"];
+
 export function imageKind(view: ViewStep): ImageKind {
   if (view === "stack") return "stack";
   if (view === "wavelets" || view === "save") return "wavelet";

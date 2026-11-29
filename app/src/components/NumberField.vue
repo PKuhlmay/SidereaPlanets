@@ -59,7 +59,11 @@ function onKey(event: KeyboardEvent) {
       spellcheck="false"
       :disabled="disabled"
       :readonly="readonly"
+      role="spinbutton"
       :aria-label="label"
+      :aria-valuenow="modelValue"
+      :aria-valuemin="min"
+      :aria-valuemax="max"
       @change="commit"
       @keydown.enter="commit"
       @keydown="onKey"
@@ -84,6 +88,32 @@ function onKey(event: KeyboardEvent) {
 }
 .num:focus-within {
   border-color: var(--accent);
+}
+/* Mac: the soft focus ring around the whole field, the stepper as two chevrons without a line between them */
+:global(:root.mac) .num:focus-within {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+:global(:root.mac) .spin {
+  width: 14px;
+  margin: 2px 2px 2px 0;
+  overflow: hidden;
+  border-left: 0;
+  border-radius: var(--r-s);
+}
+:global(:root.mac) .spin button + button {
+  border-top: 0;
+}
+:global(:root.mac) .spin button::after {
+  width: 5px;
+  height: 5px;
+  border: solid var(--muted);
+  border-width: 1.5px 1.5px 0 0;
+}
+:global(:root.mac) .spin button:first-child::after {
+  transform: translate(-50%, -30%) rotate(-45deg);
+}
+:global(:root.mac) .spin button:last-child::after {
+  transform: translate(-50%, -70%) rotate(135deg);
 }
 /* Locked: dimmed, with the text greyed as well. A label row does that for its fields, the values in Limit Setup
    stand without one. A panel that is a disabled fieldset locks its fields the same way. */

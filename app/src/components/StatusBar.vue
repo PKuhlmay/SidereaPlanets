@@ -18,7 +18,7 @@ const build = appBuildLabel();
 </script>
 
 <template>
-  <footer class="statusbar" :class="{ usage: resourceSettings.shown }">
+  <footer class="statusbar" :class="{ usage: resourceSettings.shown }" aria-label="Status">
     <div v-if="resourceSettings.shown" class="usage-field">
       <!-- The number of cores in brackets says what 100 % stands for. -->
       <span
@@ -28,11 +28,20 @@ const build = appBuildLabel();
       <span class="ram" title="Memory Siderea Planets currently holds.">RAM <b>{{ ramText }}</b></span>
     </div>
     <div class="prog">
-      <div class="bar"><i :style="{ width: `${status.progress * 100}%` }" /></div>
+      <div
+        class="bar"
+        role="progressbar"
+        aria-label="Progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        :aria-valuenow="Math.round(status.progress * 100)"
+      >
+        <i :style="{ width: `${status.progress * 100}%` }" />
+      </div>
       <span>{{ Math.round(status.progress * 100) }}%</span>
     </div>
     <div class="msg action" :title="status.action">{{ status.action }}</div>
-    <div class="msg result" :title="status.result">{{ status.result }}</div>
+    <div class="msg result" role="status" :title="status.result">{{ status.result }}</div>
     <div v-if="status.position" class="pos">{{ status.position }}</div>
     <div class="time">Time used {{ formatDuration(status.timeUsed) }} · Time left {{ formatDuration(status.timeLeft) }}</div>
     <div class="build" title="Version of Siderea Planets and the time this build was made.">{{ build }}</div>

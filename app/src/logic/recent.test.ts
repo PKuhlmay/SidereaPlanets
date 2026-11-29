@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fileName, firstFile, MAX_RECENT, naturalSortPaths, pushRecent, recentLabel } from "./recent";
+import { fileName, firstFile, MAX_RECENT, naturalSortPaths, pushRecent, recentLabel, recentMenuLabel } from "./recent";
 
 describe("pushRecent", () => {
   it("puts the newest selection first", () => {
@@ -65,5 +65,28 @@ describe("firstFile", () => {
 
   it("names a series in the Recent Recordings menu by its first file after sorting", () => {
     expect(recentLabel(["/x/img_0003.tif", "/x/img_0001.tif"])).toBe("img_0001.tif (+1)");
+  });
+});
+
+describe("recentMenuLabel", () => {
+  it("adds the folder to the name, because a native menu has no tooltip to show the path", () => {
+    expect(recentMenuLabel(["/Users/me/Astro/2026-11-27/JUPITER.SER"])).toBe("JUPITER.SER — /Users/me/Astro/2026-11-27");
+    expect(recentMenuLabel(["C:\\data\\JUPITER.SER"])).toBe("JUPITER.SER — C:\\data");
+  });
+
+  it("names a series by its first file and the number of further files, with the folder of that file", () => {
+    expect(recentMenuLabel(["/x/img_0003.tif", "/x/img_0001.tif"])).toBe("img_0001.tif (+1) — /x");
+  });
+
+  it("shortens a long folder in the middle and keeps its start and its end", () => {
+    const label = recentMenuLabel(["/Users/philipp/Development/Astronomie/Captures/2026/November/27/Jupiter/run1/JUPITER.SER"]);
+    expect(label.startsWith("JUPITER.SER — /Users/philipp/")).toBe(true);
+    expect(label.endsWith("/Jupiter/run1")).toBe(true);
+    expect(label).toContain("…");
+    expect(label.length).toBeLessThanOrEqual(80);
+  });
+
+  it("shows the name alone for a file without a folder", () => {
+    expect(recentMenuLabel(["JUPITER.SER"])).toBe("JUPITER.SER");
   });
 });

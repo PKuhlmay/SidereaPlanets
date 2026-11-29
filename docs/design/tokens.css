@@ -23,6 +23,7 @@
   --on-accent:#1d1300;   /* text on accent fills */
   --accent-ink:#f2a93b;  /* accent used as text or outline on a surface */
   --accent-soft:rgba(242,169,59,.14); /* selected segment, pressed toggle, menu hover */
+  --focus-ring:rgba(242,169,59,.5);   /* the soft ring around a focused control on the Mac */
 
   /* status */
   --ok:#4fc08d;          /* finished step, "Aligned" dot */
@@ -61,7 +62,7 @@
   --bg:#e9ebef; --panel:#f6f7f9; --raised:#ffffff; --raised-h:#eef0f4; --field:#ffffff;
   --line:#d8dce3; --line-strong:#bcc2cc;
   --text:#1a1c21; --muted:#5a606c; --off:#a4a9b4;
-  --accent:#f2a93b; --accent-h:#eb9c22; --on-accent:#1d1300; --accent-ink:#8f5300; --accent-soft:rgba(242,169,59,.22);
+  --accent:#f2a93b; --accent-h:#eb9c22; --on-accent:#1d1300; --accent-ink:#8f5300; --accent-soft:rgba(242,169,59,.22); --focus-ring:rgba(213,129,0,.55);
   --ok:#1e8a5a; --info:#2f6fd6;
   --ch-r:#d93f3f; --ch-g:#1e8a5a; --ch-b:#2f6fd6;
   --canvas:#0d0d10;

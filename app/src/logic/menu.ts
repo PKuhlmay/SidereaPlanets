@@ -48,3 +48,29 @@ export function showItems(kind: "frame" | "stack" | "wavelet"): ShowItem[] {
     item("Show Prefilter", "showPrefilter", false),
   ];
 }
+
+/** One check mark of the native menu View > Show Image. */
+export interface ShowEntry {
+  key: string;
+  title: string;
+  checked: boolean;
+  enabled: boolean;
+}
+
+/** The entries of View > Show Image for the image on screen; none while the image area has no Show menu. */
+export function showEntries(
+  kind: "frame" | "stack" | "wavelet",
+  values: Record<string, boolean>,
+  context: { visible: boolean; hasRoi: boolean },
+): ShowEntry[] {
+  if (!context.visible) return [];
+  return showItems(kind)
+    .filter((item) => item.available)
+    .map((item) => ({
+      key: item.key,
+      title: item.title,
+      checked: values[item.key] === true,
+      // Show Region needs a region, as the check box in the image area does.
+      enabled: item.key !== "showRoi" || context.hasRoi,
+    }));
+}

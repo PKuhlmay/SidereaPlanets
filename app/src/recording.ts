@@ -8,16 +8,12 @@ import { confirmDiscard } from "./discard";
 import { failureText } from "./jobs";
 import { planetFromName } from "./logic/derotation";
 import { pushRecent, fileName, firstFile } from "./logic/recent";
+import { recordingFilters } from "./logic/recordingFormats";
 import { session, settings, status, type RecordingInfo } from "./state";
 import { framesText } from "./logic/text";
 
 // Filters and order of the "Open file(s)" dialog (docs/formats.md).
-const fileFilters = [
-  { name: "Video (*.avi *.ser)", extensions: ["avi", "ser"] },
-  { name: "Still frames (*.bmp *.jpg *.tif *.png)", extensions: ["bmp", "jpg", "jpeg", "tif", "tiff", "png"] },
-  { name: "FITS frames (*.fit *.fits *.fts)", extensions: ["fit", "fits", "fts"] },
-  { name: "All files", extensions: ["*"] },
-];
+const fileFilters = [...recordingFilters, { name: "All files", extensions: ["*"] }];
 
 const RECENT_KEY = "sp-recent";
 

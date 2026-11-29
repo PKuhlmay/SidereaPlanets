@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { showGroup } from "../appCommands";
 import { showItems } from "../logic/menu";
 import { imageKind } from "../logic/workflow";
 import { session, settings } from "../state";
@@ -15,9 +16,7 @@ const items = computed(() => showItems(kind.value));
 const available = computed(() => items.value.filter((item) => item.available));
 const locked = computed(() => items.value.filter((item) => !item.available));
 // The check marks of a kind of image live in their own settings group; the keys come from `showItems`.
-const group = computed(
-  () => (kind.value === "frame" ? settings.align : kind.value === "stack" ? settings.stack : settings.wavelet) as unknown as Record<string, boolean>,
-);
+const group = computed(() => showGroup(kind.value));
 </script>
 
 <template>

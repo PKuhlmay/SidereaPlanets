@@ -7,12 +7,10 @@ import { goToStep, runCommand } from "./appCommands";
 import { suppressContextMenu } from "./logic/contextMenu";
 import { keyCommand, type KeyPress } from "./logic/keys";
 import { isMac } from "./logic/platform";
+import { frameBarSteps } from "./logic/workflow";
 import { showNextFrame } from "./recording";
 import { session } from "./state";
 import { dialogOpen } from "./updater";
-
-/** The steps that show the frame bar (App.vue). */
-const FRAME_STEPS = ["alignpoints", "align", "limit"];
 
 /** A focused element that uses the arrow keys itself: text and number fields, sliders, radio buttons and lists. */
 function usesArrows(target: EventTarget | null): boolean {
@@ -46,7 +44,7 @@ export function handleShortcut(event: KeyboardEvent): boolean {
   if (!command) return false;
   // A blocked key does nothing but fall through to preventDefault below.
   if (command.kind === "frame") {
-    if (!session.info || !FRAME_STEPS.includes(session.view)) return false;
+    if (!session.info || !frameBarSteps.includes(session.view)) return false;
     showNextFrame(command.by);
   } else if (command.kind === "step") {
     goToStep(command.step);

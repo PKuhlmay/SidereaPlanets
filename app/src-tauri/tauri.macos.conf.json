@@ -23,6 +23,34 @@
           "identifier": "de.kuhlmay.siderea.planets.project",
           "conformsTo": ["public.json"]
         }
+      },
+      {
+        "ext": ["ser"],
+        "name": "SER video",
+        "description": "Astronomy camera video (SER)",
+        "role": "Viewer",
+        "rank": "Default"
+      },
+      {
+        "ext": ["avi"],
+        "name": "AVI video",
+        "description": "AVI video",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["fit", "fits", "fts"],
+        "name": "FITS image",
+        "description": "FITS image",
+        "role": "Viewer",
+        "rank": "Alternate"
+      },
+      {
+        "ext": ["bmp", "jpg", "jpeg", "tif", "tiff", "png"],
+        "name": "Still frame",
+        "description": "Still frame (BMP, JPEG, TIFF, PNG)",
+        "role": "Viewer",
+        "rank": "Alternate"
       }
     ]
   }

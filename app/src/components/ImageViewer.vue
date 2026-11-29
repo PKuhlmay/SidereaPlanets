@@ -2,16 +2,16 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { isRegion, rectBetween, type Rect } from "../logic/align";
 import { changes, drawRegion, type Drawn } from "../logic/dirty";
-import { dragged, drawn, handleAt, isFull, type CropAspect, type CropHandle, type CropRectangle } from "../logic/crop";
+import { cropCursor, dragged, drawn, handleAt, isFull, type CropAspect, type CropHandle, type CropRectangle } from "../logic/crop";
 import { isMac } from "../logic/platform";
-import { actualSize, dragView, fitView, formatZoom, imagePixel, imagePosition, wheelIntent, zoomAt, type Size, type View } from "../logic/viewport";
+import { actualSize, dragView, fitView, formatZoom, imagePixel, imagePosition, toggledView, wheelIntent, zoomAt, type Size, type View } from "../logic/viewport";
 import { recordDraw } from "../previewTiming";
 import { viewerControl } from "../viewerControl";
 import CompareOverlay from "./CompareOverlay.vue";
 import CropOverlay from "./CropOverlay.vue";
 
 // The image area: mouse wheel zooms around the pointer (on the Mac scrolling moves the image, Option or Cmd and scrolling or the
-// pinch of the trackpad zoom), dragging moves the image, the zoom bar at the bottom
+// pinch of the trackpad zoom), a double click switches between Fit and 100 %, dragging moves the image, the zoom bar at the bottom
 // gives -, the scale (a click shows 100 %), + and Fit. Overlays in the `overlay` slot are drawn in image pixels,
 // so they zoom with the image.
 const props = defineProps<{
@@ -115,18 +115,8 @@ const editableCrop = computed(() => {
   const crop = props.crop;
   return crop && size.value && !isFull(crop, size.value.w, size.value.h) ? crop : null;
 });
-const cropCursor = ref("crosshair");
-const CURSORS: Record<CropHandle, string> = {
-  topLeft: "nwse-resize",
-  bottomRight: "nwse-resize",
-  topRight: "nesw-resize",
-  bottomLeft: "nesw-resize",
-  top: "ns-resize",
-  bottom: "ns-resize",
-  left: "ew-resize",
-  right: "ew-resize",
-  body: "move",
-};
+// The cursor of the crop tool: the resize cursor of the handle under the pointer, a crosshair where a drag draws a new rectangle.
+const cropPointer = ref(cropCursor(null));
 // The crop drag in progress: what was grabbed (null = a new rectangle), where, and the rectangle then.
 let cropDrag: { handle: CropHandle | null; start: { x: number; y: number }; rect: CropRectangle | null } | null = null;
 
@@ -191,6 +181,16 @@ function zoom(factor: number, at?: { px: number; py: number }) {
 function showActualSize() {
   view.value = actualSize(view.value, boxSize.value);
   fitted.value = false;
+}
+
+// A double click (a double tap on the trackpad) switches between Fit and 100 % around the pointer, as the smart zoom of the Mac does.
+// The two-finger double tap itself is not sent to the page by the web view of the Mac. Not while a rectangle is drawn or edited, where a
+// click has its own job, and not on the bars over the image.
+function onDoubleClick(event: MouseEvent) {
+  if (!size.value || props.selecting || props.cropEditing) return;
+  if ((event.target as HTMLElement).closest(".floats > *, .zoom, .topbar button, .topbar .menu")) return;
+  view.value = toggledView(view.value, fitted.value, boxSize.value, size.value, point(event));
+  fitted.value = !fitted.value;
 }
 
 function onWheel(event: WheelEvent) {
@@ -262,7 +262,7 @@ function onMove(event: PointerEvent) {
       if (next) emit("crop", next);
     } else {
       const handle = cropHandleAt(px, py);
-      cropCursor.value = handle ? CURSORS[handle] : "crosshair";
+      cropPointer.value = cropCursor(handle);
     }
   }
   if (corner && size.value) {
@@ -296,8 +296,8 @@ function endDrag() {
   <section
     ref="box"
     class="viewer"
-    :class="{ drag: dragging, selecting }"
-    :style="cropEditing ? { cursor: cropCursor } : undefined"
+    :class="{ drag: dragging, selecting, bare: !size }"
+    :style="cropEditing ? { cursor: cropPointer } : undefined"
     aria-label="Image"
     @wheel.prevent="onWheel"
     @pointerdown="onDown"
@@ -305,9 +305,10 @@ function endDrag() {
     @pointerup="endDrag"
     @pointercancel="endDrag"
     @pointerleave="emit('hover', null)"
+    @dblclick="onDoubleClick"
   >
     <div v-if="size" class="stage" :style="stageStyle">
-      <canvas ref="canvas" />
+      <canvas ref="canvas" role="img" :aria-label="`Image, ${size.w} × ${size.h} pixels`" />
       <canvas v-if="beforeImage" ref="beforeCanvas" :style="{ clipPath: beforeClip }" />
       <svg class="overlay" :viewBox="`0 0 ${size.w} ${size.h}`" aria-hidden="true">
         <rect x="0.5" y="0.5" :width="size.w - 1" :height="size.h - 1" class="edge" />
@@ -354,6 +355,10 @@ function endDrag() {
 }
 .viewer.selecting {
   cursor: crosshair;
+}
+/* nothing to move: the open hand would promise a drag that does nothing */
+.viewer.bare {
+  cursor: default;
 }
 .draft {
   fill: none;
@@ -403,6 +408,7 @@ canvas,
   gap: 10px;
   width: 236px;
   overflow-y: auto;
+  cursor: default;
   pointer-events: none;
 }
 .zoom {

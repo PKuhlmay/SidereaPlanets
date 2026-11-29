@@ -12,6 +12,11 @@ const idle: CommandState = {
   paused: false,
   stepOpenable: { open: true, alignpoints: true, align: true, limit: true, stack: true, wavelets: true, save: false },
   recent: [["C:/data/JUPITER.SER"], ["C:/data/a.tif", "C:/data/b.tif"]],
+  frameBar: true,
+  show: [
+    { key: "showAlignpoints", title: "Show Alignpoints", checked: true, enabled: true },
+    { key: "showRoi", title: "Show Region", checked: false, enabled: false },
+  ],
 };
 
 describe("parseMenuId", () => {
@@ -26,11 +31,16 @@ describe("parseMenuId", () => {
     // Clear Menu at the end of Open Recent, and Quit Siderea Planets, which asks about an unsaved result first.
     expect(parseMenuId("clearRecent")).toEqual({ kind: "command", id: "clearRecent" });
     expect(parseMenuId("quit")).toEqual({ kind: "command", id: "quit" });
+    expect(parseMenuId("show:showAlignpoints")).toEqual({ kind: "show", key: "showAlignpoints" });
+    expect(parseMenuId("prevFrame")).toEqual({ kind: "command", id: "prevFrame" });
+    expect(parseMenuId("nextFrame")).toEqual({ kind: "command", id: "nextFrame" });
   });
 
   it("ignores everything else", () => {
     expect(parseMenuId("step:nowhere")).toBeNull();
     expect(parseMenuId("recent:x")).toBeNull();
+    expect(parseMenuId("show:")).toBeNull();
+    expect(parseMenuId("show:not a key")).toBeNull();
     expect(parseMenuId("hide")).toBeNull();
   });
 });
@@ -56,6 +66,13 @@ describe("commandEnabled", () => {
     expect(commandEnabled("checkForUpdates", idle)).toBe(true);
     expect(commandEnabled("checkForUpdates", { ...idle, busy: true })).toBe(false);
     expect(menuUpdate({ ...idle, busy: true }).enabled["checkForUpdates"]).toBe(false);
+  });
+
+  it("pages through the frames only where the frame bar is shown, also during a calculation", () => {
+    expect(commandEnabled("prevFrame", idle)).toBe(true);
+    expect(commandEnabled("nextFrame", { ...idle, busy: true })).toBe(true);
+    expect(commandEnabled("nextFrame", { ...idle, frameBar: false })).toBe(false);
+    expect(menuUpdate({ ...idle, frameBar: false }).enabled["prevFrame"]).toBe(false);
   });
 
   it("needs an image for the zoom and always allows Settings and Help", () => {
@@ -89,9 +106,16 @@ describe("menuUpdate", () => {
   });
 
   it("names the recordings of Open Recent and locks them during a calculation", () => {
-    expect(menuUpdate(idle).recent).toEqual(["JUPITER.SER", "a.tif (+1)"]);
+    expect(menuUpdate(idle).recent).toEqual(["JUPITER.SER — C:/data", "a.tif (+1) — C:/data"]);
     expect(menuUpdate(idle).enabled["recent:1"]).toBe(true);
     expect(menuUpdate({ ...idle, busy: true }).enabled["recent:1"]).toBe(false);
+  });
+
+  it("hands the entries of View > Show Image to the menu", () => {
+    expect(menuUpdate(idle).show).toEqual([
+      { id: "show:showAlignpoints", title: "Show Alignpoints", checked: true, enabled: true },
+      { id: "show:showRoi", title: "Show Region", checked: false, enabled: false },
+    ]);
   });
 
   it("tells whether Pause reads Resume", () => {

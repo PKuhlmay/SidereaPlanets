@@ -271,3 +271,25 @@ export const sizeText = (r: CropRectangle): string => `${widthOf(r)} × ${height
 
 /** The rectangle as `save_image` takes it (`CropRect` of the core). */
 export const cropToCore = (r: CropRectangle) => ({ x: r.minX, y: r.minY, width: widthOf(r), height: heightOf(r) });
+
+/** The mouse cursor over a handle of the crop rectangle; a crosshair where a drag draws a new one. */
+export function cropCursor(handle: CropHandle | null): string {
+  switch (handle) {
+    case "left":
+    case "right":
+      return "ew-resize";
+    case "top":
+    case "bottom":
+      return "ns-resize";
+    case "topLeft":
+    case "bottomRight":
+      return "nwse-resize";
+    case "topRight":
+    case "bottomLeft":
+      return "nesw-resize";
+    case "body":
+      return "move";
+    case null:
+      return "crosshair";
+  }
+}

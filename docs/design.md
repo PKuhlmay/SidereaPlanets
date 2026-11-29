@@ -82,7 +82,7 @@ Schaltflächen, 600 für Gruppenüberschriften, die angezeigte Pille der Schritt
 
 | Bereich | Höhe | Inhalt und Regeln |
 |---|---|---|
-| Werkzeugleiste | 44 px | Drei Zonen: links Select Recording…, die Menüs Recent Recordings und Settings und die Projekt-Schaltflächen Open Project… und Save Project…, in der Mitte (im Rest zwischen links und rechts zentriert) Cancel und Pause, rechts Help, About und CPUs (Tooltip „CPU cores to use for all calculations“; die Zahl der Threads aller Berechnungen: Standard alle logischen Kerne, Bereich 1 bis dahin; das Feld klemmt Eingaben darauf). Help öffnet die Doku in der App, Open Project… und Save Project… öffnen und speichern die Projektdatei (`docs/formats.md`). About öffnet den About-Dialog (Version, Lizenz GPL-3.0-or-later, Link zum Quellcode, Ansicht der Lizenzen der Bestandteile; auf dem Mac öffnet ihn auch der Eintrag About Siderea Planets der Menüleiste) |
+| Werkzeugleiste | 44 px | Drei Zonen: links Select Recording…, die Menüs Recent Recordings und Settings (nicht auf dem Mac, dort öffnet ⌘, das Settings-Fenster) und die Projekt-Schaltflächen Open Project… und Save Project…, in der Mitte (im Rest zwischen links und rechts zentriert) Cancel und Pause (Tooltips nennen ⌘. und ⌘P bzw. Strg+. und Strg+P), rechts Help, About und CPUs (nicht auf dem Mac, dort im Settings-Fenster; Tooltip „CPU cores to use for all calculations“; die Zahl der Threads aller Berechnungen: Standard alle logischen Kerne, Bereich 1 bis dahin; das Feld klemmt Eingaben darauf). Help öffnet die Doku in der App, Open Project… und Save Project… öffnen und speichern die Projektdatei (`docs/formats.md`). About öffnet den About-Dialog (Version, Lizenz GPL-3.0-or-later, Link zum Quellcode, Ansicht der Lizenzen der Bestandteile; auf dem Mac öffnet ihn auch der Eintrag About Siderea Planets der Menüleiste) |
 | Schrittleiste | 40 px | Die sieben Schritte als Pillen (siehe [Schrittleiste](#schrittleiste)). Rechts Dateiname, Größe, Frame-Zahl und Codec in `--muted` („1024×680 · 10 frames · DIB“), wird bei Platzmangel mit „…“ gekürzt, die Pillen nie |
 | Arbeitsbereich | Rest | Linkes Panel fest 272 px mit dem offenen Schritt (siehe [Schrittpanel](#schrittpanel)), Bildbereich füllt den Rest, rechtes Panel 248 px nur im Schritt Wavelets. Panels scrollen senkrecht, wenn das Fenster zu niedrig ist; der Fuß des linken Panels mit der Aktion bleibt stehen |
 | Frame-Leiste | 40 px | Nur in den Schritten Alignpoints, Align und Best Frames |
@@ -98,17 +98,35 @@ damit der Fortschritt auch in der Taskleiste lesbar ist.
 
 Das Fenster ist auf allen Plattformen dasselbe; der Mac bekommt zusätzlich, was dort üblich ist (`app/src/logic/platform.ts`):
 
-- **Menüleiste** (nur Mac, `app/src-tauri/src/menu.rs`): Siderea Planets (About, Settings…), File (Select Recording…, Open Recent, Open
-  Project…, Save Image…, Save Project…), Edit, View (Zoom In, Zoom Out, Zoom to Fit, Actual Size, Vollbild), Run (Cancel, Pause, Go to
-  Step), Window, Help. Jeder Eintrag löst dasselbe aus wie die gleichnamige Schaltfläche im Fenster und ist gesperrt, wenn sie es ist; die
+- **Menüleiste** (nur Mac, `app/src-tauri/src/menu.rs`): Siderea Planets (About, Settings…), File (Select Recording…, Open Recent mit dem
+  Ordner hinter dem Dateinamen, weil ein natives Menü keinen Tooltip hat, Open Project…, Save Image…, Save Project…), Edit, View (Zoom In,
+  Zoom Out, Zoom to Fit, Actual Size, Previous Frame und Next Frame mit ⌥⌘← und ⌥⌘→, Show Image, Vollbild), Run (Cancel, Pause mit ⌘P, Go to
+  Step), Window, Help. Show Image trägt die Häkchen des Menüs Show am Bild für den Schritt, in dem man ist (`showEntries` in
+  `app/src/logic/menu.ts`); die Liste wird neu aufgebaut, wenn sie sich ändert. Jeder Eintrag löst dasselbe aus wie die gleichnamige Schaltfläche im Fenster und ist gesperrt, wenn sie es ist; die
   Befehle (`app/src/logic/commands.ts`) sind die einzige Stelle, an der das Fenster Aktionen vergibt. Unter Windows und Linux gibt es keine Menüleiste,
   die Werkzeugleiste trägt alles.
+- **Einstellungen**: Auf dem Mac öffnet ⌘, (Siderea Planets ▸ Settings…) ein **eigenes Fenster** (`app/src/SettingsApp.vue`, geöffnet von
+  `app/src/settingsWindow.ts`) mit CPUs, Preview Area, Show Advanced Controls, Show CPU and Memory Usage und Check for updates automatically;
+  das Menü Settings und das Feld CPUs entfallen dort aus der Werkzeugleiste. Das Fenster hält keinen eigenen Stand: es schickt jede Änderung
+  als Ereignis an das Hauptfenster, das die Einstellungen besitzt, und bekommt von dort den Stand aller Werte zurück (`settingsBridge.ts`,
+  `logic/settingsSync.ts`). Unter Windows und Linux bleibt das Menü Settings in der Werkzeugleiste (Strg+, öffnet es), samt Feld CPUs.
+- **Dateien öffnen**: Projektdatei, Aufnahmen (SER, AVI, FITS, BMP, JPEG, TIFF, PNG) per Doppelklick, „Öffnen mit“ und Ablegen auf dem
+  Dock-Symbol (`bundle.fileAssociations` in `tauri.macos.conf.json`; die Endungen der Aufnahmen stehen in `app/src/logic/recordingFormats.ts`).
+  Siderea Planets ist Standard-App nur für die Projektdatei und SER, bei allen anderen Endungen nur „Alternate“, damit es das Programm des
+  Nutzers nicht verdrängt.
 - **Tastenkürzel**: ⌘ auf dem Mac, Strg sonst (Tooltips nennen das Kürzel der Plattform; Help hat ⇧⌘H bzw. F1, auf einem Buchstaben und einer Funktionstaste, weil ⇧⌘/ auf einer deutschen Tastatur ⇧⌘ß wäre); Liste und Unterschiede (Schritte mit ⌥⌘1 bis
   ⌥⌘7 bzw. Alt+1 bis Alt+7) stehen auf der Anwenderseite *Menus and settings*.
 - **Thema**: Auf dem Mac folgt das Fenster dem Erscheinungsbild von macOS, auch während es läuft; der Eintrag Theme im Menü Settings entfällt dort.
   Sonst wählt man Dark oder Light, die Wahl wird gemerkt.
 - **Bildbereich**: Unter Windows und Linux zoomt das Mausrad um den Zeiger. Auf dem Mac verschiebt Scrollen (Trackpad, Mausrad) das Bild; Zoomen
-  geht mit gedrückter Option- oder Cmd-Taste plus Scrollen und mit der Zwei-Finger-Geste (Pinch).
+  geht mit gedrückter Option- oder Cmd-Taste plus Scrollen und mit der Zwei-Finger-Geste (Pinch). Ein Doppelklick (Doppeltippen) schaltet
+  zwischen Fit und 100 % um, um den Zeiger; das Doppeltippen mit zwei Fingern (Smart Zoom) schickt die Web-View der Mac-App nicht an die Seite.
+  Zeiger: offene Hand über dem Bild (geschlossene beim Ziehen), Fadenkreuz beim Aufziehen einer Region oder eines Zuschnitts, Pfeil des
+  Rands oder der Ecke am Zuschnitt (`cropCursor` in `app/src/logic/crop.ts`), Pfeil ohne Bild.
+- **Fokus, Zahlenfeld, Regler**: Auf dem Mac (Klasse `mac` auf `<html>`, `app/src/styles.css`) zeigt der Fokus den weichen Ring des Systems
+  (3 px in `--focus-ring`, ohne Abstand), das Zahlenfeld trägt ihn rundherum und hat Pfeile als Winkel ohne Trennlinie, und der Regler
+  hat einen weißen runden Griff mit weichem Schatten; die Spur bleibt unverändert, siehe „Regler“. Das Zahlenfeld meldet sich der
+  Sprachausgabe als Spinbutton mit Wert und Grenzen, die Statusleiste hat einen Fortschrittsbalken mit Wert und eine Meldung als `status`.
 - Doppelklick auf eine Projektdatei im Finder und „Öffnen mit“ öffnen das Projekt, ebenso das Ablegen einer Aufnahme oder Projektdatei auf dem Fenster.
   Unter Windows (NSIS, `tauri.windows.conf.json`) und Linux (.desktop und MIME-Typ `application/x-sidereaplanets-project`, `tauri.linux.conf.json`,
   `app/src-tauri/linux/`) trägt der Installer dieselbe Zuordnung ein; die Datei kommt als Kommandozeilenargument (Pfad oder `file://`-Adresse,
@@ -241,7 +259,7 @@ Faktoren 1, Gamma 2, Verschiebung in RGB Align 2, Clip in Histogram 1, alles and
 
 ### Regler
 
-Spur 4 px hoch in `--line-strong`, Griff 14 px rund in `--accent`. Die Spur wird links vom Griff nicht eingefärbt,
+Spur 4 px hoch in `--line-strong`, Griff 14 px rund in `--accent` (auf dem Mac 16 px weiß mit weichem Schatten, siehe Plattformen). Die Spur wird links vom Griff nicht eingefärbt,
 weil mehrere Regler keinen natürlichen Nullpunkt am linken Rand haben (Ebenen: −5.0 … 100.0, Brightness: −512 … 512).
 Ein Regler ohne Bereich (Threshold vor Set Alignpoints) steht bei 45 % Deckkraft.
 
