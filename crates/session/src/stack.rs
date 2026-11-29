@@ -70,6 +70,12 @@ pub struct StackSettings {
     pub edge_skip: u32,
     /// The *R.o.Interest* the alignpoints were set in, if any.
     pub roi: Option<RoiSettings>,
+    /// *Scan Frames* of the Align step: the drift between frames is looked for in this rectangle only.
+    #[serde(default)]
+    pub scan_frame: Option<RoiSettings>,
+    /// *Estimate rotation* of the Align step.
+    #[serde(default)]
+    pub estimate_rotation: bool,
     /// *De-rotate images*: turn the frames back to a common time before they are stacked. Absent means off.
     #[serde(default)]
     pub derotation: Option<DerotationSettings>,
@@ -89,6 +95,8 @@ impl StackSettings {
                 box_size: self.box_size,
                 max_movement: self.max_movement,
                 centre_of_gravity: self.centre_of_gravity,
+                scan_frame: self.scan_frame.map(Roi::from),
+                estimate_rotation: self.estimate_rotation,
             },
             self.roi.map(Roi::from),
         )

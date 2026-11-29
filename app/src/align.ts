@@ -1,7 +1,7 @@
 // The Alignpoints, Align and Limit steps: Set Alignpoints, Align and Limit call the backend commands (app/src-tauri/src/align_commands.rs)
 // and write their results into `session`. Imported once by main.ts, which registers the handlers.
 //
-// Not available yet: No Align, Scan Frames and Empty List have no handler; the status bar says so.
+// Not available yet: No Align and Empty List have no handler; the status bar says so.
 
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -11,10 +11,12 @@ import { failureText, runJob } from "./jobs";
 import {
   alignArgs,
   bestFrame,
+  keepInsideRegion,
   limitArgs,
   limitMessages,
   qualityPercent,
   roomForPoints,
+  rotationMessage,
   setAlignpointsArgs,
   type AlignedAnswer,
   type AlignpointsAnswer,
@@ -41,7 +43,7 @@ function showPoints(answer: AlignpointsAnswer) {
 function discardResults() {
   session.bestFrameHint = null;
   clearCrop();
-  session.frames.forEach((f) => Object.assign(f, { checked: true, quality: null, difference: null }));
+  session.frames.forEach((f) => Object.assign(f, { checked: true, quality: null, difference: null, rotation: null }));
   session.alignpoints.forEach((p) => Object.assign(p, { shiftX: undefined, shiftY: undefined }));
   session.stackImage = null;
   session.processedImage = null;
@@ -59,7 +61,7 @@ async function setAlignpoints() {
   // The frame is read now: the Frame bar may move on while the points are searched, but they belong to this one.
   const frame = session.frame;
   await runJob("Set Alignpoints", async () => {
-    const answer = await invoke<AlignpointsAnswer>("set_alignpoints", setAlignpointsArgs(frame, settings.align, roi));
+    const answer = await invoke<AlignpointsAnswer>("set_alignpoints", setAlignpointsArgs(frame, settings.align, roi, session.scanFrame));
     showPoints(answer);
     // Align and Stack register the other frames against this one (the backend keeps the same number).
     session.referenceFrame = frame;
@@ -85,6 +87,22 @@ export async function setThreshold(threshold: number) {
   }
 }
 
+/**
+ * Keep points inside the scan frame, or the scan frame itself, changed: the points in use are the ones inside it again. Like the
+ * Threshold slider this works on the points that were set, so it only does anything between Set Alignpoints and Align.
+ */
+export async function refreshPointRegion() {
+  if (session.step !== "points" || status.busy !== null) return;
+  try {
+    showPoints(await invoke<AlignpointsAnswer>("set_alignpoint_region", { region: keepInsideRegion(settings.align, session.scanFrame) }));
+    if (settings.align.keepInsideScanFrame && session.scanFrame && session.alignpoints.length === 0) {
+      status.result = "No alignpoint lies inside the scan frame: draw a larger one or turn off Keep points inside the scan frame";
+    }
+  } catch (e) {
+    status.result = failureText("Keep points inside the scan frame", e);
+  }
+}
+
 async function align() {
   await runJob("Align", async (job) => {
     // The backend drops its results when Align starts, so the window does the same.
@@ -94,18 +112,20 @@ async function align() {
     );
     let answer: AlignedAnswer;
     try {
-      answer = await invoke<AlignedAnswer>("align", alignArgs(settings.align, session.roi));
+      answer = await invoke<AlignedAnswer>("align", alignArgs(settings.align, session.roi, session.scanFrame));
     } finally {
       stop();
     }
     const percent = qualityPercent(answer.frames.map((f) => f.quality));
     for (const frame of answer.frames) {
       const entry = session.frames[frame.index];
-      if (entry) Object.assign(entry, { quality: percent[frame.index], difference: frame.difference });
+      if (entry) Object.assign(entry, { quality: percent[frame.index], difference: frame.difference, rotation: frame.rotation });
     }
     session.step = "aligned";
     advance();
-    return "Alignment finished";
+    if (!settings.align.estimateRotation) return "Alignment finished";
+    const rotation = rotationMessage(answer.frames.map((f) => f.rotation)) ?? "field rotation not known: too few alignpoints were found";
+    return `Alignment finished · ${rotation}`;
   });
 }
 
@@ -141,11 +161,28 @@ function regionOfInterest() {
     session.roi = null;
     settings.align.showRoi = false;
   } else {
+    session.scanFrameDrawing = false;
     session.roiDrawing = true;
   }
 }
 
+/**
+ * Scan Frames: the next drag in the image draws the scan frame, where the movement of the frames is looked for; pressed again while
+ * it is drawn or there, it is dropped. Which points stay in use may change with it (Keep points inside the scan frame).
+ */
+function scanFrames() {
+  if (session.scanFrameDrawing || session.scanFrame) {
+    session.scanFrameDrawing = false;
+    session.scanFrame = null;
+    void refreshPointRegion();
+  } else {
+    session.roiDrawing = false;
+    session.scanFrameDrawing = true;
+  }
+}
+
 handlers.setAlignpoints = setAlignpoints;
+handlers.scanFrames = scanFrames;
 handlers.align = align;
 handlers.limit = limit;
 handlers.regionOfInterest = regionOfInterest;

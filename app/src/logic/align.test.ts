@@ -4,12 +4,14 @@ import {
   bestFrame,
   bestFrameHint,
   isRegion,
+  keepInsideRegion,
   limitArgs,
   limitMessages,
   qualityPercent,
   rankedFrames,
   rectBetween,
   roomForPoints,
+  rotationMessage,
   setAlignpointsArgs,
 } from "./align";
 import { createSettings } from "./settings";
@@ -20,7 +22,7 @@ const image = { w: 1024, h: 680 };
 
 describe("setAlignpointsArgs", () => {
   it("sends the point parameters with the default values, the frame and no region", () => {
-    expect(setAlignpointsArgs(3, align(), null)).toEqual({
+    expect(setAlignpointsArgs(3, align(), null, null)).toEqual({
       frame: 3,
       settings: {
         minDistance: 30,
@@ -31,6 +33,7 @@ describe("setAlignpointsArgs", () => {
         lo: 30,
         hi: 230,
         boxSize: 30,
+        keepInside: null,
       },
     });
   });
@@ -40,7 +43,7 @@ describe("setAlignpointsArgs", () => {
     a.minDistance = 45;
     a.intensity = "area3x3";
     const roi = { x: 100, y: 50, width: 400, height: 300 };
-    const { settings } = setAlignpointsArgs(0, a, roi);
+    const { settings } = setAlignpointsArgs(0, a, roi, null);
     expect(settings.roi).toEqual(roi);
     expect(settings.minDistance).toBe(45);
     expect(settings.intensity).toBe("area3x3");
@@ -50,20 +53,51 @@ describe("setAlignpointsArgs", () => {
 describe("alignArgs", () => {
   it("sends box size, movement and the region", () => {
     const roi = { x: 1, y: 2, width: 30, height: 40 };
-    expect(alignArgs(align(), roi)).toEqual({ settings: { boxSize: 30, maxMovement: 5, roi, centreOfGravity: null } });
+    expect(alignArgs(align(), roi, null)).toEqual({
+      settings: { boxSize: 30, maxMovement: 5, roi, centreOfGravity: null, scanFrame: null, estimateRotation: false },
+    });
   });
 
   it("sends the Brightness threshold while Align by center of gravity is on, held to 0–255", () => {
     const a = align();
     expect([a.centreOfGravity, a.brightnessThreshold]).toEqual([false, 20]);
     a.centreOfGravity = true;
-    expect(alignArgs(a, null).settings.centreOfGravity).toBe(20);
+    expect(alignArgs(a, null, null).settings.centreOfGravity).toBe(20);
     a.brightnessThreshold = 300;
-    expect(alignArgs(a, null).settings.centreOfGravity).toBe(255);
+    expect(alignArgs(a, null, null).settings.centreOfGravity).toBe(255);
     a.brightnessThreshold = -4;
-    expect(alignArgs(a, null).settings.centreOfGravity).toBe(0);
+    expect(alignArgs(a, null, null).settings.centreOfGravity).toBe(0);
     a.centreOfGravity = false;
-    expect(alignArgs(a, null).settings.centreOfGravity).toBeNull();
+    expect(alignArgs(a, null, null).settings.centreOfGravity).toBeNull();
+  });
+});
+
+describe("Scan Frames and Estimate rotation", () => {
+  const scan = { x: 40, y: 30, width: 200, height: 150 };
+
+  it("send the scan frame to Align and say whether to estimate the rotation", () => {
+    const a = align();
+    expect([a.keepInsideScanFrame, a.estimateRotation]).toEqual([false, false]);
+    a.estimateRotation = true;
+    expect(alignArgs(a, null, scan).settings).toMatchObject({ scanFrame: scan, estimateRotation: true });
+  });
+
+  it("hold the points to the scan frame only while Keep points inside the scan frame is on", () => {
+    const a = align();
+    expect(setAlignpointsArgs(0, a, null, scan).settings.keepInside).toBeNull();
+    expect(keepInsideRegion(a, scan)).toBeNull();
+    a.keepInsideScanFrame = true;
+    expect(setAlignpointsArgs(0, a, null, scan).settings.keepInside).toEqual(scan);
+    expect(keepInsideRegion(a, scan)).toEqual(scan);
+    // Without a scan frame there is nothing to keep the points inside.
+    expect(keepInsideRegion(a, null)).toBeNull();
+  });
+
+  it("tell the field rotation of the recording after Align", () => {
+    expect(rotationMessage([null, null])).toBeNull();
+    expect(rotationMessage([0.01, -0.02, null])).toBe("no field rotation found");
+    expect(rotationMessage([-0.4, null, 1.2, 0.3])).toBe("field rotation -0.40° to 1.20°");
+    expect(rotationMessage([2.5])).toBe("field rotation 2.50° to 2.50°");
   });
 });
 
@@ -94,8 +128,8 @@ describe("typed values the backend cannot take", () => {
     a.edgeDistance = -4;
     a.maxMovement = Number.NaN;
     a.boxSize = 0;
-    expect(setAlignpointsArgs(0, a, null).settings).toMatchObject({ minDistance: 31, edgeDistance: 0, maxMovement: 0, boxSize: 1 });
-    expect(alignArgs(a, null).settings).toMatchObject({ maxMovement: 0, boxSize: 1 });
+    expect(setAlignpointsArgs(0, a, null, null).settings).toMatchObject({ minDistance: 31, edgeDistance: 0, maxMovement: 0, boxSize: 1 });
+    expect(alignArgs(a, null, null).settings).toMatchObject({ maxMovement: 0, boxSize: 1 });
   });
 
   it("rounds the count of the count modes and keeps at least one frame", () => {

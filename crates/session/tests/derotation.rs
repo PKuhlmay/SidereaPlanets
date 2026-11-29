@@ -71,6 +71,8 @@ fn settings(derotation: Option<DerotationSettings>) -> StackSettings {
         normalize: false,
         edge_skip: 0,
         roi: None,
+        scan_frame: None,
+        estimate_rotation: false,
         derotation,
         centre_of_gravity: None,
     }

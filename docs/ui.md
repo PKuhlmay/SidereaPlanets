@@ -78,7 +78,7 @@ Aktion **Set Alignpoints** (erledigt „Set Alignpoints Again“).
 | | Min. brightness (0–255) | Zahl | 30 | |
 | | Max. brightness (0–255) | Zahl | 230 | |
 | | Number of alignpoints | Zahl | 0 | nur Anzeige |
-| | Keep points inside the scan frame | Häkchen | aus | gesperrt |
+| | Keep points inside the scan frame | Häkchen | aus | lässt nur die Punkte im Scan Frame in Gebrauch, siehe `docs/workflow.md` 2.4; ohne Scan Frame ohne Wirkung |
 
 ## Schritt Align
 
@@ -88,11 +88,11 @@ Aktion **Align** (erledigt „Align Again“).
 |---|---|---|---|---|
 | wichtig | Box size per point (px) | Zahl | 30 | |
 | | Max. point shift (px) | Zahl | 5 | |
-| Advanced: Alignment Setup | Alignment mode: No Align · Scan Frames | Segmente | | gesperrt |
+| Advanced: Alignment Setup | Alignment mode: No Align · Scan Frames | Segmente | | No Align gesperrt; Scan Frames ist ein Umschalter: zeichnet den Scan Frame im Bild, nochmals gedrückt entfernt er ihn (nur vor Align) |
 | | Show alignment | Häkchen | aus | gesperrt |
 | | Align by center of gravity | Häkchen | aus | folgt dem Planeten über den Schwerpunkt seiner Helligkeit |
 | | Brightness threshold | Zahl 0–255 | 20 | nur mit dem Häkchen aktiv; Pixel bis zu dieser Helligkeit zählen für den Schwerpunkt nicht |
-| | Estimate rotation | Häkchen | aus | gesperrt |
+| | Estimate rotation | Häkchen | aus | folgt einer Drehung des Bildfelds über die Aufnahme und zeigt den Winkel je Frame, siehe `docs/workflow.md` 2.4 |
 
 ## Schritt Best Frames
 

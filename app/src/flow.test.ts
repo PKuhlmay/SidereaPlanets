@@ -62,7 +62,7 @@ class FakeImageData {
 vi.stubGlobal("ImageData", FakeImageData);
 vi.stubGlobal("window", { setInterval, clearInterval, setTimeout, clearTimeout });
 
-import { goToBestFrame } from "./align";
+import { goToBestFrame, refreshPointRegion } from "./align";
 import { runAction } from "./actions";
 import { autoAlign, refreshMaskOverlay, toggleFunction } from "./colour";
 import { cancelCrop, finishCrop, removeCrop, resetCrop, setBefore, setCropDraft, startCrop } from "./cropTool";
@@ -133,10 +133,27 @@ function installBackend() {
       referenceFrame = (args as { frame: number }).frame;
       return { points: [{ x: 10, y: 8 }, { x: 20, y: 16 }], total: 3, threshold: 1 };
     },
-    align: () => ({
-      frames: [0, 1, 2, 3].map((index) => ({ index, quality: 10 + index, shiftX: 0, shiftY: 0, difference: index })),
-      ranking: [3, 2, 1, 0],
-    }),
+    // The fake keeps the points the first Set Alignpoints returned, like the candidates of the backend, and filters them like it.
+    set_alignpoint_region: (args) => {
+      const region = (args as { region: { x: number; y: number; width: number; height: number } | null }).region;
+      const inside = (p: { x: number; y: number }) => !region || (p.x >= region.x && p.y >= region.y && p.x < region.x + region.width && p.y < region.y + region.height);
+      return { points: [{ x: 10, y: 8 }, { x: 20, y: 16 }].filter(inside), total: 3, threshold: 1 };
+    },
+    align: (args) => {
+      const { estimateRotation } = (args as { settings: { estimateRotation: boolean } }).settings;
+      return {
+        // With Estimate rotation the frames come back with their angles: -0.5, 0, 0.5 and null where it could not be told.
+        frames: [0, 1, 2, 3].map((index) => ({
+          index,
+          quality: 10 + index,
+          shiftX: 0,
+          shiftY: 0,
+          difference: index,
+          rotation: estimateRotation && index < 3 ? (index - 1) / 2 : null,
+        })),
+        ranking: [3, 2, 1, 0],
+      };
+    },
     limit: () => ({ frames: [3, 2, 1], pointShifts: [[0.5, -0.5], null] }),
     stack: (args) => {
       const { settings: request } = args as { settings: { referenceFrame: number; frames: number[] } };
@@ -561,6 +578,124 @@ async function buildEverything() {
   session.adjustedImage = new FakeImageData(new Uint8ClampedArray(W * H * 4), W, H) as unknown as ImageData;
   expect(session.step).toBe("stacked");
 }
+
+describe("Scan Frames and Estimate rotation", () => {
+  const scan = { x: 5, y: 4, width: 10, height: 8 };
+
+  beforeEach(() => {
+    settings.align.keepInsideScanFrame = false;
+    settings.align.estimateRotation = false;
+  });
+  afterEach(() => {
+    settings.align.keepInsideScanFrame = false;
+    settings.align.estimateRotation = false;
+  });
+
+  it("draws the scan frame with the next drag and drops it when pressed again, without touching the region of interest", async () => {
+    await runAction("setAlignpoints");
+    session.roi = { x: 1, y: 1, width: 20, height: 20 };
+    await runAction("scanFrames");
+    expect(session.scanFrameDrawing).toBe(true);
+    expect(session.roiDrawing).toBe(false);
+    session.scanFrame = scan;
+    session.scanFrameDrawing = false;
+    await runAction("scanFrames");
+    expect(session.scanFrame).toBeNull();
+    expect(session.scanFrameDrawing).toBe(false);
+    expect(session.roi).toEqual({ x: 1, y: 1, width: 20, height: 20 });
+    // Pressed again while the drag is still to come, it cancels the drawing.
+    await runAction("scanFrames");
+    await runAction("scanFrames");
+    expect(session.scanFrameDrawing).toBe(false);
+  });
+
+  it("starting Draw Region ends the drawing of the scan frame", async () => {
+    await runAction("scanFrames");
+    await runAction("regionOfInterest");
+    expect([session.scanFrameDrawing, session.roiDrawing]).toEqual([false, true]);
+  });
+
+  it("keeps only the points inside the scan frame while Keep points inside the scan frame is on", async () => {
+    await runAction("setAlignpoints");
+    expect(session.alignpoints).toHaveLength(2);
+    session.scanFrame = scan;
+    // The option is off: the scan frame alone changes no point.
+    await refreshPointRegion();
+    expect(calls("set_alignpoint_region").slice(-1)[0]?.args).toEqual({ region: null });
+    expect(session.alignpoints).toHaveLength(2);
+
+    settings.align.keepInsideScanFrame = true;
+    await refreshPointRegion();
+    expect(calls("set_alignpoint_region").slice(-1)[0]?.args).toEqual({ region: scan });
+    expect(session.alignpoints.map((p) => [p.x, p.y])).toEqual([[10, 8]]);
+    expect(session.alignpointTotal).toBe(3);
+
+    // The scan frame goes: all points are back.
+    await runAction("scanFrames");
+    expect(session.alignpoints).toHaveLength(2);
+  });
+
+  it("tells Set Alignpoints about the scan frame, and says when no point lies inside it", async () => {
+    session.scanFrame = scan;
+    settings.align.keepInsideScanFrame = true;
+    await runAction("setAlignpoints");
+    expect(calls("set_alignpoints")[0]?.args).toMatchObject({ settings: { keepInside: scan } });
+    session.scanFrame = { x: 100, y: 100, width: 5, height: 5 };
+    await refreshPointRegion();
+    expect(session.alignpoints).toHaveLength(0);
+    expect(status.result).toContain("No alignpoint lies inside the scan frame");
+  });
+
+  it("changes nothing after Align: the points belong to its result", async () => {
+    await runAction("setAlignpoints");
+    await runAction("align");
+    settings.align.keepInsideScanFrame = true;
+    session.scanFrame = scan;
+    await refreshPointRegion();
+    expect(calls("set_alignpoint_region")).toHaveLength(0);
+    expect(session.alignpoints).toHaveLength(2);
+  });
+
+  it("sends the scan frame and Estimate rotation to Align and Stack and shows the rotation of the frames", async () => {
+    session.scanFrame = scan;
+    settings.align.estimateRotation = true;
+    await runAction("setAlignpoints");
+    await runAction("align");
+    expect(calls("align")[0]?.args).toMatchObject({ settings: { scanFrame: scan, estimateRotation: true } });
+    expect(session.frames.map((f) => f.rotation)).toEqual([-0.5, 0, 0.5, null]);
+    expect(status.result).toBe("Alignment finished · field rotation -0.50° to 0.50°");
+    await runAction("limit");
+    await runAction("stack");
+    expect(calls("stack")[0]?.args).toMatchObject({ settings: { scanFrame: scan, estimateRotation: true } });
+  });
+
+  it("keeps the plain message without Estimate rotation, and says when no angle could be told", async () => {
+    await runAction("setAlignpoints");
+    await runAction("align");
+    expect(status.result).toBe("Alignment finished");
+    expect(session.frames.every((f) => f.rotation === null)).toBe(true);
+
+    settings.align.estimateRotation = true;
+    backend.handlers.align = () => ({
+      frames: [0, 1, 2, 3].map((index) => ({ index, quality: 10, shiftX: 0, shiftY: 0, difference: 0, rotation: null })),
+      ranking: [0, 1, 2, 3],
+    });
+    await runAction("align");
+    expect(status.result).toBe("Alignment finished · field rotation not known: too few alignpoints were found");
+  });
+
+  it("forgets the angles with the next Set Alignpoints and the scan frame with another recording", async () => {
+    settings.align.estimateRotation = true;
+    await runAction("setAlignpoints");
+    await runAction("align");
+    expect(session.frames[0]?.rotation).toBe(-0.5);
+    await runAction("setAlignpoints");
+    expect(session.frames.every((f) => f.rotation === null)).toBe(true);
+    session.scanFrame = scan;
+    startSession(info, "OTHER.AVI");
+    expect(session.scanFrame).toBeNull();
+  });
+});
 
 describe("Align again after Limit, Stack and Wavelet", () => {
   it("Set Alignpoints drops Limit, Stack, the sharpened image, the colour adjustment and the frame choice", async () => {

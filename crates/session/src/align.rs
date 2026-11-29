@@ -8,7 +8,7 @@ use crate::{
 use planets_core::align::{
     AlignError, AlignParams, AlignPoint, FrameAlignment, IntensityMode, LimitMode, PointParams,
     Reference, Roi, align_sequence, apply_threshold, default_threshold, find_alignpoints,
-    limit_frames, rank_by_quality,
+    limit_frames, points_inside, rank_by_quality,
 };
 use serde::{Deserialize, Serialize};
 use std::{sync::Mutex, time::Instant};
@@ -20,6 +20,8 @@ pub(crate) struct AlignState {
     candidates: Mutex<Vec<AlignPoint>>,
     /// How many of the weakest candidates are dropped (the *Threshold* slider).
     threshold: Mutex<usize>,
+    /// *Keep Alignpoints inside ScanFrame*: only the points inside this region are in use; `None` keeps all.
+    keep_inside: Mutex<Option<Roi>>,
     /// Index of the frame the points were set on; it is the reference for *Align*.
     reference_frame: Mutex<u32>,
     results: Mutex<Vec<FrameAlignment>>,
@@ -88,6 +90,9 @@ pub struct PointSettings {
     pub lo: f32,
     pub hi: f32,
     pub box_size: u32,
+    /// *Keep Alignpoints inside ScanFrame*: the scan frame, if the option is on. Only the points inside it are in use.
+    #[serde(default)]
+    pub keep_inside: Option<RoiSettings>,
 }
 
 impl PointSettings {
@@ -125,16 +130,26 @@ pub struct Alignpoints {
     pub threshold: usize,
 }
 
-fn kept(state: &AlignState) -> Result<Alignpoints, SessionError> {
+/// The points in use: the candidates without the weakest ones (the threshold), and with *Keep Alignpoints inside ScanFrame* only
+/// those inside the scan frame.
+fn points_in_use(state: &AlignState) -> Result<Vec<AlignPoint>, SessionError> {
     let candidates = lock(&state.candidates)?;
     let threshold = *lock(&state.threshold)?;
+    let kept = apply_threshold(&candidates, threshold);
+    Ok(match *lock(&state.keep_inside)? {
+        Some(region) => points_inside(kept, region),
+        None => kept.to_vec(),
+    })
+}
+
+fn kept(state: &AlignState) -> Result<Alignpoints, SessionError> {
     Ok(Alignpoints {
-        points: apply_threshold(&candidates, threshold)
+        points: points_in_use(state)?
             .iter()
             .map(|p| Point { x: p.x, y: p.y })
             .collect(),
-        total: candidates.len(),
-        threshold,
+        total: lock(&state.candidates)?.len(),
+        threshold: *lock(&state.threshold)?,
     })
 }
 
@@ -146,6 +161,9 @@ pub struct FrameRating {
     pub shift_x: f32,
     pub shift_y: f32,
     pub difference: f32,
+    /// *Estimate rotation*: the turn of the frame against the reference in degrees, positive clockwise on the screen; `None`
+    /// while the option is off or too few points were tracked.
+    pub rotation: Option<f32>,
 }
 
 /// Result of *Align*: one rating per frame in frame order, and the frames from best to worst.
@@ -166,6 +184,12 @@ pub struct AlignSettings {
     /// *Align by center of gravity*: its *Brightness threshold* (0..=255), absent means off.
     #[serde(default)]
     pub centre_of_gravity: Option<f32>,
+    /// *Scan Frames*: look for the drift between frames inside this rectangle only.
+    #[serde(default)]
+    pub scan_frame: Option<RoiSettings>,
+    /// *Estimate rotation*.
+    #[serde(default)]
+    pub estimate_rotation: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
@@ -203,10 +227,21 @@ impl Session {
         let state = &self.align;
         *lock(&state.threshold)? = default_threshold(candidates.len());
         *lock(&state.candidates)? = candidates;
+        *lock(&state.keep_inside)? = settings.keep_inside.map(Roi::from);
         *lock(&state.reference_frame)? = frame;
         lock(&state.results)?.clear();
         self.discard_results();
         kept(state)
+    }
+
+    /// *Keep Alignpoints inside ScanFrame* changed, or the scan frame did: only the points inside `region` stay in use
+    /// (`None`: all of them). Like the *Threshold* slider it works on the points that were set.
+    pub fn set_alignpoint_region(
+        &self,
+        region: Option<RoiSettings>,
+    ) -> Result<Alignpoints, SessionError> {
+        *lock(&self.align.keep_inside)? = region.map(Roi::from);
+        kept(&self.align)
     }
 
     /// Moves the *Threshold* slider.
@@ -225,11 +260,7 @@ impl Session {
         progress: &dyn ProgressSink,
     ) -> Result<Aligned, SessionError> {
         let state = &self.align;
-        let points: Vec<AlignPoint> = {
-            let candidates = lock(&state.candidates)?;
-            let threshold = *lock(&state.threshold)?;
-            apply_threshold(&candidates, threshold).to_vec()
-        };
+        let points = points_in_use(state)?;
         if points.is_empty() {
             return Err(SessionError::NoAlignpoints);
         }
@@ -244,6 +275,8 @@ impl Session {
                 box_size: settings.box_size,
                 max_movement: settings.max_movement,
                 centre_of_gravity: settings.centre_of_gravity,
+                scan_frame: settings.scan_frame.map(Roi::from),
+                estimate_rotation: settings.estimate_rotation,
             },
             settings.roi.map(Roi::from),
         );
@@ -284,6 +317,7 @@ impl Session {
                     shift_x: r.shift.0,
                     shift_y: r.shift.1,
                     difference: r.difference,
+                    rotation: r.rotation.map(|r| r.angle.to_degrees()),
                 })
                 .collect(),
             ranking: rank_by_quality(&results)
@@ -309,6 +343,8 @@ impl Session {
             LimitSettings::FramesPerPoint(n) => LimitMode::FramesPerPoint(n),
         };
         let kept = limit_frames(&results, mode);
+        // Where the points were set; with *Estimate rotation* the movement of the frame as a whole depends on the place.
+        let positions = points_in_use(&self.align)?;
         let point_count = results.iter().map(|r| r.points.len()).max().unwrap_or(0);
         let point_shifts = (0..point_count)
             .map(|point| {
@@ -316,8 +352,12 @@ impl Session {
                 for &frame in &kept {
                     let result = &results[frame];
                     if let Some(Some(m)) = result.points.get(point) {
-                        sum[0] += m.dx - result.shift.0;
-                        sum[1] += m.dy - result.shift.1;
+                        let (x, y) = positions
+                            .get(point)
+                            .map_or((0.0, 0.0), |p| (p.x as f32, p.y as f32));
+                        let (model_x, model_y) = result.model_shift(x, y);
+                        sum[0] += m.dx - model_x;
+                        sum[1] += m.dy - model_y;
                         n += 1;
                     }
                 }
@@ -339,6 +379,7 @@ mod tests {
     fn rated(points: usize) -> FrameAlignment {
         FrameAlignment {
             shift: (0.0, 0.0),
+            rotation: None,
             points: vec![None; points],
             quality: 1.0,
             difference: 0.0,

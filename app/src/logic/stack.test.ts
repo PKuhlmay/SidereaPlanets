@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { createSettings } from "./settings";
+import type { Rect } from "./align";
 import { buildSequenceRequest, buildStackRequest } from "./stack";
 
 const session = () => ({
-  roi: null,
+  roi: null as Rect | null,
+  scanFrame: null as Rect | null,
   referenceFrame: 2,
   alignpoints: [
     { x: 10, y: 20, checked: true },
@@ -11,9 +13,9 @@ const session = () => ({
     { x: 50, y: 60, shiftX: 1, shiftY: -1, checked: true },
   ],
   frames: [
-    { index: 0, checked: true, quality: 90, difference: 1 },
-    { index: 1, checked: false, quality: 50, difference: 2 },
-    { index: 2, checked: true, quality: 100, difference: 0 },
+    { index: 0, checked: true, quality: 90, difference: 1, rotation: null },
+    { index: 1, checked: false, quality: 50, difference: 2, rotation: null },
+    { index: 2, checked: true, quality: 100, difference: 0, rotation: null },
   ],
 });
 
@@ -33,8 +35,19 @@ describe("buildStackRequest", () => {
       normalize: false,
       edgeSkip: 0,
       roi: null,
+      scanFrame: null,
+      estimateRotation: false,
       centreOfGravity: null,
     });
+  });
+
+  it("carries the scan frame and Estimate rotation of the Align step", () => {
+    const settings = createSettings();
+    settings.align.estimateRotation = true;
+    const scanFrame = { x: 5, y: 6, width: 70, height: 80 };
+    const request = buildStackRequest({ ...session(), scanFrame }, settings);
+    expect(request.scanFrame).toEqual(scanFrame);
+    expect(request.estimateRotation).toBe(true);
   });
 
   it("lines the frames up by the centre of gravity like Align when the option is on", () => {

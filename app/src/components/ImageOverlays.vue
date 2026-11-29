@@ -21,6 +21,7 @@ const rings = computed(
     ((kind.value === "stack" && settings.stack.showAlignSections) || (kind.value === "wavelet" && settings.wavelet.showAlignpoints)),
 );
 const region = computed(() => (kind.value === "frame" && settings.align.showRoi ? session.roi : null));
+const scanFrame = computed(() => (kind.value === "frame" ? session.scanFrame : null));
 const area = computed(() =>
   kind.value === "wavelet" && !turned.value && settings.wavelet.showProcessingArea ? processingArea({ w: props.width, h: props.height }, settings.menu.processingArea) : null,
 );
@@ -52,6 +53,19 @@ const stroke = (shift: number | undefined) => (shift ?? 0) * 4;
     stroke="var(--accent)"
     stroke-width="1.5"
     stroke-dasharray="6 5"
+    vector-effect="non-scaling-stroke"
+  />
+  <rect
+    v-if="scanFrame"
+    :x="scanFrame.x"
+    :y="scanFrame.y"
+    :width="scanFrame.width"
+    :height="scanFrame.height"
+    fill="none"
+    stroke="var(--info)"
+    stroke-width="1.5"
+    stroke-dasharray="2 4"
+    stroke-linecap="round"
     vector-effect="non-scaling-stroke"
   />
   <rect

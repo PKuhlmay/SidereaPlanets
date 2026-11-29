@@ -17,13 +17,17 @@ export interface StackRequest {
   normalize: boolean;
   edgeSkip: number;
   roi: { x: number; y: number; width: number; height: number } | null;
+  /** The scan frame of Scan Frames, null while there is none. */
+  scanFrame: { x: number; y: number; width: number; height: number } | null;
+  /** Estimate rotation of the Align step. */
+  estimateRotation: boolean;
   /** Brightness threshold of Align by center of gravity, null while it is off. */
   centreOfGravity: number | null;
   /** De-rotate images; left out while the check box is off. */
   derotation?: DerotationRequest;
 }
 
-type Session = Pick<typeof sessionValue, "referenceFrame" | "alignpoints" | "frames" | "roi">;
+type Session = Pick<typeof sessionValue, "referenceFrame" | "alignpoints" | "frames" | "roi" | "scanFrame">;
 type Settings = Pick<typeof settingsValue, "align" | "stack">;
 
 /** The checked alignpoints and checked frames together with the options of the Stack tab. */
@@ -41,6 +45,8 @@ export function buildStackRequest(session: Session, settings: Settings): StackRe
     normalize: settings.stack.normalize,
     edgeSkip: wholeNumber(settings.stack.edgePixels, 0),
     roi: session.roi,
+    scanFrame: session.scanFrame,
+    estimateRotation: settings.align.estimateRotation,
     centreOfGravity: centreOfGravityThreshold(settings.align),
   };
 }

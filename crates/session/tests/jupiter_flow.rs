@@ -85,6 +85,8 @@ fn jupiter_runs_from_select_to_save_image() {
                 max_movement: 5,
                 roi: None::<RoiSettings>,
                 centre_of_gravity: None,
+                scan_frame: None,
+                estimate_rotation: false,
             },
             &sink,
         )

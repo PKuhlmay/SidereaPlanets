@@ -71,13 +71,30 @@ impl Field {
         }
     }
 
-    /// The shift blended from the `nearest` anchors at every grid node.
+    /// The movement of the frame as a whole at every grid node: the same shift everywhere, or with a rotation the turn about its
+    /// pivot on top.
+    fn rigid(width: usize, height: usize, alignment: &FrameAlignment) -> Self {
+        if alignment.rotation.is_none() {
+            return Self::uniform(alignment.shift);
+        }
+        let cols = (width.saturating_sub(1)) / FIELD_STEP + 2;
+        let rows = (height.saturating_sub(1)) / FIELD_STEP + 2;
+        let data = (0..cols * rows)
+            .map(|k| {
+                let (i, j) = (k % cols, k / cols);
+                alignment.model_shift((i * FIELD_STEP) as f32, (j * FIELD_STEP) as f32)
+            })
+            .collect();
+        Self { cols, rows, data }
+    }
+
+    /// The shift blended from the `nearest` anchors at every grid node, `base` being the movement of the frame as a whole.
     fn from_anchors(
         width: usize,
         height: usize,
         anchors: &[Anchor],
         nearest: usize,
-        base: (f32, f32),
+        base: impl Fn(f32, f32) -> (f32, f32) + Sync,
         trust: f32,
     ) -> Self {
         let cols = (width.saturating_sub(1)) / FIELD_STEP + 2;
@@ -85,12 +102,9 @@ impl Field {
         let mut data = vec![(0.0, 0.0); cols * rows];
         data.par_chunks_mut(cols).enumerate().for_each(|(j, row)| {
             for (i, node) in row.iter_mut().enumerate() {
-                let local = blend(
-                    anchors,
-                    nearest,
-                    (i * FIELD_STEP) as f32,
-                    (j * FIELD_STEP) as f32,
-                );
+                let (x, y) = ((i * FIELD_STEP) as f32, (j * FIELD_STEP) as f32);
+                let local = blend(anchors, nearest, x, y);
+                let base = base(x, y);
                 *node = (
                     base.0 + trust * (local.0 - base.0),
                     base.1 + trust * (local.1 - base.1),
@@ -173,7 +187,7 @@ fn blend(anchors: &[Anchor], nearest: usize, x: f32, y: f32) -> (f32, f32) {
 /// and from the frame shift alone; the share by which the first prediction is the better one is the
 /// trust. Where the points move coherently (a real distortion) it is close to 1; where their
 /// deviations are scatter of the matching (flat, blurred structure) it is 0 and the frame moves as a whole.
-fn coherence(anchors: &[Anchor], nearest: usize, base: (f32, f32)) -> f32 {
+fn coherence(anchors: &[Anchor], nearest: usize, base: impl Fn(f32, f32) -> (f32, f32)) -> f32 {
     if anchors.len() < 2 {
         return 0.0;
     }
@@ -187,7 +201,8 @@ fn coherence(anchors: &[Anchor], nearest: usize, base: (f32, f32)) -> f32 {
             .collect();
         let (px, py) = blend(&others, nearest, a.x, a.y);
         local += f64::from((px - a.dx).powi(2) + (py - a.dy).powi(2));
-        global += f64::from((base.0 - a.dx).powi(2) + (base.1 - a.dy).powi(2));
+        let (bx, by) = base(a.x, a.y);
+        global += f64::from((bx - a.dx).powi(2) + (by - a.dy).powi(2));
     }
     if global <= 0.0 {
         return 0.0;
@@ -348,7 +363,7 @@ impl<'a> Stacker<'a> {
     /// The shift of each pixel of a frame.
     fn field(&self, alignment: &FrameAlignment) -> Field {
         if !self.params.correct_geometry {
-            return Field::uniform(alignment.shift);
+            return Field::rigid(self.width, self.height, alignment);
         }
         let anchors: Vec<Anchor> = self
             .reference
@@ -367,18 +382,12 @@ impl<'a> Stacker<'a> {
             })
             .collect();
         let nearest = self.params.nearest_points;
-        let trust = coherence(&anchors, nearest, alignment.shift);
+        let base = |x, y| alignment.model_shift(x, y);
+        let trust = coherence(&anchors, nearest, base);
         if trust <= 0.0 {
-            return Field::uniform(alignment.shift);
+            return Field::rigid(self.width, self.height, alignment);
         }
-        Field::from_anchors(
-            self.width,
-            self.height,
-            &anchors,
-            nearest,
-            alignment.shift,
-            trust,
-        )
+        Field::from_anchors(self.width, self.height, &anchors, nearest, base, trust)
     }
 
     /// The factor that brings a frame to the brightness of the reference, if that is asked for.
@@ -573,7 +582,7 @@ pub fn points_from_positions(positions: impl IntoIterator<Item = (u32, u32)>) ->
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::align::{AlignParams, PointShift};
+    use crate::align::{AlignParams, FieldRotation, PointShift};
 
     /// A smooth, structured test picture: a sum of sines in both directions, sampled at `(x, y)`
     /// shifted by `shift`, so `scene(.., shift)` shows the same content moved by `shift` pixels.
@@ -603,6 +612,7 @@ mod tests {
     fn uniform_alignment(points: usize, shift: (f32, f32)) -> FrameAlignment {
         FrameAlignment {
             shift,
+            rotation: None,
             points: vec![
                 Some(PointShift {
                     dx: shift.0,
@@ -688,6 +698,59 @@ mod tests {
     }
 
     #[test]
+    fn a_turned_frame_is_turned_back_by_its_rotation() {
+        let (w, h) = (80u32, 60u32);
+        let (centre, degrees) = ((40.0f32, 30.0f32), 2.0f32);
+        let frame = scene(w, h, (0.0, 0.0));
+        let (sin, cos) = degrees.to_radians().sin_cos();
+        // The reference content at `q` (from the centre) shows at `R * q` in the turned frame.
+        let mut turned = Image::new(w, h, 1);
+        for y in 0..h {
+            for x in 0..w {
+                let (u, v) = (x as f32 - centre.0, y as f32 - centre.1);
+                turned.data[(y * w + x) as usize] =
+                    pattern(centre.0 + cos * u + sin * v, centre.1 - sin * u + cos * v);
+            }
+        }
+        let reference = reference_of(&frame, &[]);
+        let params = StackParams {
+            correct_geometry: false,
+            ..StackParams::default()
+        };
+        let with = |rotation| FrameAlignment {
+            rotation,
+            ..uniform_alignment(0, (0.0, 0.0))
+        };
+        let rotation = FieldRotation {
+            angle: degrees.to_radians(),
+            pivot: centre,
+        };
+        let inner_error = |alignment: FrameAlignment| {
+            let stack = stack_of(
+                &reference,
+                &frame,
+                params.clone(),
+                &[(turned.clone(), alignment)],
+            );
+            let (mut sum, mut n) = (0.0f32, 0u32);
+            for y in 15..45usize {
+                for x in 20..60usize {
+                    sum += (stack.data[y * w as usize + x] - frame.data[y * w as usize + x]).abs();
+                    n += 1;
+                }
+            }
+            sum / n as f32
+        };
+        let turned_back = inner_error(with(Some(rotation)));
+        let left_turned = inner_error(with(None));
+        assert!(turned_back < 0.01, "error {turned_back}");
+        assert!(
+            left_turned > 3.0 * turned_back,
+            "{left_turned} vs {turned_back}"
+        );
+    }
+
+    #[test]
     fn local_correction_follows_a_coherent_distortion() {
         // The content is stretched about the middle: moved by `slope * (x - 40)`, from -2 px at the
         // left edge to +2 px at the right one. The frame shift (the median) is zero; only a shift
@@ -706,6 +769,7 @@ mod tests {
         let reference = reference_of(&frame, &points);
         let alignment = FrameAlignment {
             shift: (0.0, 0.0),
+            rotation: None,
             points: points
                 .iter()
                 .map(|p| {

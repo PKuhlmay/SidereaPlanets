@@ -2,14 +2,14 @@
 // locked and says "Not available yet" in its tooltip; should an action without a handler run anyway, it
 // reports that in the status bar. Whoever builds a function registers its handler here.
 //
-//   Alignment  setAlignpoints, align, limit, regionOfInterest
+//   Alignment  setAlignpoints, align, limit, regionOfInterest, scanFrames
 //   Stack      stack
 //   Wavelets   process, doAll, loadScheme, saveScheme (registered below, wavelet.ts); resetWavelets is done in the panel
 //   Functions  functions panels, copyTo, loadTo, difference
 //   Saving     saveImage, saveAligned, saveIntegrated (saving.ts); the
 //              darkframe/flatfield/reference menu entries are still open
 //
-// Buttons whose function does not exist (No Align, Scan Frames, Realign with Processed, the Preview button of a layer,
+// Buttons whose function does not exist (No Align, Realign with Processed, the Preview button of a layer,
 // Clear List, the darkframe, flatfield and reference entries, Show MACRO/Batch Window) are locked and marked
 // "Not available yet"; they have no action here.
 //
@@ -26,6 +26,7 @@ export const actionLabels = {
   align: "Align",
   limit: "Keep Best Frames",
   regionOfInterest: "Draw Region",
+  scanFrames: "Scan Frames",
   stack: "Stack",
   saveImage: "Save Image",
   saveAligned: "Save Aligned Video",

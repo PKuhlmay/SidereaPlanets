@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { runAction } from "../actions";
-import { setThreshold } from "../align";
+import { refreshPointRegion, setThreshold } from "../align";
 import { bestFrameHint } from "../logic/align";
 import { atLeast } from "../logic/workflow";
 import { session, settings, status } from "../state";
@@ -71,9 +71,8 @@ const canDrawRoi = computed(() => (session.step === "loaded" || session.step ===
           Max. brightness (0–255) <NumberField v-model="align.hi" :width="52" />
         </label>
         <label class="row">Number of alignpoints <NumberField :model-value="session.alignpoints.length" readonly :width="52" /></label>
-        <div class="inl" title="Not available yet">
-          <label class="chk"><input type="checkbox" disabled />Keep points inside the scan frame</label>
-          <span class="factor">Not available yet</span>
+        <div class="inl" title="Only the alignpoints inside the scan frame (Scan Frames, step Align) are used; the others are dropped. Without a scan frame it changes nothing.">
+          <label class="chk"><input v-model="align.keepInsideScanFrame" type="checkbox" @change="refreshPointRegion()" />Keep points inside the scan frame</label>
         </div>
       </div>
     </template>

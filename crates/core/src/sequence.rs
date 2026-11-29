@@ -177,6 +177,7 @@ mod tests {
     fn uniform(shift: (f32, f32)) -> FrameAlignment {
         FrameAlignment {
             shift,
+            rotation: None,
             points: vec![],
             quality: 1.0,
             difference: 0.0,

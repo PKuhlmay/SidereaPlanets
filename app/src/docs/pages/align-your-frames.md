@@ -14,8 +14,9 @@ A planet wobbles from frame to frame: the air makes it dance, the mount drifts. 
 3. Press **Set Alignpoints**. Red points appear on the planet, and the label of the Threshold slider reads *Threshold · 82 points* or similar. The step *Align* opens.
 4. Optional: open the step *Alignpoints* again and move the **Threshold** slider towards *fewer points* to keep fewer, steadier points, or towards *more points* to keep more. More on this under *Alignpoints* below.
 5. Optional: before **Set Alignpoints**, press **Draw Region** in the step *Alignpoints* and drag a rectangle over the image, to align on one area only. The points then land inside the rectangle. More on this under *Region of interest* below.
-6. Press **Align**. The status bar shows *Aligning frame: n* and the progress, the window title shows it as well (`Siderea Planets · Align 40%`). **Cancel** stops, **Pause** holds and becomes **Resume**.
-7. When *Alignment finished* appears, the step *Best Frames* opens: [Frame quality and Best Frames](frame-quality-and-limit).
+6. Optional: under **Advanced** in the step *Align*, press **Scan Frames** and drag a rectangle around the planet, if a moon, a bright star or the edge of the frame pulls the search off. See *Scan Frames* below. Turn on **Estimate rotation** if the frames turn slowly during the recording, see *Estimate rotation* below.
+7. Press **Align**. The status bar shows *Aligning frame: n* and the progress, the window title shows it as well (`Siderea Planets · Align 40%`). **Cancel** stops, **Pause** holds and becomes **Resume**.
+8. When *Alignment finished* appears, the step *Best Frames* opens: [Frame quality and Best Frames](frame-quality-and-limit).
 
 ## Aligning again
 
@@ -81,12 +82,50 @@ Not everything in the frame is the planet: a moon at the edge, a dark border, ho
 
 Without a rectangle, the whole frame counts.
 
+## Scan Frames
+
+Before it looks for the alignpoints, Align finds out how far the whole frame has drifted. It does that by comparing the frame with the reference frame; with **Align by center of gravity** it uses the middle of the brightness instead. A bright moon or star beside the planet that does not move with it pulls that search off. **Scan Frames** limits the search to a rectangle, the *scan frame*.
+
+1. Open the step *Align* (it is the step after *Alignpoints*), then **Advanced**. Under *Alignment mode*, press **Scan Frames**. The button stays pressed and the pointer becomes a cross.
+2. Drag a rectangle over the image: around the planet, with room for it to wander in, but without the moon or star. A drag that is only a few pixels long is not taken.
+3. The rectangle stays in the image as a dotted line (the region of interest is dashed). To remove it, press **Scan Frames** again; press it twice to stop drawing.
+4. Press **Align**. Stack uses the same scan frame when it lines up the frames.
+
+- Only the search for the drift of the whole frame looks inside the scan frame. The alignpoints may lie anywhere; they are looked for around the place the drift gives.
+- With a scan frame the *region of interest* no longer decides where the drift is looked for. The region still decides where **Set Alignpoints** places the points.
+- With **Align by center of gravity** only the pixels inside the scan frame count towards the centre.
+- The scan frame can only be changed before **Align**, like the region. It is not stored in the project file.
+
+**Keep points inside the scan frame** is in the step *Alignpoints*, under **Advanced**, in the group *Point Placement*. When it is on, only the alignpoints inside the scan frame stay in use; the others are dropped, as if the **Threshold** slider had taken them away. It takes effect at once, while the step *Alignpoints* is the last one that ran: when you draw or remove the scan frame, and when you turn the check box on or off. After **Align** the points are fixed. If no point is left inside, the status bar says so. Without a scan frame the check box changes nothing.
+
+## Estimate rotation
+
+On some mounts the picture slowly turns during a long recording, because the mount does not follow the rotation of the sky. Points far from the middle then move further than *Max. point shift*, although the middle hardly moves, and are lost. With **Estimate rotation** (step *Align*, **Advanced**) Align looks for that turn in every frame and follows it.
+
+1. Turn on **Estimate rotation**.
+2. Press **Align** (or **Align Again**). Stack uses the same setting.
+
+What it does for each frame:
+
+- It works out the angle by which the points as a whole have turned about their middle, and the shift at that middle.
+- It looks for the points again at the places that angle gives them, so that points at the rim of the picture are found again.
+- It measures *Difference* and the green strokes after Keep Best Frames against that turn: they show the bending of the picture, not the turn itself.
+- Stack and **Save Aligned Video** turn the frame back by that angle along with the shift.
+
+The angle of every frame is in the **Frame List** (**Show Frame List**), in degrees, positive clockwise. When Align has finished, the status bar tells the range: *Alignment finished · field rotation -0.40° to 1.20°*. If the angles stay below 0.05° it says *no field rotation found*; the recording only moved. With fewer than three points to tell the angle from, a frame has no angle.
+
+- This is the turn of the whole picture, not the spinning of the planet itself; for that see *De-rotate images* in [The Stack step](step-stack).
+- Every frame gets its own angle; they are not smoothed over the recording.
+- It suits turns of a few degrees at most. It takes more time per frame, up to about three times as much.
+- Leave it off for a recording that does not turn; the angles then only show noise.
+
 ## What Align gives you
 
 For every frame Align measures, and shows in the Frame List and the Quality Graph (**Show Frame List** and **Show Quality Graph** in the **Show ▾** menu):
 
 - **Quality**: how sharp the frame is, see [Frame quality and Best Frames](frame-quality-and-limit).
 - **Difference**: how much the points move relative to each other, in pixels. A low value means the frame was only shifted; a high value means the picture was bent.
+- **Rotation**, with **Estimate rotation** on: the angle by which the frame has turned against the reference frame, in degrees, see above.
 
 Behind both is the shift of the whole frame. It is the middle value of all points, so a few badly tracked points do not matter.
 

@@ -443,7 +443,7 @@ die Einteilung in wichtig und Advanced ist die Vorgabe dieses Dokuments.
   **Draw Region** als Umschalter in voller Breite
   (Set Alignpoints braucht die Region; zeichnen lässt sie sich vor und nach Set Alignpoints, bis Align gelaufen ist).
 - Advanced: der Rest der Gruppe Point Placement: Brightness measure mit Min. brightness (0–255) und Max. brightness (0–255), je eine Zeile, Number of alignpoints,
-  Keep points inside the scan frame (gesperrt).
+  Keep points inside the scan frame (Häkchen, Tooltip beschreibt die Wirkung).
 - Aktion: **Set Alignpoints**. Frame-Leiste sichtbar.
 
 ### 3 Align
@@ -451,8 +451,12 @@ die Einteilung in wichtig und Advanced ist die Vorgabe dieses Dokuments.
 *„Lines up every frame on the alignpoints and rates how sharp each one is.“*
 
 - Wichtig: Box size per point (px); Max. point shift (px).
-- Advanced: der Rest der Gruppe Alignment setup. Die Segmente No Align · Scan Frames (Beschriftung „Alignment mode“) sind noch ohne Funktion:
-  gesperrt, Tooltip und Hinweis „Not available yet“; ebenso Show alignment und Estimate rotation.
+- Advanced: der Rest der Gruppe Alignment setup. Von den Segmenten No Align · Scan Frames (Beschriftung „Alignment mode“) ist No Align noch
+  ohne Funktion: gesperrt mit Tooltip „Not available yet“, darunter der Hinweis „No Align: not available yet“. **Scan Frames** ist ein Umschalter
+  (gedrückt = Scan Frame gezeichnet oder wird gezeichnet; der Hinweis darunter sagt dann „Drag a rectangle in the image“), nur vor Align
+  bedienbar, Tooltip beschreibt die Wirkung. Im Bild ist der Scan Frame ein gepunktetes Rechteck in `--info` (die Region ein gestricheltes
+  in `--accent`). **Estimate rotation** ist ein freies Häkchen mit Tooltip; der Winkel je Frame steht hinter der Qualität in der Frame List.
+  Show alignment bleibt gesperrt mit „Not available yet“.
   **Align by center of gravity** ist frei: Häkchen, darunter eingerückt
   (20 px) **Brightness threshold** (0–255, Standard 20), Feld und Beschriftung nur mit dem Häkchen aktiv, sonst auf 45 % gedimmt und
   Tooltip „Turn on Align by center of gravity to use it.“ Tooltip des Häkchens: „Follows the planet by the centre of its brightness,

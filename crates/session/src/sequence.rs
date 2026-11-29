@@ -237,6 +237,7 @@ mod tests {
         };
         let still = FrameAlignment {
             shift: (0.0, 0.0),
+            rotation: None,
             points: vec![],
             quality: 1.0,
             difference: 0.0,
@@ -305,6 +306,7 @@ mod tests {
     fn frames_are_sorted_best_quality_first() {
         let rated = |quality| FrameAlignment {
             shift: (0.0, 0.0),
+            rotation: None,
             points: vec![],
             quality,
             difference: 0.0,

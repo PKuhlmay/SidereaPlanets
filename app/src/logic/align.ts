@@ -25,7 +25,7 @@ export interface AlignpointsAnswer {
 
 export interface AlignedAnswer {
   /** One rating per frame, in frame order. */
-  frames: { index: number; quality: number; shiftX: number; shiftY: number; difference: number }[];
+  frames: { index: number; quality: number; shiftX: number; shiftY: number; difference: number; rotation: number | null }[];
   ranking: number[];
 }
 
@@ -41,7 +41,11 @@ export interface AlignProgress {
   elapsedMs: number;
 }
 
-export function setAlignpointsArgs(frame: number, align: AlignSettings, roi: Rect | null) {
+/** The region Keep points inside the scan frame holds the points to: the scan frame while the option is on, otherwise none. */
+export const keepInsideRegion = (align: Pick<AlignSettings, "keepInsideScanFrame">, scanFrame: Rect | null): Rect | null =>
+  align.keepInsideScanFrame ? scanFrame : null;
+
+export function setAlignpointsArgs(frame: number, align: AlignSettings, roi: Rect | null, scanFrame: Rect | null) {
   return {
     frame,
     settings: {
@@ -53,19 +57,38 @@ export function setAlignpointsArgs(frame: number, align: AlignSettings, roi: Rec
       lo: align.lo,
       hi: align.hi,
       boxSize: wholeNumber(align.boxSize, 1),
+      keepInside: keepInsideRegion(align, scanFrame),
     },
   };
 }
 
-export function alignArgs(align: AlignSettings, roi: Rect | null) {
+export function alignArgs(align: AlignSettings, roi: Rect | null, scanFrame: Rect | null) {
   return {
     settings: {
       boxSize: wholeNumber(align.boxSize, 1),
       maxMovement: wholeNumber(align.maxMovement, 0),
       roi,
       centreOfGravity: centreOfGravityThreshold(align),
+      scanFrame,
+      estimateRotation: align.estimateRotation,
     },
   };
+}
+
+/** Field rotations below this many degrees are the noise of the fit, not a turn of the frames. */
+export const NO_ROTATION_DEGREES = 0.05;
+
+/**
+ * The part of the status bar after Align that tells the field rotation of the recording, from the per-frame angles (degrees,
+ * clockwise positive, null where it could not be told). Null while no frame has an angle.
+ */
+export function rotationMessage(degrees: (number | null)[]): string | null {
+  const known = degrees.filter((d): d is number => d !== null);
+  if (known.length === 0) return null;
+  const lowest = known.reduce((a, b) => Math.min(a, b));
+  const highest = known.reduce((a, b) => Math.max(a, b));
+  if (Math.max(Math.abs(lowest), Math.abs(highest)) < NO_ROTATION_DEGREES) return "no field rotation found";
+  return `field rotation ${lowest.toFixed(2)}° to ${highest.toFixed(2)}°`;
 }
 
 /** The Brightness threshold of Align by center of gravity, held to 0–255; null while the option is off. */

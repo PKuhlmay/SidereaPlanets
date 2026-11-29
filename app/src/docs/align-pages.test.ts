@@ -35,6 +35,10 @@ describe("documentation of the steps Alignpoints, Align and Best Frames", () => 
       "Keep Best Frames",
       "Draw Region",
       "Show Region",
+      "Scan Frames",
+      "Keep points inside the scan frame",
+      "Estimate rotation",
+      "Align by center of gravity",
       "Threshold",
       "Min. distance between points",
       "Min. distance from image edge",
@@ -59,11 +63,11 @@ describe("documentation of the steps Alignpoints, Align and Best Frames", () => 
     }
   });
 
-  it("says what does not work yet only on the overview page: No Align, Scan Frames and Clear List", () => {
+  it("says what does not work yet only on the overview page: No Align, Show Alignment and Clear List", () => {
     expect(alignPages.every((p) => !p.body.includes("Not available yet"))).toBe(true);
     const overview = bySlug.get("steps-alignpoints-align-limit")?.body ?? "";
     const open = overview.split("\n").filter((line) => line.includes("Not available yet")).join("\n");
-    for (const name of ["No Align", "Scan Frames", "Clear List"]) expect(open, name).toContain(name);
+    for (const name of ["No Align", "Show Alignment", "Clear List"]) expect(open, name).toContain(name);
   });
 
   it("is found by searching for an alignpoint", () => {

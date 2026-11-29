@@ -20,6 +20,7 @@ import StepBar from "./components/StepBar.vue";
 import Toolbar from "./components/Toolbar.vue";
 import UpdateDialog from "./components/UpdateDialog.vue";
 import WaveletsStep from "./components/WaveletsStep.vue";
+import { refreshPointRegion } from "./align";
 import type { Rect } from "./logic/align";
 import { startColour } from "./colour";
 import { cancelCrop, clampedDivider, isComparing, setBefore, setCropDraft } from "./cropTool";
@@ -115,6 +116,12 @@ watch(
 
 // A region drawn with Draw Region ends the drawing and shows the rectangle.
 function onSelect(rect: Rect) {
+  if (session.scanFrameDrawing) {
+    session.scanFrame = rect;
+    session.scanFrameDrawing = false;
+    void refreshPointRegion();
+    return;
+  }
   session.roi = rect;
   session.roiDrawing = false;
   settings.align.showRoi = true;
@@ -170,7 +177,7 @@ watch(
           :crop-aspect="session.crop.editing ? formatAspect(session.crop.format) : null"
           :comparable="wavelet"
           :empty="emptyText"
-          :selecting="session.roiDrawing && kind === 'frame'"
+          :selecting="(session.roiDrawing || session.scanFrameDrawing) && kind === 'frame'"
           :fit-key="session.view"
           @update:before="setBefore"
           @hover="onHover"

@@ -188,6 +188,7 @@ pub fn run() {
             usage_commands::process_usage,
             align_commands::set_alignpoints,
             align_commands::set_alignpoint_threshold,
+            align_commands::set_alignpoint_region,
             align_commands::align,
             align_commands::cancel_processing,
             align_commands::pause_processing,

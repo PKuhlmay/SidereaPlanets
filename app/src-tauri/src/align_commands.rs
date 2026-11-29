@@ -2,7 +2,8 @@
 
 use crate::{CommandResult, Events};
 use planets_session::{
-    AlignSettings, Aligned, Alignpoints, LimitSettings, Limited, Operation, PointSettings, Session,
+    AlignSettings, Aligned, Alignpoints, LimitSettings, Limited, Operation, PointSettings,
+    RoiSettings, Session,
 };
 use tauri::{AppHandle, State};
 
@@ -23,6 +24,15 @@ pub fn set_alignpoint_threshold(
     session: State<'_, Session>,
 ) -> CommandResult<Alignpoints> {
     Ok(session.set_alignpoint_threshold(threshold)?)
+}
+
+/// *Keep Alignpoints inside ScanFrame*: only the points inside `region` stay in use; without a region all of them do.
+#[tauri::command]
+pub fn set_alignpoint_region(
+    region: Option<RoiSettings>,
+    session: State<'_, Session>,
+) -> CommandResult<Alignpoints> {
+    Ok(session.set_alignpoint_region(region)?)
 }
 
 /// Aligns all frames to the reference frame and rates them. Reports progress through the

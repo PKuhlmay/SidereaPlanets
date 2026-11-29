@@ -195,6 +195,10 @@ export function createSettings() {
       /** Align by center of gravity and its Brightness threshold (0–255), off by default. */
       centreOfGravity: false,
       brightnessThreshold: 20,
+      /** Keep points inside the scan frame (Scan Frames of the Align step): only points inside the drawn rectangle are used. */
+      keepInsideScanFrame: false,
+      /** Estimate rotation: follow a turn of the frames about the middle of the points. */
+      estimateRotation: false,
       limitMode: "lowestQuality" as LimitMode,
       limitPercent: 80,
       limitCount: 200,

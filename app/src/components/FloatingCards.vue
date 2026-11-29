@@ -47,6 +47,7 @@ const difference = computed(() => seriesPoints(listed.value.map((f) => f.differe
       <label v-for="frame in listed" :key="frame.index" class="chk">
         <input v-model="frame.checked" type="checkbox" />{{ frameName(frame.index) }}
         <span v-if="frame.quality !== null" class="q">{{ frame.quality.toFixed(1) }}%</span>
+        <span v-if="frame.rotation !== null" class="q" title="Turn of this frame against the reference frame, clockwise positive.">{{ frame.rotation.toFixed(2) }}°</span>
       </label>
     </div>
   </FloatCard>
@@ -113,6 +114,9 @@ const difference = computed(() => seriesPoints(listed.value.map((f) => f.differe
 .q {
   margin-left: auto;
   color: var(--muted);
+}
+.q + .q {
+  margin-left: 8px;
 }
 .body {
   padding: 8px 10px 10px;

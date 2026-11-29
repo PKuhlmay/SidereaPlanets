@@ -25,9 +25,7 @@ The steps follow each other in this order: **Align** is possible after **Set Ali
 | Align | Box size per point (px), Max. point shift (px) | *Alignment mode* with **No Align** and **Scan Frames**, and the rest of the alignment settings: Show Alignment, Align by center of gravity, Brightness threshold, Estimate rotation |
 | Best Frames | The four modes At least % of the best quality, Best % of frames, Best frames per point and Best number of frames, each with its field, and the quality chart. See [Frame quality and Best Frames](frame-quality-and-limit) | Nothing |
 
-**Draw Region** works, see [Align your frames](align-your-frames). **No Align** and **Scan Frames** are dimmed and marked **Not available yet**.
-
-*Keep points inside the scan frame*, *Show Alignment* and *Estimate rotation* are also **Not available yet**. *Align by center of gravity* with its *Brightness threshold* is explained in [Align your frames](align-your-frames).
+**Draw Region**, **Scan Frames**, *Keep points inside the scan frame*, *Align by center of gravity* with its *Brightness threshold* and *Estimate rotation* are explained in [Align your frames](align-your-frames). **No Align** is dimmed and marked **Not available yet**, and so is *Show Alignment*.
 
 ## Quality chart
 
@@ -43,6 +41,6 @@ At the bottom: the state (*Loaded*, after Align *Aligned*), **Go to frame**, the
 
 ## Frame List and Quality Graph
 
-**Show Frame List** lists every frame with a check mark; after Align the best frame comes first, with its quality in percent of the best frame. **Check All** and **Check None** work, **Clear List** is **Not available yet**. **Go to Best Frame** in the card (and under the quality chart in the step Best Frames) shows the best frame and opens the step Alignpoints, so that you can line all frames up on it; it is grayed out until Align has run. See [Frame quality and Best Frames](frame-quality-and-limit). **Show Quality Graph** draws Quality and Difference per frame as two lines; before Align it asks you to run Align.
+**Show Frame List** lists every frame with a check mark; after Align the best frame comes first, with its quality in percent of the best frame and, with **Estimate rotation**, the angle of the frame in degrees. **Check All** and **Check None** work, **Clear List** is **Not available yet**. **Go to Best Frame** in the card (and under the quality chart in the step Best Frames) shows the best frame and opens the step Alignpoints, so that you can line all frames up on it; it is grayed out until Align has run. See [Frame quality and Best Frames](frame-quality-and-limit). **Show Quality Graph** draws Quality and Difference per frame as two lines; before Align it asks you to run Align.
 
 New to a term? See the [Glossary](glossary).

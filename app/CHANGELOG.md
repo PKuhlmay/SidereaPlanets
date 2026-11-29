@@ -7,12 +7,16 @@
 - RGB Align: a shift by a fraction of a pixel now keeps the fine detail of the channel (smooth interpolation instead of a linear one), in the preview and in the saved file.
 - RGB Balance: new *Auto* sets red and blue to the level of green on the planet, ignoring the dark sky.
 - Opening a project file now keeps RGB Align, RGB Balance, Histogram, Gamma, Contrast and Brightness within the range of their controls.
+- Align: **Scan Frames** (under *Advanced*) lets you draw a rectangle around the planet; only inside it is the drift of the frames looked for, so a moon or a bright star outside cannot pull the alignment off. *Keep points inside the scan frame* (step *Alignpoints*) keeps only the alignpoints inside it. Stack uses the same scan frame.
+- Align: **Estimate rotation** follows a slow turn of the picture during the recording and finds alignpoints again that the turn had carried out of reach. The angle of every frame is in the Frame List, the range in the status bar after Align. Stack and *Save Aligned Video* turn the frames back as well.
 
 ### Deutsch
 
 - RGB Align: eine Verschiebung um Bruchteile eines Pixels erhält jetzt das feine Detail des Kanals (glatte statt linearer Interpolation), in der Vorschau und in der gespeicherten Datei.
 - RGB Balance: neu *Auto* stellt Rot und Blau auf den Pegel von Grün auf dem Planeten ein, der dunkle Himmel zählt nicht mit.
 - Beim Öffnen einer Projektdatei bleiben RGB Align, RGB Balance, Histogram, Gamma, Contrast und Brightness im Bereich ihrer Regler.
+- Align: **Scan Frames** (unter *Advanced*) zeichnet ein Rechteck um den Planeten; nur darin wird der Versatz der Frames gesucht, ein Mond oder ein heller Stern außerhalb zieht die Ausrichtung nicht mehr weg. *Keep points inside the scan frame* (Schritt *Alignpoints*) behält nur die Alignpoints darin. Stack nutzt denselben Scan Frame.
+- Align: **Estimate rotation** folgt einer langsamen Drehung des Bildes während der Aufnahme und findet Alignpoints wieder, die die Drehung aus der Reichweite getragen hatte. Der Winkel jedes Frames steht in der Frame List, der Bereich in der Statusleiste nach Align. Stack und *Save Aligned Video* drehen die Frames ebenfalls zurück.
 
 ## 1.0.1 — 2026-11-29
 

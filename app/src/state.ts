@@ -45,6 +45,8 @@ export interface FrameEntry {
   /** Set by Align, in percent; the Framelist is sorted by it. */
   quality: number | null;
   difference: number | null;
+  /** Estimate rotation: the turn of the frame against the reference in degrees (clockwise positive); null while unknown. */
+  rotation: number | null;
 }
 
 export interface Busy {
@@ -91,6 +93,10 @@ export const session = reactive({
   roi: null as Rect | null,
   /** True while the next drag in the image draws the region. */
   roiDrawing: false,
+  /** The scan frame of Scan Frames, in image pixels: where the movement of the frames is looked for; null = the whole frame. */
+  scanFrame: null as Rect | null,
+  /** True while the next drag in the image draws the scan frame. */
+  scanFrameDrawing: false,
   /** The frame Go to Best Frame jumped to, named by the note in the step Alignpoints; Set Alignpoints, Align or another recording forget it. */
   bestFrameHint: null as number | null,
   /** Masking, Show mask: the image area shows where the sharpening applies (`maskImage`). Only a view, never saved. */

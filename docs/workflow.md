@@ -58,6 +58,48 @@ Funktion *Limit* des Rechenkerns (`crates/session/src/align.rs`); die Namen im C
 - *Go to Best Frame* zeigt das beste Frame der Rangliste und öffnet den Schritt Alignpoints, damit man alle Frames auf dieses
   Frame ausrichten kann.
 
+### 2.4 Scan Frames und Estimate Rotation (Entwurfsentscheidung)
+
+Beide Optionen stehen im Schritt Align unter Advanced (Gruppe *Alignment Setup*); *Keep points inside the scan frame* steht im Schritt
+Alignpoints (Gruppe *Point Placement*). Die Beschreibung ist unsere eigene Festlegung.
+
+**Scan Frames.** Der Scan Frame ist ein Rechteck im Bild, das sagt, **wo Align die Verschiebung der ganzen Frames sucht**: die grobe
+Korrelation auf dem verkleinerten Bild und, bei *Align by center of gravity*, der Helligkeitsschwerpunkt. Was außerhalb liegt, zählt
+dafür nicht, etwa ein heller Mond oder Stern am Rand, der den Schwerpunkt oder die Suche anzieht.
+
+- Der Schalter *Scan Frames* im Segment *Alignment mode* funktioniert wie *Draw Region*: gedrückt zeichnet der nächste Zug im Bild den
+  Scan Frame (gepunktetes Rechteck in `--info`, solange er existiert), nochmals gedrückt entfernt er ihn. Er lässt sich wie die Region nur
+  vor Align ändern. *No Align* bleibt gesperrt.
+- Für die Drift-Suche ersetzt der Scan Frame die Region (R.o.Interest). Die Region legt Punkte **und** Drift-Suche fest; der Scan Frame nur
+  die Drift-Suche: die Punkte dürfen auch außerhalb liegen und werden dann an der gefundenen Drift gesucht. Beim Schwerpunkt gilt nur
+  der Scan Frame; die Region wirkte dort nie und tut es weiter nicht.
+- Align und Stack (auch *Save Aligned/Integrated*) nehmen denselben Scan Frame. Er gehört zur Sitzung, nicht zur Projektdatei, wie die Region.
+- **Keep points inside the scan frame** (Häkchen, aus) lässt nur die Punkte in Gebrauch, die im Scan Frame liegen (linke und obere Kante
+  gehören dazu, rechte und untere nicht). Es wirkt wie der Threshold-Regler auf die gesetzten Punkte, ohne neues Set Alignpoints:
+  beim Setzen, beim Zeichnen oder Entfernen des Scan Frames und beim Umschalten des Häkchens, solange der Schritt Alignpoints der letzte
+  gelaufene ist; nach Align stehen die Punkte fest. Der Regler behält seinen Bereich, die Zahl der Punkte im Panel ist die der übrigen. Bleibt
+  kein Punkt, sagt die Statusleiste es. Ohne Scan Frame ändert das Häkchen nichts.
+
+**Estimate Rotation.** Gemeint ist die Drehung des **Bildfelds** über die Aufnahme (ein Gerät, das die Feldrotation nicht ausgleicht), nicht
+die Eigendrehung des Planeten; die behandelt *De-rotate images* (`docs/stacking.md`).
+
+- Modell: ein Punkt `p` der Referenz wandert um `t + (R(θ) − 1)·(p − c)`. `c` ist die Mitte der gefundenen Punkte, `t` die Verschiebung des
+  Frames in `c`, `θ` der Winkel in Bildkoordinaten (y nach unten): positiv dreht im Uhrzeigersinn auf dem Bildschirm.
+- Anpassung nach kleinsten Quadraten: mit `q = p − c` und der Bewegung `v = q + d − mittel(d)` ist `θ = atan2(Σ q×v, Σ q·v)`; `t` ist der Median
+  der Bewegungen nach Abzug der Drehung. Punkte am Rand ihres Suchbereichs gehen nicht ein; Punkte, die mehr als das 2,5-fache der
+  mittleren Abweichung (mindestens 0,5 px) vom Modell abliegen, werden bis zu zweimal verworfen. Unter drei Punkten gibt es keinen Winkel.
+- Ablauf je Frame: erst wie bisher (Drift, dann jeder Punkt in *Max. point shift*), dann die Anpassung, dann werden die Punkte um die vom
+  Modell vorhergesagte Stelle erneut gesucht, bis zu zweimal und nur solange sich die (gerundeten) Stellen ändern. So bleiben auch Punkte am
+  Rand des Felds im Suchbereich, die allein durch die Drehung weiter als *Max. point shift* wandern (3° bei 150 px Abstand sind 8 px).
+- Verwendung: `shift` ist die Bewegung in `c`. `difference` und die grünen Striche nach Limit messen die Abweichung der Punkte vom Modell,
+  also die Verzerrung ohne die Drehung. Stack und *Save Aligned* drehen das Frame mit zurück: ohne *Correct geometry* als starre Drehung samt
+  Verschiebung, mit *Correct geometry* ist das Modell die Grundlage des Verschiebungsfelds. Align und Stack lesen das Häkchen beide.
+- Anzeige: je Frame der Winkel in Grad in der Frame List (*Show Frame List*), in der Statusleiste nach Align „Alignment finished · field
+  rotation −0.40° to 1.20°" (kleinster bis größter Winkel der Aufnahme), unter 0,05° „no field rotation found"; ist kein Winkel zu bestimmen
+  „field rotation not known: too few alignpoints were found".
+- Grenzen: jedes Frame wird für sich angepasst, es gibt keine Glättung über die Zeit. Die Suchfenster der Punkte drehen nicht mit; bei mehreren
+  Grad sinkt die Korrelation etwas, weil das Muster in der Box gedreht ist. Das Häkchen kostet bis zu dreimal so viel Suche je Frame.
+
 ## 3. Stack
 
 - **Stack** summiert die behaltenen Frames. Die Statusleiste meldet danach „Stacked n frames · 1024×680“ und

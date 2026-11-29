@@ -1,11 +1,23 @@
 <script setup lang="ts">
-import { settings } from "../state";
+import { computed } from "vue";
+import { runAction } from "../actions";
+import { session, settings, status } from "../state";
 import NumberField from "./NumberField.vue";
 import StepPanel from "./StepPanel.vue";
 
-// Step 3 Align: the two sizes; under Advanced the locked alignment modes and the rest of Alignment Setup with Align by
-// center of gravity.
+// Step 3 Align: the two sizes; under Advanced the alignment modes (No Align is locked, Scan Frames draws the scan frame) and the
+// rest of Alignment Setup with Align by center of gravity and Estimate rotation.
 const align = settings.align;
+// Like Draw Region, the scan frame is part of Align, so it only changes before Align.
+const canScan = computed(() => (session.step === "loaded" || session.step === "points") && status.busy === null);
+const scanning = computed(() => session.scanFrameDrawing || session.scanFrame !== null);
+const scanHelp = computed(() =>
+  scanning.value
+    ? "Remove the scan frame: the whole image is searched for the movement of the frames again."
+    : "Drag a rectangle on the image around the planet: only inside it the frames are searched for their movement. For a planet that wanders far, or a bright moon or star that would pull the search away.",
+);
+const rotationHelp =
+  "Looks for a turn of the frames about the middle of the alignpoints, as it happens when the mount does not follow the sky, and follows it. It stops the alignpoints at the rim of the planet from getting lost, and each frame gets its angle (see the Frame List).";
 const gravityHelp =
   "Follows the planet by the centre of its brightness, however far it jumps between frames. For a whole planet against a dark sky; leave it off for the Moon or the Sun in close-up.";
 const thresholdHelp =
@@ -26,11 +38,11 @@ const thresholdOffHelp = "Turn on Align by center of gravity to use it.";
       <div class="grp">
         <div class="gh">Alignment Setup</div>
         <div class="sub first">Alignment mode</div>
-        <div class="seg" title="Not available yet">
-          <button type="button" disabled>No Align</button>
-          <button type="button" disabled>Scan Frames</button>
+        <div class="seg">
+          <button type="button" disabled title="Not available yet">No Align</button>
+          <button type="button" :disabled="!canScan" :aria-pressed="scanning" :title="scanHelp" @click="runAction('scanFrames')">Scan Frames</button>
         </div>
-        <span class="factor">Not available yet</span>
+        <span class="factor">{{ session.scanFrameDrawing ? "Drag a rectangle in the image" : "No Align: not available yet" }}</span>
         <!-- Locked: the window does not draw the alignment yet -->
         <div class="inl" title="Not available yet">
           <label class="chk"><input type="checkbox" disabled />Show alignment</label>
@@ -43,10 +55,8 @@ const thresholdOffHelp = "Turn on Align by center of gravity to use it.";
           Brightness threshold
           <NumberField v-model="align.brightnessThreshold" :min="0" :max="255" :disabled="!align.centreOfGravity" :class="{ dim: !align.centreOfGravity }" label="Brightness threshold" />
         </label>
-        <!-- Locked because the way it works is not known (docs/ui.md) -->
-        <div class="inl" title="Not available yet">
-          <label class="chk"><input type="checkbox" disabled />Estimate rotation</label>
-          <span class="factor">Not available yet</span>
+        <div class="inl" :title="rotationHelp">
+          <label class="chk"><input v-model="align.estimateRotation" type="checkbox" />Estimate rotation</label>
         </div>
       </div>
     </template>

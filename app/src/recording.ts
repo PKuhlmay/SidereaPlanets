@@ -122,11 +122,13 @@ export function startSession(info: RecordingInfo, name: string) {
   session.bestFrameHint = null;
   session.maskImage = null;
   session.roiDrawing = false;
+  session.scanFrame = null;
+  session.scanFrameDrawing = false;
   session.derotation = null;
   // De-rotate images: the start time of this file (or none) and the planet its name gives; the check box stays as it is.
   settings.stack.startTime = info.startTime;
   settings.stack.planet = planetFromName(name) ?? settings.stack.planet;
-  session.frames = Array.from({ length: info.frameCount }, (_, index) => ({ index, checked: true, quality: null, difference: null }));
+  session.frames = Array.from({ length: info.frameCount }, (_, index) => ({ index, checked: true, quality: null, difference: null, rotation: null }));
   settings.align.threshold = 0;
   // No "process in colour?" question: the recording decides (Settings > Autodetect Colour/BW).
   settings.colour = info.color !== "Mono";

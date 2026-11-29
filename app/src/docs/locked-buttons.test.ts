@@ -48,25 +48,35 @@ describe("the step panel Wavelets", () => {
 });
 
 describe("the step panel Align", () => {
-  it("locks No Align and Scan Frames for good, not only until Align ran", () => {
-    for (const label of ["No Align", "Scan Frames"]) {
-      const [line] = lines(alignStep, label);
-      expect(line, label).toContain(" disabled>");
-      expect(line, label).not.toContain("@click");
-      expect(line, label).not.toContain(":disabled");
-    }
+  it("locks No Align for good, not only until Align ran", () => {
+    const [line, ...others] = lines(alignStep, "No Align");
+    expect(others).toEqual([]);
+    expect(line).toContain(" disabled ");
+    expect(line).not.toContain("@click");
+    expect(line).not.toContain(":disabled");
   });
 
-  it("marks them as not available yet in a tooltip and in a note", () => {
-    expect(alignStep).toMatch(/title="Not available yet">\s*<button type="button" disabled>No Align<\/button>/);
-    expect(alignStep).toMatch(/<\/div>\s*<span class="factor">Not available yet<\/span>/);
+  it("marks No Align as not available yet in a tooltip and in a note", () => {
+    expect(alignStep).toMatch(/<button type="button" disabled title="Not available yet">No Align<\/button>/);
+    expect(alignStep).toContain("No Align: not available yet");
   });
 
-  it("locks Show alignment and Estimate rotation, each with a tooltip and a note", () => {
-    for (const label of ["Show alignment", "Estimate rotation"]) {
-      const pattern = new RegExp(`title="Not available yet">\\s*<label class="chk"><input type="checkbox" disabled />${label}</label>\\s*<span class="factor">Not available yet</span>`);
-      expect(alignStep, label).toMatch(pattern);
-    }
+  it("leaves Scan Frames clickable before Align, with a tooltip that says what it does", () => {
+    const [line, ...others] = lines(alignStep, "Scan Frames");
+    expect(others).toEqual([]);
+    expect(line).toContain(`@click="runAction('scanFrames')"`);
+    expect(line).toContain(':disabled="!canScan"');
+    expect(line).toContain(':title="scanHelp"');
+    expect(line).not.toContain("Not available yet");
+  });
+
+  it("locks Show alignment with a tooltip and a note, and leaves Estimate rotation free", () => {
+    expect(alignStep).toMatch(
+      /title="Not available yet">\s*<label class="chk"><input type="checkbox" disabled \/>Show alignment<\/label>\s*<span class="factor">Not available yet<\/span>/,
+    );
+    const line = alignStep.split("\n").find((l) => l.includes("Estimate rotation</label>"));
+    expect(line).toContain('v-model="align.estimateRotation"');
+    expect(line).not.toContain("disabled");
   });
 
   it("leaves Align by center of gravity and its Brightness threshold free", () => {
@@ -83,7 +93,7 @@ describe("the actions without a function", () => {
   const components = (readdirSync as (dir: URL) => string[])(new URL("../components/", import.meta.url)).filter((f) => f.endsWith(".vue"));
 
   it("are not run by any button of the step panels any more", () => {
-    for (const id of ["realign", "noAlign", "scanFrames", "previewLayer"]) {
+    for (const id of ["realign", "noAlign", "previewLayer"]) {
       const users = components.filter((f) => read(f).includes(`runAction('${id}')`));
       expect(users, id).toEqual([]);
     }

@@ -72,6 +72,7 @@ pub fn point_settings() -> PointSettings {
         lo: 0.0,
         hi: 255.0,
         box_size: 12,
+        keep_inside: None,
     }
 }
 
@@ -81,6 +82,8 @@ pub fn align_settings() -> AlignSettings {
         max_movement: 3,
         roi: None,
         centre_of_gravity: None,
+        scan_frame: None,
+        estimate_rotation: false,
     }
 }
 
@@ -100,6 +103,8 @@ pub fn stack_settings(points: &Alignpoints) -> StackSettings {
         normalize: false,
         edge_skip: 0,
         roi: None,
+        scan_frame: None,
+        estimate_rotation: false,
         derotation: None,
         centre_of_gravity: None,
     }

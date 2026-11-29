@@ -190,6 +190,17 @@ pub fn apply_threshold(points: &[AlignPoint], threshold: usize) -> &[AlignPoint]
     &points[..points.len().saturating_sub(threshold)]
 }
 
+/// The points that lie inside `region` (its right and bottom edge excluded), in their order: *Keep Alignpoints inside ScanFrame*.
+pub fn points_inside(points: &[AlignPoint], region: Roi) -> Vec<AlignPoint> {
+    let inside = |p: &AlignPoint| {
+        p.x >= region.x
+            && p.y >= region.y
+            && p.x < region.x.saturating_add(region.width)
+            && p.y < region.y.saturating_add(region.height)
+    };
+    points.iter().copied().filter(inside).collect()
+}
+
 /// Summed area tables of the gradient products, to measure structure in a box in constant time.
 struct StructureSums {
     stride: usize,
@@ -258,6 +269,13 @@ pub struct AlignParams {
     /// *Align by center of gravity* with its *Brightness threshold* on a 0..=255 scale; `None` is off. The drift of a frame then
     /// comes from the brightness centroid instead of the coarse correlation search, with no limit on its size. Our own design.
     pub centre_of_gravity: Option<f32>,
+    /// *Scan Frames*: the rectangle in which the drift between frames is looked for. Everything outside it is ignored by the
+    /// drift search (the correlation and the brightness centroid); the points themselves may lie anywhere. It replaces the
+    /// region of interest for the drift. Our own design, see `docs/workflow.md`.
+    pub scan_frame: Option<Roi>,
+    /// *Estimate rotation*: fit a turn of the frame about the middle of the points to their movements and follow it, see
+    /// [`FieldRotation`]. Our own design, see `docs/workflow.md`.
+    pub estimate_rotation: bool,
 }
 
 impl Default for AlignParams {
@@ -266,6 +284,8 @@ impl Default for AlignParams {
             box_size: 30,
             max_movement: 5,
             centre_of_gravity: None,
+            scan_frame: None,
+            estimate_rotation: false,
         }
     }
 }
@@ -288,8 +308,10 @@ pub struct Reference {
     templates: Vec<Option<Template>>,
     /// The whole frame at coarse scales, for the global shift.
     coarse: Vec<Level>,
-    /// Brightness centroid of the reference frame when *Align by center of gravity* is on.
+    /// Brightness centroid of the reference frame when *Align by center of gravity* is on, inside the scan frame if there is one.
     centroid: Option<(f64, f64)>,
+    /// The scan frame, clamped to the frame: the part in which the brightness centroid is taken.
+    scan_frame: Option<Roi>,
 }
 
 /// A frame drifts between exposures. The drift is found at coarse scales first, so that the points
@@ -345,13 +367,18 @@ impl Level {
 }
 
 /// The brightness centroid `(x, y)` of a luminance image: every pixel weighs by how far it lies above `threshold` (0..=255), pixels
-/// at or below it do not count. `None` if no pixel is above it.
-fn centroid(luma: &Image, threshold: f32) -> Option<(f64, f64)> {
+/// at or below it do not count. Only the pixels inside `area` are looked at, if there is one. `None` if no pixel is above it.
+fn centroid(luma: &Image, threshold: f32, area: Option<Roi>) -> Option<(f64, f64)> {
     let t = f64::from(threshold) / 255.0;
     let w = luma.width as usize;
     let (mut sum, mut sx, mut sy) = (0.0f64, 0.0f64, 0.0f64);
     for (y, row) in luma.data.chunks_exact(w.max(1)).enumerate() {
-        for (x, &v) in row.iter().enumerate() {
+        if area.is_some_and(|a| y < a.y as usize || y >= (a.y + a.height) as usize) {
+            continue;
+        }
+        let from = area.map_or(0, |a| a.x as usize);
+        let to = area.map_or(w, |a| ((a.x + a.width) as usize).min(w));
+        for (x, &v) in row.iter().enumerate().take(to).skip(from) {
             let weight = f64::from(v) - t;
             if weight > 0.0 {
                 sum += weight;
@@ -421,6 +448,11 @@ impl Reference {
     ) -> Self {
         let luma = frame.to_luma();
         let roi = roi.and_then(|r| r.clamp(frame.width, frame.height));
+        let scan_frame = params
+            .scan_frame
+            .and_then(|r| r.clamp(frame.width, frame.height));
+        // The drift is looked for in the scan frame, or else in the region of interest.
+        let drift_region = scan_frame.or(roi);
         let (w, h) = (luma.width as usize, luma.height as usize);
         let size = params.box_size as usize;
         let templates = points
@@ -452,14 +484,16 @@ impl Reference {
             templates,
             centroid: params
                 .centre_of_gravity
-                .and_then(|threshold| centroid(&luma, threshold)),
+                .and_then(|threshold| centroid(&luma, threshold, scan_frame)),
+            scan_frame,
             coarse: COARSE_FACTORS
                 .iter()
                 .filter(|&&f| {
-                    let (rw, rh) = roi.map_or((w, h), |r| (r.width as usize, r.height as usize));
+                    let (rw, rh) =
+                        drift_region.map_or((w, h), |r| (r.width as usize, r.height as usize));
                     rw / f >= 16 && rh / f >= 16
                 })
-                .map(|&f| Level::new(&luma, f, roi))
+                .map(|&f| Level::new(&luma, f, drift_region))
                 .collect(),
         }
     }
@@ -468,11 +502,10 @@ impl Reference {
     /// gravity* is on, otherwise by correlation at coarse scales.
     fn global_shift(&self, luma: &Image) -> (i32, i32) {
         // With nothing above the threshold, in the reference or in this frame, the correlation search still has a go.
-        if let Some(((rx, ry), (fx, fy))) = self
-            .params
-            .centre_of_gravity
-            .and_then(|threshold| self.centroid.zip(centroid(luma, threshold)))
-        {
+        if let Some(((rx, ry), (fx, fy))) = self.params.centre_of_gravity.and_then(|threshold| {
+            self.centroid
+                .zip(centroid(luma, threshold, self.scan_frame))
+        }) {
             return ((fx - rx).round() as i32, (fy - ry).round() as i32);
         }
         let mut shift = (0, 0);
@@ -512,11 +545,25 @@ pub struct PointShift {
     pub quality: f32,
 }
 
+/// The turn of a frame against the reference (*Estimate rotation*): a point `p` of the reference moves by
+/// `shift + (R(angle) - 1) * (p - pivot)`, where `shift` is the shift of the frame as a whole, see
+/// [`FrameAlignment::model_shift`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FieldRotation {
+    /// In radians, in image coordinates (y points down): positive turns the picture clockwise on the screen.
+    pub angle: f32,
+    /// The centre of the turn: the middle of the points that were tracked.
+    pub pivot: (f32, f32),
+}
+
 /// Result of registering one frame.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FrameAlignment {
-    /// Median movement of all points, the shift of the frame as a whole.
+    /// Median movement of all points, the shift of the frame as a whole. With a [`rotation`](Self::rotation) it is the movement of
+    /// its pivot.
     pub shift: (f32, f32),
+    /// The turn of the frame; `None` while *Estimate rotation* is off or too few points were tracked to tell.
+    pub rotation: Option<FieldRotation>,
     /// One entry per point of the reference; `None` where it could not be tracked.
     pub points: Vec<Option<PointShift>>,
     /// Sharpness of the frame, larger is better: the mean of the quality of its tracked points. Only
@@ -525,6 +572,30 @@ pub struct FrameAlignment {
     /// Mean distance of the points from the frame shift, in pixels: how much the picture is distorted.
     pub difference: f32,
 }
+
+impl FrameAlignment {
+    /// The movement the frame as a whole gives the point at `(x, y)` of the reference: the shift, and with a rotation the
+    /// turn about its pivot on top. What a point moves beyond this is the distortion of the picture.
+    pub fn model_shift(&self, x: f32, y: f32) -> (f32, f32) {
+        model_shift(self.shift, self.rotation, x, y)
+    }
+}
+
+/// `shift + (R(angle) - 1) * ((x, y) - pivot)`, or just `shift` without a rotation.
+fn model_shift(shift: (f32, f32), rotation: Option<FieldRotation>, x: f32, y: f32) -> (f32, f32) {
+    let Some(r) = rotation else { return shift };
+    let (sin, cos) = r.angle.sin_cos();
+    let (u, v) = (x - r.pivot.0, y - r.pivot.1);
+    (
+        shift.0 + (cos - 1.0) * u - sin * v,
+        shift.1 + sin * u + (cos - 1.0) * v,
+    )
+}
+
+/// Fewest tracked points that tell a turn from scatter.
+const MIN_POINTS_FOR_ROTATION: usize = 3;
+/// How often the points are searched again around where the turn puts them, see [`Reference::align_frame`].
+const ROTATION_PASSES: usize = 2;
 
 impl Reference {
     /// Finds every point of the reference in `frame` and rates the frame. The points are matched in
@@ -546,22 +617,160 @@ impl Reference {
             vec![None; self.points.len()]
         };
 
-        let shift = (
-            median(matches.iter().flatten().map(|m| m.dx)),
-            median(matches.iter().flatten().map(|m| m.dy)),
-        );
+        // With *Estimate rotation* the turn is fitted to the points that were found, and the points are then searched again
+        // around where the turn puts them: those far from the pivot move beyond the search range of the frame's drift alone. A
+        // fit from the few points near the pivot is rough, so this repeats until the places no longer change.
+        let mut fit = None;
+        if self.params.estimate_rotation && same_size {
+            fit = self.fit_rotation(&matches);
+            let mut searched = vec![drift; self.points.len()];
+            for _ in 0..ROTATION_PASSES {
+                let Some((shift, rotation)) = fit else { break };
+                let places: Vec<(i32, i32)> = self
+                    .points
+                    .iter()
+                    .map(|p| {
+                        let (dx, dy) = model_shift(shift, Some(rotation), p.x as f32, p.y as f32);
+                        (dx.round() as i32, dy.round() as i32)
+                    })
+                    .collect();
+                if places == searched {
+                    break;
+                }
+                let again: Vec<Option<PointShift>> = self
+                    .templates
+                    .par_iter()
+                    .zip(&places)
+                    .map(|(t, &place)| t.as_ref().and_then(|t| self.match_point(t, &luma, place)))
+                    .collect();
+                // A point that is not found at its new place keeps the match it had.
+                for (old, new) in matches.iter_mut().zip(again) {
+                    if new.is_some() {
+                        *old = new;
+                    }
+                }
+                searched = places;
+                fit = self.fit_rotation(&matches).or(fit);
+            }
+        }
+
+        let (shift, rotation) = match fit {
+            Some((shift, rotation)) => (shift, Some(rotation)),
+            None => (
+                (
+                    median(matches.iter().flatten().map(|m| m.dx)),
+                    median(matches.iter().flatten().map(|m| m.dy)),
+                ),
+                None,
+            ),
+        };
         let difference = {
-            let (sum, n) = matches.iter().flatten().fold((0.0, 0), |(s, n), m| {
-                (s + (m.dx - shift.0).hypot(m.dy - shift.1), n + 1)
-            });
+            let (sum, n) = self
+                .points
+                .iter()
+                .zip(&matches)
+                .filter_map(|(p, m)| Some((p, m.as_ref()?)))
+                .fold((0.0, 0), |(s, n), (p, m)| {
+                    let (mx, my) = model_shift(shift, rotation, p.x as f32, p.y as f32);
+                    (s + (m.dx - mx).hypot(m.dy - my), n + 1)
+                });
             if n > 0 { sum / n as f32 } else { 0.0 }
         };
         FrameAlignment {
             shift,
+            rotation,
             quality: self.rate_points(&luma, &mut matches),
             points: matches,
             difference,
         }
+    }
+
+    /// Fits the turn of the frame to the points that were found: the shift of the frame as a whole (at the pivot) and the
+    /// [`FieldRotation`]. Points on the border of their search range are left out, they only say that the movement is at least
+    /// that large. The fit is least squares on the movements about the middle of the points; points that sit far from the result
+    /// (a wrong match) are dropped and the fit repeated. `None` with fewer than three points or points that all lie at one place.
+    fn fit_rotation(&self, matches: &[Option<PointShift>]) -> Option<((f32, f32), FieldRotation)> {
+        // (position in the reference, movement)
+        let mut used: Vec<((f64, f64), (f64, f64))> = self
+            .points
+            .iter()
+            .zip(matches)
+            .filter_map(|(p, m)| {
+                let m = m.as_ref().filter(|m| !m.at_limit)?;
+                Some((
+                    (f64::from(p.x), f64::from(p.y)),
+                    (f64::from(m.dx), f64::from(m.dy)),
+                ))
+            })
+            .collect();
+        let mut best = None;
+        // The first fit and two rounds without the outliers.
+        for _ in 0..3 {
+            if used.len() < MIN_POINTS_FOR_ROTATION {
+                break;
+            }
+            let n = used.len() as f64;
+            let pivot = (
+                used.iter().map(|(p, _)| p.0).sum::<f64>() / n,
+                used.iter().map(|(p, _)| p.1).sum::<f64>() / n,
+            );
+            let mean = (
+                used.iter().map(|(_, d)| d.0).sum::<f64>() / n,
+                used.iter().map(|(_, d)| d.1).sum::<f64>() / n,
+            );
+            // The turn that takes every point `q` from the pivot to where it was found, `q + d - mean`.
+            let (mut cross, mut dot, mut spread) = (0.0f64, 0.0f64, 0.0f64);
+            for &(p, d) in &used {
+                let (qx, qy) = (p.0 - pivot.0, p.1 - pivot.1);
+                let (vx, vy) = (qx + d.0 - mean.0, qy + d.1 - mean.1);
+                cross += qx * vy - qy * vx;
+                dot += qx * vx + qy * vy;
+                spread += qx * qx + qy * qy;
+            }
+            if spread < 1.0 {
+                break;
+            }
+            let angle = cross.atan2(dot);
+            let (sin, cos) = angle.sin_cos();
+            let turn = |p: (f64, f64)| {
+                let (qx, qy) = (p.0 - pivot.0, p.1 - pivot.1);
+                ((cos - 1.0) * qx - sin * qy, sin * qx + (cos - 1.0) * qy)
+            };
+            let left_over: Vec<(f64, f64)> = used
+                .iter()
+                .map(|&(p, d)| {
+                    let t = turn(p);
+                    (d.0 - t.0, d.1 - t.1)
+                })
+                .collect();
+            let shift = (
+                f64::from(median(left_over.iter().map(|d| d.0 as f32))),
+                f64::from(median(left_over.iter().map(|d| d.1 as f32))),
+            );
+            best = Some((
+                (shift.0 as f32, shift.1 as f32),
+                FieldRotation {
+                    angle: angle as f32,
+                    pivot: (pivot.0 as f32, pivot.1 as f32),
+                },
+            ));
+            let miss: Vec<f64> = left_over
+                .iter()
+                .map(|d| (d.0 - shift.0).hypot(d.1 - shift.1))
+                .collect();
+            let cut = (2.5 * f64::from(median(miss.iter().map(|&m| m as f32)))).max(0.5);
+            let kept: Vec<_> = used
+                .iter()
+                .zip(&miss)
+                .filter(|&(_, &m)| m <= cut)
+                .map(|(u, _)| *u)
+                .collect();
+            if kept.len() == used.len() {
+                break;
+            }
+            used = kept;
+        }
+        best
     }
 
     /// Searches `template` within the allowed movement and refines the best integer position to
@@ -840,6 +1049,16 @@ mod tests {
     /// `shift` moves the content, so that a frame shifted by `(sx, sy)` is the exact sub-pixel
     /// resampling of the unshifted one. `blur` widens every blob.
     fn blobs(width: u32, height: u32, shift: (f32, f32), blur: f32) -> Image {
+        blobs_mapped(width, height, |x, y| (x - shift.0, y - shift.1), blur)
+    }
+
+    /// The blobs seen through `source`, which says where in the unmoved picture the pixel `(x, y)` comes from.
+    fn blobs_mapped(
+        width: u32,
+        height: u32,
+        source: impl Fn(f32, f32) -> (f32, f32),
+        blur: f32,
+    ) -> Image {
         let mut seed = 12345u32;
         let mut rand = move || {
             seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
@@ -858,7 +1077,7 @@ mod tests {
         let mut img = Image::new(width, height, 1);
         for y in 0..height {
             for x in 0..width {
-                let (px, py) = (x as f32 - shift.0, y as f32 - shift.1);
+                let (px, py) = source(x as f32, y as f32);
                 let v = 0.2
                     + list
                         .iter()
@@ -1086,6 +1305,7 @@ mod tests {
             .iter()
             .map(|&quality| FrameAlignment {
                 shift: (0.0, 0.0),
+                rotation: None,
                 points: Vec::new(),
                 quality,
                 difference: 0.0,
@@ -1396,6 +1616,249 @@ mod tests {
         assert!(tracked * 2 > result.points.len(), "tracked {tracked}");
     }
 
+    /// `blobs` turned clockwise on the screen by `degrees` about `centre`: a feature at `q` of the unturned picture shows at
+    /// `R(degrees) * q` (relative to `centre`).
+    fn turned(width: u32, height: u32, degrees: f32, centre: (f32, f32)) -> Image {
+        let (sin, cos) = degrees.to_radians().sin_cos();
+        blobs_mapped(
+            width,
+            height,
+            |x, y| {
+                let (u, v) = (x - centre.0, y - centre.1);
+                (centre.0 + cos * u + sin * v, centre.1 - sin * u + cos * v)
+            },
+            0.0,
+        )
+    }
+
+    fn tracked(result: &FrameAlignment) -> usize {
+        result
+            .points
+            .iter()
+            .flatten()
+            .filter(|m| !m.at_limit)
+            .count()
+    }
+
+    #[test]
+    fn estimate_rotation_follows_a_turn_beyond_the_point_search_range() {
+        let (w, h) = (360, 240);
+        let still = blobs(w, h, (0.0, 0.0), 0.0);
+        let points = find_alignpoints(&still, &PointParams::default());
+        assert!(points.len() > 20, "{} points", points.len());
+        let reference = |estimate_rotation| {
+            Reference::new(
+                &still,
+                &points,
+                &AlignParams {
+                    estimate_rotation,
+                    ..AlignParams::default()
+                },
+            )
+        };
+        // Points 150 px from the middle move by 3 degrees * 150 px = 7.8 px, more than the 5 px they may search.
+        let frame = turned(w, h, 3.0, (180.0, 120.0));
+        let off = reference(false).align_frame(&frame);
+        let on = reference(true).align_frame(&frame);
+
+        assert_eq!(off.rotation, None);
+        assert!(on.rotation.is_some(), "no rotation was estimated");
+        let rotation = on.rotation.expect("checked above");
+        assert!(
+            (rotation.angle.to_degrees() - 3.0).abs() < 0.1,
+            "{} degrees",
+            rotation.angle.to_degrees()
+        );
+        assert!(
+            tracked(&on) * 10 > points.len() * 9,
+            "tracked {} of {}",
+            tracked(&on),
+            points.len()
+        );
+        assert!(
+            tracked(&on) > tracked(&off),
+            "{} vs {}",
+            tracked(&on),
+            tracked(&off)
+        );
+        // What is left over once the turn is accounted for is distortion; there is none here, only the turned boxes of the
+        // points match a little less well.
+        assert!(on.difference < 0.8, "difference {}", on.difference);
+        // The model gives every point its movement: 3 degrees about the pivot.
+        let p = points[0];
+        let (mx, my) = on.model_shift(p.x as f32, p.y as f32);
+        let found = on.points[0].expect("first point tracked");
+        assert!(
+            (mx - found.dx).abs() < 0.4 && (my - found.dy).abs() < 0.4,
+            "{mx},{my} vs {found:?}"
+        );
+    }
+
+    #[test]
+    fn estimate_rotation_finds_no_turn_in_a_frame_that_only_moved() {
+        let (w, h) = (360, 240);
+        let still = blobs(w, h, (0.0, 0.0), 0.0);
+        let points = find_alignpoints(&still, &PointParams::default());
+        let reference = Reference::new(
+            &still,
+            &points,
+            &AlignParams {
+                estimate_rotation: true,
+                ..AlignParams::default()
+            },
+        );
+        let result = reference.align_frame(&blobs(w, h, (3.0, -2.0), 0.0));
+        assert!(result.rotation.is_some(), "no rotation was estimated");
+        let rotation = result.rotation.expect("checked above");
+        assert!(
+            rotation.angle.to_degrees().abs() < 0.05,
+            "{} degrees",
+            rotation.angle.to_degrees()
+        );
+        // The frame as a whole moved by the shift, at the pivot as everywhere.
+        assert!(
+            (result.shift.0 - 3.0).abs() < 0.2 && (result.shift.1 + 2.0).abs() < 0.2,
+            "{:?}",
+            result.shift
+        );
+    }
+
+    #[test]
+    fn a_turn_stays_unknown_without_estimate_rotation_and_with_too_few_points() {
+        let (w, h) = (360, 240);
+        let still = blobs(w, h, (0.0, 0.0), 0.0);
+        let points = find_alignpoints(&still, &PointParams::default());
+        let params = AlignParams {
+            estimate_rotation: true,
+            ..AlignParams::default()
+        };
+        let frame = turned(w, h, 1.0, (180.0, 120.0));
+        let two = Reference::new(&still, &points[..2], &params).align_frame(&frame);
+        assert_eq!(two.rotation, None);
+        let off = Reference::new(&still, &points, &AlignParams::default()).align_frame(&frame);
+        assert_eq!(off.rotation, None);
+    }
+
+    #[test]
+    fn drift_is_measured_inside_the_scan_frame() {
+        let still = blobs(360, 240, (0.0, 0.0), 0.0);
+        let left = Roi {
+            x: 0,
+            y: 0,
+            width: 110,
+            height: 240,
+        };
+        // The points are placed in the left part, but the reference knows nothing of a region: only the scan frame tells it where
+        // to look for the drift.
+        let points = find_alignpoints(
+            &still,
+            &PointParams {
+                roi: Some(left),
+                ..PointParams::default()
+            },
+        );
+        assert!(points.len() >= 5, "{} points", points.len());
+        let reference = Reference::new(
+            &still,
+            &points,
+            &AlignParams {
+                scan_frame: Some(left),
+                ..AlignParams::default()
+            },
+        );
+        let result = reference.align_frame(&partly_moved(360, 240, (10.0, 4.0), 120));
+        assert!((result.shift.0 - 10.0).abs() < 0.3, "{:?}", result.shift);
+        assert!((result.shift.1 - 4.0).abs() < 0.3, "{:?}", result.shift);
+        let tracked = result.points.iter().flatten().count();
+        assert!(tracked * 2 > result.points.len(), "tracked {tracked}");
+    }
+
+    /// The planet of [`planet`] and a bright moon that stays where it is.
+    fn planet_and_moon(shift: (f32, f32)) -> Image {
+        let mut img = planet(shift);
+        let (width, height) = (img.width as usize, img.height as usize);
+        for y in 0..height {
+            for x in 0..width {
+                if (x as f32 - 335.0).hypot(y as f32 - 70.0) < 35.0 {
+                    img.data[y * width + x] = 0.9;
+                }
+            }
+        }
+        img
+    }
+
+    #[test]
+    fn centre_of_gravity_counts_only_the_scan_frame() {
+        let truth = (30.0, 12.0);
+        let scan = Roi {
+            x: 60,
+            y: 70,
+            width: 210,
+            height: 200,
+        };
+        let frame = planet_and_moon((0.0, 0.0));
+        let points = find_alignpoints(
+            &frame,
+            &PointParams {
+                roi: Some(scan),
+                ..PointParams::default()
+            },
+        );
+        assert!(!points.is_empty());
+        let reference_with = |scan_frame| {
+            Reference::new(
+                &frame,
+                &points,
+                &AlignParams {
+                    centre_of_gravity: Some(20.0),
+                    scan_frame,
+                    ..AlignParams::default()
+                },
+            )
+        };
+        let moved = planet_and_moon(truth);
+        // The moon does not move, so the centre of everything is pulled back towards the reference.
+        let whole = reference_with(None).align_frame(&moved);
+        assert!((whole.shift.0 - truth.0).abs() > 1.0, "{:?}", whole.shift);
+        let scanned = reference_with(Some(scan)).align_frame(&moved);
+        assert!(
+            (scanned.shift.0 - truth.0).abs() < 0.3,
+            "{:?}",
+            scanned.shift
+        );
+        assert!(
+            (scanned.shift.1 - truth.1).abs() < 0.3,
+            "{:?}",
+            scanned.shift
+        );
+    }
+
+    #[test]
+    fn points_inside_keeps_the_points_in_the_rectangle() {
+        let at = |x, y| AlignPoint {
+            x,
+            y,
+            strength: 1.0,
+        };
+        let region = Roi {
+            x: 10,
+            y: 20,
+            width: 30,
+            height: 40,
+        };
+        let points = [
+            at(10, 20),
+            at(39, 59),
+            at(40, 30),
+            at(25, 60),
+            at(9, 30),
+            at(25, 40),
+        ];
+        let inside = points_inside(&points, region);
+        // The left and top edge belong to the region, the right and bottom edge do not; the order stays.
+        assert_eq!(inside, vec![at(10, 20), at(39, 59), at(25, 40)]);
+    }
+
     #[test]
     fn frame_quality_is_the_mean_of_its_point_qualities() {
         let frame = blobs(300, 240, (0.0, 0.0), 0.0);
@@ -1414,6 +1877,7 @@ mod tests {
     fn with_points(quality: f32, points: &[Option<f32>]) -> FrameAlignment {
         FrameAlignment {
             shift: (0.0, 0.0),
+            rotation: None,
             points: points
                 .iter()
                 .map(|q| {

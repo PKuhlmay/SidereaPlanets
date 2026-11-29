@@ -23,6 +23,37 @@ fn point_settings_come_as_the_window_sends_them() {
 }
 
 #[test]
+fn scan_frame_and_rotation_are_optional_in_the_requests() {
+    let region = json!({ "x": 1, "y": 2, "width": 30, "height": 40 });
+    let points: PointSettings = serde_json::from_value(json!({
+        "minDistance": 30, "edgeDistance": 20, "maxMovement": 5, "roi": null,
+        "intensity": "default", "lo": 30, "hi": 230, "boxSize": 30, "keepInside": region
+    }))
+    .unwrap();
+    assert_eq!(points.keep_inside.map(|r| r.height), Some(40));
+
+    let align: AlignSettings = serde_json::from_value(json!({
+        "boxSize": 30, "maxMovement": 5, "roi": null, "scanFrame": region, "estimateRotation": true
+    }))
+    .unwrap();
+    assert_eq!(align.scan_frame.map(|r| r.width), Some(30));
+    assert!(align.estimate_rotation);
+    // An older request without them means off.
+    let plain: AlignSettings =
+        serde_json::from_value(json!({ "boxSize": 30, "maxMovement": 5, "roi": null })).unwrap();
+    assert_eq!((plain.scan_frame, plain.estimate_rotation), (None, false));
+
+    let stack: StackSettings = serde_json::from_value(json!({
+        "referenceFrame": 0, "points": [], "frames": [], "boxSize": 30, "maxMovement": 5,
+        "nearestPoints": 3, "correctGeometry": true, "normalize": false, "edgeSkip": 0,
+        "roi": null, "scanFrame": region, "estimateRotation": true
+    }))
+    .unwrap();
+    assert_eq!(stack.scan_frame.map(|r| r.x), Some(1));
+    assert!(stack.estimate_rotation);
+}
+
+#[test]
 fn the_three_intensity_names_and_the_fallback() {
     let parse = |name: &str| serde_json::from_value::<Intensity>(json!(name)).unwrap();
     assert_eq!(parse("default"), Intensity::Default);
@@ -105,13 +136,14 @@ fn the_results_go_out_in_camel_case() {
             shift_x: 1.0,
             shift_y: -1.0,
             difference: 0.25,
+            rotation: Some(1.5),
         }],
         ranking: vec![0],
     };
     assert_eq!(
         serde_json::to_value(aligned).unwrap(),
         json!({
-            "frames": [{ "index": 0, "quality": 0.5, "shiftX": 1.0, "shiftY": -1.0, "difference": 0.25 }],
+            "frames": [{ "index": 0, "quality": 0.5, "shiftX": 1.0, "shiftY": -1.0, "difference": 0.25, "rotation": 1.5 }],
             "ranking": [0]
         })
     );
