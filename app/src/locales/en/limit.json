@@ -1,0 +1,30 @@
+{
+  "limit.mode.lowestQuality.label": "At least % of the best quality",
+  "limit.mode.lowestQuality.tip": "Keep every frame whose quality is at least this share of the best frame.",
+  "limit.mode.bestPercent.label": "Best % of frames",
+  "limit.mode.bestPercent.tip": "Keep this share of all frames, the sharpest ones.",
+  "limit.mode.framesPerPoint.label": "Best frames per point",
+  "limit.mode.framesPerPoint.tip": "Each alignpoint uses its own sharpest frames; the field sets how many.",
+  "limit.mode.bestCount.label": "Best number of frames",
+  "limit.mode.bestCount.tip": "Keep exactly this many frames, the sharpest ones.",
+  "limit.percent.aria": "Limit percent",
+  "limit.count.aria": "Limit frame count",
+
+  "limit.chart.sharpest": "sharpest",
+  "limit.chart.blurriest": "blurriest",
+  "limit.chart.empty": "No frame is rated yet.",
+  "limit.chart.quality": { "one": "Quality of {count} frame, best first.", "other": "Quality of {count} frames, best first." },
+  "limit.chart.kept": { "one": "{count} is kept.", "other": "{count} are kept." },
+  "limit.chart.percentValue": "{value}%",
+
+  "limit.goToBest.label": "Go to Best Frame",
+  "limit.goToBest.tip": "Show the best frame and open Alignpoints, to line all frames up on it.",
+  "limit.goToBest.needAlign": "Run Align first",
+
+  "limit.status.keeping": { "one": "Keeping {kept} of {count} frame", "other": "Keeping {kept} of {count} frames" },
+  "limit.status.willStack": { "one": "{count} frame will be stacked", "other": "{count} frames will be stacked" },
+  "limit.status.willStackWeakest": {
+    "one": "{count} frame will be stacked · weakest kept: {percent}%",
+    "other": "{count} frames will be stacked · weakest kept: {percent}%"
+  }
+}

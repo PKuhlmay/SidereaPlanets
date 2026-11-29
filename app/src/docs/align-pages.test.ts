@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parsePage, renderBody, searchPages } from "./docs";
 
-const files = import.meta.glob("./pages/*.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const files = import.meta.glob("./pages/en/*.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 const pages = Object.entries(files).map(([path, raw]) => parsePage(path.replace(/^.*\/(.+)\.md$/, "$1"), raw));
 const bySlug = new Map(pages.map((p) => [p.slug, p]));
 

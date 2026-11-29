@@ -1,6 +1,8 @@
 // De-rotate images in the Stack step: what Stack and the command `derotation_info`
 // are sent, the texts of the panel, the overlay of the measured disc and the section `derotation` of the project file.
 
+import { t, type MessageKey } from "../i18n";
+import { decimalText } from "../i18n/format";
 import type { createSettings, Planet } from "./settings";
 
 type Stack = Pick<ReturnType<typeof createSettings>["stack"], "derotate" | "planet" | "cameraAngle" | "mirrored" | "startTime">;
@@ -38,10 +40,11 @@ export interface DerotationInfo {
   problem: string | null;
 }
 
-export const PLANETS: { value: Planet; title: string }[] = [
-  { value: "jupiter", title: "Jupiter" },
-  { value: "saturn", title: "Saturn" },
-  { value: "mars", title: "Mars" },
+/** The planets of the segmented control: the value is the identifier, `titleKey` the message of its name. */
+export const PLANETS: { value: Planet; titleKey: MessageKey }[] = [
+  { value: "jupiter", titleKey: "derotation.planet.jupiter" },
+  { value: "saturn", titleKey: "derotation.planet.saturn" },
+  { value: "mars", titleKey: "derotation.planet.mars" },
 ];
 
 export const CAMERA_ANGLE = { min: -360, max: 360 };
@@ -61,12 +64,11 @@ export function derotationRequest(stack: Stack): DerotationRequest | null {
   };
 }
 
-const START_TIME_HINT = "Enter it under De-rotate images, in the field Start time.";
-
-/** The text of a problem with De-rotate images, with the place where the user can fix it. */
+/** The text of a problem with De-rotate images, with the place where the user can fix it. The core words the problem in English; that phrase is matched, the hint is translated. */
 export function derotationProblemText(text: string): string {
-  if (!text.includes("needs the start time of the recording") || text.includes(START_TIME_HINT)) return text;
-  return `${text}. ${START_TIME_HINT}`;
+  const hint = t("derotation.startTime.hint");
+  if (!text.includes("needs the start time of the recording") || text.includes(hint)) return text;
+  return t("derotation.problemWithHint", { problem: text, hint });
 }
 
 /** The planet a file name names ("JUPITER.AVI", "2023-sat_ir.ser"), as `Planet::from_name` of the core. */
@@ -80,19 +82,19 @@ export function planetFromName(name: string): Planet | null {
 
 /** A length of time as the panel shows it: "0.4 s", "45 s", "3 min 12 s", "1 h 05 min". */
 export function spanText(seconds: number): string {
-  if (seconds < 10) return `${Math.max(seconds, 0).toFixed(1)} s`;
+  if (seconds < 10) return t("derotation.span.seconds", { value: decimalText(Math.max(seconds, 0), 1) });
   const total = Math.max(Math.round(seconds), 0);
-  if (total < 60) return `${total} s`;
-  if (total < 3600) return `${Math.floor(total / 60)} min ${total % 60} s`;
-  return `${Math.floor(total / 3600)} h ${String(Math.floor((total % 3600) / 60)).padStart(2, "0")} min`;
+  if (total < 60) return t("derotation.span.seconds", { value: total });
+  if (total < 3600) return t("derotation.span.minutes", { min: Math.floor(total / 60), sec: total % 60 });
+  return t("derotation.span.hours", { hour: Math.floor(total / 3600), min: String(Math.floor((total % 3600) / 60)).padStart(2, "0") });
 }
 
 /** The line under the settings: span and rotation with a hint when that is too little to matter; or what is missing. */
 export function derotationSummary(info: DerotationInfo): { text: string; hint: string | null; isProblem: boolean } {
   if (info.problem) return { text: derotationProblemText(info.problem), hint: null, isProblem: true };
   return {
-    text: `Span ${spanText(info.spanSeconds)} · rotation ${info.rotationDegrees.toFixed(1)}°`,
-    hint: info.rotationDegrees < NEGLIGIBLE_DEGREES ? "Too short to matter" : null,
+    text: t("derotation.summary", { span: spanText(info.spanSeconds), degrees: decimalText(info.rotationDegrees, 1) }),
+    hint: info.rotationDegrees < NEGLIGIBLE_DEGREES ? t("derotation.tooShort") : null,
     isProblem: false,
   };
 }

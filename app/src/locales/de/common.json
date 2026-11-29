@@ -1,0 +1,23 @@
+{
+  "common.notAvailableYet": "Noch nicht verfügbar",
+  "common.increase": "Erhöhen",
+  "common.decrease": "Verringern",
+  "common.load": "Laden…",
+  "common.replace": "Ersetzen…",
+  "common.remove": "Entfernen",
+  "common.none": "Keine",
+  "common.cancel": "Abbrechen",
+  "common.close": "Schließen",
+  "common.ok": "OK",
+  "common.on": "an",
+  "common.off": "aus",
+  "common.yes": "Ja",
+  "common.no": "Nein",
+  "common.default": "Standard",
+  "common.siderea": "Siderea Planets",
+  "common.fileAndSize": "{name} · {width}×{height}",
+  "common.unavailableMessage": "{action}: noch nicht verfügbar",
+  "common.failed": "{what} fehlgeschlagen: {error}",
+  "common.frames": { "one": "{count} Frame", "other": "{count} Frames" },
+  "common.savedVideo": "{name} gespeichert ({frames})"
+}

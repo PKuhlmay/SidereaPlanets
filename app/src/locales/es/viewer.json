@@ -1,0 +1,17 @@
+{
+  "viewer.image.label": "Imagen",
+  "viewer.image.canvasLabel": "Imagen, {width} × {height} píxeles",
+  "viewer.zoom.out": "Reducir",
+  "viewer.zoom.in": "Ampliar",
+  "viewer.zoom.actualTip": "Mostrar al 100 %",
+  "viewer.zoom.value": "{value} %",
+  "viewer.zoom.fit": "Ajustar",
+  "viewer.zoom.fitTip": "Ajustar la imagen al área",
+  "viewer.compare.button": "Antes/Después",
+  "viewer.compare.tip": "Alterna entre el Stack sin enfocar y la imagen enfocada",
+  "viewer.overlay.north": "N",
+  "viewer.topbar.adjust": "Ajustar ›",
+  "viewer.topbar.adjustTip": "Muestra u oculta el panel con los ajustes de color, tono y otros ajustes de imagen",
+  "viewer.topbar.show": "Mostrar",
+  "viewer.topbar.showTip": "Lo que muestran la imagen y las tarjetas"
+}

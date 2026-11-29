@@ -1,13 +1,15 @@
 // Number fields: parsing, formatting and stepping (docs/design.md, "Zahlenfeld").
 
-/** Formats with a fixed number of decimals; the decimal separator is always a point. */
+import { decimalText } from "../i18n/format";
+
+/** Formats with a fixed number of decimals and the decimal separator of the language: "0.50" or "0,50". */
 export function formatNumber(value: number, decimals: number): string {
-  return value.toFixed(decimals);
+  return decimalText(value, decimals);
 }
 
-/** Reads what the user typed; null for anything that is not a number. */
+/** Reads what the user typed, with a point or a comma as the decimal separator in every language; null for anything that is not a number. */
 export function parseNumber(text: string): number | null {
-  const trimmed = text.trim();
+  const trimmed = text.trim().replace(",", ".");
   if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(trimmed)) return null;
   return Number(trimmed);
 }

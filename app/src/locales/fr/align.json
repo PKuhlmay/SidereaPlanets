@@ -1,0 +1,29 @@
+{
+  "align.boxSize.label": "Taille de boîte par point (px)",
+  "align.boxSize.tip": "Longueur du côté du carré autour de chaque alignpoint qui est recherché dans les autres frames, en pixels.",
+  "align.maxShift.label": "Décalage max. du point (px)",
+  "align.maxShift.tip": "De combien un alignpoint peut se déplacer d’un frame au suivant, en pixels.",
+
+  "align.setup.heading": "Réglages d’alignement",
+  "align.mode.label": "Mode d’alignement",
+  "align.noAlign.label": "Sans alignement",
+  "align.scanFrames.label": "Scan Frames",
+  "align.scanFrames.removeTip": "Retirer le scan frame : le mouvement des frames est de nouveau recherché dans toute l’image.",
+  "align.scanFrames.drawTip": "Tracez sur l’image un rectangle autour de la planète : le mouvement des frames n’est recherché qu’à l’intérieur. Pour une planète qui dérive beaucoup, ou une lune ou une étoile brillante qui fausserait la recherche.",
+  "align.scanFrames.dragNote": "Tracez un rectangle dans l’image",
+  "align.showAlignment.label": "Afficher l’alignement",
+  "align.centreOfGravity.label": "Aligner par centre de gravité",
+  "align.centreOfGravity.tip": "Suit la planète par le centre de sa luminosité, même si elle saute loin d’un frame à l’autre. Pour une planète entière sur un ciel sombre ; laissez désactivé pour la Lune ou le Soleil en gros plan.",
+  "align.brightnessThreshold.label": "Seuil de luminosité",
+  "align.brightnessThreshold.tip": "Les pixels jusqu’à cette luminosité (0–255) ne comptent pas pour le centre : le ciel et son bruit. Augmentez-le si une lune ou un bord brillant entraîne la planète.",
+  "align.brightnessThreshold.offTip": "Activez Aligner par centre de gravité pour l’utiliser.",
+  "align.estimateRotation.label": "Estimer la rotation",
+  "align.estimateRotation.tip": "Recherche une rotation des frames autour du milieu des alignpoints, comme il s’en produit quand la monture ne suit pas le ciel, et la compense. Les alignpoints au bord de la planète ne se perdent plus, et chaque frame reçoit son angle (voir la liste des frames).",
+
+  "align.status.aligning": "Alignement du frame : {frame}",
+  "align.status.finished": "Alignement terminé",
+  "align.status.finishedWith": "Alignement terminé · {rotation}",
+  "align.rotation.none": "aucune rotation de champ trouvée",
+  "align.rotation.range": "rotation de champ de {lowest}° à {highest}°",
+  "align.rotation.unknown": "rotation de champ inconnue : trop peu d’alignpoints trouvés"
+}

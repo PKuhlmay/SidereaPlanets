@@ -1,0 +1,11 @@
+{
+  "histogram.aria": "Histogram",
+  "histogram.tip": "Drag the triangles to set the black and white point",
+  "histogram.blackPoint": "Black point",
+  "histogram.whitePoint": "White point",
+  "histogram.input": "Input",
+  "histogram.result": "Result",
+  "histogram.clip": "Clip (%)",
+  "histogram.clipTip": "Share of the darkest and brightest pixels that Auto may cut off.",
+  "histogram.clipAria": "Clip percent"
+}

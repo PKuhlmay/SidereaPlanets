@@ -1,0 +1,39 @@
+{
+  "alignpoints.bestFrameHint": "Frame migliore: {frame}. Esegui di nuovo Imposta Alignpoints e Align per allineare tutti i frame su questo.",
+
+  "alignpoints.threshold.label": "Soglia",
+  "alignpoints.threshold.withCount": { "one": "Soglia · {count} punto", "other": "Soglia · {count} punti" },
+  "alignpoints.threshold.tip": "Quanto deve essere marcato un dettaglio per ricevere un Alignpoint; a sinistra restano più punti, a destra meno.",
+  "alignpoints.threshold.morePoints": "più punti",
+  "alignpoints.threshold.fewerPoints": "meno punti",
+
+  "alignpoints.minDistance.label": "Distanza min. tra punti (px)",
+  "alignpoints.minDistance.tip": "Distanza minima tra due Alignpoints, in pixel.",
+  "alignpoints.edgeDistance.label": "Distanza min. dal bordo (px)",
+  "alignpoints.edgeDistance.tip": "Gli Alignpoints restano ad almeno questa distanza dal bordo dell’immagine o della regione, in pixel.",
+  "alignpoints.drawRegion.label": "Disegna regione",
+  "alignpoints.drawRegion.tip": "Regione di interesse (ROI): trascina un rettangolo sull’immagine in modo che solo quest’area venga usata per posizionare gli Alignpoints e per l’allineamento; premi di nuovo per rimuoverla.",
+
+  "alignpoints.placement.heading": "Posizionamento dei punti",
+  "alignpoints.brightnessMeasure.label": "Misura della luminosità",
+  "alignpoints.brightnessMeasure.tip": "Come viene misurata la luminosità in un punto quando si posizionano gli Alignpoints.",
+  "alignpoints.intensity.default.tip": "Il pixel centrale.",
+  "alignpoints.intensity.area3x3.label": "Area 3×3",
+  "alignpoints.intensity.area3x3.tip": "La media dei 3×3 pixel attorno al centro.",
+  "alignpoints.intensity.lowest.label": "Valore minimo del pixel",
+  "alignpoints.intensity.lowest.tip": "Il più scuro dei 3×3 pixel attorno al centro.",
+  "alignpoints.minBrightness.label": "Luminosità min. (0–255)",
+  "alignpoints.maxBrightness.label": "Luminosità max. (0–255)",
+  "alignpoints.brightnessRange.tip": "Solo i pixel tra la luminosità min. e max. (0–255) possono ricevere un Alignpoint.",
+  "alignpoints.count.label": "Numero di Alignpoints",
+  "alignpoints.keepInside.label": "Mantieni i punti nel riquadro di scansione",
+  "alignpoints.keepInside.tip": "Vengono usati solo gli Alignpoints all’interno del riquadro di scansione (Scansiona frame, passo Align); gli altri vengono scartati. Senza riquadro di scansione non cambia nulla.",
+
+  "alignpoints.reference.heading": "Immagine di riferimento",
+  "alignpoints.reference.help": "Un’immagine delle dimensioni della registrazione, ad esempio un’immagine più nitida di uno stack precedente: gli Alignpoints vengono impostati su di essa e ogni frame viene allineato su di essa. Sostituisce il frame mostrato quando premi Imposta Alignpoints.",
+
+  "alignpoints.status.regionTooSmall": "La regione è troppo piccola per la distanza dal bordo; disegna una regione più grande",
+  "alignpoints.status.noneFound": "Nessun Alignpoint trovato: riduci le distanze o amplia la luminosità min./max. in Avanzate",
+  "alignpoints.status.set": { "one": "{count} Alignpoint impostato", "other": "{count} Alignpoints impostati" },
+  "alignpoints.status.noneInScanFrame": "Nessun Alignpoint si trova nel riquadro di scansione: disegnane uno più grande o disattiva Mantieni i punti nel riquadro di scansione"
+}

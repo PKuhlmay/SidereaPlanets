@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
+import { language, t } from "../i18n";
 import { clampNumber, formatNumber, parseNumber, stepNumber } from "../logic/numbers";
 
 // Number field with arrow keys (docs/design.md, "Zahlenfeld"). Min and max only apply where a
@@ -22,7 +23,7 @@ const emit = defineEmits<{ "update:modelValue": [value: number] }>();
 
 const text = ref(formatNumber(props.modelValue, props.decimals));
 watch(
-  () => [props.modelValue, props.decimals] as const,
+  () => [props.modelValue, props.decimals, language.value] as const,
   ([value, decimals]) => (text.value = formatNumber(value, decimals)),
 );
 
@@ -69,8 +70,8 @@ function onKey(event: KeyboardEvent) {
       @keydown="onKey"
     />
     <span class="spin">
-      <button type="button" tabindex="-1" aria-label="Increase" :disabled="disabled || readonly" @click="nudge(1)" />
-      <button type="button" tabindex="-1" aria-label="Decrease" :disabled="disabled || readonly" @click="nudge(-1)" />
+      <button type="button" tabindex="-1" :aria-label="t('common.increase')" :disabled="disabled || readonly" @click="nudge(1)" />
+      <button type="button" tabindex="-1" :aria-label="t('common.decrease')" :disabled="disabled || readonly" @click="nudge(-1)" />
     </span>
   </span>
 </template>

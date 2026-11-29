@@ -1,0 +1,18 @@
+{
+  "crop.resetTip": "Revenir à l’image entière.",
+  "crop.format.title": "Format",
+  "crop.format.free": "Libre",
+  "crop.format.square": "1:1",
+  "crop.format.threeByTwo": "3:2",
+  "crop.format.fourByThree": "4:3",
+  "crop.format.fixedTip": "Conserve la forme {format} pendant que le rectangle est tracé.",
+  "crop.format.freeTip": "Une forme quelconque.",
+  "crop.size.label": "Taille",
+  "crop.size.aria": "Taille du recadrage",
+  "crop.hint.draw": "Faites glisser sur l’image pour tracer la partie à garder.",
+  "crop.hint.edit": "Faites glisser le rectangle pour le déplacer et ses poignées pour le redimensionner. Enregistrer l’image n’écrit que l’intérieur.",
+  "crop.cancelTip": "Ferme l’outil de recadrage et abandonne les modifications.",
+  "crop.done": "Terminé",
+  "crop.doneTip": "Conserve le rectangle : Enregistrer l’image n’écrit que l’intérieur.",
+  "crop.compareBlocked": "Vue comparée : terminez ou annulez d’abord le recadrage"
+}

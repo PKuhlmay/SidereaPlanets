@@ -35,6 +35,27 @@ export function parsePage(slug: string, raw: string): DocPage {
   };
 }
 
+/**
+ * The pages to show in a language, from the raw files by path (`./pages/<language>/<slug>.md`). A page the language does not have is
+ * the English one, so a missing translation never leaves a hole in the list. English is the source: it decides which pages exist.
+ */
+export function pagesFor(files: Record<string, string>, language: string): DocPage[] {
+  const bySlug = new Map<string, Map<string, string>>();
+  for (const [path, raw] of Object.entries(files)) {
+    const match = /\/pages\/([a-z]+)\/([a-z0-9-]+)\.md$/.exec(path);
+    if (!match) continue;
+    if (!bySlug.has(match[2])) bySlug.set(match[2], new Map());
+    bySlug.get(match[2])?.set(match[1], raw);
+  }
+  const pages: DocPage[] = [];
+  for (const [slug, languages] of bySlug) {
+    const english = languages.get("en");
+    if (english === undefined) continue;
+    pages.push(parsePage(slug, languages.get(language) ?? english));
+  }
+  return pages;
+}
+
 export function groupPages(pages: DocPage[]): DocGroup[] {
   const groups: DocGroup[] = [];
   for (const page of [...pages].sort((a, b) => a.order - b.order)) {
@@ -57,20 +78,34 @@ export function searchPages(pages: DocPage[], query: string): DocPage[] {
   return [...hits.filter(inTitle), ...hits.filter((p) => !inTitle(p))];
 }
 
-// A link without a scheme or slash ("[Welcome](welcome)") points to another page of the documentation.
-const marked = new Marked({
-  renderer: {
-    link({ href, text }) {
-      if (/^[a-z0-9-]+$/.test(href)) return `<a href="#${href}" data-page="${href}">${text}</a>`;
-      return false;
-    },
-    // Rows that name something as not available yet are greyed out (class "off").
-    tablerow({ text }) {
-      return `<tr${text.includes("Not available yet") ? ' class="off"' : ""}>\n${text}</tr>\n`;
-    },
-  },
-});
+/** The phrase that marks a table row as not working yet, in English; the app passes the one of every language it has. */
+const NOT_AVAILABLE_DEFAULT: readonly string[] = ["Not available yet"];
 
-export function renderBody(markdown: string): string {
-  return marked.parse(markdown, { async: false });
+// A link without a scheme or slash ("[Welcome](welcome)") points to another page of the documentation. Rows that name something as not
+// available yet are greyed out (class "off").
+const parsers = new Map<string, Marked>();
+
+function parserFor(notAvailable: readonly string[]): Marked {
+  const key = notAvailable.join("\u0000");
+  let marked = parsers.get(key);
+  if (!marked) {
+    marked = new Marked({
+      renderer: {
+        link({ href, text }) {
+          if (/^[a-z0-9-]+$/.test(href)) return `<a href="#${href}" data-page="${href}">${text}</a>`;
+          return false;
+        },
+        tablerow({ text }) {
+          return `<tr${notAvailable.some((phrase) => text.includes(phrase)) ? ' class="off"' : ""}>\n${text}</tr>\n`;
+        },
+      },
+    });
+    parsers.set(key, marked);
+  }
+  return marked;
+}
+
+/** The page as HTML. `notAvailable` are the phrases that grey out a table row. */
+export function renderBody(markdown: string, notAvailable: readonly string[] = NOT_AVAILABLE_DEFAULT): string {
+  return parserFor(notAvailable).parse(markdown, { async: false });
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { applyLanguage } from "../i18n";
 import { formatRate, recordingRows, rowExplanation } from "./recordingDetails";
 import type { RecordingInfo } from "../state";
 
@@ -44,6 +45,15 @@ describe("formatRate", () => {
   it("shows up to two decimals and none for whole numbers", () => {
     expect(formatRate(25)).toBe("25 fps");
     expect(formatRate(29.97)).toBe("29.97 fps");
+  });
+
+  it("writes the decimals the way the language does", () => {
+    applyLanguage("de");
+    try {
+      expect(formatRate(29.97)).toBe("29,97 fps");
+    } finally {
+      applyLanguage("en");
+    }
   });
 });
 

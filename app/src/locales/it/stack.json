@@ -1,0 +1,36 @@
+{
+  "stack.nearestPoints.label": "Usa i punti più vicini",
+  "stack.nearestPoints.tip": "Quanti degli Alignpoints più vicini decidono come viene spostato un pixel: di più è più morbido, di meno è più locale.",
+  "stack.correctGeometry.label": "Correggi geometria",
+  "stack.correctGeometry.tip": "Sposta ogni parte dell’immagine in base al proprio movimento; disattivato sposta ogni frame nel suo insieme.",
+
+  "stack.options.heading": "Opzioni di stacking",
+  "stack.normalize.label": "Uniforma la luminosità dei frame",
+  "stack.normalize.tip": "Livella la luminosità dei frame prima dello stacking; aiuta quando passano delle nuvole.",
+  "stack.stretch.label": "Stira l’Histogram dopo lo stacking",
+  "stack.stretch.tip": "Distribuisce la luminosità dello stack sull’intero intervallo, dal suo valore più scuro al più chiaro, in modo uguale per tutti i colori. Fa emergere i dettagli deboli; lo stack è più luminoso e ha più contrasto dei frame.",
+  "stack.edge.label": "Ignora i pixel del bordo (px)",
+  "stack.edge.tip": "Pixel al bordo di ogni frame che vengono esclusi dallo stack, in pixel.",
+
+  "stack.avi.heading": "Crea AVI",
+  "stack.avi.tip": "Salva i frame allineati come video, ad esempio per animazioni o altri programmi.",
+  "stack.avi.framerate": "Frame rate (fps)",
+  "stack.avi.aligned.heading": "Video allineato",
+  "stack.avi.aligned.save": "Salva video allineato…",
+  "stack.avi.aligned.saveTip": "Salva i frame mantenuti, allineati, come video AVI.",
+  "stack.avi.sortQuality.label": "Ordina per qualità",
+  "stack.avi.sortQuality.tip": "Mette per primi nel video i frame più nitidi.",
+  "stack.avi.averaged.heading": "Video mediato",
+  "stack.avi.averaged.save": "Salva video mediato…",
+  "stack.avi.averaged.saveTip": "Salva un video in cui ogni frame è la media di più frame allineati consecutivi; il numero si imposta qui sotto.",
+  "stack.avi.averaged.average": "Media di {field} frame",
+  "stack.avi.averaged.averageTip": "Ogni frame del video è la media di questo numero di frame allineati consecutivi.",
+  "stack.avi.averaged.averageAria": "Media di n frame",
+
+  "stack.status.stacking": "Stacking del frame: {done}",
+  "stack.status.stacked": {
+    "one": "Stack completato: {count} frame · {width}×{height}",
+    "other": "Stack completato: {count} frame · {width}×{height}"
+  },
+  "stack.status.valueRange": "Intervallo di valori 0–255"
+}

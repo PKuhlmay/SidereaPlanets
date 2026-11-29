@@ -1,0 +1,35 @@
+{
+  "save.note.saves": "Salva lo stack reso nitido con le tue impostazioni di colore e tono.",
+  "save.note.doAllFirst": "Prima le tue ultime modifiche vengono applicate all’intera immagine (Applica tutto).",
+
+  "save.crop.heading": "Ritaglio",
+  "save.crop.tip": "Ritaglia l’immagine a un rettangolo al momento del salvataggio.",
+  "save.crop.summaryApplied": "Viene salvato solo {size}.",
+  "save.crop.summaryWhole": "Viene salvata l’immagine intera.",
+  "save.crop.button": "Ritaglia…",
+  "save.crop.buttonTip": "Disegna la parte dell’immagine da mantenere, come Libero, 1:1, 3:2 o 4:3.",
+  "save.crop.remove": "Rimuovi ritaglio",
+  "save.crop.removeTip": "Salva di nuovo l’immagine intera.",
+
+  "save.size.heading": "Dimensioni",
+  "save.size.tip": "Le dimensioni del file che Salva immagine scrive.",
+  "save.size.saved": "L’immagine viene salvata a {size}.",
+  "save.size.turned": "È {orientation}.",
+  "save.size.where": "Rifletti e ruota e Ridimensiona immagine si trovano nelle Regolazioni del passo Wavelets.",
+
+  "save.image.label": "Salva immagine",
+  "save.image.tip": "Salva l’immagine come file; scegli prima il tipo di file.",
+  "save.image.formatItem": "{label} · .{extension}…",
+
+  "save.status.saved": "Salvato {name}",
+  "save.status.cancelled": "Salvataggio annullato",
+  "save.status.writingFrame": "Scrittura del frame: {done}",
+  "save.status.projectNoRecording": "Salva progetto: nessuna registrazione aperta",
+  "save.status.opened": "Aperto {name}",
+  "save.status.openMissing": "Apri progetto: la registrazione non è stata trovata: {names}",
+  "save.status.openNoRecording": "Apri progetto: il progetto non contiene alcuna registrazione",
+
+  "save.name.image": "Salva immagine",
+  "save.name.project": "Salva progetto",
+  "save.name.openProject": "Apri progetto"
+}

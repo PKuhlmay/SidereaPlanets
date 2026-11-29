@@ -5,9 +5,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { discardResults } from "./align";
+import { t } from "./i18n";
 import { failureText, runJob } from "./jobs";
 import {
-  calibrationLabels,
   emptyCalibration,
   loadedText,
   pathsStillLoaded,
@@ -21,11 +21,15 @@ import { onRecordingOpened, showFrame } from "./recording";
 import { session, settings, status } from "./state";
 
 // A darkframe or flatfield is one image, or a video or a series that is averaged (docs/stacking.md); the reference image is one image.
-const imageFilters = [
-  { name: "Still frames (*.bmp *.jpg *.tif *.png)", extensions: ["bmp", "jpg", "jpeg", "tif", "tiff", "png"] },
-  { name: "FITS frames (*.fit *.fits *.fts)", extensions: ["fit", "fits", "fts"] },
+const imageFilters = () => [
+  { name: t("calibration.filter.stills"), extensions: ["bmp", "jpg", "jpeg", "tif", "tiff", "png"] },
+  { name: t("calibration.filter.fits"), extensions: ["fit", "fits", "fts"] },
 ];
-const masterFilters = [{ name: "Video (*.avi *.ser)", extensions: ["avi", "ser"] }, ...imageFilters, { name: "All files", extensions: ["*"] }];
+const masterFilters = () => [
+  { name: t("calibration.filter.video"), extensions: ["avi", "ser"] },
+  ...imageFilters(),
+  { name: t("calibration.filter.all"), extensions: ["*"] },
+];
 
 const loadCommand = { darkframe: "load_darkframe", flatfield: "load_flatfield" } as const;
 const removeCommand = { darkframe: "remove_darkframe", flatfield: "remove_flatfield", reference: "remove_reference_image" } as const;
@@ -85,8 +89,8 @@ async function changed(kind: CalibrationKind): Promise<void> {
 export async function loadCalibration(kind: CalibrationKind, paths: string[]): Promise<boolean> {
   if (paths.length === 0 || status.busy) return false;
   let loaded = false;
-  await runJob(`Load ${calibrationLabels[kind]}`, async (job) => {
-    job.progress(0, 1, `Loading ${calibrationLabels[kind].toLowerCase()}…`);
+  await runJob(t(`calibration.job.${kind}`), async (job) => {
+    job.progress(0, 1, t(`calibration.loading.${kind}`));
     const file =
       kind === "reference"
         ? await invoke<CalibrationFile>("load_reference_image", { path: paths[0] })
@@ -111,7 +115,7 @@ export async function chooseCalibration(kind: CalibrationKind): Promise<void> {
   const picked = await openDialog({
     multiple: kind !== "reference",
     directory: false,
-    filters: kind === "reference" ? imageFilters : masterFilters,
+    filters: kind === "reference" ? imageFilters() : masterFilters(),
   });
   const paths = picked === null ? [] : Array.isArray(picked) ? picked : [picked];
   await loadCalibration(kind, paths);
@@ -123,7 +127,7 @@ export async function removeCalibration(kind: CalibrationKind): Promise<void> {
   try {
     await invoke(removeCommand[kind]);
   } catch (e) {
-    status.result = failureText(`Remove ${calibrationLabels[kind].toLowerCase()}`, e);
+    status.result = failureText(t(`calibration.removeFailed.${kind}`), e);
     return;
   }
   session.calibration[kind] = null;

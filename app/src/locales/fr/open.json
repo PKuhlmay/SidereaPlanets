@@ -1,0 +1,10 @@
+{
+  "open.calibration.heading": "Calibration",
+  "open.calibration.tip": "Des frames pris avec l’objectif couvert (darkframe) et d’une surface uniformément éclairée (flatfield) corrigent l’enregistrement avant son alignement et son empilement.",
+  "open.darkframe.help": "Soustrait de chaque frame : élimine les pixels chauds et le halo du capteur. Une image, ou une vidéo ou une série d’images dont on fait la moyenne. Elle doit avoir la taille de l’enregistrement.",
+  "open.flatfield.help": "Chaque frame est divisé par lui : uniformise le vignetage et les ombres de poussière. Une image, ou une vidéo ou une série d’images dont on fait la moyenne. Elle doit avoir la taille de l’enregistrement.",
+  "open.recent.heading": "Enregistrements récents",
+  "open.recent.none": "Aucun enregistrement récent",
+  "open.recent.clear.label": "Effacer les récents",
+  "open.recent.clear.tip": "Retirer tous les enregistrements de cette liste ; les fichiers restent où ils sont"
+}

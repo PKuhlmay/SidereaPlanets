@@ -1,6 +1,7 @@
 // Darkframe, Flatfield and Reference Image: what the window knows about them and what the project file keeps
 // (docs/stacking.md, "Darkframe und Flatfield" and "Referenzbild"). Talking to the backend is in ../calibration.ts.
 
+import { t } from "../i18n";
 import type { createSettings } from "./settings";
 
 /** `CalibrationFile` of the backend (crates/session/src/calibration.rs). */
@@ -25,18 +26,16 @@ export type CalibrationPaths = ReturnType<typeof createSettings>["calibration"];
 
 export const emptyCalibration = (): CalibrationInfo => ({ darkframe: null, flatfield: null, reference: null });
 
-export const calibrationLabels: Record<CalibrationKind, string> = {
-  darkframe: "Darkframe",
-  flatfield: "Flatfield",
-  reference: "Reference image",
-};
+/** The name of a kind as a row of the panel shows it. */
+export const calibrationLabel = (kind: CalibrationKind): string => t(`calibration.kind.${kind}`);
 
 /** The line under a row of the panel: the file and its size, or that nothing is loaded. */
-export const fileText = (file: CalibrationFile | null): string => (file ? `${file.name} · ${file.width}×${file.height}` : "None");
+export const fileText = (file: CalibrationFile | null): string =>
+  file ? t("common.fileAndSize", { name: file.name, width: file.width, height: file.height }) : t("common.none");
 
 /** The status bar after a file was loaded or taken out again. */
-export const loadedText = (kind: CalibrationKind, file: CalibrationFile): string => `${calibrationLabels[kind]} loaded: ${file.name}`;
-export const removedText = (kind: CalibrationKind): string => `${calibrationLabels[kind]} removed`;
+export const loadedText = (kind: CalibrationKind, file: CalibrationFile): string => t(`calibration.loaded.${kind}`, { name: file.name });
+export const removedText = (kind: CalibrationKind): string => t(`calibration.removed.${kind}`);
 
 const isStrings = (value: unknown): value is string[] => Array.isArray(value) && value.every((v) => typeof v === "string");
 

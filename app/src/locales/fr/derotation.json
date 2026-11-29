@@ -1,0 +1,31 @@
+{
+  "derotation.name": "Dérotation",
+
+  "derotation.enable.label": "Dérotation des images",
+  "derotation.enable.tip": "Ramène chaque frame au milieu de l’enregistrement en compensant la rotation de la planète, pour que les détails au bord du disque restent nets. Nécessite la date et l’heure de l’enregistrement.",
+  "derotation.planet.label": "Planète",
+  "derotation.planet.tip": "La planète de l’enregistrement : elle détermine la vitesse de rotation et l’aplatissement.",
+  "derotation.planet.jupiter": "Jupiter",
+  "derotation.planet.saturn": "Saturne",
+  "derotation.planet.mars": "Mars",
+  "derotation.startTime.label": "Heure de début",
+  "derotation.startTime.tip": "Moment où le premier frame a été pris, dans le fuseau horaire de cet ordinateur. Le fichier ne contient pas d’heure pour ses frames.",
+  "derotation.startTime.utc": "{time}",
+  "derotation.startTime.utcGuess": "{time} · tiré de la date du fichier, à vérifier",
+  "derotation.startTime.prompt": "Saisissez la date et l’heure du premier frame, tous les éléments du champ",
+  "derotation.startTime.hint": "Saisissez-la sous Dérotation des images, dans le champ Heure de début.",
+  "derotation.cameraAngle.label": "Angle de la caméra (°)",
+  "derotation.cameraAngle.aria": "Angle de la caméra",
+  "derotation.cameraAngle.tip": "De combien la caméra était tournée, en degrés dans le sens antihoraire à l’écran. 0 signifie que le nord céleste est en haut de l’image.",
+  "derotation.mirrored.label": "Image en miroir",
+  "derotation.mirrored.tip": "L’image est inversée comme par un miroir unique sur le trajet optique : l’est est à droite quand le nord est en haut.",
+  "derotation.timestamps.note": "Le fichier contient une heure pour chaque frame.",
+
+  "derotation.summary": "Durée {span} · rotation {degrees}°",
+  "derotation.tooShort": "Trop court pour compter",
+  "derotation.problemWithHint": "{problem}. {hint}",
+
+  "derotation.span.seconds": "{value} s",
+  "derotation.span.minutes": "{min} min {sec} s",
+  "derotation.span.hours": "{hour} h {min} min"
+}

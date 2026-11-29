@@ -49,7 +49,7 @@ Deringing only raises pixels and never makes any darker. If the ring is still th
 A mask tells the sharpening where it may work. With the mask on, the image is sharpened only where the unsharpened stack is brighter than the **Threshold**; everywhere else, usually the sky, you see the stack as it was. That keeps the noise of the sky out of the result.
 
 1. Press **Show mask**. The part that will be sharpened is tinted blue over the image. This only changes what you see in the window, not the image.
-2. Move **Threshold** (0 is black, 255 is white) until the red covers the planet and not the sky.
+2. Move **Threshold** (0 is black, 255 is white) until the blue covers the planet and not the sky.
 3. **Feather (px)** softens the edge of the mask over some pixels, so there is no visible step between the sharpened and the unsharpened part. 0 gives a hard edge.
 4. Switch on **Use mask**. Switch off **Show mask** to see the result.
 5. **Invert** sharpens the dark part instead of the bright part. **Reset** sets the card back to off.

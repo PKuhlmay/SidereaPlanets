@@ -1,0 +1,36 @@
+{
+  "stack.nearestPoints.label": "Nächste Punkte nutzen",
+  "stack.nearestPoints.tip": "Wie viele der nächstgelegenen Alignpoints bestimmen, wie ein Pixel verschoben wird: mehr ist glatter, weniger ist lokaler.",
+  "stack.correctGeometry.label": "Geometrie korrigieren",
+  "stack.correctGeometry.tip": "Verschiebt jeden Bildteil um seine eigene Bewegung; ausgeschaltet wird jeder Frame als Ganzes verschoben.",
+
+  "stack.options.heading": "Stacking-Optionen",
+  "stack.normalize.label": "Frame-Helligkeit angleichen",
+  "stack.normalize.tip": "Gleicht die Helligkeit der Frames vor dem Stacken an; hilft, wenn Wolken durchziehen.",
+  "stack.stretch.label": "Histogram nach dem Stacken strecken",
+  "stack.stretch.tip": "Verteilt die Helligkeit des Stacks auf den vollen Bereich, von seinem dunkelsten bis zu seinem hellsten Wert, für alle Farben gleich. Zeigt schwache Details; der Stack ist heller und kontrastreicher als die Frames.",
+  "stack.edge.label": "Randpixel ignorieren (px)",
+  "stack.edge.tip": "Pixel am Rand jedes Frames, die nicht in den Stack eingehen, in Pixeln.",
+
+  "stack.avi.heading": "AVI erstellen",
+  "stack.avi.tip": "Speichert die ausgerichteten Frames als Video, zum Beispiel für Animationen oder andere Software.",
+  "stack.avi.framerate": "Bildrate (fps)",
+  "stack.avi.aligned.heading": "Ausgerichtetes Video",
+  "stack.avi.aligned.save": "Ausgerichtetes Video speichern…",
+  "stack.avi.aligned.saveTip": "Speichert die behaltenen Frames ausgerichtet als AVI-Video.",
+  "stack.avi.sortQuality.label": "Nach Qualität sortieren",
+  "stack.avi.sortQuality.tip": "Stellt die schärfsten Frames an den Anfang des Videos.",
+  "stack.avi.averaged.heading": "Gemitteltes Video",
+  "stack.avi.averaged.save": "Gemitteltes Video speichern…",
+  "stack.avi.averaged.saveTip": "Speichert ein Video, in dem jeder Frame der Mittelwert mehrerer aufeinanderfolgender ausgerichteter Frames ist; die Anzahl legst du unten fest.",
+  "stack.avi.averaged.average": "Mittelwert aus {field} Frames",
+  "stack.avi.averaged.averageTip": "Jeder Frame des Videos ist der Mittelwert aus so vielen aufeinanderfolgenden ausgerichteten Frames.",
+  "stack.avi.averaged.averageAria": "Mittelwert aus n Frames",
+
+  "stack.status.stacking": "Frame wird gestackt: {done}",
+  "stack.status.stacked": {
+    "one": "{count} Frame gestackt · {width}×{height}",
+    "other": "{count} Frames gestackt · {width}×{height}"
+  },
+  "stack.status.valueRange": "Wertebereich 0–255"
+}

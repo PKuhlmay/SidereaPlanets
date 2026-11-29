@@ -1,0 +1,39 @@
+{
+  "alignpoints.bestFrameHint": "Bester Frame: {frame}. Führe Alignpoints setzen und Ausrichten erneut aus, um alle Frames an diesem auszurichten.",
+
+  "alignpoints.threshold.label": "Schwelle",
+  "alignpoints.threshold.withCount": { "one": "Schwelle · {count} Punkt", "other": "Schwelle · {count} Punkte" },
+  "alignpoints.threshold.tip": "Wie ausgeprägt ein Detail sein muss, um einen Alignpoint zu bekommen; links bleiben mehr Punkte, rechts weniger.",
+  "alignpoints.threshold.morePoints": "mehr Punkte",
+  "alignpoints.threshold.fewerPoints": "weniger Punkte",
+
+  "alignpoints.minDistance.label": "Min. Punktabstand (px)",
+  "alignpoints.minDistance.tip": "Kleinster Abstand zwischen zwei Alignpoints, in Pixeln.",
+  "alignpoints.edgeDistance.label": "Min. Abstand zum Bildrand (px)",
+  "alignpoints.edgeDistance.tip": "Alignpoints halten mindestens diesen Abstand zum Rand des Bildes oder des Bereichs, in Pixeln.",
+  "alignpoints.drawRegion.label": "Bereich zeichnen",
+  "alignpoints.drawRegion.tip": "Interessierender Bereich (ROI): Zieh ein Rechteck im Bild auf, damit nur dieser Bereich zum Setzen der Alignpoints und zum Ausrichten dient; erneut drücken entfernt ihn.",
+
+  "alignpoints.placement.heading": "Punktplatzierung",
+  "alignpoints.brightnessMeasure.label": "Helligkeitsmessung",
+  "alignpoints.brightnessMeasure.tip": "Wie die Helligkeit an einem Punkt gemessen wird, wenn Alignpoints gesetzt werden.",
+  "alignpoints.intensity.default.tip": "Das mittlere Pixel.",
+  "alignpoints.intensity.area3x3.label": "3×3-Bereich",
+  "alignpoints.intensity.area3x3.tip": "Der Mittelwert der 3×3 Pixel um die Mitte.",
+  "alignpoints.intensity.lowest.label": "Kleinster Pixelwert",
+  "alignpoints.intensity.lowest.tip": "Das dunkelste der 3×3 Pixel um die Mitte.",
+  "alignpoints.minBrightness.label": "Min. Helligkeit (0–255)",
+  "alignpoints.maxBrightness.label": "Max. Helligkeit (0–255)",
+  "alignpoints.brightnessRange.tip": "Nur Pixel zwischen min. und max. Helligkeit (0–255) können einen Alignpoint bekommen.",
+  "alignpoints.count.label": "Anzahl Alignpoints",
+  "alignpoints.keepInside.label": "Nur Punkte im Suchrahmen",
+  "alignpoints.keepInside.tip": "Nur die Alignpoints im Suchrahmen (Suchrahmen, Schritt Align) werden genutzt; die übrigen fallen weg. Ohne Suchrahmen ändert sich nichts.",
+
+  "alignpoints.reference.heading": "Referenzbild",
+  "alignpoints.reference.help": "Ein Bild in der Größe der Aufnahme, zum Beispiel ein schärferes Bild aus einem früheren Stack: Die Alignpoints werden darauf gesetzt, und jeder Frame wird daran ausgerichtet. Es ersetzt den angezeigten Frame, wenn du Alignpoints setzen drückst.",
+
+  "alignpoints.status.regionTooSmall": "Der Bereich ist für den Randabstand zu klein; zeichne einen größeren Bereich",
+  "alignpoints.status.noneFound": "Keine Alignpoints gefunden: Verringere die Abstände oder erweitere unter Erweitert die min./max. Helligkeit",
+  "alignpoints.status.set": { "one": "{count} Alignpoint gesetzt", "other": "{count} Alignpoints gesetzt" },
+  "alignpoints.status.noneInScanFrame": "Kein Alignpoint liegt im Suchrahmen: Zeichne einen größeren oder schalte Nur Punkte im Suchrahmen aus"
+}

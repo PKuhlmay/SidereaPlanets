@@ -97,6 +97,7 @@ describe("qualityChart", () => {
 
   it("describes itself for screen readers", () => {
     expect(qualityChart(frames(QUALITY), limit("bestCount", 80, 8), 240).label).toBe("Quality of 10 frames, best first. 8 are kept.");
+    expect(qualityChart(frames([100]), limit("bestCount", 80, 1), 240).label).toBe("Quality of 1 frame, best first. 1 is kept.");
   });
 
   it("is empty before Align rated the frames", () => {

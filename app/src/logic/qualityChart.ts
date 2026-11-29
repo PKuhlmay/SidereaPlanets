@@ -2,6 +2,8 @@
 // marked, and where the limit sits. Mirrors `limit_frames` in crates/core/src/align.rs so that the chart follows the
 // limit value before Limit runs.
 
+import { t } from "../i18n";
+import { looseDecimalText } from "../i18n/format";
 import type { LimitMode } from "./settings";
 
 export interface QualityBar {
@@ -67,8 +69,8 @@ export function keptCount(sorted: number[], limit: LimitValues): number | null {
 
 function limitValue(limit: LimitValues): string {
   return limit.limitMode === "lowestQuality" || limit.limitMode === "bestPercent"
-    ? `${limit.limitPercent}%`
-    : String(Math.round(limit.limitCount));
+    ? t("limit.chart.percentValue", { value: looseDecimalText(limit.limitPercent, 2) })
+    : looseDecimalText(Math.round(limit.limitCount), 0);
 }
 
 /**
@@ -80,7 +82,7 @@ export function qualityChart(frames: RatedFrame[], limit: LimitValues, maxBars: 
     .filter((f): f is { quality: number; checked: boolean } => f.quality !== null)
     .sort((a, b) => b.quality - a.quality);
   const n = rated.length;
-  if (n === 0) return { bars: [], frames: 0, kept: 0, line: null, value: "", label: "No frame is rated yet." };
+  if (n === 0) return { bars: [], frames: 0, kept: 0, line: null, value: "", label: t("limit.chart.empty") };
 
   const best = rated[0].quality;
   const count = keptCount(
@@ -113,6 +115,6 @@ export function qualityChart(frames: RatedFrame[], limit: LimitValues, maxBars: 
     kept: keptTotal,
     line,
     value: limitValue(limit),
-    label: `Quality of ${n} frames, best first. ${keptTotal} ${keptTotal === 1 ? "is" : "are"} kept.`,
+    label: `${t("limit.chart.quality", { count: n })} ${t("limit.chart.kept", { count: keptTotal })}`,
   };
 }

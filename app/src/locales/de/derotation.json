@@ -1,0 +1,31 @@
+{
+  "derotation.name": "Derotation",
+
+  "derotation.enable.label": "Bilder derotieren",
+  "derotation.enable.tip": "Dreht jeden Frame um die Rotation des Planeten auf die Mitte der Aufnahme zurück, damit Details am Rand der Scheibe scharf bleiben. Braucht Datum und Uhrzeit der Aufnahme.",
+  "derotation.planet.label": "Planet",
+  "derotation.planet.tip": "Der Planet in der Aufnahme: Er bestimmt, wie schnell er sich dreht und wie stark er abgeplattet ist.",
+  "derotation.planet.jupiter": "Jupiter",
+  "derotation.planet.saturn": "Saturn",
+  "derotation.planet.mars": "Mars",
+  "derotation.startTime.label": "Startzeit",
+  "derotation.startTime.tip": "Wann der erste Frame aufgenommen wurde, in der Zeitzone dieses Computers. Die Datei enthält keine Zeiten für ihre Frames.",
+  "derotation.startTime.utc": "{time}",
+  "derotation.startTime.utcGuess": "{time} · aus dem Dateidatum, bitte prüfen",
+  "derotation.startTime.prompt": "Gib Datum und Uhrzeit des ersten Frames ein, jeden Teil des Feldes",
+  "derotation.startTime.hint": "Gib sie unter Bilder derotieren im Feld Startzeit ein.",
+  "derotation.cameraAngle.label": "Kamerawinkel (°)",
+  "derotation.cameraAngle.aria": "Kamerawinkel",
+  "derotation.cameraAngle.tip": "Wie weit die Kamera gedreht war, in Grad gegen den Uhrzeigersinn auf dem Bildschirm. 0 heißt: Himmelsnord ist im Bild oben.",
+  "derotation.mirrored.label": "Gespiegeltes Bild",
+  "derotation.mirrored.tip": "Das Bild ist seitenverkehrt, wie es ein einzelner Spiegel im Strahlengang erzeugt: Osten liegt rechts, wenn Norden oben ist.",
+  "derotation.timestamps.note": "Die Datei enthält eine Zeit für jeden Frame.",
+
+  "derotation.summary": "Dauer {span} · Rotation {degrees}°",
+  "derotation.tooShort": "Zu kurz, um etwas auszumachen",
+  "derotation.problemWithHint": "{problem}. {hint}",
+
+  "derotation.span.seconds": "{value} s",
+  "derotation.span.minutes": "{min} min {sec} s",
+  "derotation.span.hours": "{hour} h {min} min"
+}

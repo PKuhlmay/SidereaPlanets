@@ -5,6 +5,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { removeCrop } from "./cropTool";
+import { t } from "./i18n";
 import { failureText } from "./jobs";
 import { isFull } from "./logic/crop";
 import {
@@ -59,14 +60,14 @@ export function saveGeometry(): GeometryPayload | null {
 /** Changes the orientation, unless the crop tool is open; a crop set on the old picture goes when the picture is turned or flipped. */
 export function editOrientation(change: (o: OrientationValues) => void): void {
   if (session.crop.editing) {
-    status.result = "Flip and Rotate: finish or cancel the crop first";
+    status.result = t("geometry.cropBlocked");
     return;
   }
   const before = orientationLayout(settings.geometry.orientation).join(",");
   change(settings.geometry.orientation);
   if (orientationLayout(settings.geometry.orientation).join(",") !== before && session.crop.applied) {
     removeCrop();
-    status.result = "Crop removed: the picture was flipped or turned";
+    status.result = t("geometry.cropRemoved");
   }
 }
 
@@ -97,7 +98,7 @@ export async function orientImage(slot: "shown" | "before", image: ImageData | n
   } catch (e) {
     if (request === requests[slot]) {
       session.oriented[slot] = null;
-      status.result = failureText("Flip and Rotate", e);
+      status.result = failureText(t("cards.function.flipAndRotate"), e);
     }
   }
 }

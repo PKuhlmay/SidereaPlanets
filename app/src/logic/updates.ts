@@ -1,6 +1,8 @@
 // The rules of the updater (PLANETS-13): when the app looks for a new version, which versions it reports, when installing is
 // allowed. No plugin and no window in here, so every rule is a unit test; updater.ts wires them to the Tauri updater plugin.
 
+import { t } from "../i18n";
+
 /** The automatic check runs at most once in this time. */
 export const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
@@ -83,12 +85,12 @@ export function checkOutcome(mode: CheckMode, available: string | null, skipped:
 
 /** Why "Install and Restart" is not possible now (shown as its tooltip), or null when it is. */
 export function installBlock(busy: boolean, supported: boolean): string | null {
-  if (!supported) return "This installation cannot update itself. Download the new version from the release page.";
-  if (busy) return "A calculation is running. Wait until it has finished, or cancel it.";
+  if (!supported) return t("update.blockUnsupported");
+  if (busy) return t("update.blockBusy");
   return null;
 }
 
 /** The note for a manual check that failed, for example because the computer is offline. */
 export function checkFailureText(error: unknown): string {
-  return `Could not check for updates: ${error instanceof Error ? error.message : String(error)}`;
+  return t("update.checkFailed", { error: error instanceof Error ? error.message : String(error) });
 }

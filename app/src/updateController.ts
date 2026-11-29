@@ -3,6 +3,7 @@
 // unit test (updateController.test.ts) and updater.ts only supplies the real calls. The rules themselves are in logic/updates.ts.
 
 import { reactive } from "vue";
+import { t } from "./i18n";
 import { checkFailureText, checkOutcome, installBlock, shouldCheckAtStart, type CheckMode } from "./logic/updates";
 
 const KEY_AUTO = "sp-update-auto";
@@ -72,7 +73,7 @@ export function createUpdater(deps: UpdaterDeps) {
     try {
       const found = await deps.check();
       const outcome = checkOutcome(mode, found?.version ?? null, deps.storage.get(KEY_SKIPPED));
-      if (outcome === "upToDate") deps.report("Siderea Planets is up to date");
+      if (outcome === "upToDate") deps.report(t("update.upToDate"));
       if (outcome === "show" && found) {
         pending = found;
         state.error = null;
@@ -112,7 +113,7 @@ export function createUpdater(deps: UpdaterDeps) {
         await pending.install();
         await deps.relaunch();
       } catch (error) {
-        state.error = `Could not install the update: ${errorMessage(error)}`;
+        state.error = t("update.installFailed", { error: errorMessage(error) });
         state.installing = false;
         state.waiting = false;
       }

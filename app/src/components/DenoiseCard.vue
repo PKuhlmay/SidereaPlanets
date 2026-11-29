@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { closeFunction } from "../colour";
-import { defaultRefine, REFINE_LIMITS } from "../logic/settings";
+import { t } from "../i18n";
+import { defaultRefine, functionLabel, REFINE_LIMITS } from "../logic/settings";
 import { settings } from "../state";
 import FloatCard from "./FloatCard.vue";
 import RefineSlider from "./RefineSlider.vue";
@@ -16,33 +17,33 @@ function reset() {
 </script>
 
 <template>
-  <FloatCard class="fixed" title="Denoise/Deringing" @close="closeFunction('Denoise/Deringing')">
+  <FloatCard class="fixed" :title="functionLabel('Denoise/Deringing')" @close="closeFunction('Denoise/Deringing')">
     <template #actions>
-      <button type="button" class="link" @click="reset">Reset</button>
+      <button type="button" class="link" @click="reset">{{ t("cards.reset") }}</button>
     </template>
     <div class="cardbody">
       <RefineSlider
         v-model="refine.denoise"
-        title="Denoise (%)"
-        label="Denoise percent"
+        :title="t('colour.denoise.denoise')"
+        :label="t('colour.denoise.denoiseAria')"
         v-bind="REFINE_LIMITS.percent"
-        help="How strongly noise is smoothed. Edges, such as the edge of the planet, stay sharp."
+        :help="t('colour.denoise.denoiseHelp')"
       />
       <RefineSlider
         v-model="refine.deringing"
-        title="Deringing (%)"
-        label="Deringing percent"
+        :title="t('colour.denoise.deringing')"
+        :label="t('colour.denoise.deringingAria')"
         v-bind="REFINE_LIMITS.percent"
-        help="How much of the dark ring next to bright edges is lifted back to the level of the stack."
+        :help="t('colour.denoise.deringingHelp')"
       />
       <RefineSlider
         v-model="refine.radius"
-        title="Radius (px)"
-        label="Deringing radius in pixels"
+        :title="t('colour.denoise.radius')"
+        :label="t('colour.denoise.radiusAria')"
         v-bind="REFINE_LIMITS.radius"
-        help="How far from an edge Deringing looks for the dark ring."
+        :help="t('colour.denoise.radiusHelp')"
       />
-      <p class="hint">Deringing compares the sharpened image with the stack</p>
+      <p class="hint">{{ t("colour.denoise.hint") }}</p>
     </div>
   </FloatCard>
 </template>

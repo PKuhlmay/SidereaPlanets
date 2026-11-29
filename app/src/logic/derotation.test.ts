@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { applyLanguage } from "../i18n";
 import {
   applyDerotationSection,
   derotationProblemText,
@@ -169,5 +170,21 @@ describe("discOverlay", () => {
   it("has no ring for Jupiter and Mars, and a ring that is only a line stays visible", () => {
     expect(discOverlay({ x: 0, y: 0, semiMajor: 10, semiMinor: 9, angle: 0, ring: null, north: [1, 0] }).ring).toBeNull();
     expect(discOverlay({ x: 0, y: 0, semiMajor: 10, semiMinor: 9, angle: 0, ring: [20, 0], north: [1, 0] }).ring?.ry).toBe(0.5);
+  });
+});
+
+describe("the texts of De-rotate images in the language of the window", () => {
+  afterEach(() => applyLanguage("en"));
+
+  it("shows the decimals of the span and the rotation with the separator of the language", () => {
+    applyLanguage("de");
+    expect(spanText(0.36)).toBe("0,4 s");
+    expect(derotationSummary({ spanSeconds: 192, rotationDegrees: 5.84, disc: null, problem: null }).text).toBe("Dauer 3 min 12 s · Rotation 5,8°");
+  });
+
+  it("keeps matching the English phrase of the core in another language", () => {
+    applyLanguage("de");
+    expect(derotationProblemText("De-rotation needs the start time of the recording")).toContain("Startzeit");
+    expect(derotationProblemText("something else")).toBe("something else");
   });
 });

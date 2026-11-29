@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { applyLanguage } from "../i18n";
 import {
   alignArgs,
   bestFrame,
@@ -98,6 +99,15 @@ describe("Scan Frames and Estimate rotation", () => {
     expect(rotationMessage([0.01, -0.02, null])).toBe("no field rotation found");
     expect(rotationMessage([-0.4, null, 1.2, 0.3])).toBe("field rotation -0.40° to 1.20°");
     expect(rotationMessage([2.5])).toBe("field rotation 2.50° to 2.50°");
+  });
+
+  describe("in a language with a decimal comma", () => {
+    afterEach(() => applyLanguage("en"));
+
+    it("writes the angles with the comma of the language", () => {
+      applyLanguage("de");
+      expect(rotationMessage([-0.4, 1.2])).toBe("Bildfelddrehung -0,40° bis 1,20°");
+    });
   });
 });
 

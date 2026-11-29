@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { canGoToBestFrame, goToBestFrame } from "../align";
+import { t } from "../i18n";
+import { decimalText } from "../i18n/format";
 import { goToBestFrameHelp, rankedFrames } from "../logic/align";
 import { seriesPoints } from "../logic/chart";
 import { atLeast, imageKind } from "../logic/workflow";
@@ -19,7 +21,7 @@ const rated = computed(() => session.frames.some((f) => f.quality !== null));
 // After Align the best frame comes first (the ranking of Go to Best Frame).
 const listed = computed(() => rankedFrames(session.frames));
 
-const frameName = (index: number) => `Frame ${index + 1}`;
+const frameName = (index: number) => t("cards.frameList.frame", { index: index + 1 });
 const setAll = (checked: boolean) => session.frames.forEach((f) => (f.checked = checked));
 
 const chart = { left: 8, top: 10, width: 198, height: 78 };
@@ -28,34 +30,34 @@ const difference = computed(() => seriesPoints(listed.value.map((f) => f.differe
 </script>
 
 <template>
-  <FloatCard v-if="showFramelist" class="grow" title="Frame List" @close="settings.align.showFramelist = false">
+  <FloatCard v-if="showFramelist" class="grow" :title="t('cards.frameList.title')" @close="settings.align.showFramelist = false">
     <div class="tools">
-      <button type="button" class="btn" @click="setAll(true)">Check All</button>
-      <button type="button" class="btn" @click="setAll(false)">Check None</button>
-      <button type="button" class="btn" disabled title="Not available yet">Clear List</button>
+      <button type="button" class="btn" @click="setAll(true)">{{ t("cards.frameList.checkAll") }}</button>
+      <button type="button" class="btn" @click="setAll(false)">{{ t("cards.frameList.checkNone") }}</button>
+      <button type="button" class="btn" disabled :title="t('common.notAvailableYet')">{{ t("cards.frameList.clearList") }}</button>
     </div>
     <button
       type="button"
       class="btn best"
       :disabled="!canGoToBestFrame()"
-      :title="atLeast(session.step, 'aligned') ? goToBestFrameHelp : 'Run Align first'"
+      :title="atLeast(session.step, 'aligned') ? goToBestFrameHelp() : t('cards.frameList.runAlignFirst')"
       @click="goToBestFrame"
     >
-      Go to Best Frame
+      {{ t("cards.frameList.goToBest") }}
     </button>
     <div class="list">
       <label v-for="frame in listed" :key="frame.index" class="chk">
         <input v-model="frame.checked" type="checkbox" />{{ frameName(frame.index) }}
-        <span v-if="frame.quality !== null" class="q">{{ frame.quality.toFixed(1) }}%</span>
-        <span v-if="frame.rotation !== null" class="q" title="Turn of this frame against the reference frame, clockwise positive.">{{ frame.rotation.toFixed(2) }}°</span>
+        <span v-if="frame.quality !== null" class="q">{{ t("cards.frameList.quality", { value: decimalText(frame.quality, 1) }) }}</span>
+        <span v-if="frame.rotation !== null" class="q" :title="t('cards.frameList.rotationTip')">{{ t("cards.frameList.rotation", { value: decimalText(frame.rotation, 2) }) }}</span>
       </label>
     </div>
   </FloatCard>
 
-  <FloatCard v-if="showGraph" title="Quality Graph" @close="settings.align.showRegistrationgraph = false">
+  <FloatCard v-if="showGraph" :title="t('cards.graph.title')" @close="settings.align.showRegistrationgraph = false">
     <div class="body">
-      <svg viewBox="0 0 214 96" width="100%" role="img" aria-label="Quality and difference per frame">
-        <text v-if="!rated" x="107" y="52" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.6">Run Align to see the graph</text>
+      <svg viewBox="0 0 214 96" width="100%" role="img" :aria-label="t('cards.graph.aria')">
+        <text v-if="!rated" x="107" y="52" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.6">{{ t("cards.graph.empty") }}</text>
         <template v-else>
           <path d="M8 10V88H206" fill="none" stroke="currentColor" opacity="0.25" />
           <polyline :points="difference" fill="none" stroke="var(--info)" stroke-width="2" stroke-linejoin="round" />
@@ -63,18 +65,18 @@ const difference = computed(() => seriesPoints(listed.value.map((f) => f.differe
         </template>
       </svg>
       <div class="legend">
-        <span title="How sharp a frame is, in percent of the best frame."><i style="background: var(--accent)" />Quality</span>
-        <span title="How much a frame differs from the frame all the others are lined up on; higher is worse.">
-          <i style="background: var(--info)" />Difference
+        <span :title="t('cards.graph.qualityTip')"><i style="background: var(--accent)" />{{ t("cards.graph.quality") }}</span>
+        <span :title="t('cards.graph.differenceTip')">
+          <i style="background: var(--info)" />{{ t("cards.graph.difference") }}
         </span>
       </div>
     </div>
   </FloatCard>
 
-  <FloatCard v-if="showPoints" class="grow" title="Alignpoints Used for Stacking" @close="settings.stack.showAlignSections = false">
+  <FloatCard v-if="showPoints" class="grow" :title="t('cards.alignpoints.title')" @close="settings.stack.showAlignSections = false">
     <div class="list">
       <label v-for="(point, i) in session.alignpoints" :key="i" class="chk">
-        <input v-model="point.checked" type="checkbox" />Alignpoint {{ i + 1 }}
+        <input v-model="point.checked" type="checkbox" />{{ t("cards.alignpoints.point", { index: i + 1 }) }}
       </label>
     </div>
   </FloatCard>

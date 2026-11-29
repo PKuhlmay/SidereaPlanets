@@ -1,6 +1,7 @@
 // Results that would be lost (PLANETS-30): opening another recording, closing the window and quitting ask first when the stack or
 // the sharpened image has not been saved. This file decides whether there is something to lose and what the question says.
 
+import { t } from "../i18n";
 import { atLeast, type Step } from "./workflow";
 
 /** What the user is about to do that throws the results away. */
@@ -29,12 +30,10 @@ export function hasUnsavedResults(state: ResultState): boolean {
 
 /** The text of the confirmation: a title, the sentence under it and the name of the button that discards. */
 export function discardText(kind: LeaveKind, sharpened: boolean): { title: string; body: string; confirm: string } {
-  const what = sharpened ? "The sharpened image has" : "The stack has";
-  const action = { open: "Opening another recording", close: "Closing the window", quit: "Quitting" }[kind];
-  const confirm = { open: "Discard and Open", close: "Discard and Close", quit: "Discard and Quit" }[kind];
+  const what = sharpened ? "sharpened" : "stack";
   return {
-    title: "Discard the unsaved result?",
-    body: `${what} not been saved. ${action} discards it. Use Save Image to keep it.`,
-    confirm,
+    title: t("discard.title"),
+    body: t(`discard.body.${kind}.${what}`),
+    confirm: t(`discard.confirm.${kind}`),
   };
 }

@@ -1,0 +1,17 @@
+{
+  "statusbar.label": "Stato",
+  "statusbar.cpu.label": "CPU ({cores})",
+  "statusbar.cpu.tip": "Carico della CPU di Siderea Planets come quota di tutti i {cores} core del processore. 100 % significa che ogni core è completamente occupato.",
+  "statusbar.cpu.value": "{value} %",
+  "statusbar.ram.label": "RAM",
+  "statusbar.ram.tip": "Memoria che Siderea Planets occupa attualmente.",
+  "statusbar.size.b": "{value} B",
+  "statusbar.size.kb": "{value} KB",
+  "statusbar.size.mb": "{value} MB",
+  "statusbar.size.gb": "{value} GB",
+  "statusbar.size.tb": "{value} TB",
+  "statusbar.progress.label": "Avanzamento",
+  "statusbar.progress.value": "{value}%",
+  "statusbar.time": "Trascorso {used} · Rimasto {left}",
+  "statusbar.build.tip": "Versione di Siderea Planets e ora in cui è stata creata questa build."
+}

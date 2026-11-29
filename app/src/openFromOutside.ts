@@ -1,6 +1,7 @@
 // Files that come from outside the window: dropped onto it, or opened by Finder (double click on a project, Open With).
 
 import { getCurrentWebview } from "@tauri-apps/api/webview";
+import { t } from "./i18n";
 import { isProjectFile } from "./logic/projectfile";
 import { openRecording } from "./recording";
 import { openProjectFile } from "./saving";
@@ -13,7 +14,7 @@ import { status } from "./state";
 export async function openPaths(paths: string[]): Promise<void> {
   if (paths.length === 0) return;
   if (status.busy !== null) {
-    status.result = "Open: wait until the calculation has finished";
+    status.result = t("recording.openBusy");
     return;
   }
   const project = paths.find(isProjectFile);

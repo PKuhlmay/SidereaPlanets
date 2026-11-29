@@ -3,8 +3,9 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { watch } from "vue";
-import { handlers } from "./actions";
+import { handlers } from "./actionHandlers";
 import { COMPARE, CROP, toggleCompare, toggleCrop } from "./cropTool";
+import { t } from "./i18n";
 import { failureText } from "./jobs";
 import {
   balanceFields,
@@ -18,7 +19,7 @@ import {
   type HistogramData,
 } from "./logic/colour";
 import { wholeNumber } from "./logic/numbers";
-import { defaultTone, type ChannelShifts } from "./logic/settings";
+import { defaultTone, functionLabel, type ChannelShifts } from "./logic/settings";
 import { session, settings, status } from "./state";
 
 /** The image the cards start from: the sharpened one, or the stack before Wavelet has run. */
@@ -81,7 +82,7 @@ async function refresh(): Promise<void> {
     } while (dirty);
   } catch (e) {
     session.adjustedImage = null;
-    status.result = failureText("Color and tone", e);
+    status.result = failureText(t("colour.status.colourAndTone"), e);
   } finally {
     running = false;
   }
@@ -97,14 +98,14 @@ export async function requestHistogram(after: boolean): Promise<HistogramData | 
 export async function autoAlign(): Promise<void> {
   try {
     if (!(await ensureSource())) {
-      status.result = "RGB Align: no image yet";
+      status.result = t("colour.status.alignNoImage");
       return;
     }
     const found = await invoke<ChannelShifts>("estimate_rgb_align", { maxShift: wholeNumber(settings.wavelet.tone.maxShift, 1) });
     settings.wavelet.tone.shifts = found;
-    status.result = "RGB Align: shifts found";
+    status.result = t("colour.status.alignFound");
   } catch (e) {
-    status.result = failureText("RGB Align", e);
+    status.result = failureText(functionLabel("RGB Align"), e);
   }
 }
 
@@ -112,7 +113,7 @@ export async function autoAlign(): Promise<void> {
 export async function autoBalance(): Promise<void> {
   try {
     if (!(await ensureSource())) {
-      status.result = "RGB Balance: no image yet";
+      status.result = t("colour.status.balanceNoImage");
       return;
     }
     const found = balanceFields(await invoke<BalanceGains>("auto_rgb_balance", { settings: payload() }));
@@ -120,9 +121,9 @@ export async function autoBalance(): Promise<void> {
     tone.red = found.red;
     tone.green = found.green;
     tone.blue = found.blue;
-    status.result = "RGB Balance: balance found";
+    status.result = t("colour.status.balanceFound");
   } catch (e) {
-    status.result = failureText("RGB Balance", e);
+    status.result = failureText(functionLabel("RGB Balance"), e);
   }
 }
 
@@ -130,7 +131,7 @@ export async function autoBalance(): Promise<void> {
 export async function autoLevels(): Promise<void> {
   try {
     if (!(await ensureSource())) {
-      status.result = "Histogram: no image yet";
+      status.result = t("colour.status.histogramNoImage");
       return;
     }
     const tone = settings.wavelet.tone;
@@ -138,7 +139,7 @@ export async function autoLevels(): Promise<void> {
     tone.black = Math.round(found.black);
     tone.white = Math.round(found.white);
   } catch (e) {
-    status.result = failureText("Histogram", e);
+    status.result = failureText(functionLabel("Histogram"), e);
   }
 }
 
@@ -154,7 +155,7 @@ export function toggleFunction(name: string): void {
   if (name === COMPARE) return toggleCompare();
   if (name === CROP) return toggleCrop();
   if (!isToneCard(name)) {
-    status.result = `${name}: not available yet`;
+    status.result = t("common.unavailableMessage", { action: functionLabel(name) });
     return;
   }
   if (settings.wavelet.functions.includes(name)) closeFunction(name);
@@ -175,25 +176,25 @@ const copyOf = (image: ImageData): ImageData => new ImageData(new Uint8ClampedAr
 function copyTo() {
   const image = currentImage();
   if (!image) {
-    status.result = "Remember: no image yet";
+    status.result = t("colour.status.rememberNoImage");
     return;
   }
   session.clipboardImage = copyOf(image);
   session.differenceImage = null;
   session.toneView = "current";
-  status.result = "Image remembered";
+  status.result = t("colour.status.remembered");
 }
 
 function loadTo() {
   if (!session.clipboardImage) {
-    status.result = "Restore: nothing remembered yet";
+    status.result = t("colour.status.restoreNothing");
     return;
   }
   // The copy already has the card values in it, so they go back to unchanged; applying them again would count twice.
   session.processedImage = copyOf(session.clipboardImage);
   resetTone();
   session.toneView = "current";
-  status.result = "Remembered image restored";
+  status.result = t("colour.status.restored");
 }
 
 function updateDifference() {
@@ -206,15 +207,15 @@ function updateDifference() {
 
 function difference() {
   if (!session.clipboardImage) {
-    status.result = "Difference: nothing remembered yet";
+    status.result = t("colour.status.differenceNothing");
     return;
   }
   if (!updateDifference()) {
-    status.result = "Difference: the images differ in size";
+    status.result = t("colour.status.differenceSize");
     return;
   }
   session.toneView = "difference";
-  status.result = "Difference shown";
+  status.result = t("colour.status.differenceShown");
 }
 
 /** Connects the cards and Remember to the window. Called once from App.vue. */
@@ -255,7 +256,7 @@ export async function refreshMaskOverlay(): Promise<void> {
   } catch (e) {
     if (request === maskRequest) {
       session.maskImage = null;
-      status.result = failureText("Show mask", e);
+      status.result = failureText(t("colour.mask.show"), e);
     }
   }
 }

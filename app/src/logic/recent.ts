@@ -1,5 +1,7 @@
 // Recent recordings: the files opened last, newest first.
 
+import { t } from "../i18n";
+
 export const MAX_RECENT = 10;
 
 /** Moves `paths` to the front; the same selection is not listed twice. */
@@ -55,7 +57,7 @@ function compareCodePoints(a: string, b: string): number {
 /** Menu text: the file name, plus the number of further files for a still-frame sequence. */
 export function recentLabel(paths: string[]): string {
   const first = firstFile(paths);
-  return paths.length > 1 ? `${fileName(first)} (+${paths.length - 1})` : fileName(first);
+  return paths.length > 1 ? t("recording.recent.more", { name: fileName(first), count: paths.length - 1 }) : fileName(first);
 }
 
 /** The longest folder the menu shows; a longer one loses its middle. */
@@ -76,5 +78,5 @@ export function recentMenuLabel(paths: string[]): string {
   const folder = folderOf(firstFile(paths));
   if (!folder) return recentLabel(paths);
   const shown = folder.length > MAX_FOLDER ? `${folder.slice(0, FOLDER_HEAD)}…${folder.slice(-(MAX_FOLDER - FOLDER_HEAD - 1))}` : folder;
-  return `${recentLabel(paths)} — ${shown}`;
+  return t("recording.recent.withFolder", { label: recentLabel(paths), folder: shown });
 }

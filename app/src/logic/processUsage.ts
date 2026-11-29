@@ -1,6 +1,9 @@
 // CPU load and memory of the app for the left end of the status bar. The same rules and texts as Siderea,
 // so the readout looks the same across the suite.
 
+import { t } from "../i18n";
+import { decimalText } from "../i18n/format";
+
 /** One reading of the process: CPU time used so far, memory held, and when the reading was taken. */
 export interface ProcessSample {
   /** User plus system CPU time since the process started, in seconds. */
@@ -30,26 +33,26 @@ export function cpuPercent(earlier: ProcessSample, later: ProcessSample): number
  */
 export function cpuReading(percent: number | null, coreCount: number): string | null {
   if (!isReading(percent) || coreCount <= 0) return null;
-  return `${String(Math.round(Math.min(percent / coreCount, 100))).padStart(3, " ")} %`;
+  return t("statusbar.cpu.value", { value: String(Math.round(Math.min(percent / coreCount, 100))).padStart(3, " ") });
 }
 
 /** Memory in B, KB, MB, GB, TB counted in 1024s: no decimals up to 1 KB and from 100 on, one decimal in between. */
 export function byteText(bytes: number): string {
-  const units = ["B", "KB", "MB", "GB", "TB"];
+  const units = ["statusbar.size.b", "statusbar.size.kb", "statusbar.size.mb", "statusbar.size.gb", "statusbar.size.tb"] as const;
   let value = Math.max(bytes, 0);
   let unit = 0;
   while (value >= 1024 && unit < units.length - 1) {
     value /= 1024;
     unit += 1;
   }
-  if (unit === 0) return `${Math.floor(value)} B`;
+  if (unit === 0) return t(units[0], { value: Math.floor(value) });
   const tenths = (v: number) => Math.round(v * 10) / 10;
   // Rounding can reach the next unit (1023.96 KB reads 1024.0): it shows 1.0 of that one then.
   if (tenths(value) >= 1024 && unit < units.length - 1) {
     value = tenths(value) / 1024;
     unit += 1;
   }
-  return `${value.toFixed(tenths(value) >= 100 ? 0 : 1)} ${units[unit]}`;
+  return t(units[unit], { value: decimalText(value, tenths(value) >= 100 ? 0 : 1) });
 }
 
 /** The load is high when the process keeps nearly every core busy; no reading or no cores is never high. */

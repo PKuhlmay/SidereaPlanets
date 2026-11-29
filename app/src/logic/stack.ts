@@ -1,5 +1,6 @@
 // What the Stack button sends to the backend, collected from the window state (docs/stacking.md).
 
+import { t } from "../i18n";
 import type { settings as settingsValue, session as sessionValue } from "../state";
 import { centreOfGravityThreshold } from "./align";
 import { derotationRequest, type DerotationRequest } from "./derotation";
@@ -74,5 +75,5 @@ export function buildSequenceRequest(session: Session, settings: Settings): Sequ
 
 /** The status bar after Stack: the frames and the size ("Stacked 10 frames · 1024×680"), then the range of the values. */
 export function stackMessages(frames: number, width: number, height: number): { action: string; result: string } {
-  return { action: `Stacked ${frames} ${frames === 1 ? "frame" : "frames"} · ${width}×${height}`, result: "Value range 0–255" };
+  return { action: t("stack.status.stacked", { count: frames, width, height }), result: t("stack.status.valueRange") };
 }

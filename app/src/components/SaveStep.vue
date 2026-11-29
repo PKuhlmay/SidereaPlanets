@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { canCrop, removeCrop, startCrop } from "../cropTool";
+import { t } from "../i18n";
 import { sizeText } from "../logic/crop";
 import { resultSize } from "../geometryView";
 import { orientationSummary, sizeLabel } from "../logic/geometry";
@@ -13,43 +14,43 @@ import StepPanel from "./StepPanel.vue";
 // The group Size: what Save Image writes after Flip and Rotate, Crop and Resize Image.
 const result = computed(() => resultSize());
 const turned = computed(() => orientationSummary(settings.geometry.orientation));
-const summary = computed(() => (session.crop.applied ? `Only ${sizeText(session.crop.applied)} is saved.` : "The whole picture is saved."));
+const summary = computed(() => (session.crop.applied ? t("save.crop.summaryApplied", { size: sizeText(session.crop.applied) }) : t("save.crop.summaryWhole")));
 </script>
 
 <template>
   <StepPanel id="save">
-    <p class="note">Saves the sharpened stack with your color and tone settings.</p>
-    <p v-if="!progress.waveletsDone" class="note">Your latest changes are applied to the whole image first (Do All).</p>
+    <p class="note">{{ t('save.note.saves') }}</p>
+    <p v-if="!progress.waveletsDone" class="note">{{ t('save.note.doAllFirst') }}</p>
     <div class="grp">
-      <div class="gh" title="Cuts the picture to a rectangle when it is saved.">Crop</div>
+      <div class="gh" :title="t('save.crop.tip')">{{ t('save.crop.heading') }}</div>
       <p class="note">{{ summary }}</p>
       <div class="line">
         <button
           type="button"
           class="btn"
           :disabled="!canCrop() || session.crop.editing"
-          title="Draws the part of the picture to keep, as Free, 1:1, 3:2 or 4:3."
+          :title="t('save.crop.buttonTip')"
           @click="startCrop"
         >
-          Crop…
+          {{ t('save.crop.button') }}
         </button>
         <button
           v-if="session.crop.applied"
           type="button"
           class="link"
           :disabled="status.busy !== null"
-          title="Saves the whole picture again."
+          :title="t('save.crop.removeTip')"
           @click="removeCrop"
         >
-          Remove Crop
+          {{ t('save.crop.remove') }}
         </button>
       </div>
     </div>
     <div v-if="result" class="grp">
-      <div class="gh" title="The size of the file that Save Image writes.">Size</div>
-      <p class="note">The picture is saved at {{ sizeLabel(result) }}.</p>
-      <p v-if="turned" class="note">It is {{ turned }}.</p>
-      <p class="note">Flip and Rotate and Resize Image are in the Adjustments of the step Wavelets.</p>
+      <div class="gh" :title="t('save.size.tip')">{{ t('save.size.heading') }}</div>
+      <p class="note">{{ t('save.size.saved', { size: sizeLabel(result) }) }}</p>
+      <p v-if="turned" class="note">{{ t('save.size.turned', { orientation: turned }) }}</p>
+      <p class="note">{{ t('save.size.where') }}</p>
     </div>
   </StepPanel>
 </template>

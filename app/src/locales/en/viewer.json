@@ -1,0 +1,17 @@
+{
+  "viewer.image.label": "Image",
+  "viewer.image.canvasLabel": "Image, {width} × {height} pixels",
+  "viewer.zoom.out": "Zoom out",
+  "viewer.zoom.in": "Zoom in",
+  "viewer.zoom.actualTip": "Show at 100%",
+  "viewer.zoom.value": "{value}%",
+  "viewer.zoom.fit": "Fit",
+  "viewer.zoom.fitTip": "Fit the image into the area",
+  "viewer.compare.button": "Before/After",
+  "viewer.compare.tip": "Switch between the stack without any sharpening and the sharpened image",
+  "viewer.overlay.north": "N",
+  "viewer.topbar.adjust": "Adjust ›",
+  "viewer.topbar.adjustTip": "Show or hide the panel with color, tone and other image adjustments",
+  "viewer.topbar.show": "Show",
+  "viewer.topbar.showTip": "What the image and the cards show"
+}

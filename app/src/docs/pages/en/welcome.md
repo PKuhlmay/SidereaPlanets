@@ -19,6 +19,10 @@ The window leads you from left to right through seven steps in the step bar. The
 6. **Wavelets** – bring out fine detail in the stacked image.
 7. **Save** – write the finished image to a file.
 
+## Language
+
+The window, its menus and this documentation come in English, Deutsch, Français, Italiano and Español. Choose the language under **Settings ▸ Language**; see [Menus and settings](menus-and-settings).
+
 ## Where things stand
 
 Siderea Planets is a prototype and grows ticket by ticket. Today you can run the whole chain, from opening a recording to saving the sharpened image; what is still missing is marked on the page of each function. Every page of this documentation says plainly what is not available yet.

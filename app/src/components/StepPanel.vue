@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { runAction } from "../actions";
+import { t } from "../i18n";
 import { chooseFiles } from "../recording";
-import { againDiscards, againLabel, stepAfter, stepBefore, stepInfo, stepNumber, type ViewStep } from "../logic/workflow";
+import { againDiscards, againLabel, stepAfter, stepBefore, stepInfo, stepNumber, viewSteps, type ViewStep } from "../logic/workflow";
 import { session, status } from "../state";
 import { advancedOpen, nextOpen, progress, resultOf, states, toggleAdvanced } from "../steps";
 import SaveImageMenu from "./SaveImageMenu.vue";
@@ -21,7 +22,6 @@ const finished = computed(() => props.id === "save" && done.value && isNext.valu
 const before = computed(() => stepBefore(props.id));
 const after = computed(() => stepAfter(props.id));
 const advanced = computed(() => advancedOpen[props.id] === true);
-const updatePreviewHelp = "Calculates the preview area with the current settings.";
 
 function run(id: ViewStep) {
   switch (id) {
@@ -52,9 +52,9 @@ function run(id: ViewStep) {
 <template>
   <aside class="steppanel" :aria-label="info.label">
     <div class="scroll">
-      <p v-if="isNext && before" class="prev">✓ {{ stepInfo(before).label }} · {{ resultOf(before) }}</p>
+      <p v-if="isNext && before" class="prev">{{ t("steps.panel.previousResult", { step: stepInfo(before).label, result: resultOf(before) }) }}</p>
       <header class="head">
-        <div class="count">Step {{ stepNumber(id) }} of 7</div>
+        <div class="count">{{ t("steps.panel.count", { number: stepNumber(id), total: viewSteps.length }) }}</div>
         <h2>{{ info.label }}</h2>
         <p>{{ info.sentence }}</p>
       </header>
@@ -63,7 +63,7 @@ function run(id: ViewStep) {
 
       <template v-if="more">
         <button type="button" class="adv" :aria-expanded="advanced" @click="toggleAdvanced(id)">
-          <span>{{ advanced ? "▾" : "▸" }} Advanced</span><span class="n">{{ more }} more settings</span>
+          <span>{{ advanced ? "▾" : "▸" }} {{ t("steps.panel.advanced") }}</span><span class="n">{{ t("steps.panel.moreSettings", { count: more }) }}</span>
         </button>
         <div v-if="advanced" class="advanced"><slot name="advanced" /></div>
       </template>
@@ -72,39 +72,59 @@ function run(id: ViewStep) {
     <footer class="foot">
       <!-- After Save image: the file name, Save Image for another file, then the way to the next recording -->
       <template v-if="finished">
-        <p class="result">✓ {{ resultOf(id) }}</p>
+        <p class="result">{{ t("steps.panel.result", { result: resultOf(id) }) }}</p>
         <SaveImageMenu source="wavelet" :disabled="busy" />
-        <button type="button" class="btn next wide" :disabled="busy" title="Choose the video or the images to work on." @click="chooseFiles">
-          Select Another Recording…
+        <button
+          type="button"
+          class="btn next wide"
+          :disabled="busy"
+          :title="stepInfo('open').actionExplanation"
+          @click="chooseFiles"
+        >
+          {{ againLabel("open") }}
         </button>
       </template>
 
       <!-- A done step opened again: its result, the action as a standard button, and the way on -->
       <template v-else-if="done">
-        <p class="result">✓ {{ resultOf(id) }}</p>
+        <p class="result">{{ t("steps.panel.result", { result: resultOf(id) }) }}</p>
         <div class="line">
-          <button v-if="id === 'wavelets'" type="button" class="btn" :disabled="busy" :title="updatePreviewHelp" @click="runAction('process')">
-            Update Preview
+          <button
+            v-if="id === 'wavelets'"
+            type="button"
+            class="btn"
+            :disabled="busy"
+            :title="t('steps.panel.updatePreviewTip')"
+            @click="runAction('process')"
+          >
+            {{ t("steps.panel.updatePreview") }}
           </button>
           <button type="button" class="btn wide" :disabled="busy" :title="info.actionExplanation" @click="run(id)">{{ againLabel(id) }}</button>
         </div>
-        <p v-if="againDiscards(id, progress)" class="then">Running it again discards the results of the later steps.</p>
+        <p v-if="againDiscards(id, progress)" class="then">{{ t("steps.panel.discardsLater") }}</p>
         <SaveImageMenu v-if="id === 'stack'" source="stack" :disabled="busy" />
         <button type="button" class="btn next wide" :disabled="busy" @click="session.view = nextOpen">
-          Continue: {{ stepInfo(nextOpen).label }} ›
+          {{ t("steps.panel.continue", { step: stepInfo(nextOpen).label }) }}
         </button>
       </template>
 
       <!-- The open step: its action filled, and what comes then -->
       <template v-else>
         <div class="line">
-          <button v-if="id === 'wavelets'" type="button" class="btn" :disabled="busy" :title="updatePreviewHelp" @click="runAction('process')">
-            Update Preview
+          <button
+            v-if="id === 'wavelets'"
+            type="button"
+            class="btn"
+            :disabled="busy"
+            :title="t('steps.panel.updatePreviewTip')"
+            @click="runAction('process')"
+          >
+            {{ t("steps.panel.updatePreview") }}
           </button>
           <SaveImageMenu v-if="id === 'save'" source="wavelet" filled :disabled="busy" />
           <button v-else type="button" class="btn next wide" :disabled="busy" :title="info.actionExplanation" @click="run(id)">{{ info.action }}</button>
         </div>
-        <p v-if="after" class="then">Then: {{ stepInfo(after).label }}</p>
+        <p v-if="after" class="then">{{ t("steps.panel.then", { step: stepInfo(after).label }) }}</p>
       </template>
     </footer>
   </aside>
@@ -125,9 +145,14 @@ function run(id: ViewStep) {
   padding: 12px 12px 12px;
   overflow: auto;
 }
-/* a label never wraps: the panel is fixed at 272 px and the rows are built for one line */
+/* the panel is fixed at 272 px and the rows are built for one line, but a long label (German, French) wraps onto a second line
+   instead of being cut off; the field keeps its place at the right */
 .scroll :deep(.row) {
-  white-space: nowrap;
+  white-space: normal;
+}
+.scroll :deep(.row > .num),
+.scroll :deep(.row > select) {
+  flex: none;
 }
 .prev,
 .result {

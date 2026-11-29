@@ -1,0 +1,36 @@
+{
+  "stack.nearestPoints.label": "Utiliser les points les plus proches",
+  "stack.nearestPoints.tip": "Combien d’alignpoints voisins décident du décalage d’un pixel : plus, c’est plus lisse ; moins, c’est plus local.",
+  "stack.correctGeometry.label": "Corriger la géométrie",
+  "stack.correctGeometry.tip": "Décale chaque partie de l’image selon son propre mouvement ; désactivé, chaque frame est déplacé d’un bloc.",
+
+  "stack.options.heading": "Options d’empilement",
+  "stack.normalize.label": "Égaliser la luminosité des frames",
+  "stack.normalize.tip": "Uniformise la luminosité des frames avant l’empilement ; utile quand des nuages passent.",
+  "stack.stretch.label": "Étirer l’histogramme après l’empilement",
+  "stack.stretch.tip": "Répartit la luminosité du stack sur toute la plage, de sa valeur la plus sombre à la plus claire, de la même façon pour toutes les couleurs. Fait ressortir les détails faibles ; le stack est plus lumineux et plus contrasté que les frames.",
+  "stack.edge.label": "Ignorer les pixels du bord (px)",
+  "stack.edge.tip": "Pixels au bord de chaque frame qui sont laissés de côté dans le stack, en pixels.",
+
+  "stack.avi.heading": "Créer un AVI",
+  "stack.avi.tip": "Enregistre les frames alignés sous forme de vidéo, par exemple pour des animations ou d’autres logiciels.",
+  "stack.avi.framerate": "Cadence (fps)",
+  "stack.avi.aligned.heading": "Vidéo alignée",
+  "stack.avi.aligned.save": "Enregistrer la vidéo alignée…",
+  "stack.avi.aligned.saveTip": "Enregistre les frames gardés, alignés, sous forme de vidéo AVI.",
+  "stack.avi.sortQuality.label": "Trier par qualité",
+  "stack.avi.sortQuality.tip": "Place les frames les plus nets en premier dans la vidéo.",
+  "stack.avi.averaged.heading": "Vidéo moyennée",
+  "stack.avi.averaged.save": "Enregistrer la vidéo moyennée…",
+  "stack.avi.averaged.saveTip": "Enregistre une vidéo dont chaque frame est la moyenne de plusieurs frames alignés consécutifs ; le nombre se règle ci-dessous.",
+  "stack.avi.averaged.average": "Moyenne de {field} frames",
+  "stack.avi.averaged.averageTip": "Chaque frame de la vidéo est la moyenne de ce nombre de frames alignés consécutifs.",
+  "stack.avi.averaged.averageAria": "Moyenne de n frames",
+
+  "stack.status.stacking": "Empilement du frame : {done}",
+  "stack.status.stacked": {
+    "one": "{count} frame empilé · {width}×{height}",
+    "other": "{count} frames empilés · {width}×{height}"
+  },
+  "stack.status.valueRange": "Plage de valeurs 0–255"
+}

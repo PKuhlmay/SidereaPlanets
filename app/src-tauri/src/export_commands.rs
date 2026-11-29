@@ -7,6 +7,7 @@
 
 use crate::CommandResult;
 use crate::geometry_commands::GeometryArea;
+use crate::lang::{CurrentLanguage, Language, text};
 use planets_io::{
     export::ExportFormat,
     project::{PROJECT_EXTENSION, Project, with_project_extension},
@@ -18,7 +19,7 @@ use planets_session::{
 };
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
 
 /// The file types offered by *Save image* in the given tab, in the order of the save dialog's file type list.
@@ -92,7 +93,7 @@ pub async fn save_image_as(
     session.require_image(source)?;
     let name = suggested_name.map(|n| format.with_extension(Path::new(&n)));
     let dialog = start_dialog(&app, name.as_deref(), directory.as_deref())
-        .set_title("Save Image")
+        .set_title(shell_text(&app, "shell.dialog.saveImage"))
         .add_filter(format.label(), format.extensions());
     match pick_save(dialog)? {
         Some(path) => Ok(Some(session.save_image(
@@ -124,8 +125,11 @@ pub async fn project_save_as(
 ) -> CommandResult<Option<String>> {
     let name = suggested_name.map(|n| with_project_extension(Path::new(&n)));
     let dialog = start_dialog(&app, name.as_deref(), directory.as_deref())
-        .set_title("Save Project")
-        .add_filter("Siderea Planets project", &[PROJECT_EXTENSION]);
+        .set_title(shell_text(&app, "shell.dialog.saveProject"))
+        .add_filter(
+            shell_text(&app, "shell.filter.project"),
+            &[PROJECT_EXTENSION],
+        );
     match pick_save(dialog)? {
         Some(path) => Ok(Some(write_project(&project, &path)?)),
         None => Ok(None),
@@ -145,13 +149,24 @@ pub async fn project_open(
     directory: Option<String>,
 ) -> CommandResult<Option<LoadedProject>> {
     let dialog = start_dialog(&app, None, directory.as_deref())
-        .set_title("Open Project")
-        .add_filter("Siderea Planets project", &[PROJECT_EXTENSION]);
+        .set_title(shell_text(&app, "shell.dialog.openProject"))
+        .add_filter(
+            shell_text(&app, "shell.filter.project"),
+            &[PROJECT_EXTENSION],
+        );
     let picked = dialog
         .blocking_pick_file()
         .map(|p| p.into_path().map_err(|e| e.to_string()))
         .transpose()?;
     Ok(picked.map(|p| load_project(&p)).transpose()?)
+}
+
+/// A text of the shell in the language of the window (`lang.rs`).
+pub(crate) fn shell_text(app: &AppHandle, key: &str) -> String {
+    let language = app
+        .try_state::<CurrentLanguage>()
+        .map_or(Language::En, |current| current.get());
+    text(language, key)
 }
 
 /// A dialog that starts in `directory` with `file_name` filled in.

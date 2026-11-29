@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { t } from "../i18n";
 import { directoryOf } from "../logic/exporting";
 import { recentLabel } from "../logic/recent";
 import { recordingRows, rowExplanation } from "../logic/recordingDetails";
@@ -25,19 +26,19 @@ const rows = computed(() => (session.info ? recordingRows(session.info) : []));
       </dl>
     </div>
     <div v-if="session.info" class="grp">
-      <div class="gh" title="Frames taken with the lens covered (darkframe) and of an evenly lit surface (flatfield) correct the recording before it is aligned and stacked.">Calibration</div>
+      <div class="gh" :title="t('open.calibration.tip')">{{ t("open.calibration.heading") }}</div>
       <CalibrationRow
         kind="darkframe"
-        help="Subtracted from every frame: takes out hot pixels and the glow of the sensor. One image, or a video or a series of images that is averaged. It must have the size of the recording."
+        :help="t('open.darkframe.help')"
       />
       <CalibrationRow
         kind="flatfield"
-        help="Every frame is divided by it: evens out vignetting and dust shadows. One image, or a video or a series of images that is averaged. It must have the size of the recording."
+        :help="t('open.flatfield.help')"
       />
     </div>
     <div class="grp">
-      <div class="gh">Recent Recordings</div>
-      <p v-if="recent.list.length === 0" class="none">No recent recordings</p>
+      <div class="gh">{{ t("open.recent.heading") }}</div>
+      <p v-if="recent.list.length === 0" class="none">{{ t("open.recent.none") }}</p>
       <button
         v-for="paths in recent.list"
         :key="paths.join('|')"
@@ -54,10 +55,10 @@ const rows = computed(() => (session.info ? recordingRows(session.info) : []));
         v-if="recent.list.length > 0"
         type="button"
         class="btn ghost small clear"
-        title="Remove all recordings from this list; the files stay where they are"
+        :title="t('open.recent.clear.tip')"
         @click="clearRecent"
       >
-        Clear Recent
+        {{ t("open.recent.clear.label") }}
       </button>
     </div>
   </StepPanel>

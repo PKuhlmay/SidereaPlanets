@@ -1,0 +1,36 @@
+{
+  "stack.nearestPoints.label": "Use nearest points",
+  "stack.nearestPoints.tip": "How many of the nearest alignpoints decide how a pixel is shifted: more is smoother, fewer is more local.",
+  "stack.correctGeometry.label": "Correct geometry",
+  "stack.correctGeometry.tip": "Shifts each part of the image by its own movement; off moves every frame as a whole.",
+
+  "stack.options.heading": "Stacking Options",
+  "stack.normalize.label": "Even out frame brightness",
+  "stack.normalize.tip": "Levels the brightness of the frames before stacking; helps when clouds pass by.",
+  "stack.stretch.label": "Stretch histogram after stacking",
+  "stack.stretch.tip": "Spreads the brightness of the stack over the full range, from its darkest to its brightest value, the same for all colors. Shows faint detail; the stack is brighter and has more contrast than the frames.",
+  "stack.edge.label": "Ignore edge pixels (px)",
+  "stack.edge.tip": "Pixels at the edge of each frame that are left out of the stack, in pixels.",
+
+  "stack.avi.heading": "Create AVI",
+  "stack.avi.tip": "Saves the aligned frames as a video, for example for animations or other software.",
+  "stack.avi.framerate": "Frame rate (fps)",
+  "stack.avi.aligned.heading": "Aligned video",
+  "stack.avi.aligned.save": "Save Aligned Video…",
+  "stack.avi.aligned.saveTip": "Saves the kept frames, aligned, as an AVI video.",
+  "stack.avi.sortQuality.label": "Sort by quality",
+  "stack.avi.sortQuality.tip": "Puts the sharpest frames first in the video.",
+  "stack.avi.averaged.heading": "Averaged video",
+  "stack.avi.averaged.save": "Save Averaged Video…",
+  "stack.avi.averaged.saveTip": "Saves a video in which each frame is the average of several aligned frames in a row; the number is set below.",
+  "stack.avi.averaged.average": "Average of {field} frames",
+  "stack.avi.averaged.averageTip": "Each video frame is the average of this many aligned frames in a row.",
+  "stack.avi.averaged.averageAria": "Average of n frames",
+
+  "stack.status.stacking": "Stacking frame: {done}",
+  "stack.status.stacked": {
+    "one": "Stacked {count} frame · {width}×{height}",
+    "other": "Stacked {count} frames · {width}×{height}"
+  },
+  "stack.status.valueRange": "Value range 0–255"
+}

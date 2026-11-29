@@ -1,0 +1,10 @@
+{
+  "open.calibration.heading": "Calibration",
+  "open.calibration.tip": "Frames taken with the lens covered (darkframe) and of an evenly lit surface (flatfield) correct the recording before it is aligned and stacked.",
+  "open.darkframe.help": "Subtracted from every frame: takes out hot pixels and the glow of the sensor. One image, or a video or a series of images that is averaged. It must have the size of the recording.",
+  "open.flatfield.help": "Every frame is divided by it: evens out vignetting and dust shadows. One image, or a video or a series of images that is averaged. It must have the size of the recording.",
+  "open.recent.heading": "Recent Recordings",
+  "open.recent.none": "No recent recordings",
+  "open.recent.clear.label": "Clear Recent",
+  "open.recent.clear.tip": "Remove all recordings from this list; the files stay where they are"
+}

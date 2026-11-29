@@ -1,6 +1,8 @@
 // Pure helpers of the Align tab: what is sent to the backend commands (app/src-tauri/src/align_commands.rs)
 // and how their answers become what the window shows. The calls themselves are in ../align.ts.
 
+import { t } from "../i18n";
+import { decimalText } from "../i18n/format";
 import { wholeNumber } from "./numbers";
 import type { createSettings } from "./settings";
 import type { Size } from "./viewport";
@@ -87,8 +89,8 @@ export function rotationMessage(degrees: (number | null)[]): string | null {
   if (known.length === 0) return null;
   const lowest = known.reduce((a, b) => Math.min(a, b));
   const highest = known.reduce((a, b) => Math.max(a, b));
-  if (Math.max(Math.abs(lowest), Math.abs(highest)) < NO_ROTATION_DEGREES) return "no field rotation found";
-  return `field rotation ${lowest.toFixed(2)}° to ${highest.toFixed(2)}°`;
+  if (Math.max(Math.abs(lowest), Math.abs(highest)) < NO_ROTATION_DEGREES) return t("align.rotation.none");
+  return t("align.rotation.range", { lowest: decimalText(lowest, 2), highest: decimalText(highest, 2) });
 }
 
 /** The Brightness threshold of Align by center of gravity, held to 0–255; null while the option is off. */
@@ -131,10 +133,9 @@ export const roomForPoints = (rect: Rect, edgeDistance: number): boolean =>
  * best frame (`keptQualities`, the percentages of the Frame List). That meaning is a conjecture (docs/workflow.md).
  */
 export function limitMessages(kept: number, total: number, keptQualities: number[]): { action: string; result: string } {
-  const action = `Keeping ${kept} of ${total} frames`;
-  const stacked = `${kept} ${kept === 1 ? "frame" : "frames"} will be stacked`;
-  if (keptQualities.length === 0) return { action, result: stacked };
-  return { action, result: `${stacked} · weakest kept: ${Math.min(...keptQualities).toFixed(0)}%` };
+  const action = t("limit.status.keeping", { kept, count: total });
+  if (keptQualities.length === 0) return { action, result: t("limit.status.willStack", { count: kept }) };
+  return { action, result: t("limit.status.willStackWeakest", { count: kept, percent: decimalText(Math.min(...keptQualities), 0) }) };
 }
 
 /** The frames in the order of the Frame List: after Align best first, equal quality by the smaller number; before Align as they come. */
@@ -149,8 +150,7 @@ export function bestFrame(frames: { index: number; quality: number | null }[]): 
 }
 
 /** The tooltip of Go to Best Frame. */
-export const goToBestFrameHelp = "Show the best frame and open Alignpoints, to line all frames up on it.";
+export const goToBestFrameHelp = (): string => t("limit.goToBest.tip");
 
 /** The note in the step Alignpoints after Go to Best Frame; the number counts from 1 like the frame bar. */
-export const bestFrameHint = (frame: number): string =>
-  `Best frame: ${frame + 1}. Run Set Alignpoints and Align again to line all frames up on this one.`;
+export const bestFrameHint = (frame: number): string => t("alignpoints.bestFrameHint", { frame: frame + 1 });

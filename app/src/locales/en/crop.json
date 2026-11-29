@@ -1,0 +1,18 @@
+{
+  "crop.resetTip": "Back to the whole image.",
+  "crop.format.title": "Format",
+  "crop.format.free": "Free",
+  "crop.format.square": "1:1",
+  "crop.format.threeByTwo": "3:2",
+  "crop.format.fourByThree": "4:3",
+  "crop.format.fixedTip": "Keeps the shape {format} while the rectangle is dragged.",
+  "crop.format.freeTip": "Any shape.",
+  "crop.size.label": "Size",
+  "crop.size.aria": "Size of the crop",
+  "crop.hint.draw": "Drag on the image to draw the part to keep.",
+  "crop.hint.edit": "Drag the rectangle to move it and its handles to resize it. Save Image writes only what is inside.",
+  "crop.cancelTip": "Closes the crop tool and drops the changes.",
+  "crop.done": "Done",
+  "crop.doneTip": "Keeps the rectangle: Save Image writes only what is inside.",
+  "crop.compareBlocked": "View Compare: finish or cancel the crop first"
+}

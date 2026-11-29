@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { compareLabelFits } from "../cropTool";
+import { t } from "../i18n";
 
 // The divider and the labels of View Compare over the image area (docs/design.md "Bildbereich"); the two images are drawn by
 // ImageViewer. Only the strip around the line takes the pointer, the rest of the area keeps moving the image. The arrow keys move the
@@ -33,18 +34,18 @@ function key(event: KeyboardEvent) {
 
 <template>
   <div class="compare">
-    <span v-if="compareLabelFits(share, width, LABEL_ROOM, 'before')" class="side before">Before</span>
-    <span v-if="compareLabelFits(share, width, LABEL_ROOM, 'after')" class="side after">After</span>
+    <span v-if="compareLabelFits(share, width, LABEL_ROOM, 'before')" class="side before">{{ t("cards.compare.before") }}</span>
+    <span v-if="compareLabelFits(share, width, LABEL_ROOM, 'after')" class="side after">{{ t("cards.compare.after") }}</span>
     <div
       class="divider"
       :style="{ left: `${share * 100}%` }"
       role="slider"
       tabindex="0"
-      aria-label="Compare divider"
+      :aria-label="t('cards.compare.dividerAria')"
       :aria-valuenow="Math.round(share * 100)"
       aria-valuemin="2"
       aria-valuemax="98"
-      title="Drag to compare the stack with the result"
+      :title="t('cards.compare.dividerTip')"
       @pointerdown.stop="down"
       @pointermove="move"
       @pointerup="dragging = false"

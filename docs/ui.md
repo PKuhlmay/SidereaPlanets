@@ -4,6 +4,7 @@ Die Bedienelemente von Siderea Planets mit ihren Namen, Standardwerten und Berei
 Standardwerte in `app/src/logic/settings.ts`). Aufbau und Aussehen legt `docs/design.md` fest, die Abfolge der Schritte
 `docs/workflow.md`.
 
+Alle Namen in diesem Dokument sind die englischen (Quellsprache); die Übersetzungen stehen in `app/src/locales/<sprache>/` (`docs/design.md`, Abschnitt „Sprachen“).
 Namen und Schreibweise folgen den Regeln in `docs/design.md` (Abschnitt „Texte und Schreibweise“): US-Englisch, Title Case für
 Schaltflächen, Menüs und Gruppenüberschriften, Sentence case für Beschriftungen, Häkchen und Tooltips, Einheiten am Feld.
 
@@ -36,6 +37,7 @@ Rechenkern) und steht nicht in der Projektdatei.
 |---|---|---|
 | Preview Area | Auswahl | 2048 · 1024 · **512** · 256 · 128 (Pixel je Seite, angezeigt als „512 × 512 px“): Größe des Quadrats in der Bildmitte, das die Wavelet-Vorschau rechnet |
 | Theme | Auswahl | **Dark** · Light (auf dem Mac folgt die App dem System, der Eintrag fehlt dort) |
+| Language | Auswahl | English · Deutsch · Français · Italiano · Español (jede Sprache in ihrem eigenen Namen); Standard ist die Sprache des Systems, sonst English; gilt sofort in allen Fenstern und der Menüleiste, siehe `docs/design.md`, Abschnitt „Sprachen“ |
 | Show Advanced Controls | Häkchen | aus; öffnet den Abschnitt Advanced in jedem Schritt |
 | Show CPU and Memory Usage | Häkchen | an; blendet „CPU“ und „RAM“ in der Statusleiste ein |
 

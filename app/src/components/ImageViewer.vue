@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { isRegion, rectBetween, type Rect } from "../logic/align";
 import { changes, drawRegion, type Drawn } from "../logic/dirty";
 import { cropCursor, dragged, drawn, handleAt, isFull, type CropAspect, type CropHandle, type CropRectangle } from "../logic/crop";
+import { t } from "../i18n";
 import { isMac } from "../logic/platform";
 import { actualSize, dragView, fitView, formatZoom, imagePixel, imagePosition, toggledView, wheelIntent, zoomAt, type Size, type View } from "../logic/viewport";
 import { recordDraw } from "../previewTiming";
@@ -298,7 +299,7 @@ function endDrag() {
     class="viewer"
     :class="{ drag: dragging, selecting, bare: !size }"
     :style="cropEditing ? { cursor: cropPointer } : undefined"
-    aria-label="Image"
+    :aria-label="t('viewer.image.label')"
     @wheel.prevent="onWheel"
     @pointerdown="onDown"
     @pointermove="onMove"
@@ -308,7 +309,7 @@ function endDrag() {
     @dblclick="onDoubleClick"
   >
     <div v-if="size" class="stage" :style="stageStyle">
-      <canvas ref="canvas" role="img" :aria-label="`Image, ${size.w} × ${size.h} pixels`" />
+      <canvas ref="canvas" role="img" :aria-label="t('viewer.image.canvasLabel', { width: size.w, height: size.h })" />
       <canvas v-if="beforeImage" ref="beforeCanvas" :style="{ clipPath: beforeClip }" />
       <svg class="overlay" :viewBox="`0 0 ${size.w} ${size.h}`" aria-hidden="true">
         <rect x="0.5" y="0.5" :width="size.w - 1" :height="size.h - 1" class="edge" />
@@ -325,15 +326,15 @@ function endDrag() {
     <div class="floats"><slot name="floats" /></div>
 
     <div v-if="size" class="zoom">
-      <button type="button" aria-label="Zoom out" @click="zoom(1 / 1.25)">−</button>
-      <button type="button" title="Show at 100%" @click="showActualSize">{{ formatZoom(view.scale) }}</button>
-      <button type="button" aria-label="Zoom in" @click="zoom(1.25)">+</button>
+      <button type="button" :aria-label="t('viewer.zoom.out')" @click="zoom(1 / 1.25)">−</button>
+      <button type="button" :title="t('viewer.zoom.actualTip')" @click="showActualSize">{{ formatZoom(view.scale) }}</button>
+      <button type="button" :aria-label="t('viewer.zoom.in')" @click="zoom(1.25)">+</button>
       <span class="d" />
-      <button type="button" title="Fit the image into the area" @click="fit">Fit</button>
+      <button type="button" :title="t('viewer.zoom.fitTip')" @click="fit">{{ t("viewer.zoom.fit") }}</button>
       <template v-if="comparable">
         <span class="d" />
-        <button type="button" :aria-pressed="before" title="Switch between the stack without any sharpening and the sharpened image" @click="before = !before">
-          Before/After
+        <button type="button" :aria-pressed="before" :title="t('viewer.compare.tip')" @click="before = !before">
+          {{ t("viewer.compare.button") }}
         </button>
       </template>
     </div>

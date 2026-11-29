@@ -1,0 +1,11 @@
+{
+  "frames.aligned": "Aligned",
+  "frames.loaded": "Loaded",
+  "frames.goto": "Go to frame",
+  "frames.previous.tip": "Previous frame (←)",
+  "frames.previous.label": "Previous frame",
+  "frames.next.tip": "Next frame (→)",
+  "frames.next.label": "Next frame",
+  "frames.slider": "Frame",
+  "frames.position": "Frame {index} of {total}"
+}

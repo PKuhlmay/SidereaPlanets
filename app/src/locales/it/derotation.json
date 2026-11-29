@@ -1,0 +1,31 @@
+{
+  "derotation.name": "Derotazione",
+
+  "derotation.enable.label": "Derotazione delle immagini",
+  "derotation.enable.tip": "Riporta ogni frame al centro della registrazione in base alla rotazione del pianeta, così i dettagli al bordo del disco restano nitidi. Richiede data e ora della registrazione.",
+  "derotation.planet.label": "Pianeta",
+  "derotation.planet.tip": "Il pianeta nella registrazione: determina la velocità di rotazione e quanto è schiacciato.",
+  "derotation.planet.jupiter": "Giove",
+  "derotation.planet.saturn": "Saturno",
+  "derotation.planet.mars": "Marte",
+  "derotation.startTime.label": "Ora di inizio",
+  "derotation.startTime.tip": "Quando è stato ripreso il primo frame, nel fuso orario di questo computer. Il file non contiene l’ora dei suoi frame.",
+  "derotation.startTime.utc": "{time}",
+  "derotation.startTime.utcGuess": "{time} · ricavata dalla data del file, controllala",
+  "derotation.startTime.prompt": "Inserisci data e ora del primo frame, ogni parte del campo",
+  "derotation.startTime.hint": "Inseriscila sotto Derotazione delle immagini, nel campo Ora di inizio.",
+  "derotation.cameraAngle.label": "Angolo della camera (°)",
+  "derotation.cameraAngle.aria": "Angolo della camera",
+  "derotation.cameraAngle.tip": "Di quanto è stata ruotata la camera, in gradi in senso antiorario sullo schermo. 0 significa che il nord celeste è in alto nell’immagine.",
+  "derotation.mirrored.label": "Immagine speculare",
+  "derotation.mirrored.tip": "L’immagine è speculare, come la produce un singolo specchio nel percorso della luce: l’est è a destra quando il nord è in alto.",
+  "derotation.timestamps.note": "Il file contiene l’ora di ogni frame.",
+
+  "derotation.summary": "Intervallo {span} · rotazione {degrees}°",
+  "derotation.tooShort": "Troppo breve per essere rilevante",
+  "derotation.problemWithHint": "{problem}. {hint}",
+
+  "derotation.span.seconds": "{value} s",
+  "derotation.span.minutes": "{min} min {sec} s",
+  "derotation.span.hours": "{hour} h {min} min"
+}

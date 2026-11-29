@@ -4,6 +4,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { watch } from "vue";
+import { t } from "./i18n";
 import { failureText } from "./jobs";
 import { derotationRequest, type DerotationInfo } from "./logic/derotation";
 import { atLeast } from "./logic/workflow";
@@ -37,7 +38,7 @@ function refresh(): void {
     } catch (e) {
       if (current !== generation) return;
       session.derotation = null;
-      status.result = failureText("De-rotation", e);
+      status.result = failureText(t("derotation.name"), e);
     }
   }, DELAY_MS);
 }

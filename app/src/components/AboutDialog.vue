@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { LICENSE_ID, NOTICE_URL, SOURCE_URL, themedNotice } from "../logic/about";
+import { LICENSE_ID, NOTICE_URL, SOURCE_URL, themedNotice, TRANSLATIONS_URL } from "../logic/about";
 import { appBuildLabel } from "../logic/buildInfo";
+import { language, t } from "../i18n";
+import { isMachineTranslated } from "../i18n/translation";
 import { about, theme } from "../state";
 
 // About: version, license and the way to the source code (PLANETS-7), and the licenses of the components the app contains. The
@@ -28,14 +30,16 @@ async function showLicenses() {
   }
 }
 
-async function openSource() {
+async function openLink(url: string) {
   try {
-    await openUrl(SOURCE_URL);
+    await openUrl(url);
   } catch {
     // Not running inside Tauri (browser preview of a dev build): a new tab does the same job.
-    window.open(SOURCE_URL, "_blank", "noopener");
+    window.open(url, "_blank", "noopener");
   }
 }
+const openSource = () => openLink(SOURCE_URL);
+const openTranslations = () => openLink(TRANSLATIONS_URL);
 
 function onKey(event: KeyboardEvent) {
   if (event.key !== "Escape") return;
@@ -65,36 +69,37 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   <div v-if="about.open" class="scrim" @pointerdown.self="close">
     <section ref="dialog" class="about" :class="{ wide: view === 'licenses' }" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1">
       <template v-if="view === 'about'">
-        <h2 id="about-title">Siderea Planets</h2>
+        <h2 id="about-title">{{ t('common.siderea') }}</h2>
         <p class="build">{{ build }}</p>
-        <p>Aligns, stacks and sharpens planetary and lunar recordings.</p>
+        <p>{{ t('about.tagline') }}</p>
         <dl>
-          <dt>License</dt>
+          <dt>{{ t('about.license') }}</dt>
           <dd>{{ LICENSE_ID }}</dd>
-          <dt>Source code</dt>
+          <dt>{{ t('about.sourceCode') }}</dt>
           <dd>
-            <a :href="SOURCE_URL" title="Open the source code in your browser" @click.prevent="openSource">{{ SOURCE_URL }}</a>
+            <a :href="SOURCE_URL" :title="t('about.sourceCodeTip')" @click.prevent="openSource">{{ SOURCE_URL }}</a>
           </dd>
         </dl>
-        <p class="free">
-          Siderea Planets is free software: you can redistribute it and change it under the terms of the GNU General Public License,
-          version 3 or any later version. It comes without any warranty.
+        <p class="free">{{ t('about.free') }}</p>
+        <p v-if="isMachineTranslated(language)" class="free">
+          {{ t('about.machineTranslation') }}
+          <a :href="TRANSLATIONS_URL" @click.prevent="openTranslations">{{ t('about.machineTranslationLink') }}</a>
         </p>
         <div class="acts">
-          <button type="button" class="btn" title="The licenses of the components Siderea Planets contains" @click="showLicenses">
-            Third-party licenses
+          <button type="button" class="btn" :title="t('about.thirdPartyTip')" @click="showLicenses">
+            {{ t('about.thirdParty') }}
           </button>
-          <button type="button" class="btn next" @click="close">Close</button>
+          <button type="button" class="btn next" @click="close">{{ t('common.close') }}</button>
         </div>
       </template>
       <template v-else>
-        <h2 id="about-title" class="sr">Third-party licenses</h2>
-        <p v-if="notice === null" class="state">Loading…</p>
-        <p v-else-if="notice === ''" class="state">The list of third-party licenses is not part of this build. Run “pnpm gen:licenses” in the folder app and build again.</p>
-        <iframe v-else class="notice" title="Third-party licenses" sandbox="" :srcdoc="notice" />
+        <h2 id="about-title" class="sr">{{ t('about.thirdParty') }}</h2>
+        <p v-if="notice === null" class="state">{{ t('about.loading') }}</p>
+        <p v-else-if="notice === ''" class="state">{{ t('about.noNotice') }}</p>
+        <iframe v-else class="notice" :title="t('about.thirdParty')" sandbox="" :srcdoc="notice" />
         <div class="acts">
-          <button type="button" class="btn" @click="view = 'about'">Back</button>
-          <button type="button" class="btn next" @click="close">Close</button>
+          <button type="button" class="btn" @click="view = 'about'">{{ t('about.back') }}</button>
+          <button type="button" class="btn next" @click="close">{{ t('common.close') }}</button>
         </div>
       </template>
     </section>

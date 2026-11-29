@@ -1,0 +1,12 @@
+{
+  "discard.title": "Discard the unsaved result?",
+  "discard.body.open.stack": "The stack has not been saved. Opening another recording discards it. Use Save Image to keep it.",
+  "discard.body.open.sharpened": "The sharpened image has not been saved. Opening another recording discards it. Use Save Image to keep it.",
+  "discard.body.close.stack": "The stack has not been saved. Closing the window discards it. Use Save Image to keep it.",
+  "discard.body.close.sharpened": "The sharpened image has not been saved. Closing the window discards it. Use Save Image to keep it.",
+  "discard.body.quit.stack": "The stack has not been saved. Quitting discards it. Use Save Image to keep it.",
+  "discard.body.quit.sharpened": "The sharpened image has not been saved. Quitting discards it. Use Save Image to keep it.",
+  "discard.confirm.open": "Discard and Open",
+  "discard.confirm.close": "Discard and Close",
+  "discard.confirm.quit": "Discard and Quit"
+}

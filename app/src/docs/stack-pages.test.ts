@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { t, type MessageKey } from "../i18n";
 import { parsePage, renderBody } from "./docs";
 // @ts-expect-error type error without @types/node package
 import { readFileSync } from "node:fs";
 
-const files = import.meta.glob("./pages/step-stack.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const files = import.meta.glob("./pages/en/step-stack.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 const page = parsePage("step-stack", Object.values(files)[0]);
 const stackStep = (readFileSync as (file: URL, encoding: "utf8") => string)(new URL("../components/StackStep.vue", import.meta.url), "utf8");
 
@@ -45,15 +46,16 @@ describe("documentation of the step Stack", () => {
 });
 
 describe("the step panel Stack", () => {
-  // The line of the template that holds the label of an option.
-  const line = (label: string): string => {
-    const found = stackStep.split("\n").find((l) => l.includes(`>${label}</label>`));
-    if (!found) throw new Error(`No line for ${label}`);
+  // The line of the template that holds the label of an option, written as the message `{{ t('key') }}`.
+  const line = (key: string): string => {
+    const found = stackStep.split("\n").find((l) => l.includes(`>{{ t('${key}') }}</label>`));
+    if (!found) throw new Error(`No line for ${key}`);
     return found;
   };
 
   it("offers no locked option and none of what was taken out", () => {
     expect(stackStep).not.toContain("Not available yet");
+    expect(stackStep).not.toContain("notAvailableYet");
     // A static `disabled` attribute; `:disabled="…"` on the video buttons depends on the Align step and is fine.
     expect(stackStep).not.toMatch(/\sdisabled[\s/>]/);
     for (const word of removed) expect(stackStep, word).not.toContain(word);
@@ -62,34 +64,39 @@ describe("the step panel Stack", () => {
   });
 
   it("has Stretch histogram after stacking as a working check box", () => {
-    expect(line("Stretch histogram after stacking")).toContain(`v-model="stack.stretchHistogram"`);
+    expect(line("stack.stretch.label")).toContain(`v-model="stack.stretchHistogram"`);
+    expect(t("stack.stretch.label")).toBe("Stretch histogram after stacking");
   });
 
   it("has De-rotate images as a working check box with its settings", () => {
-    expect(line("De-rotate images")).toContain(`v-model="stack.derotate"`);
-    expect(line("De-rotate images")).not.toContain("disabled");
-    expect(line("Mirrored image")).toContain(`v-model="stack.mirrored"`);
-    for (const text of [
-      "Turns every frame back to the middle of the recording by the rotation of the planet, so that details at the edge of the disc stay sharp. Needs the date and time of the recording.",
-      ">Planet<",
-      "The planet in the recording: it decides how fast it turns and how flattened it is.",
-      "Start time",
-      "When the first frame was taken, in the time zone of this computer. The file has no time for its frames.",
-      " · taken from the file date, check it",
-      "Enter date and time of the first frame, every part of the field",
-      "Camera angle (°)",
-      "How far the camera was turned, in degrees counter-clockwise on the screen. 0 means celestial north is up in the picture.",
-      "The picture is a mirror image, as a single mirror in the light path makes it: east is on the right when north is up.",
-      "The file has a time for every frame.",
-    ]) {
-      expect(stackStep, text).toContain(text);
+    expect(line("derotation.enable.label")).toContain(`v-model="stack.derotate"`);
+    expect(line("derotation.enable.label")).not.toContain("disabled");
+    expect(line("derotation.mirrored.label")).toContain(`v-model="stack.mirrored"`);
+    // The panel shows these messages; their English text is what the user reads.
+    const shown: [MessageKey, string][] = [
+      ["derotation.enable.tip", "Turns every frame back to the middle of the recording by the rotation of the planet, so that details at the edge of the disc stay sharp. Needs the date and time of the recording."],
+      ["derotation.planet.label", "Planet"],
+      ["derotation.planet.tip", "The planet in the recording: it decides how fast it turns and how flattened it is."],
+      ["derotation.startTime.label", "Start time"],
+      ["derotation.startTime.tip", "When the first frame was taken, in the time zone of this computer. The file has no time for its frames."],
+      ["derotation.startTime.prompt", "Enter date and time of the first frame, every part of the field"],
+      ["derotation.cameraAngle.label", "Camera angle (°)"],
+      ["derotation.cameraAngle.tip", "How far the camera was turned, in degrees counter-clockwise on the screen. 0 means celestial north is up in the picture."],
+      ["derotation.mirrored.tip", "The picture is a mirror image, as a single mirror in the light path makes it: east is on the right when north is up."],
+      ["derotation.timestamps.note", "The file has a time for every frame."],
+    ];
+    for (const [key, english] of shown) {
+      expect(stackStep, key).toContain(`t('${key}')`);
+      expect(t(key), key).toBe(english);
     }
+    expect(stackStep).toContain("'derotation.startTime.utcGuess'");
+    expect(t("derotation.startTime.utcGuess", { time: "2026-11-12 08:38 UTC" })).toBe("2026-11-12 08:38 UTC · taken from the file date, check it");
   });
 
   it("leaves the options that work switchable", () => {
-    for (const label of ["Correct geometry", "Even out frame brightness", "Stretch histogram after stacking", "Sort by quality"]) {
-      expect(line(label), label).not.toContain("disabled");
-      expect(line(label), label).toContain("v-model");
+    for (const key of ["stack.correctGeometry.label", "stack.normalize.label", "stack.stretch.label", "stack.avi.sortQuality.label"]) {
+      expect(line(key), key).not.toContain("disabled");
+      expect(line(key), key).toContain("v-model");
     }
   });
 });

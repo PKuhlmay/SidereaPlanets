@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { closeFunction } from "../colour";
+import { t } from "../i18n";
 import { editOrientation, pictureSize } from "../geometryView";
 import {
   ANGLE_LIMITS,
@@ -13,6 +14,7 @@ import {
   sizeLabel,
   type RotationMethod,
 } from "../logic/geometry";
+import { functionLabel } from "../logic/settings";
 import { session, settings } from "../state";
 import FloatCard from "./FloatCard.vue";
 import NumberField from "./NumberField.vue";
@@ -37,44 +39,44 @@ const reset = () => editOrientation((v) => Object.assign(v, defaultOrientation()
 </script>
 
 <template>
-  <FloatCard class="fixed" title="Flip and Rotate" @close="closeFunction('Flip and Rotate')">
+  <FloatCard class="fixed" :title="functionLabel('Flip and Rotate')" @close="closeFunction('Flip and Rotate')">
     <template #actions>
-      <button type="button" class="link" :disabled="!canEdit || isDefault" title="No flip, no turn." @click="reset">Reset</button>
+      <button type="button" class="link" :disabled="!canEdit || isDefault" :title="t('geometry.resetTip')" @click="reset">{{ t("cards.reset") }}</button>
     </template>
     <div class="cardbody">
-      <div class="sub first">Flip</div>
+      <div class="sub first">{{ t("geometry.flip.title") }}</div>
       <div class="seg">
         <button
           type="button"
           :aria-pressed="o.flipHorizontal"
           :disabled="!canEdit"
-          title="Mirrors the picture from left to right."
+          :title="t('geometry.flip.horizontalTip')"
           @click="editOrientation(flipHorizontally)"
         >
-          Horizontal
+          {{ t("geometry.flip.horizontal") }}
         </button>
         <button
           type="button"
           :aria-pressed="o.flipVertical"
           :disabled="!canEdit"
-          title="Mirrors the picture from top to bottom."
+          :title="t('geometry.flip.verticalTip')"
           @click="editOrientation(flipVertically)"
         >
-          Vertical
+          {{ t("geometry.flip.vertical") }}
         </button>
       </div>
-      <div class="sub">Rotate</div>
+      <div class="sub">{{ t("geometry.rotate.title") }}</div>
       <div class="seg">
-        <button type="button" :disabled="!canEdit" title="Turns the picture 90° counterclockwise." @click="editOrientation((v) => rotate(v, -90))">
-          Left 90°
+        <button type="button" :disabled="!canEdit" :title="t('geometry.rotate.left90Tip')" @click="editOrientation((v) => rotate(v, -90))">
+          {{ t("geometry.rotate.left90") }}
         </button>
-        <button type="button" :disabled="!canEdit" title="Turns the picture 90° clockwise." @click="editOrientation((v) => rotate(v, 90))">
-          Right 90°
+        <button type="button" :disabled="!canEdit" :title="t('geometry.rotate.right90Tip')" @click="editOrientation((v) => rotate(v, 90))">
+          {{ t("geometry.rotate.right90") }}
         </button>
-        <button type="button" :disabled="!canEdit" title="Turns the picture upside down." @click="editOrientation((v) => rotate(v, 180))">180°</button>
+        <button type="button" :disabled="!canEdit" :title="t('geometry.rotate.turn180Tip')" @click="editOrientation((v) => rotate(v, 180))">{{ t("geometry.rotate.turn180") }}</button>
       </div>
-      <label class="row gap" title="Turns the picture clockwise; a negative angle turns it counterclockwise.">
-        Angle (°)
+      <label class="row gap" :title="t('geometry.angle.tip')">
+        {{ t("geometry.angle.label") }}
         <NumberField
           v-model="angle"
           :decimals="1"
@@ -83,7 +85,7 @@ const reset = () => editOrientation((v) => Object.assign(v, defaultOrientation()
           :max="ANGLE_LIMITS.max"
           :width="64"
           :disabled="!canEdit"
-          label="Angle in degrees"
+          :label="t('geometry.angle.fieldAria')"
         />
       </label>
       <input
@@ -93,11 +95,11 @@ const reset = () => editOrientation((v) => Object.assign(v, defaultOrientation()
         :max="ANGLE_LIMITS.max"
         :step="ANGLE_LIMITS.step"
         :disabled="!canEdit"
-        aria-label="Angle"
+        :aria-label="t('geometry.angle.sliderAria')"
         @input="angle = Number(($event.target as HTMLInputElement).value)"
       />
-      <div class="row" title="How the pixels are calculated when the angle is not a multiple of 90°. Bicubic is sharper, Bilinear is smoother.">
-        Interpolation
+      <div class="row" :title="t('geometry.interpolation.tip')">
+        {{ t("geometry.interpolation.label") }}
         <div class="seg small">
           <button
             v-for="method in ROTATION_METHODS"
@@ -107,20 +109,20 @@ const reset = () => editOrientation((v) => Object.assign(v, defaultOrientation()
             :disabled="!canEdit"
             @click="setMethod(method.id)"
           >
-            {{ method.title }}
+            {{ t(method.labelKey) }}
           </button>
         </div>
       </div>
-      <label class="chk" title="Cuts away the black corners of a turned picture. Has no effect on turns by 90°, 180° or 270°.">
+      <label class="chk" :title="t('geometry.cropToFit.tip')">
         <input
           type="checkbox"
           :checked="o.cropToFit"
           :disabled="!canEdit"
           @change="setCropToFit(($event.target as HTMLInputElement).checked)"
-        />Crop to fit
+        />{{ t("geometry.cropToFit.label") }}
       </label>
-      <div class="row"><span class="muted">Picture</span><span aria-label="Size of the picture">{{ size }}</span></div>
-      <p v-if="!canEdit" class="muted note">Finish or cancel the crop first.</p>
+      <div class="row"><span class="muted">{{ t("geometry.picture.label") }}</span><span :aria-label="t('geometry.picture.aria')">{{ size }}</span></div>
+      <p v-if="!canEdit" class="muted note">{{ t("geometry.finishCropFirst") }}</p>
     </div>
   </FloatCard>
 </template>

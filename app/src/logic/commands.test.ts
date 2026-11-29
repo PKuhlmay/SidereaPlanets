@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error type error without @types/node package
 import { readFileSync } from "node:fs";
-import { viewSteps } from "./workflow";
+import { stepLabel, viewSteps, type ViewStep } from "./workflow";
 import { commandEnabled, menuUpdate, parseMenuId, type CommandState } from "./commands";
 
 const idle: CommandState = {
@@ -124,12 +124,18 @@ describe("menuUpdate", () => {
   });
 });
 
-// The native menu is built in Rust (src-tauri/src/menu.rs) and names the steps itself; they have to read as the step bar does.
+// The native menu is built in Rust (src-tauri/src/menu.rs) with the ids of the steps; their names are the messages `steps.label.<id>` of
+// the step bar, read from the same language files.
 describe("Run > Go to Step in the native menu", () => {
   const source = (readFileSync as (file: URL, encoding: "utf8") => string)(new URL("../../src-tauri/src/menu.rs", import.meta.url), "utf8");
-  const steps = [...source.matchAll(/^\s*\("([a-z]+)", "([^"]+)"\),$/gm)].map((m) => ({ id: m[1], label: m[2] }));
+  const list = /const STEPS: \[&str; \d+\] = \[([^\]]*)\];/.exec(source)?.[1] ?? "";
+  const steps = [...list.matchAll(/"([a-z]+)"/g)].map((m) => m[1]);
 
-  it("lists the seven steps with the ids and the names of the step bar", () => {
-    expect(steps).toEqual(viewSteps.map((s) => ({ id: s.id, label: s.label })));
+  it("lists the seven steps with the ids of the step bar", () => {
+    expect(steps).toEqual(viewSteps.map((s) => s.id));
+  });
+
+  it("finds a name for each of them in the language files", () => {
+    for (const id of steps) expect(stepLabel(id as ViewStep)).not.toBe(`steps.label.${id}`);
   });
 });

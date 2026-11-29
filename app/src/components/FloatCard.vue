@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // A floating card over the image (Framelist, Registrationgraph, Alignmentpoints, the Functions cards); the cross
 // removes its check mark. Actions such as Reset go into the `actions` slot, at the left of the cross.
+import { t } from "../i18n";
+
 defineProps<{ title: string }>();
 const emit = defineEmits<{ close: [] }>();
 </script>
@@ -11,7 +13,7 @@ const emit = defineEmits<{ close: [] }>();
       {{ title }}
       <span class="acts">
         <slot name="actions" />
-        <button type="button" aria-label="Close" @click="emit('close')">×</button>
+        <button type="button" :aria-label="t('common.close')" @click="emit('close')">×</button>
       </span>
     </header>
     <slot />

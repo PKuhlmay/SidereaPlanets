@@ -3,6 +3,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { clearCrop } from "./cropTool";
+import { t } from "./i18n";
 import { runJob } from "./jobs";
 import { buildStackRequest, stackMessages } from "./logic/stack";
 import { session, settings } from "./state";
@@ -33,9 +34,9 @@ async function fetchStackImage(): Promise<ImageData> {
 export async function stack(): Promise<void> {
   const request = buildStackRequest(session, settings);
   await runJob("Stack", async (job) => {
-    job.progress(0, request.frames.length, "Stacking frame: 0");
+    job.progress(0, request.frames.length, t("stack.status.stacking", { done: 0 }));
     const unlisten = await listen<StackProgress>("stack-progress", ({ payload }) =>
-      job.progress(payload.done, payload.total, `Stacking frame: ${payload.done}`),
+      job.progress(payload.done, payload.total, t("stack.status.stacking", { done: payload.done })),
     );
     let stacked: Stacked;
     try {

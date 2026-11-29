@@ -4,6 +4,9 @@
 // `resizeSize` follow `Orientation::output_size` and `Resize::output_size` there, with the values of its tests in geometry.test.ts, so
 // the cards can tell the size at once while a slider moves.
 
+import { decimalText } from "../i18n/format";
+import { t, type MessageKey } from "../i18n";
+
 export interface Size {
   width: number;
   height: number;
@@ -42,15 +45,16 @@ export interface GeometryValues {
 export const ANGLE_LIMITS = { min: -180, max: 180, step: 0.1 };
 export const RESIZE_LIMITS = { percent: { min: 10, max: 400 }, side: { min: 1, max: 16_384 } };
 
-export const ROTATION_METHODS: { id: RotationMethod; title: string }[] = [
-  { id: "bilinear", title: "Bilinear" },
-  { id: "bicubic", title: "Bicubic" },
+/** `labelKey` is the text on the button or menu entry of the method. */
+export const ROTATION_METHODS: { id: RotationMethod; labelKey: MessageKey }[] = [
+  { id: "bilinear", labelKey: "geometry.method.bilinear" },
+  { id: "bicubic", labelKey: "geometry.method.bicubic" },
 ];
-export const RESIZE_METHODS: { id: ResizeMethod; title: string }[] = [
-  { id: "lanczos3", title: "Lanczos3" },
-  { id: "bicubic", title: "Bicubic" },
-  { id: "bilinear", title: "Bilinear" },
-  { id: "nearest", title: "Nearest Neighbor" },
+export const RESIZE_METHODS: { id: ResizeMethod; labelKey: MessageKey }[] = [
+  { id: "lanczos3", labelKey: "geometry.method.lanczos3" },
+  { id: "bicubic", labelKey: "geometry.method.bicubic" },
+  { id: "bilinear", labelKey: "geometry.method.bilinear" },
+  { id: "nearest", labelKey: "geometry.method.nearest" },
 ];
 
 export const defaultOrientation = (): OrientationValues => ({
@@ -112,14 +116,30 @@ export const isOrientationNeutral = (o: OrientationValues): boolean => !o.flipHo
 /** What decides the size and place of the pixels: when it changes, a crop rectangle set on the old picture no longer fits. */
 export const orientationLayout = (o: OrientationValues): number[] => [o.flipHorizontal ? 1 : 0, o.flipVertical ? 1 : 0, o.angle, o.cropToFit ? 1 : 0];
 
+// One complete message per combination, so that every language orders the words itself. Index: flipped horizontally = 1, vertically = 2.
+const summaryKeys = {
+  clockwise: [
+    "geometry.summary.clockwise",
+    "geometry.summary.clockwiseHorizontal",
+    "geometry.summary.clockwiseVertical",
+    "geometry.summary.clockwiseBoth",
+  ],
+  counterclockwise: [
+    "geometry.summary.counterclockwise",
+    "geometry.summary.counterclockwiseHorizontal",
+    "geometry.summary.counterclockwiseVertical",
+    "geometry.summary.counterclockwiseBoth",
+  ],
+  flipOnly: ["geometry.summary.horizontal", "geometry.summary.vertical", "geometry.summary.both"],
+} as const satisfies Record<string, readonly MessageKey[]>;
+
 /** "turned 15.0° clockwise, flipped horizontally"; null while nothing changes. */
 export function orientationSummary(o: OrientationValues): string | null {
   if (isOrientationNeutral(o)) return null;
-  const parts: string[] = [];
-  if (Math.abs(o.angle) >= 0.001) parts.push(`turned ${Math.abs(o.angle).toFixed(1)}° ${o.angle > 0 ? "clockwise" : "counterclockwise"}`);
-  if (o.flipHorizontal) parts.push("flipped horizontally");
-  if (o.flipVertical) parts.push("flipped vertically");
-  return parts.join(", ");
+  const flips = (o.flipHorizontal ? 1 : 0) + (o.flipVertical ? 2 : 0);
+  if (Math.abs(o.angle) < 0.001) return t(summaryKeys.flipOnly[flips - 1]);
+  const keys = o.angle > 0 ? summaryKeys.clockwise : summaryKeys.counterclockwise;
+  return t(keys[flips], { degrees: decimalText(Math.abs(o.angle), 1) });
 }
 
 /** Quarter turns clockwise (0..3) and the free rest in degrees (0 if there is none), as `split_angle` of the core. */
@@ -246,7 +266,7 @@ export function geometryPayload(g: GeometryValues, resizeSource: Size): Geometry
 }
 
 /** "1200 × 900 px". */
-export const sizeLabel = (size: Size): string => `${size.width} × ${size.height} px`;
+export const sizeLabel = (size: Size): string => t("cards.sizePx", { width: size.width, height: size.height });
 
 // MARK: Project file
 

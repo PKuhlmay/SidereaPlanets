@@ -3,6 +3,8 @@ import { computed, ref, watch } from "vue";
 import { ui } from "../appCommands";
 import { cpu } from "../compute";
 import { cancelJob, togglePause } from "../jobs";
+import { language, LANGUAGES, t, type MessageKey } from "../i18n";
+import { chooseLanguage } from "../i18n/native";
 import { PROCESSING_AREAS } from "../logic/settings";
 import { helpShortcut } from "../logic/keys";
 import { chord, isMac } from "../logic/platform";
@@ -34,33 +36,33 @@ watch(
   () => settingsMenu.value?.show(),
 );
 
-const areaLabel = (size: number) => `${size} × ${size} px`;
+const areaLabel = (size: number) => t("settings.previewAreaValue", { size });
 
 // The entries of the Settings menu that no step reads yet: their values are only stored, so they are locked. Menus
 // without any working entry are not shown in the toolbar; their values stay in `settings.menu`.
-const lockedSettings = [
-  "Automatic Processing",
-  "Autodetect Color/BW",
-  "Luminance Setting",
-  "Stretch FIT/TIFF",
-  "Play Sounds",
-  "Swap Red/Blue Channel",
-  "Wait When Loading a Single Image",
-  "Maximize During Messages",
-  "Save to Subdir",
-  "Bias Subtract",
+const lockedSettings: MessageKey[] = [
+  "settings.locked.automaticProcessing",
+  "settings.locked.autodetectColour",
+  "settings.locked.luminance",
+  "settings.locked.stretchFit",
+  "settings.locked.sounds",
+  "settings.locked.swapRedBlue",
+  "settings.locked.waitSingleImage",
+  "settings.locked.maximize",
+  "settings.locked.saveToSubdir",
+  "settings.locked.biasSubtract",
 ];
 </script>
 
 <template>
   <header class="toolbar">
     <div class="zone">
-      <button type="button" class="btn ghost select" :disabled="busy" :title="`Select a recording: a video or a series of images (${chord('O', isMac)})`" @click="chooseFiles">
-        Select Recording…
+      <button type="button" class="btn ghost select" :disabled="busy" :title="t('toolbar.selectRecordingTip', { shortcut: chord('O', isMac) })" @click="chooseFiles">
+        {{ t('toolbar.selectRecording') }}
       </button>
 
-      <MenuButton v-slot="{ close }" label="Recent Recordings" title="Recently opened recordings">
-        <div v-if="recent.list.length === 0" class="empty">No recent recordings</div>
+      <MenuButton v-slot="{ close }" :label="t('toolbar.recent')" :title="t('toolbar.recentTip')">
+        <div v-if="recent.list.length === 0" class="empty">{{ t('toolbar.noRecent') }}</div>
         <button
           v-for="paths in recent.list"
           :key="paths.join('|')"
@@ -73,21 +75,21 @@ const lockedSettings = [
         </button>
         <template v-if="recent.list.length > 0">
           <hr />
-          <button type="button" class="mi" title="Remove all recordings from this list; the files stay where they are" @click="close(), clearRecent()">
-            Clear Recent
+          <button type="button" class="mi" :title="t('toolbar.clearRecentTip')" @click="close(), clearRecent()">
+            {{ t('toolbar.clearRecent') }}
           </button>
         </template>
       </MenuButton>
 
-      <MenuButton v-if="!isMac" ref="settingsMenu" v-slot="{ close }" label="Settings" wide :title="`Settings (${chord(',', isMac)})`">
+      <MenuButton v-if="!isMac" ref="settingsMenu" v-slot="{ close }" :label="t('settings.title')" wide :title="t('settings.titleTip', { shortcut: chord(',', isMac) })">
         <div class="sw">
           <button
             type="button"
             class="mi"
             aria-haspopup="menu"
-            title="Size of the square in the middle of the image that the Wavelets preview calculates. Smaller is faster."
+:title="t('settings.previewAreaTip')"
           >
-            Preview Area <span class="v arrow">{{ areaLabel(settings.menu.processingArea) }}</span>
+            {{ t('settings.previewArea') }} <span class="v arrow">{{ areaLabel(settings.menu.processingArea) }}</span>
           </button>
           <div class="menu fly">
             <label v-for="size in PROCESSING_AREAS" :key="size" class="mi">
@@ -97,20 +99,33 @@ const lockedSettings = [
         </div>
         <!-- The theme switch: the light theme is part of the design (docs/design.md). The Mac follows macOS instead. -->
         <div v-if="!isMac" class="sw">
-          <button type="button" class="mi" aria-haspopup="menu">Theme <span class="v arrow">{{ theme.current === "dark" ? "Dark" : "Light" }}</span></button>
+          <button type="button" class="mi" aria-haspopup="menu">
+            {{ t('settings.theme') }} <span class="v arrow">{{ theme.current === "dark" ? t('settings.themeDark') : t('settings.themeLight') }}</span>
+          </button>
           <div class="menu fly">
-            <label class="mi"><input type="radio" name="theme" :checked="theme.current === 'dark'" @change="applyTheme('dark')" />Dark</label>
-            <label class="mi"><input type="radio" name="theme" :checked="theme.current === 'light'" @change="applyTheme('light')" />Light</label>
+            <label class="mi"><input type="radio" name="theme" :checked="theme.current === 'dark'" @change="applyTheme('dark')" />{{ t('settings.themeDark') }}</label>
+            <label class="mi"><input type="radio" name="theme" :checked="theme.current === 'light'" @change="applyTheme('light')" />{{ t('settings.themeLight') }}</label>
           </div>
         </div>
-        <label class="mi" title="Opens the Advanced section of every step">
-          <input v-model="settings.menu.advancedControls" type="checkbox" />Show Advanced Controls
+        <!-- Every language is named in its own language, so it can be found when the interface is in one that is not read. -->
+        <div class="sw">
+          <button type="button" class="mi" aria-haspopup="menu" :title="t('settings.languageTip')">
+            {{ t('settings.language') }} <span class="v arrow">{{ LANGUAGES.find((l) => l.code === language)?.name }}</span>
+          </button>
+          <div class="menu fly">
+            <label v-for="l in LANGUAGES" :key="l.code" class="mi" :lang="l.code">
+              <input type="radio" name="language" :checked="language === l.code" @change="chooseLanguage(l.code)" />{{ l.name }}
+            </label>
+          </div>
+        </div>
+        <label class="mi" :title="t('settings.advancedControlsTip')">
+          <input v-model="settings.menu.advancedControls" type="checkbox" />{{ t('settings.advancedControls') }}
         </label>
-        <label class="mi" title="CPU load of this app as a share of all cores and the memory it holds, at the left end of the status bar">
-          <input v-model="resourceSettings.shown" type="checkbox" />Show CPU and Memory Usage
+        <label class="mi" :title="t('settings.showUsageTip')">
+          <input v-model="resourceSettings.shown" type="checkbox" />{{ t('settings.showUsage') }}
         </label>
-        <label class="mi" title="Look for a new version when the app starts, at most once a day">
-          <input type="checkbox" :checked="updates.state.auto" @change="updates.setAuto(($event.target as HTMLInputElement).checked)" />Check for updates automatically
+        <label class="mi" :title="t('settings.autoUpdatesTip')">
+          <input type="checkbox" :checked="updates.state.auto" @change="updates.setAuto(($event.target as HTMLInputElement).checked)" />{{ t('settings.autoUpdates') }}
         </label>
         <!-- The Mac has this item in the menu bar, under Siderea Planets. -->
         <button
@@ -118,66 +133,66 @@ const lockedSettings = [
           type="button"
           class="mi"
           :disabled="busy || updates.state.checking"
-          title="Look for a new version now"
+          :title="t('settings.checkForUpdatesTip')"
           @click="close(), checkForUpdates()"
         >
-          Check for Updates…
+          {{ t('settings.checkForUpdates') }}
         </button>
         <hr />
-        <div class="cap">Not available yet</div>
-        <div v-for="name in lockedSettings" :key="name" class="mi off" title="Not available yet">{{ name }}</div>
+        <div class="cap">{{ t('common.notAvailableYet') }}</div>
+        <div v-for="name in lockedSettings" :key="name" class="mi off" :title="t('common.notAvailableYet')">{{ t(name) }}</div>
       </MenuButton>
 
       <!-- The project file keeps the recording and the settings of a session (docs/formats.md). -->
       <button
         type="button"
         class="btn ghost"
-        title="Open a project file: the recording and the settings of an earlier session"
+        :title="t('toolbar.openProjectTip')"
         :disabled="busy"
         @click="openProject"
       >
         <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
           <path d="M1.5 3.5h4l1.5 1.5h7.5v7.5h-13z" />
         </svg>
-        Open Project…
+        {{ t('toolbar.openProject') }}
       </button>
       <button
         type="button"
         class="btn ghost"
-        title="Save the recording and the settings of this session as a project file"
+        :title="t('toolbar.saveProjectTip')"
         :disabled="!loaded || busy"
         @click="saveProject"
       >
         <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
           <path d="M2.5 2.5h8l3 3v8h-11zM5 2.5v3.5h5V2.5M5 13.5v-4h6v4" />
         </svg>
-        Save Project…
+        {{ t('toolbar.saveProject') }}
       </button>
     </div>
 
     <div class="zone mid">
-      <button type="button" class="btn" :class="{ next: busy }" :disabled="!busy" :title="`Stop the calculation (${chord('.', isMac)})`" @click="cancelJob">Cancel</button>
+      <button type="button" class="btn" :class="{ next: busy }" :disabled="!busy" :title="t('toolbar.cancelTip', { shortcut: chord('.', isMac) })" @click="cancelJob">{{ t('toolbar.cancel') }}</button>
       <button
         type="button"
         class="btn"
         :disabled="!busy"
-        :title="`Pause the calculation; press again to resume (${chord('P', isMac)})`"
+        :title="t('toolbar.pauseTip', { shortcut: chord('P', isMac) })"
         @click="togglePause"
       >
-        {{ status.busy?.paused ? "Resume" : "Pause" }}
+        {{ status.busy?.paused ? t('toolbar.resume') : t('toolbar.pause') }}
       </button>
     </div>
 
     <div class="zone right">
-      <button type="button" class="btn ghost" :title="`Open the documentation (${helpShortcut(isMac)})`" @click="onHelp">
+      <button type="button" class="btn ghost" :title="t('toolbar.helpTip', { shortcut: helpShortcut(isMac) })" @click="onHelp">
         <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
           <path d="M8 3.5C6.5 2.5 4.5 2.3 1.5 2.5v10c3-.2 5 0 6.5 1zm0 0c1.5-1 3.5-1.2 6.5-1v10c-3-.2-5 0-6.5 1" />
         </svg>
-        Help
+        {{ t('toolbar.help') }}
       </button>
-      <button type="button" class="btn ghost" title="Version, license and source code of Siderea Planets" @click="about.open = true">About</button>
-      <label v-if="!isMac" class="cpus" title="CPU cores to use for all calculations">
-        CPUs <NumberField v-model="settings.cpus" :min="1" :max="cpu.max" :width="52" label="CPU cores to use" />
+      <button type="button" class="btn ghost" :title="t('toolbar.aboutTip')" @click="about.open = true">{{ t('toolbar.about') }}</button>
+      <label v-if="!isMac" class="cpus" :title="t('settings.cpusTip')">
+        {{ t('settings.cpus') }} <NumberField v-model="settings.cpus" :min="1" :max="cpu.max" :width="52" :label="t('settings.cpusLabel')" />
       </label>
     </div>
   </header>

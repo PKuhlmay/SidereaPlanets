@@ -1,0 +1,29 @@
+{
+  "align.boxSize.label": "Dimensione riquadro per punto (px)",
+  "align.boxSize.tip": "Lato del quadrato attorno a ogni Alignpoint che viene cercato negli altri frame, in pixel.",
+  "align.maxShift.label": "Spostamento max. punto (px)",
+  "align.maxShift.tip": "Di quanto può spostarsi un Alignpoint da un frame al successivo, in pixel.",
+
+  "align.setup.heading": "Impostazione allineamento",
+  "align.mode.label": "Modalità di allineamento",
+  "align.noAlign.label": "Nessun allineamento",
+  "align.scanFrames.label": "Scansiona frame",
+  "align.scanFrames.removeTip": "Rimuovi il riquadro di scansione: il movimento dei frame viene di nuovo cercato in tutta l’immagine.",
+  "align.scanFrames.drawTip": "Trascina un rettangolo sull’immagine attorno al pianeta: il movimento dei frame viene cercato solo al suo interno. Utile per un pianeta che si sposta molto o per una luna o una stella luminosa che altrimenti sviano la ricerca.",
+  "align.scanFrames.dragNote": "Trascina un rettangolo nell’immagine",
+  "align.showAlignment.label": "Mostra allineamento",
+  "align.centreOfGravity.label": "Allinea per baricentro",
+  "align.centreOfGravity.tip": "Segue il pianeta tramite il centro della sua luminosità, per quanto salti da un frame all’altro. Adatto a un pianeta intero su cielo scuro; lascialo disattivato per la Luna o il Sole in primo piano.",
+  "align.brightnessThreshold.label": "Soglia di luminosità",
+  "align.brightnessThreshold.tip": "I pixel fino a questa luminosità (0–255) non contano per il centro: il cielo e il suo rumore. Alzala se una luna o un bordo luminoso sviano il pianeta.",
+  "align.brightnessThreshold.offTip": "Attiva Allinea per baricentro per usarla.",
+  "align.estimateRotation.label": "Stima rotazione",
+  "align.estimateRotation.tip": "Cerca una rotazione dei frame attorno al centro degli Alignpoints, come avviene quando la montatura non segue il cielo, e la segue. Evita che gli Alignpoints sul bordo del pianeta vadano persi, e ogni frame riceve il suo angolo (vedi l’Elenco dei frame).",
+
+  "align.status.aligning": "Allineamento del frame: {frame}",
+  "align.status.finished": "Allineamento terminato",
+  "align.status.finishedWith": "Allineamento terminato · {rotation}",
+  "align.rotation.none": "nessuna rotazione di campo trovata",
+  "align.rotation.range": "rotazione di campo da {lowest}° a {highest}°",
+  "align.rotation.unknown": "rotazione di campo sconosciuta: sono stati trovati troppo pochi Alignpoints"
+}

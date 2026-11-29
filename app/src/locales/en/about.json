@@ -1,0 +1,14 @@
+{
+  "about.tagline": "Aligns, stacks and sharpens planetary and lunar recordings.",
+  "about.license": "License",
+  "about.sourceCode": "Source code",
+  "about.sourceCodeTip": "Open the source code in your browser",
+  "about.free": "Siderea Planets is free software: you can redistribute it and change it under the terms of the GNU General Public License, version 3 or any later version. It comes without any warranty.",
+  "about.thirdParty": "Third-party licenses",
+  "about.thirdPartyTip": "The licenses of the components Siderea Planets contains",
+  "about.back": "Back",
+  "about.loading": "Loading…",
+  "about.noNotice": "The list of third-party licenses is not part of this build. Run “pnpm gen:licenses” in the folder app and build again.",
+  "about.machineTranslation": "This translation was made by machine and may contain mistakes. Corrections are welcome on GitHub.",
+  "about.machineTranslationLink": "Suggest a correction"
+}

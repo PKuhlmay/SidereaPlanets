@@ -1,6 +1,7 @@
 // Help opens the documentation in a window of its own, above the main window; the work view is not touched.
 
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { t } from "./i18n";
 
 /** The query that makes the page show the documentation instead of the work view (see main.ts). */
 export const HELP_QUERY = "view=help";
@@ -22,7 +23,7 @@ export async function openHelp(): Promise<void> {
   }
   const help = new WebviewWindow(LABEL, {
     url: `index.html?${HELP_QUERY}`,
-    title: "Siderea Planets Help",
+    title: t("docs.windowTitle"),
     width: 1000,
     height: 720,
     minWidth: 640,

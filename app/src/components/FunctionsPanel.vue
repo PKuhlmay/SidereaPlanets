@@ -2,12 +2,14 @@
 import { computed } from "vue";
 import { runAction } from "../actions";
 import { isMono, toggleFunction } from "../colour";
+import { t } from "../i18n";
 import { functionHelp, isFunctionLocked } from "../logic/colour";
 import {
   BRIGHTNESS_RANGE,
   CONTRAST_RANGE,
   contrastField,
   contrastSlider,
+  functionLabel,
   functionNames,
 } from "../logic/settings";
 import { session, settings } from "../state";
@@ -37,9 +39,9 @@ function resetContrast() {
 </script>
 
 <template>
-  <aside class="side right" aria-label="Adjustments">
+  <aside class="side right" :aria-label="t('cards.panel.title')">
     <div class="grp">
-      <div class="gh">Adjustments</div>
+      <div class="gh">{{ t("cards.panel.title") }}</div>
       <div class="fx">
         <button
           v-for="name in functionNames"
@@ -51,47 +53,47 @@ function resetContrast() {
           :title="functionHelp(name, mono)"
           @click="toggleFunction(name)"
         >
-          {{ breakable(name) }}
+          {{ breakable(functionLabel(name)) }}
         </button>
       </div>
     </div>
 
     <div class="grp">
       <div class="gh">
-        Contrast/Brightness
+        {{ t("cards.panel.contrastBrightness") }}
         <span>
           <!-- Keep has no effect yet (the state is only stored), so it is locked. -->
-          <button type="button" class="link" disabled title="Not available yet">Keep</button>
-          <button type="button" class="link" @click="resetContrast">Reset</button>
+          <button type="button" class="link" disabled :title="t('common.notAvailableYet')">{{ t("cards.panel.keep") }}</button>
+          <button type="button" class="link" @click="resetContrast">{{ t("cards.reset") }}</button>
         </span>
       </div>
       <!-- Each slider has its label and its field right above it. -->
-      <label class="row">Contrast <NumberField v-model="contrast" :width="62" /></label>
-      <input v-model.number="wavelet.contrast" type="range" :min="CONTRAST_RANGE.min" :max="CONTRAST_RANGE.max" aria-label="Contrast" />
-      <label class="row gap">Brightness <NumberField v-model="wavelet.brightness" :width="62" /></label>
-      <input v-model.number="wavelet.brightness" type="range" :min="BRIGHTNESS_RANGE.min" :max="BRIGHTNESS_RANGE.max" aria-label="Brightness" />
+      <label class="row">{{ t("cards.panel.contrast") }} <NumberField v-model="contrast" :width="62" /></label>
+      <input v-model.number="wavelet.contrast" type="range" :min="CONTRAST_RANGE.min" :max="CONTRAST_RANGE.max" :aria-label="t('cards.panel.contrast')" />
+      <label class="row gap">{{ t("cards.panel.brightness") }} <NumberField v-model="wavelet.brightness" :width="62" /></label>
+      <input v-model.number="wavelet.brightness" type="range" :min="BRIGHTNESS_RANGE.min" :max="BRIGHTNESS_RANGE.max" :aria-label="t('cards.panel.brightness')" />
     </div>
 
     <div class="grp">
       <div class="seg">
-        <button type="button" :disabled="!hasImage" title="Remembers the current image so that it can be compared later." @click="runAction('copyTo')">
-          Remember
+        <button type="button" :disabled="!hasImage" :title="t('cards.panel.rememberTip')" @click="runAction('copyTo')">
+          {{ t("cards.panel.remember") }}
         </button>
-        <button type="button" :disabled="!hasCopy" title="Brings the remembered image back." @click="runAction('loadTo')">Restore</button>
+        <button type="button" :disabled="!hasCopy" :title="t('cards.panel.restoreTip')" @click="runAction('loadTo')">{{ t("cards.panel.restore") }}</button>
         <button
           type="button"
           :disabled="!hasCopy"
           :aria-pressed="session.toneView === 'difference'"
-          title="Shows where the current image differs from the remembered one, amplified."
+          :title="t('cards.panel.differenceTip')"
           @click="runAction('difference')"
         >
-          Difference
+          {{ t("cards.panel.difference") }}
         </button>
       </div>
-      <div class="sub">Show:</div>
+      <div class="sub">{{ t("cards.panel.show") }}</div>
       <div class="col">
-        <label class="chk"><input v-model="session.toneView" type="radio" name="toggle" value="current" />Current image</label>
-        <label class="chk"><input v-model="session.toneView" type="radio" name="toggle" value="clipboard" :disabled="!hasCopy" />Remembered image</label>
+        <label class="chk"><input v-model="session.toneView" type="radio" name="toggle" value="current" />{{ t("cards.panel.currentImage") }}</label>
+        <label class="chk"><input v-model="session.toneView" type="radio" name="toggle" value="clipboard" :disabled="!hasCopy" />{{ t("cards.panel.rememberedImage") }}</label>
       </div>
     </div>
   </aside>
@@ -110,6 +112,9 @@ function resetContrast() {
   font-size: var(--fs-s);
   line-height: 1.2;
   white-space: normal;
+  /* a long word (German, French) breaks at a syllable or, failing that, anywhere, instead of leaving the button */
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 .gap {
   margin-top: 4px;

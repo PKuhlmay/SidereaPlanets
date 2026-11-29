@@ -1,0 +1,22 @@
+{
+  "toolbar.selectRecording": "Seleccionar grabación…",
+  "toolbar.selectRecordingTip": "Selecciona una grabación: un vídeo o una serie de imágenes ({shortcut})",
+  "toolbar.recent": "Grabaciones recientes",
+  "toolbar.recentTip": "Grabaciones abiertas recientemente",
+  "toolbar.noRecent": "Sin grabaciones recientes",
+  "toolbar.clearRecent": "Borrar recientes",
+  "toolbar.clearRecentTip": "Quita todas las grabaciones de esta lista; los archivos permanecen donde están",
+  "toolbar.openProject": "Abrir proyecto…",
+  "toolbar.openProjectTip": "Abre un archivo de proyecto: la grabación y los ajustes de una sesión anterior",
+  "toolbar.saveProject": "Guardar proyecto…",
+  "toolbar.saveProjectTip": "Guarda la grabación y los ajustes de esta sesión como archivo de proyecto",
+  "toolbar.cancel": "Cancelar",
+  "toolbar.cancelTip": "Detener el cálculo ({shortcut})",
+  "toolbar.pause": "Pausar",
+  "toolbar.resume": "Reanudar",
+  "toolbar.pauseTip": "Pausa el cálculo; púlsalo de nuevo para reanudar ({shortcut})",
+  "toolbar.help": "Ayuda",
+  "toolbar.helpTip": "Abrir la documentación ({shortcut})",
+  "toolbar.about": "Acerca de",
+  "toolbar.aboutTip": "Versión, licencia y código fuente de Siderea Planets"
+}

@@ -5,15 +5,13 @@ import { invoke } from "@tauri-apps/api/core";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { clearCrop } from "./cropTool";
 import { confirmDiscard } from "./discard";
+import { t } from "./i18n";
 import { failureText } from "./jobs";
 import { planetFromName } from "./logic/derotation";
 import { pushRecent, fileName, firstFile } from "./logic/recent";
 import { recordingFilters } from "./logic/recordingFormats";
 import { session, settings, status, type RecordingInfo } from "./state";
 import { framesText } from "./logic/text";
-
-// Filters and order of the "Open file(s)" dialog (docs/formats.md).
-const fileFilters = [...recordingFilters, { name: "All files", extensions: ["*"] }];
 
 const RECENT_KEY = "sp-recent";
 
@@ -60,7 +58,7 @@ export async function showFrame(index: number) {
     const image = await readFrameImage(index);
     if (request === latestRequest) session.frameImage = image;
   } catch (e) {
-    if (request === latestRequest) status.result = failureText("Showing the frame", e);
+    if (request === latestRequest) status.result = failureText(t("recording.error.showFrame"), e);
   }
 }
 
@@ -74,7 +72,9 @@ export function onRecordingOpened(hook: () => Promise<void>): void {
 /** Select: asks for files and opens them. */
 export async function chooseFiles() {
   // Several still frames together form one sequence, so multiple selection is allowed.
-  const picked = await openDialog({ multiple: true, directory: false, filters: fileFilters });
+  // Filters and order of the "Open file(s)" dialog (docs/formats.md), named in the language of the window.
+  const filters = [...recordingFilters(), { name: t("recording.filter.all"), extensions: ["*"] }];
+  const picked = await openDialog({ multiple: true, directory: false, filters });
   if (picked && picked.length > 0) await openRecording(picked);
 }
 
@@ -86,7 +86,7 @@ export async function openRecording(paths: string[]): Promise<boolean> {
   try {
     info = await invoke<RecordingInfo>("open_recording", { paths });
   } catch (e) {
-    status.result = failureText("Open", e);
+    status.result = failureText(t("recording.error.open"), e);
     return false;
   }
   // An image series is read in natural order: its name is the first file after sorting, not the one picked first.
@@ -96,7 +96,7 @@ export async function openRecording(paths: string[]): Promise<boolean> {
   storeRecent();
   for (const hook of openedHooks) await hook();
   await showFrame(0);
-  status.result = `Loaded ${framesText(info.frameCount)}`;
+  status.result = t("recording.loaded", { frames: framesText(info.frameCount) });
   return true;
 }
 

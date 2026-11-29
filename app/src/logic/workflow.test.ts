@@ -11,6 +11,7 @@ import {
   stepAfter,
   stepBefore,
   stepInfo,
+  stepLabel,
   stepNumber,
   stepResult,
   stepStates,
@@ -39,8 +40,8 @@ function pills(p: Progress): string {
 
 describe("the seven steps", () => {
   it("come in the order of the step bar with the names for newcomers", () => {
-    expect(viewSteps.map((s) => s.label)).toEqual(["Open", "Alignpoints", "Align", "Best Frames", "Stack", "Wavelets", "Save"]);
-    expect(viewSteps.map((s) => s.action)).toEqual([
+    expect(viewSteps.map((s) => stepLabel(s.id))).toEqual(["Open", "Alignpoints", "Align", "Best Frames", "Stack", "Wavelets", "Save"]);
+    expect(viewSteps.map((s) => stepInfo(s.id).action)).toEqual([
       "Select Recording…",
       "Set Alignpoints",
       "Align",
@@ -66,8 +67,8 @@ describe("the seven steps", () => {
   it("explain each step and its action in a tooltip", () => {
     expect(stepInfo("limit").explanation).toBe("Best Frames: choose which frames go into the stack, the sharpest ones.");
     expect(stepInfo("alignpoints").actionExplanation).toBe("Places alignpoints automatically on the frame that is shown.");
-    expect(viewSteps.every((s) => s.explanation.startsWith(`${s.label}: `))).toBe(true);
-    expect(viewSteps.every((s) => s.actionExplanation.endsWith("."))).toBe(true);
+    expect(viewSteps.every((s) => stepInfo(s.id).explanation.startsWith(`${stepLabel(s.id)}: `))).toBe(true);
+    expect(viewSteps.every((s) => stepInfo(s.id).actionExplanation.endsWith("."))).toBe(true);
   });
 
   it("tell newcomers in the panel header how Open, Alignpoints and Wavelets are used", () => {
@@ -188,6 +189,11 @@ describe("step results (docs/design.md, Schrittpanel)", () => {
     stackHeight: 680,
     savedName: "JUPITER.tif",
   };
+
+  it("say one point and one frame in the singular", () => {
+    expect(stepResult("alignpoints", { ...data, alignpoints: 1 })).toBe("1 point");
+    expect(stepResult("limit", { ...data, kept: 1, frameCount: 1 })).toBe("1 of 1 frame kept");
+  });
 
   it("use the texts of the table", () => {
     expect(viewSteps.map((s) => stepResult(s.id, data))).toEqual([

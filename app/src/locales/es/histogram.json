@@ -1,0 +1,11 @@
+{
+  "histogram.aria": "Histogram",
+  "histogram.tip": "Arrastra los triángulos para fijar el punto negro y el punto blanco",
+  "histogram.blackPoint": "Punto negro",
+  "histogram.whitePoint": "Punto blanco",
+  "histogram.input": "Entrada",
+  "histogram.result": "Resultado",
+  "histogram.clip": "Recorte (%)",
+  "histogram.clipTip": "Proporción de los píxeles más oscuros y más claros que Auto puede cortar.",
+  "histogram.clipAria": "Recorte, porcentaje"
+}

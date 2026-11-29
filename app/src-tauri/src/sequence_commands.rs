@@ -3,7 +3,7 @@
 
 use crate::{
     CommandResult, Events,
-    export_commands::{pick_save, start_dialog},
+    export_commands::{pick_save, shell_text, start_dialog},
 };
 use planets_session::{SavedVideo, SequenceSettings, Session, with_avi_extension};
 use std::path::Path;
@@ -19,8 +19,8 @@ pub async fn choose_video_path(
 ) -> CommandResult<Option<String>> {
     let name = suggested_name.map(|n| with_avi_extension(Path::new(&n)));
     let dialog = start_dialog(&app, name.as_deref(), directory.as_deref())
-        .set_title("Save Video")
-        .add_filter("AVI video", &["avi"]);
+        .set_title(shell_text(&app, "shell.dialog.saveVideo"))
+        .add_filter(shell_text(&app, "shell.filter.video"), &["avi"]);
     Ok(pick_save(dialog)?.map(|p| with_avi_extension(&p).to_string_lossy().into_owned()))
 }
 

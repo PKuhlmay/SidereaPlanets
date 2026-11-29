@@ -1,0 +1,10 @@
+{
+  "open.calibration.heading": "Kalibrierung",
+  "open.calibration.tip": "Frames mit abgedecktem Objektiv (Darkframe) und von einer gleichmäßig beleuchteten Fläche (Flatfield) korrigieren die Aufnahme, bevor sie ausgerichtet und gestackt wird.",
+  "open.darkframe.help": "Wird von jedem Frame abgezogen: entfernt Hotpixel und das Glühen des Sensors. Ein Bild oder ein Video bzw. eine Bildserie, die gemittelt wird. Es muss so groß sein wie die Aufnahme.",
+  "open.flatfield.help": "Jeder Frame wird dadurch geteilt: gleicht Vignettierung und Staubschatten aus. Ein Bild oder ein Video bzw. eine Bildserie, die gemittelt wird. Es muss so groß sein wie die Aufnahme.",
+  "open.recent.heading": "Letzte Aufnahmen",
+  "open.recent.none": "Keine letzten Aufnahmen",
+  "open.recent.clear.label": "Liste leeren",
+  "open.recent.clear.tip": "Alle Aufnahmen aus dieser Liste entfernen; die Dateien bleiben, wo sie sind"
+}

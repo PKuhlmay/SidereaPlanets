@@ -13,18 +13,29 @@ The recordings you opened last, newest first (up to ten). A click opens the file
 
 ## Settings
 
-On Windows and Linux the toolbar has a **Settings** menu with the entries below (**Ctrl+,** opens it). On the Mac there is no such menu: **Siderea Planets ▸ Settings… (⌘,)** opens a **Settings window** of its own with **CPUs**, **Preview Area**, **Show Advanced Controls**, **Show CPU and Memory Usage** and **Check for updates automatically**; a change takes effect at once and is kept as described below. Escape closes the window.
+On Windows and Linux the toolbar has a **Settings** menu with the entries below (**Ctrl+,** opens it). On the Mac there is no such menu: **Siderea Planets ▸ Settings… (⌘,)** opens a **Settings window** of its own with **CPUs**, **Preview Area**, **Language**, **Show Advanced Controls**, **Show CPU and Memory Usage** and **Check for updates automatically**; a change takes effect at once and is kept as described below. Escape closes the window.
 
 | Entry | Choices | Default |
 |---|---|---|
 | Preview Area | 2048 × 2048 px · 1024 × 1024 px · 512 × 512 px · 256 × 256 px · 128 × 128 px | 512 × 512 px; the size you choose is kept between runs |
 | Theme | Dark · Light (not on the Mac, which follows macOS) | Dark |
+| Language | English · Deutsch · Français · Italiano · Español, each in its own name; see *Language* below | the language of the computer if the app has it, else English; your choice is kept between runs |
 | Show Advanced Controls | check box: opens the *Advanced* section of every step panel when you tick it. You can close and open each section on its own afterwards; unticking leaves them as they are | off |
 | Show CPU and Memory Usage | check box: the CPU load of the app as a share of all cores and the memory it holds, at the left end of the status bar. It is measured once a second while the window is visible; unticked, the field goes and nothing is measured | on |
 | Check for updates automatically | check box: look for a new version when the app starts, at most once a day, see [Updates](updates) | on |
 | Check for Updates… | (Windows and Linux; on the Mac it is in the menu *Siderea Planets*) looks for a new version at once | |
 
 Below them, under *Not available yet*, the menu lists dimmed entries that no step uses yet: Automatic Processing, Autodetect Color/BW, Luminance Setting, Stretch FIT/TIFF, Play Sounds, Swap Red/Blue Channel, Wait When Loading a Single Image, Maximize During Messages, Save to Subdir and Bias Subtract. The check boxes that switch things on the image on and off are not in a menu of the toolbar but in **Show ▾** at the top right of the image, see [The image area](image-area). The **Preview Area** is the part of the image that the wavelet preview calculates, see [Wavelet sharpening](wavelet-sharpening).
+
+## Language
+
+The window, its menus, the status messages, the dialogs and this documentation are available in **English**, **Deutsch**, **Français**, **Italiano** and **Español**. At the first start the app uses the language of the computer, or English when it does not have that one. **Settings ▸ Language** changes it; every language is listed under its own name, so you can find it even when the window is in a language you do not read. The change applies at once, without a restart, in the main window, the Settings window, this Help and, on the Mac, the menu bar, and is kept for the next start.
+
+- The Help shows the pages in the language you chose. A page that is not translated yet is shown in English.
+- English is the source language; German is written by hand. **French, Italian and Spanish are machine translations** and can contain mistakes: the About dialog says so when one of them is on. Corrections are welcome, see the section *Translations* of CONTRIBUTING.md in the source code.
+- Technical terms of astrophotography keep their English name where that is what you meet in other programs and forums: Alignpoints, Align, Stack, Wavelets, Frames, Preview Area, Darkframe and Flatfield. The [Glossary](glossary) names both forms, the English and the local one.
+- Numbers, sizes and dates follow the language: German has a decimal comma (*0,50*), English a point (*0.50*). In a number field you can type either a point or a comma.
+- Texts that come from the computing engine itself, such as the technical detail of a file error, and the list of third-party licenses stay in English.
 
 ## Toolbar
 
@@ -64,4 +75,4 @@ A shortcut that does not fit the moment does nothing: during a calculation only 
 
 ## Number fields
 
-Click in a field and type, or use the small arrows or the up and down keys. The decimal separator is always a point. Denoise shows two decimals, Sharpen three.
+Click in a field and type, or use the small arrows or the up and down keys. Type the decimal separator as a point or as a comma; the field shows it the way your language writes it (a comma in German, French, Italian and Spanish). Denoise shows two decimals, Sharpen three.

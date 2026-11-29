@@ -1,0 +1,14 @@
+{
+  "about.tagline": "Allinea, somma e rende nitide le registrazioni planetarie e lunari.",
+  "about.license": "Licenza",
+  "about.sourceCode": "Codice sorgente",
+  "about.sourceCodeTip": "Apri il codice sorgente nel browser",
+  "about.free": "Siderea Planets è software libero: puoi ridistribuirlo e modificarlo secondo i termini della GNU General Public License, versione 3 o qualsiasi versione successiva. Viene fornito senza alcuna garanzia.",
+  "about.thirdParty": "Licenze di terze parti",
+  "about.thirdPartyTip": "Le licenze dei componenti inclusi in Siderea Planets",
+  "about.back": "Indietro",
+  "about.loading": "Caricamento…",
+  "about.noNotice": "L’elenco delle licenze di terze parti non fa parte di questa build. Esegui “pnpm gen:licenses” nella cartella app e ricompila.",
+  "about.machineTranslation": "Questa traduzione è stata realizzata automaticamente e può contenere errori. Le correzioni su GitHub sono benvenute.",
+  "about.machineTranslationLink": "Suggerisci una correzione"
+}

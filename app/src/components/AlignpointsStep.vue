@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { runAction } from "../actions";
 import { refreshPointRegion, setThreshold } from "../align";
+import { t } from "../i18n";
 import { bestFrameHint } from "../logic/align";
 import { atLeast } from "../logic/workflow";
 import { session, settings, status } from "../state";
@@ -21,8 +22,8 @@ const canDrawRoi = computed(() => (session.step === "loaded" || session.step ===
   <StepPanel id="alignpoints" :more="6">
     <!-- After Go to Best Frame: which frame is shown, until Set Alignpoints or Align runs again -->
     <p v-if="session.bestFrameHint !== null" class="hint">{{ bestFrameHint(session.bestFrameHint) }}</p>
-    <div class="thr" title="How strong a detail must be to get an alignpoint; left keeps more points, right fewer.">
-      <b>{{ hasPoints ? `Threshold · ${session.alignpoints.length} points` : "Threshold" }}</b>
+    <div class="thr" :title="t('alignpoints.threshold.tip')">
+      <b>{{ hasPoints ? t("alignpoints.threshold.withCount", { count: session.alignpoints.length }) : t("alignpoints.threshold.label") }}</b>
       <!-- No range before Set Alignpoints: the slider stays at 0 and looks locked -->
       <input
         type="range"
@@ -30,57 +31,59 @@ const canDrawRoi = computed(() => (session.step === "loaded" || session.step ===
         :max="session.alignpointTotal"
         :value="align.threshold"
         :disabled="session.alignpointTotal === 0 || session.step !== 'points' || status.busy !== null"
-        aria-label="Threshold"
+        :aria-label="t('alignpoints.threshold.label')"
         @input="setThreshold(Number(($event.target as HTMLInputElement).value))"
       />
-      <div class="ends"><span>more points</span><span>fewer points</span></div>
+      <div class="ends"><span>{{ t("alignpoints.threshold.morePoints") }}</span><span>{{ t("alignpoints.threshold.fewerPoints") }}</span></div>
     </div>
-    <label class="row gap" title="Smallest distance between two alignpoints, in pixels.">
-      <span class="wrap">Min. distance between points (px)</span> <NumberField v-model="align.minDistance" :width="52" />
+    <label class="row gap" :title="t('alignpoints.minDistance.tip')">
+      <span class="wrap">{{ t("alignpoints.minDistance.label") }}</span> <NumberField v-model="align.minDistance" :width="52" />
     </label>
-    <label class="row" title="Alignpoints keep at least this distance from the edge of the image or the region, in pixels.">
-      <span class="wrap">Min. distance from image edge (px)</span> <NumberField v-model="align.edgeDistance" :width="52" />
+    <label class="row" :title="t('alignpoints.edgeDistance.tip')">
+      <span class="wrap">{{ t("alignpoints.edgeDistance.label") }}</span> <NumberField v-model="align.edgeDistance" :width="52" />
     </label>
     <button
       type="button"
       class="btn roi"
       :disabled="!canDrawRoi"
       :aria-pressed="session.roiDrawing"
-      title="Region of interest (ROI): drag a rectangle on the image so that only this area is used for placing alignpoints and aligning; press again to remove it."
+      :title="t('alignpoints.drawRegion.tip')"
       @click="runAction('regionOfInterest')"
     >
-      Draw Region
+      {{ t("alignpoints.drawRegion.label") }}
     </button>
 
     <template #advanced>
       <div class="grp">
-        <div class="gh">Point Placement</div>
-        <div class="sub first" title="How the brightness at a point is measured when alignpoints are placed.">Brightness measure</div>
+        <div class="gh">{{ t("alignpoints.placement.heading") }}</div>
+        <div class="sub first" :title="t('alignpoints.brightnessMeasure.tip')">{{ t("alignpoints.brightnessMeasure.label") }}</div>
         <div class="col">
-          <label class="chk" title="The centre pixel."><input v-model="align.intensity" type="radio" name="intensity" value="default" />Default</label>
-          <label class="chk" title="The mean of the 3×3 pixels around the centre.">
-            <input v-model="align.intensity" type="radio" name="intensity" value="area3x3" />3×3 area
+          <label class="chk" :title="t('alignpoints.intensity.default.tip')">
+            <input v-model="align.intensity" type="radio" name="intensity" value="default" />{{ t("common.default") }}
           </label>
-          <label class="chk" title="The darkest of the 3×3 pixels around the centre.">
-            <input v-model="align.intensity" type="radio" name="intensity" value="lowest" />Lowest pixel value
+          <label class="chk" :title="t('alignpoints.intensity.area3x3.tip')">
+            <input v-model="align.intensity" type="radio" name="intensity" value="area3x3" />{{ t("alignpoints.intensity.area3x3.label") }}
+          </label>
+          <label class="chk" :title="t('alignpoints.intensity.lowest.tip')">
+            <input v-model="align.intensity" type="radio" name="intensity" value="lowest" />{{ t("alignpoints.intensity.lowest.label") }}
           </label>
         </div>
-        <label class="row" title="Only pixels between Min. and Max. brightness (0–255) can get an alignpoint.">
-          Min. brightness (0–255) <NumberField v-model="align.lo" :width="52" />
+        <label class="row" :title="t('alignpoints.brightnessRange.tip')">
+          {{ t("alignpoints.minBrightness.label") }} <NumberField v-model="align.lo" :width="52" />
         </label>
-        <label class="row" title="Only pixels between Min. and Max. brightness (0–255) can get an alignpoint.">
-          Max. brightness (0–255) <NumberField v-model="align.hi" :width="52" />
+        <label class="row" :title="t('alignpoints.brightnessRange.tip')">
+          {{ t("alignpoints.maxBrightness.label") }} <NumberField v-model="align.hi" :width="52" />
         </label>
-        <label class="row">Number of alignpoints <NumberField :model-value="session.alignpoints.length" readonly :width="52" /></label>
-        <div class="inl" title="Only the alignpoints inside the scan frame (Scan Frames, step Align) are used; the others are dropped. Without a scan frame it changes nothing.">
-          <label class="chk"><input v-model="align.keepInsideScanFrame" type="checkbox" @change="refreshPointRegion()" />Keep points inside the scan frame</label>
+        <label class="row">{{ t("alignpoints.count.label") }} <NumberField :model-value="session.alignpoints.length" readonly :width="52" /></label>
+        <div class="inl" :title="t('alignpoints.keepInside.tip')">
+          <label class="chk"><input v-model="align.keepInsideScanFrame" type="checkbox" @change="refreshPointRegion()" />{{ t("alignpoints.keepInside.label") }}</label>
         </div>
       </div>
       <div class="grp">
-        <div class="gh">Reference Image</div>
+        <div class="gh">{{ t("alignpoints.reference.heading") }}</div>
         <CalibrationRow
           kind="reference"
-          help="A picture of the size of the recording, for example a sharper image from an earlier stack: the alignpoints are set on it and every frame is lined up on it. It replaces the frame that is shown when you press Set Alignpoints."
+          :help="t('alignpoints.reference.help')"
         />
       </div>
     </template>

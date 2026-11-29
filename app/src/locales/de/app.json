@@ -1,0 +1,7 @@
+{
+  "app.empty.drop": "Wähle eine Aufnahme oder zieh ein Video oder Bilder hierher",
+  "app.empty.none": "Noch kein Bild zum Anzeigen",
+  "app.referenceCaption": "Referenzbild · {name}",
+  "app.position": "X={x} Y={y}",
+  "app.positionStack": "X={x} Y={y} Stack={stack}"
+}

@@ -1,0 +1,30 @@
+{
+  "limit.mode.lowestQuality.label": "Au moins % de la meilleure qualité",
+  "limit.mode.lowestQuality.tip": "Garder chaque frame dont la qualité atteint au moins cette part de celle du meilleur frame.",
+  "limit.mode.bestPercent.label": "Meilleur % des frames",
+  "limit.mode.bestPercent.tip": "Garder cette part de tous les frames, les plus nets.",
+  "limit.mode.framesPerPoint.label": "Meilleurs frames par point",
+  "limit.mode.framesPerPoint.tip": "Chaque alignpoint utilise ses propres frames les plus nets ; le champ en fixe le nombre.",
+  "limit.mode.bestCount.label": "Nombre de meilleurs frames",
+  "limit.mode.bestCount.tip": "Garder exactement ce nombre de frames, les plus nets.",
+  "limit.percent.aria": "Pourcentage à garder",
+  "limit.count.aria": "Nombre de frames à garder",
+
+  "limit.chart.sharpest": "le plus net",
+  "limit.chart.blurriest": "le plus flou",
+  "limit.chart.empty": "Aucun frame n’est encore évalué.",
+  "limit.chart.quality": { "one": "Qualité de {count} frame, du meilleur au moins bon.", "other": "Qualité de {count} frames, du meilleur au moins bon." },
+  "limit.chart.kept": { "one": "{count} est gardé.", "other": "{count} sont gardés." },
+  "limit.chart.percentValue": "{value} %",
+
+  "limit.goToBest.label": "Aller au meilleur frame",
+  "limit.goToBest.tip": "Afficher le meilleur frame et ouvrir Alignpoints, pour aligner tous les frames dessus.",
+  "limit.goToBest.needAlign": "Lancez d’abord Align",
+
+  "limit.status.keeping": { "one": "{kept} frame gardé sur {count}", "other": "{kept} frames gardés sur {count}" },
+  "limit.status.willStack": { "one": "{count} frame sera empilé", "other": "{count} frames seront empilés" },
+  "limit.status.willStackWeakest": {
+    "one": "{count} frame sera empilé · le plus faible gardé : {percent} %",
+    "other": "{count} frames seront empilés · le plus faible gardé : {percent} %"
+  }
+}

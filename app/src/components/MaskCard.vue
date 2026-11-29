@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { closeFunction } from "../colour";
-import { defaultRefine, REFINE_LIMITS } from "../logic/settings";
+import { t } from "../i18n";
+import { defaultRefine, functionLabel, REFINE_LIMITS } from "../logic/settings";
 import { session, settings } from "../state";
 import FloatCard from "./FloatCard.vue";
 import RefineSlider from "./RefineSlider.vue";
@@ -17,32 +18,32 @@ function reset() {
 </script>
 
 <template>
-  <FloatCard class="fixed" title="Masking" @close="closeFunction('Masking')">
+  <FloatCard class="fixed" :title="functionLabel('Masking')" @close="closeFunction('Masking')">
     <template #actions>
-      <button type="button" class="link" @click="reset">Reset</button>
+      <button type="button" class="link" @click="reset">{{ t("cards.reset") }}</button>
     </template>
     <div class="cardbody">
-      <label class="chk" title="Sharpens only where the stack is brighter than the threshold. Everywhere else the unsharpened stack stays.">
-        <input v-model="refine.maskOn" type="checkbox" />Use mask
+      <label class="chk" :title="t('colour.mask.useTip')">
+        <input v-model="refine.maskOn" type="checkbox" />{{ t("colour.mask.use") }}
       </label>
       <RefineSlider
         v-model="refine.threshold"
-        title="Threshold"
-        label="Threshold"
+        :title="t('colour.mask.threshold')"
+        :label="t('colour.mask.threshold')"
         v-bind="REFINE_LIMITS.threshold"
-        help="Brightness of the stack, from 0 (black) to 255 (white), above which the image is sharpened."
+        :help="t('colour.mask.thresholdHelp')"
       />
       <RefineSlider
         v-model="refine.feather"
-        title="Feather (px)"
-        label="Feather in pixels"
+        :title="t('colour.mask.feather')"
+        :label="t('colour.mask.featherAria')"
         v-bind="REFINE_LIMITS.feather"
-        help="Width of the soft edge between the sharpened and the unsharpened part."
+        :help="t('colour.mask.featherHelp')"
       />
       <div class="checks">
-        <label class="chk" title="Sharpens the dark part instead of the bright part."><input v-model="refine.invert" type="checkbox" />Invert</label>
-        <label class="chk" title="Tints the part that is sharpened blue. This only changes what you see here, not the image.">
-          <input v-model="session.showMask" type="checkbox" />Show mask
+        <label class="chk" :title="t('colour.mask.invertTip')"><input v-model="refine.invert" type="checkbox" />{{ t("colour.mask.invert") }}</label>
+        <label class="chk" :title="t('colour.mask.showTip')">
+          <input v-model="session.showMask" type="checkbox" />{{ t("colour.mask.show") }}
         </label>
       </div>
     </div>

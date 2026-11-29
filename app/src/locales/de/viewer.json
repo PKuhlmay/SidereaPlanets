@@ -1,0 +1,17 @@
+{
+  "viewer.image.label": "Bild",
+  "viewer.image.canvasLabel": "Bild, {width} × {height} Pixel",
+  "viewer.zoom.out": "Verkleinern",
+  "viewer.zoom.in": "Vergrößern",
+  "viewer.zoom.actualTip": "Mit 100 % anzeigen",
+  "viewer.zoom.value": "{value}%",
+  "viewer.zoom.fit": "Einpassen",
+  "viewer.zoom.fitTip": "Bild in den Bereich einpassen",
+  "viewer.compare.button": "Vorher/Nachher",
+  "viewer.compare.tip": "Zwischen dem Stack ohne Schärfung und dem geschärften Bild wechseln",
+  "viewer.overlay.north": "N",
+  "viewer.topbar.adjust": "Anpassen ›",
+  "viewer.topbar.adjustTip": "Bereich mit Farbe, Tonwerten und weiteren Bildanpassungen ein- oder ausblenden",
+  "viewer.topbar.show": "Anzeigen",
+  "viewer.topbar.showTip": "Was Bild und Karten anzeigen"
+}

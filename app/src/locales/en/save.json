@@ -1,0 +1,35 @@
+{
+  "save.note.saves": "Saves the sharpened stack with your color and tone settings.",
+  "save.note.doAllFirst": "Your latest changes are applied to the whole image first (Do All).",
+
+  "save.crop.heading": "Crop",
+  "save.crop.tip": "Cuts the picture to a rectangle when it is saved.",
+  "save.crop.summaryApplied": "Only {size} is saved.",
+  "save.crop.summaryWhole": "The whole picture is saved.",
+  "save.crop.button": "Crop…",
+  "save.crop.buttonTip": "Draws the part of the picture to keep, as Free, 1:1, 3:2 or 4:3.",
+  "save.crop.remove": "Remove Crop",
+  "save.crop.removeTip": "Saves the whole picture again.",
+
+  "save.size.heading": "Size",
+  "save.size.tip": "The size of the file that Save Image writes.",
+  "save.size.saved": "The picture is saved at {size}.",
+  "save.size.turned": "It is {orientation}.",
+  "save.size.where": "Flip and Rotate and Resize Image are in the Adjustments of the step Wavelets.",
+
+  "save.image.label": "Save Image",
+  "save.image.tip": "Saves the image as a file; choose the file type first.",
+  "save.image.formatItem": "{label} · .{extension}…",
+
+  "save.status.saved": "Saved {name}",
+  "save.status.cancelled": "Save cancelled",
+  "save.status.writingFrame": "Writing frame: {done}",
+  "save.status.projectNoRecording": "Save Project: no recording is open",
+  "save.status.opened": "Opened {name}",
+  "save.status.openMissing": "Open Project: the recording was not found: {names}",
+  "save.status.openNoRecording": "Open Project: the project has no recording",
+
+  "save.name.image": "Save Image",
+  "save.name.project": "Save Project",
+  "save.name.openProject": "Open Project"
+}

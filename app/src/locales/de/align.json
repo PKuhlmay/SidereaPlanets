@@ -1,0 +1,29 @@
+{
+  "align.boxSize.label": "Boxgröße je Punkt (px)",
+  "align.boxSize.tip": "Kantenlänge des Quadrats um jeden Alignpoint, das in den anderen Frames gesucht wird, in Pixeln.",
+  "align.maxShift.label": "Max. Punktversatz (px)",
+  "align.maxShift.tip": "Wie weit sich ein Alignpoint von einem Frame zum nächsten bewegen darf, in Pixeln.",
+
+  "align.setup.heading": "Ausrichtung",
+  "align.mode.label": "Ausrichtungsmodus",
+  "align.noAlign.label": "Nicht ausrichten",
+  "align.scanFrames.label": "Suchrahmen",
+  "align.scanFrames.removeTip": "Suchrahmen entfernen: Die Bewegung der Frames wird wieder im ganzen Bild gesucht.",
+  "align.scanFrames.drawTip": "Zieh ein Rechteck um den Planeten: Nur darin wird die Bewegung der Frames gesucht. Für einen Planeten, der weit wandert, oder einen hellen Mond oder Stern, der die Suche ablenken würde.",
+  "align.scanFrames.dragNote": "Zieh ein Rechteck im Bild auf",
+  "align.showAlignment.label": "Ausrichtung zeigen",
+  "align.centreOfGravity.label": "Am Helligkeitsschwerpunkt ausrichten",
+  "align.centreOfGravity.tip": "Folgt dem Planeten über den Schwerpunkt seiner Helligkeit, wie weit er auch zwischen den Frames springt. Für einen ganzen Planeten vor dunklem Himmel; für Mond oder Sonne in Nahaufnahme ausgeschaltet lassen.",
+  "align.brightnessThreshold.label": "Helligkeitsschwelle",
+  "align.brightnessThreshold.tip": "Pixel bis zu dieser Helligkeit (0–255) zählen nicht zum Schwerpunkt: der Himmel und sein Rauschen. Erhöhe den Wert, wenn ein Mond oder ein heller Rand den Planeten wegzieht.",
+  "align.brightnessThreshold.offTip": "Schalte Am Helligkeitsschwerpunkt ausrichten ein, um sie zu nutzen.",
+  "align.estimateRotation.label": "Drehung schätzen",
+  "align.estimateRotation.tip": "Sucht eine Drehung der Frames um die Mitte der Alignpoints, wie sie entsteht, wenn die Montierung dem Himmel nicht folgt, und gleicht sie aus. So gehen die Alignpoints am Planetenrand nicht verloren, und jeder Frame bekommt seinen Winkel (siehe Frame-Liste).",
+
+  "align.status.aligning": "Frame wird ausgerichtet: {frame}",
+  "align.status.finished": "Ausrichtung abgeschlossen",
+  "align.status.finishedWith": "Ausrichtung abgeschlossen · {rotation}",
+  "align.rotation.none": "keine Bildfelddrehung gefunden",
+  "align.rotation.range": "Bildfelddrehung {lowest}° bis {highest}°",
+  "align.rotation.unknown": "Bildfelddrehung unbekannt: zu wenige Alignpoints gefunden"
+}

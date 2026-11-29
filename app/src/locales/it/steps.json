@@ -1,0 +1,80 @@
+{
+  "steps.label.open": "Apri",
+  "steps.label.alignpoints": "Alignpoints",
+  "steps.label.align": "Align",
+  "steps.label.limit": "Frame migliori",
+  "steps.label.stack": "Stack",
+  "steps.label.wavelets": "Wavelets",
+  "steps.label.save": "Salva",
+
+  "steps.info.open.action": "Seleziona registrazione…",
+  "steps.info.open.again": "Seleziona un’altra registrazione…",
+  "steps.info.open.sentence": "Scegli una registrazione: un video SER o AVI oppure una serie di immagini. Puoi anche trascinarla sulla finestra.",
+  "steps.info.open.explanation": "Apri: scegli il video o le immagini su cui lavorare.",
+  "steps.info.open.actionTip": "Scegli il video o le immagini su cui lavorare.",
+
+  "steps.info.alignpoints.action": "Imposta Alignpoints",
+  "steps.info.alignpoints.again": "Imposta di nuovo Alignpoints",
+  "steps.info.alignpoints.sentence": "Posiziona dei segni sui dettagli della superficie su cui vengono allineati tutti i frame. Sposta il cursore a sinistra per più punti, a destra per meno.",
+  "steps.info.alignpoints.explanation": "Alignpoints: segni di riferimento sui dettagli della superficie su cui vengono allineati tutti i frame.",
+  "steps.info.alignpoints.actionTip": "Posiziona automaticamente gli Alignpoints sul frame mostrato.",
+
+  "steps.info.align.action": "Align",
+  "steps.info.align.again": "Align di nuovo",
+  "steps.info.align.sentence": "Allinea ogni frame sugli Alignpoints e valuta la nitidezza di ciascuno.",
+  "steps.info.align.explanation": "Align: allinea ogni frame sugli Alignpoints e valuta la nitidezza di ciascun frame.",
+  "steps.info.align.actionTip": "Allinea ogni frame sugli Alignpoints e valuta la nitidezza di ciascun frame.",
+
+  "steps.info.limit.action": "Mantieni i frame migliori",
+  "steps.info.limit.again": "Mantieni di nuovo i frame migliori",
+  "steps.info.limit.sentence": "Mantiene i frame più nitidi e scarta gli altri. Solo i frame mantenuti entrano nello stack.",
+  "steps.info.limit.explanation": "Frame migliori: scegli quali frame entrano nello stack, ovvero i più nitidi.",
+  "steps.info.limit.actionTip": "Mantiene i frame scelti nelle impostazioni qui sopra ed esclude gli altri.",
+
+  "steps.info.stack.action": "Stack",
+  "steps.info.stack.again": "Stack di nuovo",
+  "steps.info.stack.sentence": "Somma i frame mantenuti in un’unica immagine con molto meno rumore.",
+  "steps.info.stack.explanation": "Stack: calcola la media dei frame mantenuti in un’unica immagine con molto meno rumore.",
+  "steps.info.stack.actionTip": "Calcola la media dei frame mantenuti in un’unica immagine con molto meno rumore.",
+
+  "steps.info.wavelets.action": "Applica tutto",
+  "steps.info.wavelets.again": "Applica di nuovo tutto",
+  "steps.info.wavelets.sentence": "Aumenta la nitidezza dello stack. Alza i primi livelli per i dettagli fini, poi premi Applica tutto per applicarli all’intera immagine.",
+  "steps.info.wavelets.explanation": "Wavelets: aumenta la nitidezza dello stack in livelli, dai dettagli fini a quelli grossolani.",
+  "steps.info.wavelets.actionTip": "Applica la nitidezza all’intera immagine (l’anteprima mostra solo la Preview Area).",
+
+  "steps.info.save.action": "Salva immagine",
+  "steps.info.save.again": "Salva di nuovo l’immagine",
+  "steps.info.save.sentence": "Scrive l’immagine finita in un file.",
+  "steps.info.save.explanation": "Salva: scrive l’immagine finita in un file.",
+  "steps.info.save.actionTip": "Scrive l’immagine finita in un file.",
+
+  "steps.lock.open": "Prima apri una registrazione",
+  "steps.lock.run": "Prima esegui {action}",
+
+  "steps.result.open": "{name} · {frames}",
+  "steps.result.alignpoints": { "one": "{count} punto", "other": "{count} punti" },
+  "steps.result.align": "Valutazione: {frames}",
+  "steps.result.limit": { "one": "{kept} su {count} frame mantenuto", "other": "{kept} su {count} frame mantenuti" },
+  "steps.result.stack": "{frames} · {width}×{height}",
+  "steps.result.wavelets": "Nitidezza applicata",
+
+  "steps.caption.frame": "Frame {frame} di {total}",
+  "steps.caption.sharpened": "Stack nitido",
+  "steps.caption.stack": { "one": "Stack di {count} frame", "other": "Stack di {count} frame" },
+
+  "steps.panel.count": "Passo {number} di {total}",
+  "steps.panel.advanced": "Avanzate",
+  "steps.panel.moreSettings": { "one": "{count} altra impostazione", "other": "{count} altre impostazioni" },
+  "steps.panel.updatePreview": "Aggiorna anteprima",
+  "steps.panel.updatePreviewTip": "Calcola la Preview Area con le impostazioni attuali.",
+  "steps.panel.discardsLater": "Se lo esegui di nuovo, i risultati dei passi successivi vengono scartati.",
+  "steps.panel.continue": "Continua: {step} ›",
+  "steps.panel.then": "Poi: {step}",
+  "steps.panel.previousResult": "✓ {step} · {result}",
+  "steps.panel.result": "✓ {result}",
+
+  "steps.bar.label": "Passi",
+  "steps.bar.doneLine": "{step} · {result}",
+  "steps.bar.shortcut": "Scorciatoia: {shortcut}"
+}

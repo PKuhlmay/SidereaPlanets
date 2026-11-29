@@ -1,0 +1,12 @@
+{
+  "discard.title": "Scartare il risultato non salvato?",
+  "discard.body.open.stack": "Lo stack non è stato salvato. Aprendo un’altra registrazione verrà scartato. Usa Salva immagine per conservarlo.",
+  "discard.body.open.sharpened": "L’immagine resa nitida non è stata salvata. Aprendo un’altra registrazione verrà scartata. Usa Salva immagine per conservarla.",
+  "discard.body.close.stack": "Lo stack non è stato salvato. Chiudendo la finestra verrà scartato. Usa Salva immagine per conservarlo.",
+  "discard.body.close.sharpened": "L’immagine resa nitida non è stata salvata. Chiudendo la finestra verrà scartata. Usa Salva immagine per conservarla.",
+  "discard.body.quit.stack": "Lo stack non è stato salvato. Uscendo verrà scartato. Usa Salva immagine per conservarlo.",
+  "discard.body.quit.sharpened": "L’immagine resa nitida non è stata salvata. Uscendo verrà scartata. Usa Salva immagine per conservarla.",
+  "discard.confirm.open": "Scarta e apri",
+  "discard.confirm.close": "Scarta e chiudi",
+  "discard.confirm.quit": "Scarta ed esci"
+}

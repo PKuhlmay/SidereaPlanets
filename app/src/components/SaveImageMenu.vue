@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { runAction } from "../actions";
+import { t } from "../i18n";
 import { exportFormats, saveChoice, type ExportFormatInfo, type ImageSource } from "../saving";
 import MenuButton from "./MenuButton.vue";
 
@@ -32,16 +33,16 @@ function choose(format: ExportFormatInfo, close: () => void) {
 <template>
   <MenuButton
     v-slot="{ close }"
-    label="Save Image"
+    :label="t('save.image.label')"
     plain
     :filled="filled"
     block
     up
     :disabled="disabled"
-    title="Saves the image as a file; choose the file type first."
+    :title="t('save.image.tip')"
   >
     <button v-for="format in formats" :key="format.id" type="button" class="mi" @click="choose(format, close)">
-      {{ format.label }} · .{{ format.extension }}…
+      {{ t('save.image.formatItem', { label: format.label, extension: format.extension }) }}
     </button>
   </MenuButton>
 </template>

@@ -1,0 +1,35 @@
+{
+  "save.note.saves": "Speichert den geschärften Stack mit deinen Farb- und Tonwerteinstellungen.",
+  "save.note.doAllFirst": "Deine letzten Änderungen werden zuerst auf das ganze Bild angewendet (Alles anwenden).",
+
+  "save.crop.heading": "Zuschneiden",
+  "save.crop.tip": "Schneidet das Bild beim Speichern auf ein Rechteck zu.",
+  "save.crop.summaryApplied": "Nur {size} wird gespeichert.",
+  "save.crop.summaryWhole": "Das ganze Bild wird gespeichert.",
+  "save.crop.button": "Zuschneiden…",
+  "save.crop.buttonTip": "Legt den Teil des Bildes fest, der erhalten bleibt, im Format Frei, 1:1, 3:2 oder 4:3.",
+  "save.crop.remove": "Zuschnitt entfernen",
+  "save.crop.removeTip": "Speichert wieder das ganze Bild.",
+
+  "save.size.heading": "Größe",
+  "save.size.tip": "Die Größe der Datei, die Bild speichern schreibt.",
+  "save.size.saved": "Das Bild wird mit {size} gespeichert.",
+  "save.size.turned": "Es ist {orientation}.",
+  "save.size.where": "Spiegeln und Drehen sowie Bildgröße ändern findest du in den Anpassungen im Schritt Wavelets.",
+
+  "save.image.label": "Bild speichern",
+  "save.image.tip": "Speichert das Bild als Datei; wähle zuerst den Dateityp.",
+  "save.image.formatItem": "{label} · .{extension}…",
+
+  "save.status.saved": "{name} gespeichert",
+  "save.status.cancelled": "Speichern abgebrochen",
+  "save.status.writingFrame": "Frame wird geschrieben: {done}",
+  "save.status.projectNoRecording": "Projekt speichern: Keine Aufnahme geöffnet",
+  "save.status.opened": "{name} geöffnet",
+  "save.status.openMissing": "Projekt öffnen: Aufnahme nicht gefunden: {names}",
+  "save.status.openNoRecording": "Projekt öffnen: Das Projekt enthält keine Aufnahme",
+
+  "save.name.image": "Bild speichern",
+  "save.name.project": "Projekt speichern",
+  "save.name.openProject": "Projekt öffnen"
+}

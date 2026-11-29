@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { closeFunction } from "../colour";
-import { TONE_LIMITS } from "../logic/settings";
+import { t } from "../i18n";
+import { functionLabel, TONE_LIMITS } from "../logic/settings";
 import { settings } from "../state";
 import FloatCard from "./FloatCard.vue";
 import NumberField from "./NumberField.vue";
@@ -17,14 +18,14 @@ const slider = computed({
 </script>
 
 <template>
-  <FloatCard class="fixed" title="Gamma" @close="closeFunction('Gamma')">
+  <FloatCard class="fixed" :title="functionLabel('Gamma')" @close="closeFunction('Gamma')">
     <template #actions>
-      <button type="button" class="link" @click="tone.gamma = 1">Reset</button>
+      <button type="button" class="link" @click="tone.gamma = 1">{{ t("cards.reset") }}</button>
     </template>
     <div class="cardbody">
-      <div class="ends"><span>darker</span><span>brighter</span></div>
-      <input v-model.number="slider" type="range" :min="min * 100" :max="max * 100" aria-label="Gamma" />
-      <label class="row">Gamma <NumberField v-model="tone.gamma" :decimals="2" :step="0.01" :min="min" :max="max" label="Gamma value" /></label>
+      <div class="ends"><span>{{ t("colour.gamma.darker") }}</span><span>{{ t("colour.gamma.brighter") }}</span></div>
+      <input v-model.number="slider" type="range" :min="min * 100" :max="max * 100" :aria-label="t('colour.gamma.label')" />
+      <label class="row">{{ t("colour.gamma.label") }} <NumberField v-model="tone.gamma" :decimals="2" :step="0.01" :min="min" :max="max" :label="t('colour.gamma.valueAria')" /></label>
     </div>
   </FloatCard>
 </template>

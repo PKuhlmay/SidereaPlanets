@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { t } from "../i18n";
 import { discOverlay } from "../logic/derotation";
 import { orientationApplies } from "../geometryView";
 import { processingArea } from "../logic/viewport";
@@ -93,6 +94,6 @@ const stroke = (shift: number | undefined) => (shift ?? 0) * 4;
       vector-effect="non-scaling-stroke"
     />
     <line v-bind="disc.axis" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" vector-effect="non-scaling-stroke" />
-    <text :x="disc.label.x" :y="disc.label.y" fill="var(--accent)" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="central">N</text>
+    <text :x="disc.label.x" :y="disc.label.y" fill="var(--accent)" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="central">{{ t("viewer.overlay.north") }}</text>
   </g>
 </template>

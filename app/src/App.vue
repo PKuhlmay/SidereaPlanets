@@ -26,6 +26,7 @@ import type { Rect } from "./logic/align";
 import { startColour } from "./colour";
 import { cancelCrop, clampedDivider, isComparing, setBefore, setCropDraft } from "./cropTool";
 import { orientationApplies, orientImage } from "./geometryView";
+import { t } from "./i18n";
 import { formatAspect } from "./logic/crop";
 import { startNativeBridge } from "./nativeBridge";
 import { openDroppedFiles } from "./openFromOutside";
@@ -95,11 +96,11 @@ watch(
   () => void orientImage("before", turned.value ? compareImage.value : null),
 );
 const withFunctions = computed(() => session.view === "wavelets" && settings.wavelet.functionsOpen);
-const emptyText = computed(() => (session.step === "empty" ? "Select a recording or drop a video or images here" : "No image to show yet"));
+const emptyText = computed(() => (session.step === "empty" ? t("app.empty.drop") : t("app.empty.none")));
 // The caption at the top left gives way while the image is split: the labels Before and After say what is where.
 const caption = computed(() =>
   referenceShown.value
-    ? `Reference image · ${session.calibration.reference?.name ?? ""}`
+    ? t("app.referenceCaption", { name: session.calibration.reference?.name ?? "" })
     : shown.value && !comparing.value
     ? imageCaption(session.view, session.step, before.value, {
         frame: session.frame,
@@ -141,8 +142,10 @@ function onHover(pixel: { x: number; y: number } | null) {
     status.position = "";
     return;
   }
-  const stack = session.stackSize === null ? "" : ` Stack=${session.stackSize}`;
-  status.position = `X=${pixel.x} Y=${pixel.y}${stack}`;
+  status.position =
+    session.stackSize === null
+      ? t("app.position", { x: pixel.x, y: pixel.y })
+      : t("app.positionStack", { x: pixel.x, y: pixel.y, stack: session.stackSize });
 }
 
 // The title of the window shows the file and, during a calculation, step and percent (also in the taskbar).

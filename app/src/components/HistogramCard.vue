@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { autoLevels, closeFunction, requestHistogram } from "../colour";
+import { t } from "../i18n";
 import { failureText } from "../jobs";
 import {
   colourPayload,
@@ -13,7 +14,7 @@ import {
   xToLevel,
   type HistogramData,
 } from "../logic/colour";
-import { TONE_LIMITS } from "../logic/settings";
+import { functionLabel, TONE_LIMITS } from "../logic/settings";
 import { session, settings, status } from "../state";
 import FloatCard from "./FloatCard.vue";
 import NumberField from "./NumberField.vue";
@@ -50,7 +51,7 @@ function load() {
     } catch (e) {
       if (request === latest) {
         data.value = null;
-        status.result = failureText("Histogram", e);
+        status.result = failureText(functionLabel("Histogram"), e);
       }
     }
   }, 80);
@@ -92,9 +93,9 @@ function reset() {
 </script>
 
 <template>
-  <FloatCard class="fixed" title="Histogram" @close="closeFunction('Histogram')">
+  <FloatCard class="fixed" :title="functionLabel('Histogram')" @close="closeFunction('Histogram')">
     <template #actions>
-      <button type="button" class="link" @click="reset">Reset</button>
+      <button type="button" class="link" @click="reset">{{ t("cards.reset") }}</button>
     </template>
     <div class="cardbody">
       <svg
@@ -102,8 +103,8 @@ function reset() {
         :viewBox="`0 0 ${W} ${H + MARKER}`"
         width="100%"
         role="img"
-        aria-label="Histogram"
-        title="Drag the triangles to set the black and white point"
+        :aria-label="t('histogram.aria')"
+        :title="t('histogram.tip')"
         @pointermove="move"
         @pointerup="dragged = null"
         @pointercancel="dragged = null"
@@ -112,23 +113,23 @@ function reset() {
         <path :d="area" class="luma" />
         <path v-for="(line, i) in lines" :key="i" :d="line.path" fill="none" :stroke="line.colour" stroke-width="1" />
         <polygon :points="triangle(tone.black)" class="marker" @pointerdown="start('black', $event)">
-          <title>Black point</title>
+          <title>{{ t("histogram.blackPoint") }}</title>
         </polygon>
         <polygon :points="triangle(tone.white)" class="marker" @pointerdown="start('white', $event)">
-          <title>White point</title>
+          <title>{{ t("histogram.whitePoint") }}</title>
         </polygon>
       </svg>
       <div class="seg">
-        <button type="button" :aria-pressed="tone.histogramView === 'input'" @click="tone.histogramView = 'input'">Input</button>
-        <button type="button" :aria-pressed="tone.histogramView === 'result'" @click="tone.histogramView = 'result'">Result</button>
+        <button type="button" :aria-pressed="tone.histogramView === 'input'" @click="tone.histogramView = 'input'">{{ t("histogram.input") }}</button>
+        <button type="button" :aria-pressed="tone.histogramView === 'result'" @click="tone.histogramView = 'result'">{{ t("histogram.result") }}</button>
       </div>
       <div class="grid2">
-        <label class="col sm">Black point <NumberField v-model="tone.black" :min="0" :max="tone.white - 1" label="Black point" /></label>
-        <label class="col sm">White point <NumberField v-model="tone.white" :min="tone.black + 1" :max="255" label="White point" /></label>
+        <label class="col sm">{{ t("histogram.blackPoint") }} <NumberField v-model="tone.black" :min="0" :max="tone.white - 1" :label="t('histogram.blackPoint')" /></label>
+        <label class="col sm">{{ t("histogram.whitePoint") }} <NumberField v-model="tone.white" :min="tone.black + 1" :max="255" :label="t('histogram.whitePoint')" /></label>
       </div>
       <div class="row">
-        <button type="button" class="btn" @click="autoLevels">Auto</button>
-        <label class="row clip" title="Share of the darkest and brightest pixels that Auto may cut off.">Clip (%) <NumberField v-model="tone.clip" :decimals="1" :step="0.1" :min="TONE_LIMITS.clip.min" :max="TONE_LIMITS.clip.max" :width="56" label="Clip percent" /></label>
+        <button type="button" class="btn" @click="autoLevels">{{ t("colour.auto") }}</button>
+        <label class="row clip" :title="t('histogram.clipTip')">{{ t("histogram.clip") }} <NumberField v-model="tone.clip" :decimals="1" :step="0.1" :min="TONE_LIMITS.clip.min" :max="TONE_LIMITS.clip.max" :width="56" :label="t('histogram.clipAria')" /></label>
       </div>
     </div>
   </FloatCard>

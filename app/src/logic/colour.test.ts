@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { t } from "../i18n";
 import {
   balanceFields,
   colourPayload,
@@ -95,7 +96,7 @@ describe("Color Mixing, Denoise/Deringing and Masking in the payload", () => {
   });
 
   it("offers the presets and holds every weight to -200 … 200", () => {
-    expect(mixPresets.map((p) => p.name)).toEqual(["Neutral", "Swap Red and Blue", "Luminance Gray", "Red to All Channels"]);
+    expect(mixPresets.map((p) => t(p.labelKey))).toEqual(["Neutral", "Swap Red and Blue", "Luminance Gray", "Red to All Channels"]);
     expect(mixPresets[2].matrix).toEqual([30, 59, 11, 30, 59, 11, 30, 59, 11]);
     expect(clampWeight(250)).toBe(200);
     expect(clampWeight(-300)).toBe(-200);

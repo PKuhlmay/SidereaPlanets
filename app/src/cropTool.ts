@@ -3,6 +3,7 @@
 // button of the Adjustments panel and by Crop… in the step Save. The two exclude each other, and View Compare excludes Before/After.
 // The geometry of the rectangle is in logic/crop.ts.
 
+import { t } from "./i18n";
 import { centred, clamped, cropToCore, formatAspect, full, isFull, fitted, type CropFormat, type CropRectangle } from "./logic/crop";
 import { orientedSize } from "./logic/geometry";
 import { session, settings, status } from "./state";
@@ -40,7 +41,7 @@ export function setBefore(on: boolean): void {
 /** The View Compare button. While the crop tool is open it stays off. */
 export function toggleCompare(): void {
   if (session.crop.editing) {
-    status.result = "View Compare: finish or cancel the crop first";
+    status.result = t("crop.compareBlocked");
     return;
   }
   if (compareIsOn()) {

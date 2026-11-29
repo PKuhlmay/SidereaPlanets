@@ -1,0 +1,17 @@
+{
+  "viewer.image.label": "Image",
+  "viewer.image.canvasLabel": "Image, {width} × {height} pixels",
+  "viewer.zoom.out": "Zoom arrière",
+  "viewer.zoom.in": "Zoom avant",
+  "viewer.zoom.actualTip": "Afficher à 100 %",
+  "viewer.zoom.value": "{value} %",
+  "viewer.zoom.fit": "Ajuster",
+  "viewer.zoom.fitTip": "Ajuster l’image à la zone",
+  "viewer.compare.button": "Avant/Après",
+  "viewer.compare.tip": "Basculer entre le stack sans accentuation et l’image accentuée",
+  "viewer.overlay.north": "N",
+  "viewer.topbar.adjust": "Ajuster ›",
+  "viewer.topbar.adjustTip": "Afficher ou masquer le panneau des réglages de couleur, de tonalité et autres réglages d’image",
+  "viewer.topbar.show": "Afficher",
+  "viewer.topbar.showTip": "Ce que montrent l’image et les cartes"
+}

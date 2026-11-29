@@ -2,6 +2,7 @@
 // Settings menu, in a window of its own above the main window. Windows and Linux keep the Settings menu of the toolbar.
 
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { t } from "./i18n";
 
 /** The query that makes the page show the settings instead of the work view (see main.ts). */
 export const SETTINGS_QUERY = "view=settings";
@@ -23,7 +24,7 @@ export async function openSettings(): Promise<void> {
   }
   const settings = new WebviewWindow(LABEL, {
     url: `index.html?${SETTINGS_QUERY}`,
-    title: "Settings",
+    title: t("settings.title"),
     width: 460,
     height: 420,
     resizable: false,

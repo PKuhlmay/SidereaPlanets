@@ -1,3 +1,5 @@
+import { t } from "../i18n";
+
 /**
  * The classes of the button that opens a menu (MenuButton.vue): borderless in the toolbar, `plain` as a standard button
  * and `filled` as the action of a step panel. All of them carry the arrow, so that a button that opens a list of
@@ -25,27 +27,27 @@ const item = (title: string, key: string, available = true): ShowItem => ({ titl
 export function showItems(kind: "frame" | "stack" | "wavelet"): ShowItem[] {
   if (kind === "stack") {
     return [
-      item("Show Full Image", "showFullImage", false),
-      item("Show Alignpoints", "showAlignSections"),
-      item("Show Stack Graph", "showStackgraph", false),
-      item("Show Stack List", "showStacklist", false),
+      item(t("menu.show.fullImage"), "showFullImage", false),
+      item(t("menu.show.alignpoints"), "showAlignSections"),
+      item(t("menu.show.stackGraph"), "showStackgraph", false),
+      item(t("menu.show.stackList"), "showStacklist", false),
     ];
   }
   if (kind === "wavelet") {
     return [
-      item("Show Full Image", "showFullImage", false),
-      item("Show Alignpoints", "showAlignpoints"),
-      item("Show Preview Area", "showProcessingArea"),
+      item(t("menu.show.fullImage"), "showFullImage", false),
+      item(t("menu.show.alignpoints"), "showAlignpoints"),
+      item(t("menu.show.previewArea"), "showProcessingArea"),
     ];
   }
   return [
-    item("Show Full Image", "showFullImage", false),
-    item("Show Region", "showRoi"),
-    item("Show Alignpoints", "showAlignpoints"),
-    item("Show Align Data", "showAligndata", false),
-    item("Show Frame List", "showFramelist"),
-    item("Show Quality Graph", "showRegistrationgraph"),
-    item("Show Prefilter", "showPrefilter", false),
+    item(t("menu.show.fullImage"), "showFullImage", false),
+    item(t("menu.show.region"), "showRoi"),
+    item(t("menu.show.alignpoints"), "showAlignpoints"),
+    item(t("menu.show.alignData"), "showAligndata", false),
+    item(t("menu.show.frameList"), "showFramelist"),
+    item(t("menu.show.qualityGraph"), "showRegistrationgraph"),
+    item(t("menu.show.prefilter"), "showPrefilter", false),
   ];
 }
 

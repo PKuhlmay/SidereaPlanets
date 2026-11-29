@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { t } from "../i18n";
 // @ts-expect-error type error without @types/node package
 import { readdirSync, readFileSync } from "node:fs";
 
@@ -9,12 +10,12 @@ const read = (name: string): string => (readFileSync as (file: URL, encoding: "u
 const waveletsStep = read("WaveletsStep.vue");
 const alignStep = read("AlignStep.vue");
 
-/** The lines of a template that hold a button with this label. */
-const lines = (source: string, label: string): string[] => source.split("\n").filter((l) => l.includes(`>${label}</button>`));
+/** The lines of a template that hold a button whose label is this message (`{{ t('key') }}`). */
+const lines = (source: string, key: string): string[] => source.split("\n").filter((l) => l.includes(`>{{ t('${key}') }}</button>`));
 
 describe("the step panel Wavelets", () => {
   it("locks Realign with Processed and does not run an action for it", () => {
-    const [line, ...others] = lines(waveletsStep, "Realign with Processed");
+    const [line, ...others] = lines(waveletsStep, "wavelets.realign");
     expect(others).toEqual([]);
     expect(line).toContain("disabled");
     expect(line).not.toContain("@click");
@@ -22,34 +23,40 @@ describe("the step panel Wavelets", () => {
   });
 
   it("marks Realign with Processed as not available yet, in a tooltip and in a note next to it", () => {
-    expect(waveletsStep).toMatch(/title="Not available yet">\s*<button[^>]*>Realign with Processed<\/button>\s*<span class="factor">Not available yet<\/span>/);
+    expect(waveletsStep).toMatch(
+      /:title="t\('common\.notAvailableYet'\)">\s*<button[^>]*>\{\{ t\('wavelets\.realign'\) \}\}<\/button>\s*<span class="factor">\{\{ t\('common\.notAvailableYet'\) \}\}<\/span>/,
+    );
   });
 
   it("locks the Preview button of every layer and says why in its tooltip", () => {
-    const line = waveletsStep.split("\n").find((l) => l.includes("`Preview layer ${i + 1}: Not available yet`"));
+    const line = waveletsStep.split("\n").find((l) => l.includes("t('wavelets.layer.previewLocked', { index: i + 1 })"));
     expect(line).toBeDefined();
     expect(line).toContain(" disabled>");
     expect(line).not.toContain("@click");
   });
 
   it("locks Stack Again and the list of saved schemes with the tooltip Not available yet", () => {
-    const [stackAgain] = lines(waveletsStep, "Stack Again");
-    expect(stackAgain).toContain(`title="Not available yet" disabled>`);
-    expect(waveletsStep).toMatch(/<select[^>]*aria-label="Saved schemes" title="Not available yet" disabled>/);
+    const [stackAgain] = lines(waveletsStep, "wavelets.stackAgain");
+    expect(stackAgain).toContain(`:title="t('common.notAvailableYet')" disabled>`);
+    expect(waveletsStep).toMatch(/<select[^>]*:aria-label="t\('wavelets\.schemes\.listAria'\)" :title="t\('common\.notAvailableYet'\)" disabled>/);
   });
 
   it("leaves the buttons that work clickable", () => {
-    for (const label of ["Load Scheme…", "Save Scheme…"]) {
-      const [line] = lines(waveletsStep, label);
-      expect(line, label).toContain("@click");
-      expect(line, label).not.toContain("disabled");
+    for (const key of ["wavelets.schemes.load", "wavelets.schemes.save"]) {
+      const [line] = lines(waveletsStep, key);
+      expect(line, key).toContain("@click");
+      expect(line, key).not.toContain("disabled");
     }
   });
 });
 
 describe("the step panel Align", () => {
+  // The panel writes its messages as `t("key")` in text and `t('key')` in attributes.
+  const text = (key: string): string => `{{ t("${key}") }}`;
+  const button = (source: string, key: string): string[] => source.split("\n").filter((l) => l.includes(`>${text(key)}</button>`));
+
   it("locks No Align for good, not only until Align ran", () => {
-    const [line, ...others] = lines(alignStep, "No Align");
+    const [line, ...others] = button(alignStep, "align.noAlign.label");
     expect(others).toEqual([]);
     expect(line).toContain(" disabled ");
     expect(line).not.toContain("@click");
@@ -57,34 +64,35 @@ describe("the step panel Align", () => {
   });
 
   it("marks No Align as not available yet in a tooltip and in a note", () => {
-    expect(alignStep).toMatch(/<button type="button" disabled title="Not available yet">No Align<\/button>/);
-    expect(alignStep).toContain("No Align: not available yet");
+    expect(alignStep).toMatch(/<button type="button" disabled :title="t\('common\.notAvailableYet'\)">\{\{ t\("align\.noAlign\.label"\) \}\}<\/button>/);
+    expect(alignStep).toContain(`t("common.unavailableMessage", { action: t("align.noAlign.label") })`);
+    expect(t("common.unavailableMessage", { action: t("align.noAlign.label") })).toBe("No Align: not available yet");
   });
 
   it("leaves Scan Frames clickable before Align, with a tooltip that says what it does", () => {
-    const [line, ...others] = lines(alignStep, "Scan Frames");
+    const [line, ...others] = button(alignStep, "align.scanFrames.label");
     expect(others).toEqual([]);
     expect(line).toContain(`@click="runAction('scanFrames')"`);
     expect(line).toContain(':disabled="!canScan"');
     expect(line).toContain(':title="scanHelp"');
-    expect(line).not.toContain("Not available yet");
+    expect(line).not.toContain("notAvailableYet");
   });
 
   it("locks Show alignment with a tooltip and a note, and leaves Estimate rotation free", () => {
     expect(alignStep).toMatch(
-      /title="Not available yet">\s*<label class="chk"><input type="checkbox" disabled \/>Show alignment<\/label>\s*<span class="factor">Not available yet<\/span>/,
+      /:title="t\('common\.notAvailableYet'\)">\s*<label class="chk"><input type="checkbox" disabled \/>\{\{ t\("align\.showAlignment\.label"\) \}\}<\/label>\s*<span class="factor">\{\{ t\("common\.notAvailableYet"\) \}\}<\/span>/,
     );
-    const line = alignStep.split("\n").find((l) => l.includes("Estimate rotation</label>"));
+    const line = alignStep.split("\n").find((l) => l.includes(`${text("align.estimateRotation.label")}</label>`));
     expect(line).toContain('v-model="align.estimateRotation"');
     expect(line).not.toContain("disabled");
   });
 
   it("leaves Align by center of gravity and its Brightness threshold free", () => {
-    const line = alignStep.split("\n").find((l) => l.includes("Align by center of gravity</label>"));
+    const line = alignStep.split("\n").find((l) => l.includes(`${text("align.centreOfGravity.label")}</label>`));
     expect(line).toBeDefined();
     expect(line).toContain('v-model="align.centreOfGravity"');
     expect(line).not.toContain("disabled");
-    expect(alignStep).not.toMatch(/Not available yet[^\n]*\n[^\n]*Align by center of gravity/);
+    expect(alignStep).not.toMatch(/notAvailableYet[^\n]*\n[^\n]*align\.centreOfGravity\.label/);
     expect(alignStep).toMatch(/<NumberField v-model="align.brightnessThreshold" :min="0" :max="255" :disabled="!align.centreOfGravity"/);
   });
 });

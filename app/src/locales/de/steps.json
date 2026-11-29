@@ -1,0 +1,80 @@
+{
+  "steps.label.open": "Öffnen",
+  "steps.label.alignpoints": "Alignpoints",
+  "steps.label.align": "Align",
+  "steps.label.limit": "Beste Frames",
+  "steps.label.stack": "Stack",
+  "steps.label.wavelets": "Wavelets",
+  "steps.label.save": "Speichern",
+
+  "steps.info.open.action": "Aufnahme auswählen…",
+  "steps.info.open.again": "Andere Aufnahme auswählen…",
+  "steps.info.open.sentence": "Wähle eine Aufnahme: ein SER- oder AVI-Video oder eine Bildserie. Du kannst sie auch auf das Fenster ziehen.",
+  "steps.info.open.explanation": "Öffnen: Wähle das Video oder die Bilder, die du bearbeiten willst.",
+  "steps.info.open.actionTip": "Wähle das Video oder die Bilder, die du bearbeiten willst.",
+
+  "steps.info.alignpoints.action": "Alignpoints setzen",
+  "steps.info.alignpoints.again": "Alignpoints neu setzen",
+  "steps.info.alignpoints.sentence": "Setzt Marken auf Details der Oberfläche, an denen jeder Frame ausgerichtet wird. Schieber nach links für mehr Punkte, nach rechts für weniger.",
+  "steps.info.alignpoints.explanation": "Alignpoints: Referenzmarken auf Details der Oberfläche, an denen jeder Frame ausgerichtet wird.",
+  "steps.info.alignpoints.actionTip": "Setzt Alignpoints automatisch auf den angezeigten Frame.",
+
+  "steps.info.align.action": "Ausrichten",
+  "steps.info.align.again": "Neu ausrichten",
+  "steps.info.align.sentence": "Richtet jeden Frame an den Alignpoints aus und bewertet, wie scharf er ist.",
+  "steps.info.align.explanation": "Align: Richtet jeden Frame an den Alignpoints aus und bewertet, wie scharf er ist.",
+  "steps.info.align.actionTip": "Richtet jeden Frame an den Alignpoints aus und bewertet, wie scharf er ist.",
+
+  "steps.info.limit.action": "Beste Frames behalten",
+  "steps.info.limit.again": "Beste Frames neu wählen",
+  "steps.info.limit.sentence": "Behält die schärfsten Frames und verwirft den Rest. Nur die behaltenen Frames kommen in den Stack.",
+  "steps.info.limit.explanation": "Beste Frames: Wähle, welche Frames in den Stack kommen – die schärfsten.",
+  "steps.info.limit.actionTip": "Behält die Frames, die oben in den Einstellungen gewählt sind, und lässt die übrigen weg.",
+
+  "steps.info.stack.action": "Stacken",
+  "steps.info.stack.again": "Neu stacken",
+  "steps.info.stack.sentence": "Addiert die behaltenen Frames zu einem Bild mit viel weniger Rauschen.",
+  "steps.info.stack.explanation": "Stack: Mittelt die behaltenen Frames zu einem Bild mit viel weniger Rauschen.",
+  "steps.info.stack.actionTip": "Mittelt die behaltenen Frames zu einem Bild mit viel weniger Rauschen.",
+
+  "steps.info.wavelets.action": "Alles anwenden",
+  "steps.info.wavelets.again": "Erneut anwenden",
+  "steps.info.wavelets.sentence": "Schärft den Stack. Zieh die ersten Layer für feine Details hoch und klick dann auf Alles anwenden, um sie auf das ganze Bild anzuwenden.",
+  "steps.info.wavelets.explanation": "Wavelets: Schärft den Stack in Layern von feinen bis zu groben Details.",
+  "steps.info.wavelets.actionTip": "Wendet die Schärfung auf das ganze Bild an (die Vorschau zeigt nur die Preview Area).",
+
+  "steps.info.save.action": "Bild speichern",
+  "steps.info.save.again": "Bild erneut speichern",
+  "steps.info.save.sentence": "Schreibt das fertige Bild in eine Datei.",
+  "steps.info.save.explanation": "Speichern: Schreibt das fertige Bild in eine Datei.",
+  "steps.info.save.actionTip": "Schreibt das fertige Bild in eine Datei.",
+
+  "steps.lock.open": "Öffne zuerst eine Aufnahme",
+  "steps.lock.run": "Vorher nötig: {action}",
+
+  "steps.result.open": "{name} · {frames}",
+  "steps.result.alignpoints": { "one": "{count} Punkt", "other": "{count} Punkte" },
+  "steps.result.align": "{frames} bewertet",
+  "steps.result.limit": { "one": "{kept} von {count} Frame behalten", "other": "{kept} von {count} Frames behalten" },
+  "steps.result.stack": "{frames} · {width}×{height}",
+  "steps.result.wavelets": "Schärfung angewendet",
+
+  "steps.caption.frame": "Frame {frame} von {total}",
+  "steps.caption.sharpened": "Geschärfter Stack",
+  "steps.caption.stack": { "one": "Stack aus {count} Frame", "other": "Stack aus {count} Frames" },
+
+  "steps.panel.count": "Schritt {number} von {total}",
+  "steps.panel.advanced": "Erweitert",
+  "steps.panel.moreSettings": { "one": "{count} weitere Einstellung", "other": "{count} weitere Einstellungen" },
+  "steps.panel.updatePreview": "Vorschau aktualisieren",
+  "steps.panel.updatePreviewTip": "Berechnet die Preview Area mit den aktuellen Einstellungen.",
+  "steps.panel.discardsLater": "Ein erneuter Lauf verwirft die Ergebnisse der späteren Schritte.",
+  "steps.panel.continue": "Weiter: {step} ›",
+  "steps.panel.then": "Danach: {step}",
+  "steps.panel.previousResult": "✓ {step} · {result}",
+  "steps.panel.result": "✓ {result}",
+
+  "steps.bar.label": "Schritte",
+  "steps.bar.doneLine": "{step} · {result}",
+  "steps.bar.shortcut": "Kurzbefehl: {shortcut}"
+}

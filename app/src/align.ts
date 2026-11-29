@@ -5,8 +5,9 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { handlers } from "./actions";
+import { handlers } from "./actionHandlers";
 import { clearCrop } from "./cropTool";
+import { t } from "./i18n";
 import { failureText, runJob } from "./jobs";
 import {
   alignArgs,
@@ -55,7 +56,7 @@ export function discardResults() {
 async function setAlignpoints() {
   const roi = session.roi;
   if (roi && !roomForPoints(roi, settings.align.edgeDistance)) {
-    status.result = "The region is too small for the distance from the edge; draw a larger region";
+    status.result = t("alignpoints.status.regionTooSmall");
     return;
   }
   // The frame is read now: the Frame bar may move on while the points are searched, but they belong to this one.
@@ -69,11 +70,11 @@ async function setAlignpoints() {
     discardResults();
     if (answer.points.length === 0) {
       session.step = "loaded";
-      return "No alignpoints found: lower the distances or widen Min./Max. brightness under Advanced";
+      return t("alignpoints.status.noneFound");
     }
     session.step = "points";
     advance();
-    return `${answer.points.length} alignpoints set`;
+    return t("alignpoints.status.set", { count: answer.points.length });
   });
 }
 
@@ -83,7 +84,7 @@ export async function setThreshold(threshold: number) {
   try {
     showPoints(await invoke<AlignpointsAnswer>("set_alignpoint_threshold", { threshold }));
   } catch (e) {
-    status.result = failureText("Threshold", e);
+    status.result = failureText(t("alignpoints.threshold.label"), e);
   }
 }
 
@@ -96,10 +97,10 @@ export async function refreshPointRegion() {
   try {
     showPoints(await invoke<AlignpointsAnswer>("set_alignpoint_region", { region: keepInsideRegion(settings.align, session.scanFrame) }));
     if (settings.align.keepInsideScanFrame && session.scanFrame && session.alignpoints.length === 0) {
-      status.result = "No alignpoint lies inside the scan frame: draw a larger one or turn off Keep points inside the scan frame";
+      status.result = t("alignpoints.status.noneInScanFrame");
     }
   } catch (e) {
-    status.result = failureText("Keep points inside the scan frame", e);
+    status.result = failureText(t("alignpoints.keepInside.label"), e);
   }
 }
 
@@ -108,7 +109,7 @@ async function align() {
     // The backend drops its results when Align starts, so the window does the same.
     discardResults();
     const stop = await listen<AlignProgress>("align-progress", (event) =>
-      job.progress(event.payload.done, event.payload.total, `Aligning frame: ${event.payload.done}`),
+      job.progress(event.payload.done, event.payload.total, t("align.status.aligning", { frame: event.payload.done })),
     );
     let answer: AlignedAnswer;
     try {
@@ -123,9 +124,9 @@ async function align() {
     }
     session.step = "aligned";
     advance();
-    if (!settings.align.estimateRotation) return "Alignment finished";
-    const rotation = rotationMessage(answer.frames.map((f) => f.rotation)) ?? "field rotation not known: too few alignpoints were found";
-    return `Alignment finished · ${rotation}`;
+    if (!settings.align.estimateRotation) return t("align.status.finished");
+    const rotation = rotationMessage(answer.frames.map((f) => f.rotation)) ?? t("align.rotation.unknown");
+    return t("align.status.finishedWith", { rotation });
   });
 }
 

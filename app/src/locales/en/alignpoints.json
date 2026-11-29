@@ -1,0 +1,39 @@
+{
+  "alignpoints.bestFrameHint": "Best frame: {frame}. Run Set Alignpoints and Align again to line all frames up on this one.",
+
+  "alignpoints.threshold.label": "Threshold",
+  "alignpoints.threshold.withCount": { "one": "Threshold · {count} point", "other": "Threshold · {count} points" },
+  "alignpoints.threshold.tip": "How strong a detail must be to get an alignpoint; left keeps more points, right fewer.",
+  "alignpoints.threshold.morePoints": "more points",
+  "alignpoints.threshold.fewerPoints": "fewer points",
+
+  "alignpoints.minDistance.label": "Min. distance between points (px)",
+  "alignpoints.minDistance.tip": "Smallest distance between two alignpoints, in pixels.",
+  "alignpoints.edgeDistance.label": "Min. distance from image edge (px)",
+  "alignpoints.edgeDistance.tip": "Alignpoints keep at least this distance from the edge of the image or the region, in pixels.",
+  "alignpoints.drawRegion.label": "Draw Region",
+  "alignpoints.drawRegion.tip": "Region of interest (ROI): drag a rectangle on the image so that only this area is used for placing alignpoints and aligning; press again to remove it.",
+
+  "alignpoints.placement.heading": "Point Placement",
+  "alignpoints.brightnessMeasure.label": "Brightness measure",
+  "alignpoints.brightnessMeasure.tip": "How the brightness at a point is measured when alignpoints are placed.",
+  "alignpoints.intensity.default.tip": "The centre pixel.",
+  "alignpoints.intensity.area3x3.label": "3×3 area",
+  "alignpoints.intensity.area3x3.tip": "The mean of the 3×3 pixels around the centre.",
+  "alignpoints.intensity.lowest.label": "Lowest pixel value",
+  "alignpoints.intensity.lowest.tip": "The darkest of the 3×3 pixels around the centre.",
+  "alignpoints.minBrightness.label": "Min. brightness (0–255)",
+  "alignpoints.maxBrightness.label": "Max. brightness (0–255)",
+  "alignpoints.brightnessRange.tip": "Only pixels between Min. and Max. brightness (0–255) can get an alignpoint.",
+  "alignpoints.count.label": "Number of alignpoints",
+  "alignpoints.keepInside.label": "Keep points inside the scan frame",
+  "alignpoints.keepInside.tip": "Only the alignpoints inside the scan frame (Scan Frames, step Align) are used; the others are dropped. Without a scan frame it changes nothing.",
+
+  "alignpoints.reference.heading": "Reference Image",
+  "alignpoints.reference.help": "A picture of the size of the recording, for example a sharper image from an earlier stack: the alignpoints are set on it and every frame is lined up on it. It replaces the frame that is shown when you press Set Alignpoints.",
+
+  "alignpoints.status.regionTooSmall": "The region is too small for the distance from the edge; draw a larger region",
+  "alignpoints.status.noneFound": "No alignpoints found: lower the distances or widen Min./Max. brightness under Advanced",
+  "alignpoints.status.set": { "one": "{count} alignpoint set", "other": "{count} alignpoints set" },
+  "alignpoints.status.noneInScanFrame": "No alignpoint lies inside the scan frame: draw a larger one or turn off Keep points inside the scan frame"
+}

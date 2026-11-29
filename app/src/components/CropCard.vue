@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { cancelCrop, cropImageSize, finishCrop, resetCrop, setCropFormat } from "../cropTool";
+import { t } from "../i18n";
 import { CROP_FORMATS, isFull, sizeText } from "../logic/crop";
+import { functionLabel } from "../logic/settings";
 import { session } from "../state";
 import FloatCard from "./FloatCard.vue";
 
@@ -16,35 +18,35 @@ const size = computed(() => (session.crop.draft ? sizeText(session.crop.draft) :
 </script>
 
 <template>
-  <FloatCard class="fixed" title="Crop" @close="cancelCrop">
+  <FloatCard class="fixed" :title="functionLabel('Crop')" @close="cancelCrop">
     <template #actions>
-      <button type="button" class="link" title="Back to the whole image." @click="resetCrop">Reset</button>
+      <button type="button" class="link" :title="t('crop.resetTip')" @click="resetCrop">{{ t("cards.reset") }}</button>
     </template>
     <div class="cardbody">
-      <div class="sub first">Format</div>
+      <div class="sub first">{{ t("crop.format.title") }}</div>
       <div class="seg">
         <button
           v-for="format in CROP_FORMATS"
           :key="format.id"
           type="button"
           :aria-pressed="session.crop.format === format.id"
-          :title="format.aspect ? `Keeps the shape ${format.title} while the rectangle is dragged.` : 'Any shape.'"
+          :title="format.aspect ? t('crop.format.fixedTip', { format: t(format.labelKey) }) : t('crop.format.freeTip')"
           @click="setCropFormat(format.id)"
         >
-          {{ format.title }}
+          {{ t(format.labelKey) }}
         </button>
       </div>
-      <div class="row"><span class="muted">Size</span><span aria-label="Size of the crop">{{ size }}</span></div>
+      <div class="row"><span class="muted">{{ t("crop.size.label") }}</span><span :aria-label="t('crop.size.aria')">{{ size }}</span></div>
       <p class="hint">
         {{
           wholeImage
-            ? "Drag on the image to draw the part to keep."
-            : "Drag the rectangle to move it and its handles to resize it. Save Image writes only what is inside."
+            ? t("crop.hint.draw")
+            : t("crop.hint.edit")
         }}
       </p>
       <div class="buttons">
-        <button type="button" class="btn" title="Closes the crop tool and drops the changes." @click="cancelCrop">Cancel</button>
-        <button type="button" class="btn next" title="Keeps the rectangle: Save Image writes only what is inside." @click="finishCrop">Done</button>
+        <button type="button" class="btn" :title="t('crop.cancelTip')" @click="cancelCrop">{{ t("common.cancel") }}</button>
+        <button type="button" class="btn next" :title="t('crop.doneTip')" @click="finishCrop">{{ t("crop.done") }}</button>
       </div>
     </div>
   </FloatCard>

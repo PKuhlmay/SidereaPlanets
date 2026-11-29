@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { answerDiscard } from "../discard";
 import { discardText } from "../logic/discard";
+import { t } from "../i18n";
 import { discard } from "../state";
 
 // The question before a result is thrown away (PLANETS-30): another recording, closing the window, quitting. Cancel is the default
@@ -50,7 +51,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
       <h2 id="discard-title">{{ text.title }}</h2>
       <p id="discard-body">{{ text.body }}</p>
       <div class="actions">
-        <button type="button" class="btn next" @click="answerDiscard(false)">Cancel</button>
+        <button type="button" class="btn next" @click="answerDiscard(false)">{{ t('common.cancel') }}</button>
         <button type="button" class="btn" @click="answerDiscard(true)">{{ text.confirm }}</button>
       </div>
     </section>

@@ -1,0 +1,18 @@
+{
+  "crop.resetTip": "Torna all’immagine intera.",
+  "crop.format.title": "Formato",
+  "crop.format.free": "Libero",
+  "crop.format.square": "1:1",
+  "crop.format.threeByTwo": "3:2",
+  "crop.format.fourByThree": "4:3",
+  "crop.format.fixedTip": "Mantiene la forma {format} mentre il rettangolo viene trascinato.",
+  "crop.format.freeTip": "Qualsiasi forma.",
+  "crop.size.label": "Dimensione",
+  "crop.size.aria": "Dimensione del ritaglio",
+  "crop.hint.draw": "Trascina sull’immagine per disegnare la parte da mantenere.",
+  "crop.hint.edit": "Trascina il rettangolo per spostarlo e le sue maniglie per ridimensionarlo. Salva immagine scrive solo ciò che sta all’interno.",
+  "crop.cancelTip": "Chiude lo strumento di ritaglio e scarta le modifiche.",
+  "crop.done": "Fatto",
+  "crop.doneTip": "Mantiene il rettangolo: Salva immagine scrive solo ciò che sta all’interno.",
+  "crop.compareBlocked": "Vista confronto: prima termina o annulla il ritaglio"
+}

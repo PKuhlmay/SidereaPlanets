@@ -2,7 +2,9 @@
 // `runJob("Align", async (job) => { ... job.progress(done, total, "Aligning frame: 4") ... return "Alignment finished" })`.
 
 import { invoke } from "@tauri-apps/api/core";
+import { t } from "./i18n";
 import { derotationProblemText } from "./logic/derotation";
+import { jobLabel } from "./logic/jobLabel";
 import { timeLeft } from "./logic/workflow";
 import { status } from "./state";
 
@@ -27,7 +29,7 @@ const commands = (name: string) => {
 export const errorText = (error: unknown): string => derotationProblemText(error instanceof Error ? error.message : String(error));
 
 /** A failure in the status bar: what failed, then the text of the error ("Align failed: …"). */
-export const failureText = (what: string, error: unknown): string => `${what} failed: ${errorText(error)}`;
+export const failureText = (what: string, error: unknown): string => t("common.failed", { what, error: errorText(error) });
 
 let timer: number | undefined;
 let startedAt = 0;
@@ -64,9 +66,9 @@ export async function runJob(name: string, job: (context: JobContext) => Promise
         return busy.cancelled;
       },
     });
-    status.result = busy.cancelled ? "Cancelled" : (result ?? "");
+    status.result = busy.cancelled ? t("jobs.cancelled") : (result ?? "");
   } catch (e) {
-    status.result = busy.cancelled ? "Cancelled" : failureText(name, e);
+    status.result = busy.cancelled ? t("jobs.cancelled") : failureText(jobLabel(name), e);
   } finally {
     window.clearInterval(timer);
     // The bar only runs during a calculation: it is empty again after a finished, cancelled or failed one.

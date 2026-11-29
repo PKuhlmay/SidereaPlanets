@@ -9,6 +9,7 @@ mod calibration_commands;
 mod color_commands;
 mod export_commands;
 mod geometry_commands;
+mod lang;
 mod launch;
 mod leave;
 mod menu;
@@ -189,9 +190,12 @@ pub fn run() {
         .plugin(tauri_plugin_process::init());
     let app = builder
         .setup(|app| {
+            // The language of the last run, until the window tells the one it starts with (lang.rs).
+            let language = lang::saved(app.handle());
+            tauri::Manager::manage(app, lang::CurrentLanguage::new(language));
             // The Mac has a menu bar; Windows and Linux keep the window without one.
             if cfg!(target_os = "macos") {
-                menu::install(app)?;
+                menu::install(app, language)?;
             }
             // Windows and Linux start the app with the file to open as an argument (double click on a project).
             #[cfg(not(target_os = "macos"))]
@@ -224,6 +228,7 @@ pub fn run() {
             leave::set_unsaved_results,
             leave::leave_app,
             menu::update_menu,
+            lang::set_language,
             update_commands::update_install_supported,
             usage_commands::process_usage,
             align_commands::set_alignpoints,

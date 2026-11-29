@@ -1,0 +1,14 @@
+{
+  "about.tagline": "Aligne, empile et accentue les enregistrements planétaires et lunaires.",
+  "about.license": "Licence",
+  "about.sourceCode": "Code source",
+  "about.sourceCodeTip": "Ouvrir le code source dans votre navigateur",
+  "about.free": "Siderea Planets est un logiciel libre : vous pouvez le redistribuer et le modifier selon les termes de la licence publique générale GNU, version 3 ou toute version ultérieure. Il est fourni sans aucune garantie.",
+  "about.thirdParty": "Licences tierces",
+  "about.thirdPartyTip": "Les licences des composants que contient Siderea Planets",
+  "about.back": "Retour",
+  "about.loading": "Chargement…",
+  "about.noNotice": "La liste des licences tierces ne fait pas partie de ce build. Exécutez « pnpm gen:licenses » dans le dossier app, puis refaites le build.",
+  "about.machineTranslation": "Cette traduction a été réalisée automatiquement et peut contenir des erreurs. Les corrections sont les bienvenues sur GitHub.",
+  "about.machineTranslationLink": "Proposer une correction"
+}

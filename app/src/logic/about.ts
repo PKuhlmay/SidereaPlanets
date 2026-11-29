@@ -7,6 +7,9 @@ export const LICENSE_ID = "GPL-3.0-or-later";
 /** Where the source code lives. The only place the address is written down; change it here when the repository moves. */
 export const SOURCE_URL = "https://github.com/PKuhlmay/SidereaPlanets";
 
+/** Where corrections of the translations are welcome: the section "Translations" of the contribution guide. */
+export const TRANSLATIONS_URL = `${SOURCE_URL}/blob/main/CONTRIBUTING.md#translations`;
+
 /** Where the generated notice is served from (app/public, written by `pnpm gen:licenses`). */
 export const NOTICE_URL = "third-party-licenses.html";
 

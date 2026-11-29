@@ -817,11 +817,47 @@ Elemente im Frontend (`app/src`). Dieses Dokument nennt die Regeln:
 - **Eigene Namen, eigene Begriffe:** Texte, die Nutzer sehen (Oberfläche, Tooltips, Dateidialoge, Statusmeldungen, Datei- und
   Projektköpfe, Hilfeseiten, About), beschreiben Siderea Planets in dessen eigenen Begriffen und erwähnen kein anderes Programm.
   Tooltips tragen keinen Zusatz mit einem fremden Begriff.
-- **US-Englisch** überall (Color, Center, gray).
+- **US-Englisch** überall (Color, Center, gray) — das ist die Quellsprache der Oberfläche; andere Sprachen siehe [Sprachen](#sprachen).
 - **Tooltips auf Fachbegriffen:** Schritte, Aktionsknöpfe und Felder mit Fachwort (Alignpoints, Threshold, Best Frames, Wavelets, Layer,
   Denoise, Do All, Correct geometry, …) erklären sich in einem Satz; Etabliertes bleibt im Namen, die Erklärung kommt in den Tooltip.
   Die Texte stehen im Frontend (`app/src/components`).
 - **Hilfeseiten** (`app/src/docs/pages/`) nutzen dieselben Namen und haben die Seite *Glossary* für die Fachwörter.
+
+## Sprachen
+
+Die Oberfläche gibt es auf Englisch (Quelle), Deutsch, Französisch, Italienisch und Spanisch (PLANETS-28). Kein sichtbarer Text steht im Code:
+
+- **Sprachdateien:** `app/src/locales/<sprache>/<bereich>.json`, ein flaches Objekt je Bereich (`stack.json`, `toolbar.json`, …), jeder Schlüssel
+  beginnt mit dem Dateinamen (`stack.derotate.planet`). Englisch ist die Quelle und gibt `MessageKey` den Typ (`locales/en.ts`); ein Schlüssel,
+  den es nicht gibt, bricht den Build. Platzhalter heißen `{name}`; eine Mehrzahl ist ein Objekt `{ "one": …, "other": … }` mit dem
+  Parameter `count` (Kategorien nach `Intl.PluralRules`).
+- **Zugriff:** `t(key, params)` aus `app/src/i18n/index.ts` (eigener, kleiner Layer, kein vue-i18n: getippte Schlüssel, kein Message-Compiler,
+  gleiche Nutzung in `.vue` und `.ts`). `t()` liest das reaktive `language`, die Oberfläche folgt einem Wechsel ohne Neustart. Nie auf Modulebene
+  aufrufen, nur zur Laufzeit. Fehlt ein Eintrag in einer Sprache, gilt der englische; fehlt er überall, steht der Schlüssel da.
+- **Sprachwahl:** erster Start = erste unterstützte Sprache von `navigator.languages`, sonst Englisch. Die Wahl (Einstellungen > Language, Toolbar-Menü
+  bei Windows und Linux, Einstellungsfenster am Mac) steht in `localStorage` (`sp-language`), jede Sprache heißt in der Oberfläche in ihrem
+  eigenen Namen (English, Deutsch, Français, Italiano, Español). Die Fenster (Haupt-, Hilfe-, Einstellungsfenster) sind eigene Webviews; das Fenster,
+  in dem gewählt wird, sendet das Ereignis `language-changed` (`i18n/native.ts`), die anderen übernehmen die Sprache und setzen ihren Fenstertitel neu.
+- **Rust:** der Hauptprozess liest dieselben JSON-Dateien zur Bauzeit (`include_str!` in `app/src-tauri/src/lang.rs`: `menu.json`, `shell.json`
+  und die Schrittnamen `steps.label.<id>` aus `steps.json`), es gibt keine zweite Tabelle. Das Hauptfenster meldet die Sprache mit dem Befehl
+  `set_language`; die Menüleiste (Mac) wird neu aufgebaut, auch die vordefinierten Einträge (Ablage, Bearbeiten, Dienste, …) bekommen ihren Text
+  aus der Datei, und die Titel der Dateidialoge folgen. Die Sprache liegt zusätzlich in der Datei `language` im Konfigurationsordner der App, damit
+  die Menüleiste beim nächsten Start sofort in der richtigen Sprache steht. Texte aus dem Rechenkern (Fehlerdetails von Dateien) bleiben Englisch
+  und stehen hinter einer übersetzten Einleitung.
+- **Zahlen, Größen, Datum:** über `Intl` (`app/src/i18n/format.ts`: `decimalText`, `looseDecimalText`, `wholeText`, `dateText`); Deutsch hat das
+  Dezimalkomma. Zahlenfelder zeigen es so und nehmen beim Tippen Punkt und Komma. SVG-Pfade, CSS-Werte und Dateiformate bleiben bei `toFixed`.
+- **Fachbegriffe:** Alignpoints, Stack, Wavelets, Align, Frame, Darkframe, Flatfield und die Namen der Regler bleiben in allen Sprachen
+  erkennbar englisch; allgemeine Wörter (Open, Save, Cancel, Settings, …) werden übersetzt. Das Glossar nennt beide Formen.
+- **Hilfeseiten:** `app/src/docs/pages/<sprache>/<seite>.md`. Englisch bestimmt, welche Seiten es gibt; fehlt eine Seite in einer Sprache,
+  zeigt die Hilfe die englische. In den Seiten stehen die Namen der Bedienelemente so, wie die Sprachdatei sie schreibt.
+  Die Projektseite (`site/`) bleibt vorerst englisch (Entscheidung PLANETS-28), sie rendert `pages/en/`.
+- **Maschinenübersetzt:** Französisch, Italienisch und Spanisch (`i18n/translation.ts`); der About-Dialog sagt es in diesen Sprachen,
+  Korrekturen laufen über GitHub (CONTRIBUTING.md, Abschnitt „Translations“). Deutsch schreibt und prüft der Maintainer.
+- **Platz:** die Beschriftungen in schmalen Elementen (Schrittpanel 272 px, Werkzeugleiste, Schrittleiste, Statusleiste) müssen in Deutsch
+  und Französisch noch passen; dort steht die kürzere Fassung, lange Erklärungen gehören in den Tooltip.
+- **Tests:** `app/src/i18n/locales.test.ts` prüft, dass alle Sprachen dieselben Dateien, Schlüssel, Platzhalter und Mehrzahl-Formen haben
+  und keinen gesperrten Namen enthalten; `app/src/docs/languages.test.ts` prüft die Hilfeseiten in allen Sprachen; in Rust prüft
+  `lang.rs`, dass die Tabellen der Menüleiste vollständig sind.
 
 ## App-Icon
 

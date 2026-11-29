@@ -1,0 +1,31 @@
+{
+  "derotation.name": "Derrotación",
+
+  "derotation.enable.label": "Derrotar imágenes",
+  "derotation.enable.tip": "Gira cada frame de vuelta al punto medio de la grabación según la rotación del planeta, para que los detalles del borde del disco se mantengan nítidos. Necesita la fecha y la hora de la grabación.",
+  "derotation.planet.label": "Planeta",
+  "derotation.planet.tip": "El planeta de la grabación: determina la velocidad de giro y el achatamiento.",
+  "derotation.planet.jupiter": "Júpiter",
+  "derotation.planet.saturn": "Saturno",
+  "derotation.planet.mars": "Marte",
+  "derotation.startTime.label": "Hora de inicio",
+  "derotation.startTime.tip": "Cuándo se tomó el primer frame, en la zona horaria de este ordenador. El archivo no tiene hora para sus frames.",
+  "derotation.startTime.utc": "{time}",
+  "derotation.startTime.utcGuess": "{time} · tomada de la fecha del archivo, compruébala",
+  "derotation.startTime.prompt": "Introduce la fecha y la hora del primer frame, todas las partes del campo",
+  "derotation.startTime.hint": "Introdúcela en Derrotar imágenes, en el campo Hora de inicio.",
+  "derotation.cameraAngle.label": "Ángulo de cámara (°)",
+  "derotation.cameraAngle.aria": "Ángulo de cámara",
+  "derotation.cameraAngle.tip": "Cuánto se giró la cámara, en grados en sentido antihorario en la pantalla. 0 significa que el norte celeste queda arriba en la imagen.",
+  "derotation.mirrored.label": "Imagen especular",
+  "derotation.mirrored.tip": "La imagen es un reflejo, como lo produce un único espejo en el camino de la luz: el este queda a la derecha cuando el norte está arriba.",
+  "derotation.timestamps.note": "El archivo tiene una hora para cada frame.",
+
+  "derotation.summary": "Duración {span} · rotación {degrees}°",
+  "derotation.tooShort": "Demasiado corto para importar",
+  "derotation.problemWithHint": "{problem}. {hint}",
+
+  "derotation.span.seconds": "{value} s",
+  "derotation.span.minutes": "{min} min {sec} s",
+  "derotation.span.hours": "{hour} h {min} min"
+}

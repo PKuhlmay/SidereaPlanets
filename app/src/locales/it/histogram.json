@@ -1,0 +1,11 @@
+{
+  "histogram.aria": "Histogram",
+  "histogram.tip": "Trascina i triangoli per impostare il punto nero e il punto bianco",
+  "histogram.blackPoint": "Punto nero",
+  "histogram.whitePoint": "Punto bianco",
+  "histogram.input": "Ingresso",
+  "histogram.result": "Risultato",
+  "histogram.clip": "Clipping (%)",
+  "histogram.clipTip": "Quota dei pixel più scuri e più chiari che Auto può tagliare.",
+  "histogram.clipAria": "Clipping in percentuale"
+}

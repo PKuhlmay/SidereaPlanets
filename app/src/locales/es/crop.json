@@ -1,0 +1,18 @@
+{
+  "crop.resetTip": "Volver a la imagen completa.",
+  "crop.format.title": "Formato",
+  "crop.format.free": "Libre",
+  "crop.format.square": "1:1",
+  "crop.format.threeByTwo": "3:2",
+  "crop.format.fourByThree": "4:3",
+  "crop.format.fixedTip": "Mantiene la proporción {format} al arrastrar el rectángulo.",
+  "crop.format.freeTip": "Cualquier proporción.",
+  "crop.size.label": "Tamaño",
+  "crop.size.aria": "Tamaño del recorte",
+  "crop.hint.draw": "Arrastra sobre la imagen para dibujar la parte que quieres conservar.",
+  "crop.hint.edit": "Arrastra el rectángulo para moverlo y sus tiradores para cambiar su tamaño. Guardar imagen escribe solo lo que queda dentro.",
+  "crop.cancelTip": "Cierra la herramienta de recorte y descarta los cambios.",
+  "crop.done": "Hecho",
+  "crop.doneTip": "Conserva el rectángulo: Guardar imagen escribe solo lo que queda dentro.",
+  "crop.compareBlocked": "Ver comparación: termina o cancela antes el recorte"
+}

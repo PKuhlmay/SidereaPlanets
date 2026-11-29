@@ -1,0 +1,80 @@
+{
+  "steps.label.open": "Open",
+  "steps.label.alignpoints": "Alignpoints",
+  "steps.label.align": "Align",
+  "steps.label.limit": "Best Frames",
+  "steps.label.stack": "Stack",
+  "steps.label.wavelets": "Wavelets",
+  "steps.label.save": "Save",
+
+  "steps.info.open.action": "Select Recording…",
+  "steps.info.open.again": "Select Another Recording…",
+  "steps.info.open.sentence": "Choose a recording: a SER or AVI video or a series of images. You can also drop it onto the window.",
+  "steps.info.open.explanation": "Open: choose the video or the images to work on.",
+  "steps.info.open.actionTip": "Choose the video or the images to work on.",
+
+  "steps.info.alignpoints.action": "Set Alignpoints",
+  "steps.info.alignpoints.again": "Set Alignpoints Again",
+  "steps.info.alignpoints.sentence": "Places marks on surface details that every frame is lined up on. Move the slider left for more points, right for fewer.",
+  "steps.info.alignpoints.explanation": "Alignpoints: reference marks on surface details that every frame is lined up on.",
+  "steps.info.alignpoints.actionTip": "Places alignpoints automatically on the frame that is shown.",
+
+  "steps.info.align.action": "Align",
+  "steps.info.align.again": "Align Again",
+  "steps.info.align.sentence": "Lines up every frame on the alignpoints and rates how sharp each one is.",
+  "steps.info.align.explanation": "Align: lines up every frame on the alignpoints and rates how sharp each frame is.",
+  "steps.info.align.actionTip": "Lines up every frame on the alignpoints and rates how sharp each frame is.",
+
+  "steps.info.limit.action": "Keep Best Frames",
+  "steps.info.limit.again": "Keep Best Frames Again",
+  "steps.info.limit.sentence": "Keeps the sharpest frames and drops the rest. Only the kept frames go into the stack.",
+  "steps.info.limit.explanation": "Best Frames: choose which frames go into the stack, the sharpest ones.",
+  "steps.info.limit.actionTip": "Keeps the frames chosen in the settings above and leaves out the others.",
+
+  "steps.info.stack.action": "Stack",
+  "steps.info.stack.again": "Stack Again",
+  "steps.info.stack.sentence": "Adds the kept frames into one image with far less noise.",
+  "steps.info.stack.explanation": "Stack: averages the kept frames into one image with far less noise.",
+  "steps.info.stack.actionTip": "Averages the kept frames into one image with far less noise.",
+
+  "steps.info.wavelets.action": "Do All",
+  "steps.info.wavelets.again": "Do All Again",
+  "steps.info.wavelets.sentence": "Sharpens the stack. Raise the first layers for fine detail, then press Do All to apply them to the whole image.",
+  "steps.info.wavelets.explanation": "Wavelets: sharpens the stack in layers from fine to coarse detail.",
+  "steps.info.wavelets.actionTip": "Applies the sharpening to the whole image (the preview shows only the preview area).",
+
+  "steps.info.save.action": "Save Image",
+  "steps.info.save.again": "Save Image Again",
+  "steps.info.save.sentence": "Writes the finished image to a file.",
+  "steps.info.save.explanation": "Save: writes the finished image to a file.",
+  "steps.info.save.actionTip": "Writes the finished image to a file.",
+
+  "steps.lock.open": "Open a recording first",
+  "steps.lock.run": "Run {action} first",
+
+  "steps.result.open": "{name} · {frames}",
+  "steps.result.alignpoints": { "one": "{count} point", "other": "{count} points" },
+  "steps.result.align": "{frames} rated",
+  "steps.result.limit": { "one": "{kept} of {count} frame kept", "other": "{kept} of {count} frames kept" },
+  "steps.result.stack": "{frames} · {width}×{height}",
+  "steps.result.wavelets": "Sharpening applied",
+
+  "steps.caption.frame": "Frame {frame} of {total}",
+  "steps.caption.sharpened": "Sharpened stack",
+  "steps.caption.stack": { "one": "Stack of {count} frame", "other": "Stack of {count} frames" },
+
+  "steps.panel.count": "Step {number} of {total}",
+  "steps.panel.advanced": "Advanced",
+  "steps.panel.moreSettings": { "one": "{count} more setting", "other": "{count} more settings" },
+  "steps.panel.updatePreview": "Update Preview",
+  "steps.panel.updatePreviewTip": "Calculates the preview area with the current settings.",
+  "steps.panel.discardsLater": "Running it again discards the results of the later steps.",
+  "steps.panel.continue": "Continue: {step} ›",
+  "steps.panel.then": "Then: {step}",
+  "steps.panel.previousResult": "✓ {step} · {result}",
+  "steps.panel.result": "✓ {result}",
+
+  "steps.bar.label": "Steps",
+  "steps.bar.doneLine": "{step} · {result}",
+  "steps.bar.shortcut": "Shortcut: {shortcut}"
+}

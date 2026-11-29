@@ -1,0 +1,29 @@
+{
+  "align.boxSize.label": "Box size per point (px)",
+  "align.boxSize.tip": "Edge length of the square around each alignpoint that is searched for in the other frames, in pixels.",
+  "align.maxShift.label": "Max. point shift (px)",
+  "align.maxShift.tip": "How far an alignpoint may move from one frame to the next, in pixels.",
+
+  "align.setup.heading": "Alignment Setup",
+  "align.mode.label": "Alignment mode",
+  "align.noAlign.label": "No Align",
+  "align.scanFrames.label": "Scan Frames",
+  "align.scanFrames.removeTip": "Remove the scan frame: the whole image is searched for the movement of the frames again.",
+  "align.scanFrames.drawTip": "Drag a rectangle on the image around the planet: only inside it the frames are searched for their movement. For a planet that wanders far, or a bright moon or star that would pull the search away.",
+  "align.scanFrames.dragNote": "Drag a rectangle in the image",
+  "align.showAlignment.label": "Show alignment",
+  "align.centreOfGravity.label": "Align by center of gravity",
+  "align.centreOfGravity.tip": "Follows the planet by the centre of its brightness, however far it jumps between frames. For a whole planet against a dark sky; leave it off for the Moon or the Sun in close-up.",
+  "align.brightnessThreshold.label": "Brightness threshold",
+  "align.brightnessThreshold.tip": "Pixels up to this brightness (0–255) do not count towards the centre: the sky and its noise. Raise it if a moon or a bright edge pulls the planet off.",
+  "align.brightnessThreshold.offTip": "Turn on Align by center of gravity to use it.",
+  "align.estimateRotation.label": "Estimate rotation",
+  "align.estimateRotation.tip": "Looks for a turn of the frames about the middle of the alignpoints, as it happens when the mount does not follow the sky, and follows it. It stops the alignpoints at the rim of the planet from getting lost, and each frame gets its angle (see the Frame List).",
+
+  "align.status.aligning": "Aligning frame: {frame}",
+  "align.status.finished": "Alignment finished",
+  "align.status.finishedWith": "Alignment finished · {rotation}",
+  "align.rotation.none": "no field rotation found",
+  "align.rotation.range": "field rotation {lowest}° to {highest}°",
+  "align.rotation.unknown": "field rotation not known: too few alignpoints were found"
+}

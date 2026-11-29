@@ -1,5 +1,7 @@
 // Zoom and pan of the image area. A view maps image pixels to the area: screen = image * scale + (x, y).
 
+import { t } from "../i18n";
+
 export interface View {
   scale: number;
   x: number;
@@ -45,7 +47,7 @@ export function actualSize(view: View, box: Size): View {
   return zoomAt(view, 1 / view.scale, box.w / 2, box.h / 2);
 }
 
-export const formatZoom = (scale: number): string => `${Math.round(scale * 100)}%`;
+export const formatZoom = (scale: number): string => t("viewer.zoom.value", { value: Math.round(scale * 100) });
 
 /** Image pixel under a point of the area, or null outside the image. */
 export function imagePixel(view: View, image: Size, px: number, py: number): { x: number; y: number } | null {

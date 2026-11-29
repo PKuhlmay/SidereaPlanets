@@ -1,0 +1,31 @@
+{
+  "derotation.name": "De-rotation",
+
+  "derotation.enable.label": "De-rotate images",
+  "derotation.enable.tip": "Turns every frame back to the middle of the recording by the rotation of the planet, so that details at the edge of the disc stay sharp. Needs the date and time of the recording.",
+  "derotation.planet.label": "Planet",
+  "derotation.planet.tip": "The planet in the recording: it decides how fast it turns and how flattened it is.",
+  "derotation.planet.jupiter": "Jupiter",
+  "derotation.planet.saturn": "Saturn",
+  "derotation.planet.mars": "Mars",
+  "derotation.startTime.label": "Start time",
+  "derotation.startTime.tip": "When the first frame was taken, in the time zone of this computer. The file has no time for its frames.",
+  "derotation.startTime.utc": "{time}",
+  "derotation.startTime.utcGuess": "{time} · taken from the file date, check it",
+  "derotation.startTime.prompt": "Enter date and time of the first frame, every part of the field",
+  "derotation.startTime.hint": "Enter it under De-rotate images, in the field Start time.",
+  "derotation.cameraAngle.label": "Camera angle (°)",
+  "derotation.cameraAngle.aria": "Camera angle",
+  "derotation.cameraAngle.tip": "How far the camera was turned, in degrees counter-clockwise on the screen. 0 means celestial north is up in the picture.",
+  "derotation.mirrored.label": "Mirrored image",
+  "derotation.mirrored.tip": "The picture is a mirror image, as a single mirror in the light path makes it: east is on the right when north is up.",
+  "derotation.timestamps.note": "The file has a time for every frame.",
+
+  "derotation.summary": "Span {span} · rotation {degrees}°",
+  "derotation.tooShort": "Too short to matter",
+  "derotation.problemWithHint": "{problem}. {hint}",
+
+  "derotation.span.seconds": "{value} s",
+  "derotation.span.minutes": "{min} min {sec} s",
+  "derotation.span.hours": "{hour} h {min} min"
+}

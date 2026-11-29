@@ -5,7 +5,7 @@ order: 11
 ---
 # Glossary
 
-The words of planetary photography in plain language, with the name each one has in the window. The terms are in the order you meet them while you work.
+The words of planetary photography in plain language, with the name each one has in the window. The terms are in the order you meet them while you work. In the other languages of the app the page also names the English term, because the terms of astrophotography are mostly used in English in programs, forums and tutorials.
 
 | Term | In the window | What it means |
 |---|---|---|

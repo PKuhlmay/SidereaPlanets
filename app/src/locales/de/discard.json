@@ -1,0 +1,12 @@
+{
+  "discard.title": "Nicht gespeichertes Ergebnis verwerfen?",
+  "discard.body.open.stack": "Der Stack ist nicht gespeichert. Wenn du eine andere Aufnahme öffnest, wird er verworfen. Mit Bild speichern behältst du ihn.",
+  "discard.body.open.sharpened": "Das geschärfte Bild ist nicht gespeichert. Wenn du eine andere Aufnahme öffnest, wird es verworfen. Mit Bild speichern behältst du es.",
+  "discard.body.close.stack": "Der Stack ist nicht gespeichert. Wenn du das Fenster schließt, wird er verworfen. Mit Bild speichern behältst du ihn.",
+  "discard.body.close.sharpened": "Das geschärfte Bild ist nicht gespeichert. Wenn du das Fenster schließt, wird es verworfen. Mit Bild speichern behältst du es.",
+  "discard.body.quit.stack": "Der Stack ist nicht gespeichert. Wenn du die App beendest, wird er verworfen. Mit Bild speichern behältst du ihn.",
+  "discard.body.quit.sharpened": "Das geschärfte Bild ist nicht gespeichert. Wenn du die App beendest, wird es verworfen. Mit Bild speichern behältst du es.",
+  "discard.confirm.open": "Verwerfen und öffnen",
+  "discard.confirm.close": "Verwerfen und schließen",
+  "discard.confirm.quit": "Verwerfen und beenden"
+}

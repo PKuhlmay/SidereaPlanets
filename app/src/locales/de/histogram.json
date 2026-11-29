@@ -1,0 +1,11 @@
+{
+  "histogram.aria": "Histogram",
+  "histogram.tip": "Zieh die Dreiecke, um Schwarz- und Weißpunkt zu setzen",
+  "histogram.blackPoint": "Schwarzpunkt",
+  "histogram.whitePoint": "Weißpunkt",
+  "histogram.input": "Eingang",
+  "histogram.result": "Ergebnis",
+  "histogram.clip": "Beschnitt (%)",
+  "histogram.clipTip": "Anteil der dunkelsten und hellsten Pixel, den Auto abschneiden darf.",
+  "histogram.clipAria": "Beschnitt in Prozent"
+}

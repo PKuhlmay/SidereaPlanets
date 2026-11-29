@@ -1,25 +1,29 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { groupPages, parsePage, renderBody, searchPages } from "./docs";
+import { LANGUAGES, language, messagesOf, t } from "../i18n";
+import { groupPages, pagesFor, renderBody, searchPages } from "./docs";
 
 const emit = defineEmits<{ close: [] }>();
 
-// Every Markdown file in ./pages is one page; the file name is its slug.
-const files = import.meta.glob("./pages/*.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
-const pages = Object.entries(files).map(([path, raw]) => parsePage(path.replace(/^.*\/(.+)\.md$/, "$1"), raw));
-const groups = groupPages(pages);
-const ordered = groups.flatMap((g) => g.pages);
+// Every Markdown file in ./pages/<language> is one page; the file name is its slug. The pages are shown in the language of the interface,
+// the English page where a language has none.
+const files = import.meta.glob("./pages/*/*.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const pages = computed(() => pagesFor(files, language.value));
+const groups = computed(() => groupPages(pages.value));
+const ordered = computed(() => groups.value.flatMap((g) => g.pages));
+// A table row that says "not available yet" is greyed out, in whatever language the page is.
+const notAvailable = LANGUAGES.map((l) => String(messagesOf(l.code)["common.notAvailableYet"]));
 
 const query = ref("");
-const results = computed(() => searchPages(ordered, query.value));
+const results = computed(() => searchPages(ordered.value, query.value));
 const searching = computed(() => query.value.trim() !== "");
 
-const slug = ref(ordered[0]?.slug ?? "");
-const index = computed(() => ordered.findIndex((p) => p.slug === slug.value));
-const page = computed(() => ordered[index.value]);
-const previous = computed(() => ordered[index.value - 1]);
-const next = computed(() => ordered[index.value + 1]);
-const html = computed(() => (page.value ? renderBody(page.value.body) : ""));
+const slug = ref(ordered.value[0]?.slug ?? "");
+const index = computed(() => ordered.value.findIndex((p) => p.slug === slug.value));
+const page = computed(() => ordered.value[index.value]);
+const previous = computed(() => ordered.value[index.value - 1]);
+const next = computed(() => ordered.value[index.value + 1]);
+const html = computed(() => (page.value ? renderBody(page.value.body, notAvailable) : ""));
 const breadcrumb = computed(() => page.value?.group ?? "");
 
 const content = ref<HTMLElement | null>(null);
@@ -52,10 +56,10 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 
 <template>
   <div class="docs">
-    <nav class="list" aria-label="Documentation pages">
-      <input v-model="query" class="search" type="search" placeholder="Search the documentation" aria-label="Search the documentation" />
+    <nav class="list" :aria-label="t('docs.pages')">
+      <input v-model="query" class="search" type="search" :placeholder="t('docs.search')" :aria-label="t('docs.search')" />
       <template v-if="searching">
-        <p v-if="results.length === 0" class="none">No page matches.</p>
+        <p v-if="results.length === 0" class="none">{{ t('docs.noMatch') }}</p>
         <button
           v-for="p in results"
           :key="p.slug"

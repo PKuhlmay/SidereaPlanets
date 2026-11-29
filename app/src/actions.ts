@@ -15,49 +15,30 @@
 //
 // A handler normally calls runJob (jobs.ts) so that progress, Cancel and Pause work.
 
+import { actionLabelKeys, handlers, type ActionId } from "./actionHandlers";
+import { t } from "./i18n";
 import { saveAligned, saveImage, saveIntegrated } from "./saving";
 import { stack } from "./stack";
 import { status } from "./state";
 import { advance } from "./steps";
 import { loadScheme, process, runDoAll, saveScheme } from "./wavelet";
 
-export const actionLabels = {
-  setAlignpoints: "Set Alignpoints",
-  align: "Align",
-  limit: "Keep Best Frames",
-  regionOfInterest: "Draw Region",
-  scanFrames: "Scan Frames",
-  stack: "Stack",
-  saveImage: "Save Image",
-  saveAligned: "Save Aligned Video",
-  saveIntegrated: "Save Averaged Video",
-  process: "Update Preview",
-  doAll: "Do All",
-  loadScheme: "Load Scheme",
-  saveScheme: "Save Scheme",
-  copyTo: "Remember",
-  loadTo: "Restore",
-  difference: "Difference",
-} as const;
-
-export type ActionId = keyof typeof actionLabels;
-
-export const handlers: Partial<Record<ActionId, () => void | Promise<void>>> = {
+// A finished Do All opens the Save step.
+Object.assign(handlers, {
   saveImage,
   saveAligned,
   saveIntegrated,
   stack,
   process,
-  // A finished Do All opens the Save step.
   doAll: async () => {
     if (await runDoAll()) advance();
   },
   loadScheme,
   saveScheme,
-};
+});
 
 /** The message shown in the status bar for a button without a function. */
-export const unavailableMessage = (id: ActionId): string => `${actionLabels[id]}: not available yet`;
+export const unavailableMessage = (id: ActionId): string => t("common.unavailableMessage", { action: t(actionLabelKeys[id]) });
 
 /** Runs the handler of a button, or tells that the function does not exist yet. */
 export async function runAction(id: ActionId): Promise<void> {

@@ -27,8 +27,8 @@ describe("Denoise and Sharpen of the layers", () => {
   const lines = read("./components/WaveletsStep.vue").split("\n");
 
   it("take only the range of the docs", () => {
-    for (const field of ["Denoise layer", "Sharpen layer"]) {
-      const line = lines.find((l) => l.includes(`:label="\`${field}`));
+    for (const field of ["wavelets.layer.denoiseAria", "wavelets.layer.sharpenAria"]) {
+      const line = lines.find((l) => l.includes(`:label="t('${field}'`));
       expect(line, field).toBeDefined();
       expect(line, field).toContain(`:min="LAYER_VALUE_RANGE.min"`);
       expect(line, field).toContain(`:max="LAYER_VALUE_RANGE.max"`);
@@ -49,7 +49,7 @@ describe("the foot of the Save step after saving", () => {
     const panel = read("./components/StepPanel.vue");
     const finished = /<template v-if="finished">([\s\S]*?)<\/template>/.exec(panel)?.[1] ?? "";
     expect(finished).toContain(`<SaveImageMenu source="wavelet"`);
-    expect(finished.indexOf("<SaveImageMenu")).toBeLessThan(finished.indexOf("Select Another Recording"));
+    expect(finished.indexOf("<SaveImageMenu")).toBeLessThan(finished.indexOf(`againLabel("open")`));
   });
 });
 

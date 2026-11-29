@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { t } from "../i18n";
 import { qualityChart } from "../logic/qualityChart";
 import { session, settings } from "../state";
 
@@ -53,7 +54,7 @@ const line = computed(() => {
         <text :x="line.tx" :y="line.ty" :text-anchor="line.anchor" class="value">{{ chart.value }}</text>
       </template>
     </svg>
-    <div class="ends"><span>sharpest</span><span>blurriest</span></div>
+    <div class="ends"><span>{{ t("limit.chart.sharpest") }}</span><span>{{ t("limit.chart.blurriest") }}</span></div>
   </div>
 </template>
 

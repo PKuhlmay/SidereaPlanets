@@ -2,6 +2,8 @@
 import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { onBeforeUnmount, onMounted, reactive } from "vue";
 import NumberField from "./components/NumberField.vue";
+import { language, LANGUAGES, t, isLanguage } from "./i18n";
+import { chooseLanguage, keepWindowTitle } from "./i18n/native";
 import { PROCESSING_AREAS } from "./logic/settings";
 import {
   SETTINGS_CHANGE_EVENT,
@@ -30,7 +32,7 @@ function onKey(event: KeyboardEvent) {
   if (event.key === "Escape") void closeSettings();
 }
 onMounted(async () => {
-  document.title = "Settings";
+  keepWindowTitle(() => t("settings.title"));
   window.addEventListener("keydown", onKey);
   if (!inTauri) return;
   unlisten.push(await listen<SettingsSnapshot>(SETTINGS_STATE_EVENT, ({ payload }) => Object.assign(state, payload)));
@@ -41,30 +43,35 @@ onBeforeUnmount(() => {
   unlisten.forEach((stop) => stop());
 });
 
-const areaLabel = (size: number) => `${size} × ${size} px`;
+const areaLabel = (size: number) => t("settings.previewAreaValue", { size });
+
+function onLanguage(event: Event) {
+  const next = (event.target as HTMLSelectElement).value;
+  if (isLanguage(next)) void chooseLanguage(next);
+}
 </script>
 
 <template>
-  <main class="settings" aria-label="Settings">
+  <main class="settings" :aria-label="t('settings.title')">
     <section class="grp" aria-labelledby="grp-calculation">
-      <h2 id="grp-calculation" class="gh">Calculation</h2>
-      <label class="row" title="CPU cores to use for all calculations">
-        <span>CPUs</span>
+      <h2 id="grp-calculation" class="gh">{{ t('settings.calculation') }}</h2>
+      <label class="row" :title="t('settings.cpusTip')">
+        <span>{{ t('settings.cpus') }}</span>
         <NumberField
           :model-value="state.cpus"
           :min="1"
           :max="state.maxCpus"
           :width="66"
-          label="CPU cores to use"
+          :label="t('settings.cpusLabel')"
           @update:model-value="change({ key: 'cpus', value: $event })"
         />
       </label>
-      <p class="hint">At the start all {{ state.maxCpus }} logical cores of this computer are used. A change applies to the next calculation.</p>
-      <label class="row" title="Size of the square in the middle of the image that the Wavelets preview calculates. Smaller is faster.">
-        <span>Preview Area</span>
+      <p class="hint">{{ t('settings.cpusHint', { count: state.maxCpus }) }}</p>
+      <label class="row" :title="t('settings.previewAreaTip')">
+        <span>{{ t('settings.previewArea') }}</span>
         <select
           :value="state.processingArea"
-          aria-label="Preview Area"
+          :aria-label="t('settings.previewArea')"
           @change="change({ key: 'processingArea', value: Number(($event.target as HTMLSelectElement).value) })"
         >
           <option v-for="size in PROCESSING_AREAS" :key="size" :value="size">{{ areaLabel(size) }}</option>
@@ -73,22 +80,29 @@ const areaLabel = (size: number) => `${size} × ${size} px`;
     </section>
 
     <section class="grp" aria-labelledby="grp-window">
-      <h2 id="grp-window" class="gh">Window</h2>
-      <label class="chk" title="Opens the Advanced section of every step">
-        <input type="checkbox" :checked="state.advancedControls" @change="change({ key: 'advancedControls', value: checked($event) })" />
-        Show Advanced Controls
+      <h2 id="grp-window" class="gh">{{ t('settings.window') }}</h2>
+      <label class="row" :title="t('settings.languageTip')">
+        <span>{{ t('settings.language') }}</span>
+        <!-- Every language is named in its own language, so it can be found when the interface is in one that is not read. -->
+        <select :value="language" :aria-label="t('settings.language')" @change="onLanguage">
+          <option v-for="l in LANGUAGES" :key="l.code" :value="l.code" :lang="l.code">{{ l.name }}</option>
+        </select>
       </label>
-      <label class="chk" title="CPU load of this app as a share of all cores and the memory it holds, at the left end of the status bar">
+      <label class="chk" :title="t('settings.advancedControlsTip')">
+        <input type="checkbox" :checked="state.advancedControls" @change="change({ key: 'advancedControls', value: checked($event) })" />
+        {{ t('settings.advancedControls') }}
+      </label>
+      <label class="chk" :title="t('settings.showUsageTip')">
         <input type="checkbox" :checked="state.showUsage" @change="change({ key: 'showUsage', value: checked($event) })" />
-        Show CPU and Memory Usage
+        {{ t('settings.showUsage') }}
       </label>
     </section>
 
     <section class="grp" aria-labelledby="grp-updates">
-      <h2 id="grp-updates" class="gh">Updates</h2>
-      <label class="chk" title="Look for a new version when the app starts, at most once a day">
+      <h2 id="grp-updates" class="gh">{{ t('settings.updates') }}</h2>
+      <label class="chk" :title="t('settings.autoUpdatesTip')">
         <input type="checkbox" :checked="state.autoUpdates" @change="change({ key: 'autoUpdates', value: checked($event) })" />
-        Check for updates automatically
+        {{ t('settings.autoUpdates') }}
       </label>
     </section>
   </main>

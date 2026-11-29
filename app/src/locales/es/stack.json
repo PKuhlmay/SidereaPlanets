@@ -1,0 +1,36 @@
+{
+  "stack.nearestPoints.label": "Usar puntos más cercanos",
+  "stack.nearestPoints.tip": "Cuántos de los Alignpoints más cercanos deciden cómo se desplaza un píxel: más es más suave, menos es más local.",
+  "stack.correctGeometry.label": "Corregir geometría",
+  "stack.correctGeometry.tip": "Desplaza cada parte de la imagen según su propio movimiento; desactivado mueve cada frame en conjunto.",
+
+  "stack.options.heading": "Opciones de apilado",
+  "stack.normalize.label": "Igualar el brillo de los frames",
+  "stack.normalize.tip": "Nivela el brillo de los frames antes de apilar; ayuda cuando pasan nubes.",
+  "stack.stretch.label": "Estirar Histogram tras apilar",
+  "stack.stretch.tip": "Reparte el brillo del Stack por todo el rango, desde su valor más oscuro hasta el más claro, igual para todos los colores. Muestra el detalle tenue; el Stack es más claro y tiene más contraste que los frames.",
+  "stack.edge.label": "Ignorar píxeles del borde (px)",
+  "stack.edge.tip": "Píxeles del borde de cada frame que se dejan fuera del Stack, en píxeles.",
+
+  "stack.avi.heading": "Crear AVI",
+  "stack.avi.tip": "Guarda los frames alineados como vídeo, por ejemplo para animaciones u otro software.",
+  "stack.avi.framerate": "Frecuencia de frames (fps)",
+  "stack.avi.aligned.heading": "Vídeo alineado",
+  "stack.avi.aligned.save": "Guardar vídeo alineado…",
+  "stack.avi.aligned.saveTip": "Guarda los frames conservados, alineados, como vídeo AVI.",
+  "stack.avi.sortQuality.label": "Ordenar por calidad",
+  "stack.avi.sortQuality.tip": "Pone primero los frames más nítidos en el vídeo.",
+  "stack.avi.averaged.heading": "Vídeo promediado",
+  "stack.avi.averaged.save": "Guardar vídeo promediado…",
+  "stack.avi.averaged.saveTip": "Guarda un vídeo en el que cada frame es el promedio de varios frames alineados consecutivos; el número se fija abajo.",
+  "stack.avi.averaged.average": "Promedio de {field} frames",
+  "stack.avi.averaged.averageTip": "Cada frame del vídeo es el promedio de esta cantidad de frames alineados consecutivos.",
+  "stack.avi.averaged.averageAria": "Promedio de n frames",
+
+  "stack.status.stacking": "Apilando frame: {done}",
+  "stack.status.stacked": {
+    "one": "{count} frame apilado · {width}×{height}",
+    "other": "{count} frames apilados · {width}×{height}"
+  },
+  "stack.status.valueRange": "Rango de valores 0–255"
+}

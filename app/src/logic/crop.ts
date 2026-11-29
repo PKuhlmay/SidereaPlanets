@@ -2,6 +2,8 @@
 // in whole image pixels, top-left origin. `minX`/`minY` are the first kept column and row, `maxX`/`maxY` the first one past the
 // rectangle. Nothing here is ever outside the image or smaller than `MINIMUM_SIZE`. Rounding is half away from zero like Swift's.
 
+import { t, type MessageKey } from "../i18n";
+
 /** The parts of a rectangle a pointer can take hold of. */
 export type CropHandle = "topLeft" | "top" | "topRight" | "right" | "bottomRight" | "bottom" | "bottomLeft" | "left" | "body";
 
@@ -33,11 +35,12 @@ export const ASPECTS = {
 /** The Format choice of the crop tool: Free, or a fixed shape. */
 export type CropFormat = "free" | "square" | "threeByTwo" | "fourByThree";
 
-export const CROP_FORMATS: { id: CropFormat; title: string; aspect: CropAspect | null }[] = [
-  { id: "free", title: "Free", aspect: null },
-  { id: "square", title: "1:1", aspect: ASPECTS.square },
-  { id: "threeByTwo", title: "3:2", aspect: ASPECTS.threeByTwo },
-  { id: "fourByThree", title: "4:3", aspect: ASPECTS.fourByThree },
+/** `labelKey` is the text on the button of the format. */
+export const CROP_FORMATS: { id: CropFormat; labelKey: MessageKey; aspect: CropAspect | null }[] = [
+  { id: "free", labelKey: "crop.format.free", aspect: null },
+  { id: "square", labelKey: "crop.format.square", aspect: ASPECTS.square },
+  { id: "threeByTwo", labelKey: "crop.format.threeByTwo", aspect: ASPECTS.threeByTwo },
+  { id: "fourByThree", labelKey: "crop.format.fourByThree", aspect: ASPECTS.fourByThree },
 ];
 
 export const formatAspect = (format: CropFormat): CropAspect | null => CROP_FORMATS.find((f) => f.id === format)?.aspect ?? null;
@@ -267,7 +270,7 @@ function drawnFixed(
 }
 
 /** "1200 × 900 px": the size of the picture that is written. */
-export const sizeText = (r: CropRectangle): string => `${widthOf(r)} × ${heightOf(r)} px`;
+export const sizeText = (r: CropRectangle): string => t("cards.sizePx", { width: widthOf(r), height: heightOf(r) });
 
 /** The rectangle as `save_image` takes it (`CropRect` of the core). */
 export const cropToCore = (r: CropRectangle) => ({ x: r.minX, y: r.minY, width: widthOf(r), height: heightOf(r) });

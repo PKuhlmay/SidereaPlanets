@@ -1,0 +1,18 @@
+{
+  "crop.resetTip": "Zurück zum ganzen Bild.",
+  "crop.format.title": "Format",
+  "crop.format.free": "Frei",
+  "crop.format.square": "1:1",
+  "crop.format.threeByTwo": "3:2",
+  "crop.format.fourByThree": "4:3",
+  "crop.format.fixedTip": "Hält das Seitenverhältnis {format}, während das Rechteck aufgezogen wird.",
+  "crop.format.freeTip": "Beliebige Form.",
+  "crop.size.label": "Größe",
+  "crop.size.aria": "Größe des Ausschnitts",
+  "crop.hint.draw": "Zieh im Bild den Teil auf, der erhalten bleiben soll.",
+  "crop.hint.edit": "Zieh das Rechteck, um es zu verschieben, und seine Griffe, um die Größe zu ändern. Bild speichern schreibt nur den Inhalt.",
+  "crop.cancelTip": "Schließt das Zuschneiden und verwirft die Änderungen.",
+  "crop.done": "Fertig",
+  "crop.doneTip": "Übernimmt das Rechteck: Bild speichern schreibt nur den Inhalt.",
+  "crop.compareBlocked": "Vergleichsansicht: Schließe zuerst das Zuschneiden ab oder brich es ab"
+}

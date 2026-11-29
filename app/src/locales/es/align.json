@@ -1,0 +1,29 @@
+{
+  "align.boxSize.label": "Tamaño de caja por punto (px)",
+  "align.boxSize.tip": "Longitud del lado del cuadrado alrededor de cada Alignpoint que se busca en los demás frames, en píxeles.",
+  "align.maxShift.label": "Desplaz. máx. del punto (px)",
+  "align.maxShift.tip": "Cuánto puede moverse un Alignpoint de un frame al siguiente, en píxeles.",
+
+  "align.setup.heading": "Configuración de Align",
+  "align.mode.label": "Modo de alineación",
+  "align.noAlign.label": "Sin Align",
+  "align.scanFrames.label": "Marco de escaneo",
+  "align.scanFrames.removeTip": "Quita el marco de escaneo: se vuelve a buscar el movimiento de los frames en toda la imagen.",
+  "align.scanFrames.drawTip": "Arrastra un rectángulo sobre la imagen alrededor del planeta: solo dentro de él se busca el movimiento de los frames. Útil para un planeta que se desplaza mucho o para una luna o una estrella brillante que desviaría la búsqueda.",
+  "align.scanFrames.dragNote": "Arrastra un rectángulo en la imagen",
+  "align.showAlignment.label": "Mostrar alineación",
+  "align.centreOfGravity.label": "Alinear por centro de gravedad",
+  "align.centreOfGravity.tip": "Sigue el planeta por el centro de su brillo, por mucho que salte entre frames. Para un planeta entero sobre un cielo oscuro; déjalo desactivado para la Luna o el Sol en primer plano.",
+  "align.brightnessThreshold.label": "Umbral de brillo",
+  "align.brightnessThreshold.tip": "Los píxeles hasta este brillo (0–255) no cuentan para el centro: el cielo y su ruido. Súbelo si una luna o un borde brillante desvía el planeta.",
+  "align.brightnessThreshold.offTip": "Activa Alinear por centro de gravedad para usarlo.",
+  "align.estimateRotation.label": "Estimar rotación",
+  "align.estimateRotation.tip": "Busca un giro de los frames en torno al centro de los Alignpoints, como ocurre cuando la montura no sigue el cielo, y lo compensa. Evita que se pierdan los Alignpoints del borde del planeta, y cada frame recibe su ángulo (consulta la lista de frames).",
+
+  "align.status.aligning": "Alineando frame: {frame}",
+  "align.status.finished": "Alineación terminada",
+  "align.status.finishedWith": "Alineación terminada · {rotation}",
+  "align.rotation.none": "no se ha encontrado rotación de campo",
+  "align.rotation.range": "rotación de campo de {lowest}° a {highest}°",
+  "align.rotation.unknown": "rotación de campo desconocida: se encontraron muy pocos Alignpoints"
+}

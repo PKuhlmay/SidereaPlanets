@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { showGroup } from "../appCommands";
+import { t } from "../i18n";
 import { showItems } from "../logic/menu";
 import { imageKind } from "../logic/workflow";
 import { session, settings } from "../state";
@@ -28,19 +29,19 @@ const group = computed(() => showGroup(kind.value));
       type="button"
       class="chip ctl"
       :aria-pressed="settings.wavelet.functionsOpen"
-      title="Show or hide the panel with color, tone and other image adjustments"
+      :title="t('viewer.topbar.adjustTip')"
       @click="settings.wavelet.functionsOpen = !settings.wavelet.functionsOpen"
     >
-      Adjust ›
+      {{ t("viewer.topbar.adjust") }}
     </button>
-    <MenuButton v-if="session.info && session.view !== 'open'" class="show" label="Show" end title="What the image and the cards show">
+    <MenuButton v-if="session.info && session.view !== 'open'" class="show" :label="t('viewer.topbar.show')" end :title="t('viewer.topbar.showTip')">
       <label v-for="item in available" :key="item.key" class="mi">
         <input v-model="group[item.key]" type="checkbox" :disabled="item.key === 'showRoi' && !session.roi" />{{ item.title }}
       </label>
       <template v-if="locked.length > 0">
         <hr />
-        <div class="cap">Not available yet</div>
-        <label v-for="item in locked" :key="item.key" class="mi" title="Not available yet">
+        <div class="cap">{{ t("common.notAvailableYet") }}</div>
+        <label v-for="item in locked" :key="item.key" class="mi" :title="t('common.notAvailableYet')">
           <input type="checkbox" :checked="false" disabled />{{ item.title }}
         </label>
       </template>

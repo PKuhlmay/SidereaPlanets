@@ -1,0 +1,35 @@
+{
+  "save.note.saves": "Guarda el Stack enfocado con tus ajustes de color y tono.",
+  "save.note.doAllFirst": "Tus últimos cambios se aplican primero a toda la imagen (Aplicar todo).",
+
+  "save.crop.heading": "Recorte",
+  "save.crop.tip": "Recorta la imagen a un rectángulo al guardarla.",
+  "save.crop.summaryApplied": "Solo se guarda {size}.",
+  "save.crop.summaryWhole": "Se guarda la imagen completa.",
+  "save.crop.button": "Recortar…",
+  "save.crop.buttonTip": "Dibuja la parte de la imagen que se conserva, como Libre, 1:1, 3:2 o 4:3.",
+  "save.crop.remove": "Quitar recorte",
+  "save.crop.removeTip": "Vuelve a guardar la imagen completa.",
+
+  "save.size.heading": "Tamaño",
+  "save.size.tip": "El tamaño del archivo que escribe Guardar imagen.",
+  "save.size.saved": "La imagen se guarda a {size}.",
+  "save.size.turned": "Está {orientation}.",
+  "save.size.where": "Voltear y girar y Cambiar tamaño de imagen están en los ajustes de imagen del paso Wavelets.",
+
+  "save.image.label": "Guardar imagen",
+  "save.image.tip": "Guarda la imagen como archivo; elige primero el tipo de archivo.",
+  "save.image.formatItem": "{label} · .{extension}…",
+
+  "save.status.saved": "{name} guardado",
+  "save.status.cancelled": "Guardado cancelado",
+  "save.status.writingFrame": "Escribiendo frame: {done}",
+  "save.status.projectNoRecording": "Guardar proyecto: no hay ninguna grabación abierta",
+  "save.status.opened": "{name} abierto",
+  "save.status.openMissing": "Abrir proyecto: no se encontró la grabación: {names}",
+  "save.status.openNoRecording": "Abrir proyecto: el proyecto no tiene grabación",
+
+  "save.name.image": "Guardar imagen",
+  "save.name.project": "Guardar proyecto",
+  "save.name.openProject": "Abrir proyecto"
+}

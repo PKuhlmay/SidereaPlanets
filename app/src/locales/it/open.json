@@ -1,0 +1,10 @@
+{
+  "open.calibration.heading": "Calibrazione",
+  "open.calibration.tip": "I frame ripresi con l’obiettivo coperto (Darkframe) e di una superficie illuminata in modo uniforme (Flatfield) correggono la registrazione prima dell’allineamento e dello stacking.",
+  "open.darkframe.help": "Viene sottratto da ogni frame: elimina gli hot pixel e il bagliore del sensore. Un’immagine, oppure un video o una serie di immagini di cui si calcola la media. Deve avere le dimensioni della registrazione.",
+  "open.flatfield.help": "Ogni frame viene diviso per esso: uniforma la vignettatura e le ombre della polvere. Un’immagine, oppure un video o una serie di immagini di cui si calcola la media. Deve avere le dimensioni della registrazione.",
+  "open.recent.heading": "Registrazioni recenti",
+  "open.recent.none": "Nessuna registrazione recente",
+  "open.recent.clear.label": "Cancella recenti",
+  "open.recent.clear.tip": "Rimuove tutte le registrazioni da questo elenco; i file restano dove sono"
+}

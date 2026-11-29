@@ -1,0 +1,17 @@
+{
+  "viewer.image.label": "Immagine",
+  "viewer.image.canvasLabel": "Immagine, {width} × {height} pixel",
+  "viewer.zoom.out": "Riduci",
+  "viewer.zoom.in": "Ingrandisci",
+  "viewer.zoom.actualTip": "Mostra al 100%",
+  "viewer.zoom.value": "{value}%",
+  "viewer.zoom.fit": "Adatta",
+  "viewer.zoom.fitTip": "Adatta l’immagine all’area",
+  "viewer.compare.button": "Prima/Dopo",
+  "viewer.compare.tip": "Passa dallo stack senza alcuna nitidezza all’immagine resa nitida",
+  "viewer.overlay.north": "N",
+  "viewer.topbar.adjust": "Regola ›",
+  "viewer.topbar.adjustTip": "Mostra o nascondi il pannello con colore, tono e altre regolazioni dell’immagine",
+  "viewer.topbar.show": "Mostra",
+  "viewer.topbar.showTip": "Cosa mostrano l’immagine e le schede"
+}

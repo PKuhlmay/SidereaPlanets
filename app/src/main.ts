@@ -5,6 +5,8 @@ import SettingsApp from "./SettingsApp.vue";
 import "./align";
 import { initCpus } from "./compute";
 import { startDerotation } from "./derotation";
+import { initLanguage } from "./i18n";
+import { listenForLanguage, startBackendLanguage } from "./i18n/native";
 import { HELP_QUERY } from "./helpWindow";
 import { SETTINGS_QUERY } from "./settingsWindow";
 import { handleContextMenu, handleHelpShortcut } from "./shortcuts";
@@ -15,6 +17,9 @@ import "../../docs/design/tokens.css";
 import "./styles.css";
 
 restoreTheme();
+// The language of the interface: the remembered choice, else the one of the system (i18n/index.ts). Every window follows a choice made in another.
+initLanguage();
+void listenForLanguage();
 // The Mac look of focus rings, steppers and sliders (styles.css, NumberField.vue) hangs on this class.
 if (isMac) document.documentElement.classList.add("mac");
 // The help window loads the same page with ?view=help and shows only the documentation; the Settings window of the Mac loads it with
@@ -30,6 +35,8 @@ createApp(helpWindow ? HelpApp : settingsWindow ? SettingsApp : App).mount("#app
 document.addEventListener("contextmenu", handleContextMenu);
 if (!mainWindow) window.addEventListener("keydown", handleHelpShortcut);
 
+// The menu bar and the file dialogs of the backend speak the language of the window.
+if (mainWindow) startBackendLanguage();
 // Settings > Preview Area comes back as it was left.
 if (mainWindow) startPreviewAreaStore();
 // The CPUs field needs the number of cores from the backend.

@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { applyLanguage } from "../i18n";
 import {
   contrastField,
   contrastSlider,
@@ -97,6 +98,13 @@ describe("defaults", () => {
 describe("wavelet layers", () => {
   it("have the slider range from -50 to 1000", () => {
     expect(LAYER_RANGE).toEqual({ min: -50, max: 1000 });
+  });
+
+  afterEach(() => applyLanguage("en"));
+
+  it("write the Preview value with the decimal separator of the language", () => {
+    applyLanguage("de");
+    expect(formatPreview(32)).toBe("3,2");
   });
 
   it("show the slider value divided by ten on the Preview button", () => {

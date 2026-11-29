@@ -1,6 +1,8 @@
 // All adjustable values with their defaults (docs/ui.md). Typed values outside the usual
 // ranges are accepted as they are; a limit is only enforced where docs/ui.md names one.
 
+import { decimalText } from "../i18n/format";
+import { t, type MessageKey } from "../i18n";
 import { defaultGeometry } from "./geometry";
 
 export type Intensity = "default" | "area3x3" | "lowest";
@@ -33,7 +35,7 @@ export const CONTRAST_RANGE = { min: 1, max: 1000 };
 export const BRIGHTNESS_RANGE = { min: -512, max: 512 };
 
 /** The Preview button of a layer. */
-export const formatPreview = (level: number): string => (level / 10).toFixed(1);
+export const formatPreview = (level: number): string => decimalText(level / 10, 1);
 
 export const functionNames = [
   "Histogram", "Gamma", "Color Mixing",
@@ -42,6 +44,31 @@ export const functionNames = [
   "Resize Image", "Denoise/Deringing", "Wavelet Filter",
   "Masking", "Show Line Graph", "Crop",
 ] as const;
+
+export type FunctionName = (typeof functionNames)[number];
+
+// The names above are identifiers (cards, locks, actions); only the label on the button and the title of the card is translated.
+const functionLabelKeys = {
+  Histogram: "cards.function.histogram",
+  Gamma: "cards.function.gamma",
+  "Color Mixing": "cards.function.colorMixing",
+  "View Zoomed": "cards.function.viewZoomed",
+  "View Compare": "cards.function.viewCompare",
+  "View Stack Size": "cards.function.viewStackSize",
+  "Flip and Rotate": "cards.function.flipAndRotate",
+  "RGB Align": "cards.function.rgbAlign",
+  "RGB Balance": "cards.function.rgbBalance",
+  "Resize Image": "cards.function.resizeImage",
+  "Denoise/Deringing": "cards.function.denoiseDeringing",
+  "Wavelet Filter": "cards.function.waveletFilter",
+  Masking: "cards.function.masking",
+  "Show Line Graph": "cards.function.showLineGraph",
+  Crop: "cards.function.crop",
+} as const satisfies Record<FunctionName, MessageKey>;
+
+/** The text of a Functions button or card title in the current language; the name itself when it is none of the functions. */
+export const functionLabel = (name: string): string =>
+  name in functionLabelKeys ? t(functionLabelKeys[name as FunctionName]) : name;
 
 export interface Shift {
   x: number;

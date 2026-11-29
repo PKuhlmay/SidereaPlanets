@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { closeFunction } from "../colour";
+import { t } from "../i18n";
 import { clampWeight, mixPresets } from "../logic/colour";
-import { IDENTITY_MIX, TONE_LIMITS } from "../logic/settings";
+import { functionLabel, IDENTITY_MIX, TONE_LIMITS } from "../logic/settings";
 import { settings } from "../state";
 import FloatCard from "./FloatCard.vue";
 import MenuButton from "./MenuButton.vue";
@@ -12,7 +13,12 @@ import NumberField from "./NumberField.vue";
 // 100 on the diagonal. It works on gray images too, where all three input channels are equal.
 const mix = settings.wavelet.tone.mix;
 const { min, max } = TONE_LIMITS.mix;
-const channels = ["Red", "Green", "Blue"] as const;
+// The channel names are translated at render; `key` selects the message of the channel and of the lower case name in aria labels.
+const channels = [
+  { key: "red", label: "colour.channel.red", lower: "colour.mix.outputName.red" },
+  { key: "green", label: "colour.channel.green", lower: "colour.mix.outputName.green" },
+  { key: "blue", label: "colour.channel.blue", lower: "colour.mix.outputName.blue" },
+] as const;
 const isIdentity = computed(() => mix.matrix.every((w, i) => w === IDENTITY_MIX[i]));
 
 const at = (output: number, input: number) => output * 3 + input;
@@ -25,29 +31,29 @@ function choose(matrix: number[], close: () => void) {
 </script>
 
 <template>
-  <FloatCard class="fixed" title="Color Mixing" @close="closeFunction('Color Mixing')">
+  <FloatCard class="fixed" :title="functionLabel('Color Mixing')" @close="closeFunction('Color Mixing')">
     <template #actions>
-      <button type="button" class="link" :disabled="isIdentity" @click="mix.matrix = [...IDENTITY_MIX]">Reset</button>
+      <button type="button" class="link" :disabled="isIdentity" @click="mix.matrix = [...IDENTITY_MIX]">{{ t("cards.reset") }}</button>
     </template>
     <div class="cardbody">
       <div class="row">
-        Preset
-        <MenuButton v-slot="{ close }" label="Choose" plain end title="Sets all nine weights at once">
-          <button v-for="preset in mixPresets" :key="preset.name" type="button" class="mi" @click="choose(preset.matrix, close)">
-            {{ preset.name }}
+        {{ t("colour.mix.preset") }}
+        <MenuButton v-slot="{ close }" :label="t('colour.mix.choose')" plain end :title="t('colour.mix.chooseTip')">
+          <button v-for="preset in mixPresets" :key="preset.id" type="button" class="mi" @click="choose(preset.matrix, close)">
+            {{ t(preset.labelKey) }}
           </button>
         </MenuButton>
       </div>
-      <div v-for="(output, o) in channels" :key="output">
-        <div class="sub">{{ output }} output</div>
-        <div v-for="(input, i) in channels" :key="input" class="line">
-          <span>{{ input }}</span>
+      <div v-for="(output, o) in channels" :key="output.key">
+        <div class="sub">{{ t("colour.mix.outputHeading", { channel: t(output.label) }) }}</div>
+        <div v-for="(input, i) in channels" :key="input.key" class="line">
+          <span>{{ t(input.label) }}</span>
           <input
             :value="mix.matrix[at(o, i)]"
             type="range"
             :min="min"
             :max="max"
-            :aria-label="`${input} in ${output.toLowerCase()} output`"
+            :aria-label="t('colour.mix.weightAria', { input: t(input.label), output: t(output.lower) })"
             @input="setWeight(o, i, Number(($event.target as HTMLInputElement).value))"
           />
           <span class="pct">
@@ -56,14 +62,14 @@ function choose(matrix: number[], close: () => void) {
               :min="min"
               :max="max"
               :width="56"
-              :label="`${input} in ${output.toLowerCase()} output percent`"
+              :label="t('colour.mix.weightPercentAria', { input: t(input.label), output: t(output.lower) })"
               @update:model-value="setWeight(o, i, $event)"
             />%
           </span>
         </div>
       </div>
-      <label class="chk keep" title="Keeps the brightness of every pixel while the colors change.">
-        <input v-model="mix.preserveBrightness" type="checkbox" />Preserve brightness
+      <label class="chk keep" :title="t('colour.mix.preserveTip')">
+        <input v-model="mix.preserveBrightness" type="checkbox" />{{ t("colour.mix.preserve") }}
       </label>
     </div>
   </FloatCard>

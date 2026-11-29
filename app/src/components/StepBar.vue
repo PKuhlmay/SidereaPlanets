@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { t } from "../i18n";
 import { stepShortcut } from "../logic/keys";
 import { isMac } from "../logic/platform";
-import { stepInfo, viewSteps, type ViewStep } from "../logic/workflow";
+import { framesText } from "../logic/text";
+import { stepInfo, stepLabel, viewSteps, type ViewStep } from "../logic/workflow";
 import { session, status } from "../state";
 import { resultOf, states } from "../steps";
 
@@ -14,23 +16,23 @@ const details = computed(() => {
   const info = session.info;
   if (!info) return "";
   // The codec comes last: it means least to a newcomer.
-  return [session.fileName, `${info.width}×${info.height}`, `${info.frameCount} frames`, info.codec].filter(Boolean).join(" · ");
+  return [session.fileName, `${info.width}×${info.height}`, framesText(info.frameCount), info.codec].filter(Boolean).join(" · ");
 });
 
 // The tooltip of a pill says what the step is, then what is missing (locked) or what it gave (done), then its shortcut.
-function title(id: ViewStep, label: string): string {
+function title(id: ViewStep): string {
   const state = states.value[id];
   const lines = [stepInfo(id).explanation];
   const result = resultOf(id);
   if (state.status === "locked") lines.push(state.hint);
-  else if (state.status === "done" && result) lines.push(`${label} · ${result}`);
-  lines.push(`Shortcut: ${stepShortcut(id, isMac)}`);
+  else if (state.status === "done" && result) lines.push(t("steps.bar.doneLine", { step: stepLabel(id), result }));
+  lines.push(t("steps.bar.shortcut", { shortcut: stepShortcut(id, isMac) }));
   return lines.join("\n");
 }
 </script>
 
 <template>
-  <nav class="stepbar" aria-label="Steps">
+  <nav class="stepbar" :aria-label="t('steps.bar.label')">
     <ol class="steps">
       <li v-for="(step, index) in viewSteps" :key="step.id">
         <span v-if="index > 0" class="conn" :class="{ ok: states[viewSteps[index - 1].id].status === 'done' }" aria-hidden="true" />
@@ -40,10 +42,10 @@ function title(id: ViewStep, label: string): string {
           :class="[states[step.id].status, { shown: session.view === step.id, busy }]"
           :aria-current="session.view === step.id ? 'step' : undefined"
           :aria-disabled="states[step.id].status === 'locked' || busy"
-          :title="title(step.id, step.label)"
+          :title="title(step.id)"
           @click="states[step.id].status !== 'locked' && !busy && (session.view = step.id)"
         >
-          <i>{{ states[step.id].status === "done" ? "✓" : index + 1 }}</i>{{ step.label }}
+          <i>{{ states[step.id].status === "done" ? "✓" : index + 1 }}</i>{{ t(step.labelKey) }}
         </button>
       </li>
     </ol>

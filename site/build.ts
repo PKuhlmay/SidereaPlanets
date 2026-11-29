@@ -15,7 +15,8 @@ import { landingBody } from "./landing.ts";
 const siteDir = dirname(fileURLToPath(import.meta.url));
 const repoDir = join(siteDir, "..");
 const outDir = join(siteDir, "dist");
-const pagesDir = join(repoDir, "app", "src", "docs", "pages");
+// The project site is English only for now (PLANETS-28); the app has the pages in every language under pages/<language>/.
+const pagesDir = join(repoDir, "app", "src", "docs", "pages", "en");
 
 function write(path: string, content: string): void {
   mkdirSync(dirname(path), { recursive: true });

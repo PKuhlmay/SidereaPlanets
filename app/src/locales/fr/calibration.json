@@ -1,0 +1,33 @@
+{
+  "calibration.kind.darkframe": "Darkframe",
+  "calibration.kind.flatfield": "Flatfield",
+  "calibration.kind.reference": "Image de référence",
+
+  "calibration.loadAria.darkframe": "Charger le darkframe",
+  "calibration.loadAria.flatfield": "Charger le flatfield",
+  "calibration.loadAria.reference": "Charger l’image de référence",
+  "calibration.removeAria.darkframe": "Retirer le darkframe",
+  "calibration.removeAria.flatfield": "Retirer le flatfield",
+  "calibration.removeAria.reference": "Retirer l’image de référence",
+
+  "calibration.job.darkframe": "Charger le darkframe",
+  "calibration.job.flatfield": "Charger le flatfield",
+  "calibration.job.reference": "Charger l’image de référence",
+  "calibration.loading.darkframe": "Chargement du darkframe…",
+  "calibration.loading.flatfield": "Chargement du flatfield…",
+  "calibration.loading.reference": "Chargement de l’image de référence…",
+  "calibration.loaded.darkframe": "Darkframe chargé : {name}",
+  "calibration.loaded.flatfield": "Flatfield chargé : {name}",
+  "calibration.loaded.reference": "Image de référence chargée : {name}",
+  "calibration.removed.darkframe": "Darkframe retiré",
+  "calibration.removed.flatfield": "Flatfield retiré",
+  "calibration.removed.reference": "Image de référence retirée",
+  "calibration.removeFailed.darkframe": "Retirer le darkframe",
+  "calibration.removeFailed.flatfield": "Retirer le flatfield",
+  "calibration.removeFailed.reference": "Retirer l’image de référence",
+
+  "calibration.filter.stills": "Images fixes (*.bmp *.jpg *.tif *.png)",
+  "calibration.filter.fits": "Frames FITS (*.fit *.fits *.fts)",
+  "calibration.filter.video": "Vidéo (*.avi *.ser)",
+  "calibration.filter.all": "Tous les fichiers"
+}

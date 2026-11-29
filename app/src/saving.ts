@@ -7,7 +7,9 @@ import { reactive } from "vue";
 import { restoreCalibration } from "./calibration";
 import { saveCrop } from "./cropTool";
 import { saveGeometry } from "./geometryView";
+import { t } from "./i18n";
 import { failureText, runJob } from "./jobs";
+import { jobLabel } from "./logic/jobLabel";
 import { readCalibrationSection } from "./logic/calibration";
 import { colourPayload, isNeutral } from "./logic/colour";
 import { directoryOf, stem } from "./logic/exporting";
@@ -61,7 +63,7 @@ export async function saveImage(): Promise<void> {
       crop: source === "wavelet" ? saveCrop() : null,
       geometry: source === "wavelet" ? saveGeometry() : null,
     });
-    status.result = path ? `Saved ${fileName(path)}` : "Save cancelled";
+    status.result = path ? t("save.status.saved", { name: fileName(path) }) : t("save.status.cancelled");
     if (path && source === "wavelet") {
       session.saved = true;
       session.savedName = fileName(path);
@@ -70,7 +72,7 @@ export async function saveImage(): Promise<void> {
       session.stackSaved = true;
     }
   } catch (e) {
-    status.result = failureText("Save Image", e);
+    status.result = failureText(t("save.name.image"), e);
   }
 }
 
@@ -96,14 +98,14 @@ async function saveVideo({ job: name, command, suffix }: VideoKind): Promise<voi
       directory: folder(),
     });
     if (!path) {
-      status.result = "Save cancelled";
+      status.result = t("save.status.cancelled");
       return;
     }
     await runJob(name, async (job) => {
       const total = request.stack.frames.length;
-      job.progress(0, total, "Writing frame: 0");
+      job.progress(0, total, t("save.status.writingFrame", { done: 0 }));
       const unlisten = await listen<SequenceProgress>("sequence-progress", ({ payload }) =>
-        job.progress(payload.done, payload.total, `Writing frame: ${payload.done}`),
+        job.progress(payload.done, payload.total, t("save.status.writingFrame", { done: payload.done })),
       );
       let saved: SavedVideo;
       try {
@@ -114,7 +116,7 @@ async function saveVideo({ job: name, command, suffix }: VideoKind): Promise<voi
       return savedVideoText(fileName(saved.path), saved.frames);
     });
   } catch (e) {
-    status.result = failureText(name, e);
+    status.result = failureText(jobLabel(name), e);
   }
 }
 
@@ -128,7 +130,7 @@ export const saveIntegrated = () =>
 /** Save Project… in the toolbar. */
 export async function saveProject(): Promise<void> {
   if (session.paths.length === 0) {
-    status.result = "Save Project: no recording is open";
+    status.result = t("save.status.projectNoRecording");
     return;
   }
   try {
@@ -137,9 +139,9 @@ export async function saveProject(): Promise<void> {
       suggestedName: stem(session.fileName),
       directory: folder(),
     });
-    status.result = path ? `Saved ${fileName(path)}` : "Save cancelled";
+    status.result = path ? t("save.status.saved", { name: fileName(path) }) : t("save.status.cancelled");
   } catch (e) {
-    status.result = failureText("Save Project", e);
+    status.result = failureText(t("save.name.project"), e);
   }
 }
 
@@ -155,7 +157,7 @@ export async function openProject(): Promise<void> {
     const loaded = await invoke<LoadedProject | null>("project_open", { directory: folder() });
     if (loaded) await useProject(loaded);
   } catch (e) {
-    status.result = failureText("Open Project", e);
+    status.result = failureText(t("save.name.openProject"), e);
   }
 }
 
@@ -164,7 +166,7 @@ export async function openProjectFile(path: string): Promise<void> {
   try {
     await useProject(await invoke<LoadedProject>("project_load", { path }));
   } catch (e) {
-    status.result = failureText("Open Project", e);
+    status.result = failureText(t("save.name.openProject"), e);
   }
 }
 
@@ -172,11 +174,11 @@ export async function openProjectFile(path: string): Promise<void> {
 async function useProject(loaded: LoadedProject): Promise<void> {
   const { project, missingFiles } = loaded;
   if (missingFiles.length > 0) {
-    status.result = `Open Project: the recording was not found: ${missingFiles.map(fileName).join(", ")}`;
+    status.result = t("save.status.openMissing", { names: missingFiles.map(fileName).join(", ") });
     return;
   }
   if (project.recording.length === 0) {
-    status.result = "Open Project: the project has no recording";
+    status.result = t("save.status.openNoRecording");
     return;
   }
   // openRecording reports its own error and asks before it discards an unsaved result; the settings only apply to a recording that was opened.
@@ -185,5 +187,5 @@ async function useProject(loaded: LoadedProject): Promise<void> {
   keepWaveletValuesForNextStack();
   // The darkframe, flatfield and reference image the project names are loaded again; one that is gone is reported, the rest opens.
   const problems = await restoreCalibration(readCalibrationSection(project.sections.calibration));
-  status.result = [`Opened ${fileName(loaded.path)}`, ...problems].join(" · ");
+  status.result = [t("save.status.opened", { name: fileName(loaded.path) }), ...problems].join(" · ");
 }

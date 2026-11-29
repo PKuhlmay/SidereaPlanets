@@ -6,6 +6,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { listen } from "@tauri-apps/api/event";
 import { nextTick, shallowRef, watch } from "vue";
+import { t } from "./i18n";
 import { failureText, runJob } from "./jobs";
 import { fileName } from "./logic/recent";
 import { changes } from "./logic/dirty";
@@ -42,7 +43,7 @@ const area = (stack: ImageData) => {
 /** Calculates the preview area with the current values and shows it in the image. */
 async function renderPreview(cancelled?: () => boolean): Promise<string> {
   const stack = session.stackImage;
-  if (!stack) return "No stacked image: run Stack first";
+  if (!stack) return t("wavelets.status.noStack");
   // Time from the request to the finished drawing in the image area, shown in the status bar (docs/gui-toolkit.md).
   const started = performance.now();
   const answer = await invoke<ArrayBuffer>("wavelet_preview", { settings: toBackend(settings.wavelet), area: area(stack), mode: mode() });
@@ -55,8 +56,8 @@ async function renderPreview(cancelled?: () => boolean): Promise<string> {
   changes.mark(pixels.buffer, { x: preview.x, y: preview.y, width: preview.width, height: preview.height });
   session.processedImage = new ImageData(pixels, stack.width, stack.height);
   recordPreview(arrived - started, performance.now() - arrived);
-  status.action = `Preview calculated in ${Math.round(performance.now() - started)} ms`;
-  return "Preview updated";
+  status.action = t("wavelets.status.previewTime", { ms: Math.round(performance.now() - started) });
+  return t("wavelets.status.previewUpdated");
 }
 
 // Only one request runs at a time; while it runs, further changes are folded into one more request. The promise is
@@ -76,7 +77,7 @@ function refreshPreview(): Promise<void> {
         status.result = await renderPreview();
       } while (again);
     } catch (e) {
-      status.result = failureText("Preview", e);
+      status.result = failureText(t("wavelets.status.previewName"), e);
     } finally {
       running = null;
     }
@@ -122,7 +123,7 @@ export async function runDoAll(): Promise<boolean> {
   const stack = session.stackImage;
   const key = doAllKey(settings.wavelet, mode());
   await runJob("Do All", async (job) => {
-    job.progress(0, 1, "Applying to whole image…");
+    job.progress(0, 1, t("wavelets.status.applying"));
     // The backend reports each finished layer.
     const unlisten = await listen<{ done: number; total: number }>("wavelet-progress", ({ payload }) =>
       job.progress(payload.done, payload.total),
@@ -143,20 +144,20 @@ export async function runDoAll(): Promise<boolean> {
     working = null;
     if (stack === session.stackImage && stack) lastDoAll.value = { stack, key };
     finished = true;
-    return "Do All finished";
+    return t("wavelets.status.doAllFinished");
   });
   return finished;
 }
 
 // Load Scheme and Save Scheme. The file dialog is opened here, in `pickSchemePath`.
-const schemeFilter = [{ name: "Wavelet scheme", extensions: ["rwv"] }];
+const schemeFilter = () => [{ name: t("wavelets.schemes.fileType"), extensions: ["rwv"] }];
 
 async function pickSchemePath(mode: "open" | "save"): Promise<string | null> {
   if (mode === "open") {
-    const picked = await openDialog({ multiple: false, directory: false, filters: schemeFilter });
+    const picked = await openDialog({ multiple: false, directory: false, filters: schemeFilter() });
     return typeof picked === "string" ? picked : null;
   }
-  return saveDialog({ filters: schemeFilter, defaultPath: "scheme.rwv" });
+  return saveDialog({ filters: schemeFilter(), defaultPath: "scheme.rwv" });
 }
 
 export async function loadScheme(): Promise<void> {
@@ -169,9 +170,9 @@ export async function loadScheme(): Promise<void> {
     // The new values start a preview in the Wavelets step; its message must not replace this one.
     await nextTick();
     if (running) await running;
-    status.result = `Scheme loaded: ${fileName(path)}`;
+    status.result = t("wavelets.status.schemeLoaded", { name: fileName(path) });
   } catch (e) {
-    status.result = failureText("Load Scheme", e);
+    status.result = failureText(t("wavelets.schemes.loadName"), e);
   }
 }
 
@@ -180,9 +181,9 @@ export async function saveScheme(): Promise<void> {
   if (!path) return;
   try {
     await invoke("save_wavelet_scheme", { path, settings: toBackend(settings.wavelet) });
-    status.result = `Scheme saved: ${fileName(path)}`;
+    status.result = t("wavelets.status.schemeSaved", { name: fileName(path) });
   } catch (e) {
-    status.result = failureText("Save Scheme", e);
+    status.result = failureText(t("wavelets.schemes.saveName"), e);
   }
 }
 
@@ -224,7 +225,7 @@ watch(
       doAllCurrent: doAllIsUpToDate(),
     });
     if (!wanted) return;
-    status.action = "Updating preview…";
+    status.action = t("wavelets.status.previewUpdating");
     void refreshPreview();
     // Automatic: once the values stop changing, apply them to the whole image as well.
     window.clearTimeout(automatic);

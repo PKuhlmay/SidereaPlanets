@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { t } from "../i18n";
 import { createSettings } from "./settings";
 import type { Rect } from "./align";
-import { buildSequenceRequest, buildStackRequest } from "./stack";
+import { buildSequenceRequest, buildStackRequest, stackMessages } from "./stack";
 
 const session = () => ({
   roi: null as Rect | null,
@@ -105,5 +106,13 @@ describe("buildSequenceRequest", () => {
   it("uses the defaults: 25 frames per second, an average of 5", () => {
     const request = buildSequenceRequest(session(), createSettings());
     expect(request).toMatchObject({ framerate: 25, sortOnQuality: false, averageFrames: 5 });
+  });
+});
+
+describe("stackMessages", () => {
+  it("names the frames in the singular and the plural and the size", () => {
+    expect(stackMessages(1, 640, 480).action).toBe("Stacked 1 frame · 640×480");
+    expect(stackMessages(10, 1024, 680)).toEqual({ action: "Stacked 10 frames · 1024×680", result: t("stack.status.valueRange") });
+    expect(stackMessages(10, 1024, 680).result).toBe("Value range 0–255");
   });
 });

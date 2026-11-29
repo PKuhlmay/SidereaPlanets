@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { autoBalance, closeFunction, isMono } from "../colour";
-import { TONE_LIMITS } from "../logic/settings";
+import { t } from "../i18n";
+import { functionLabel, TONE_LIMITS } from "../logic/settings";
 import { settings } from "../state";
 import FloatCard from "./FloatCard.vue";
 import NumberField from "./NumberField.vue";
@@ -12,9 +13,9 @@ const tone = settings.wavelet.tone;
 const { min, max } = TONE_LIMITS.balance;
 const mono = computed(() => isMono());
 const channels = [
-  { key: "red", label: "Red" },
-  { key: "green", label: "Green" },
-  { key: "blue", label: "Blue" },
+  { key: "red", label: "colour.channel.red" },
+  { key: "green", label: "colour.channel.green" },
+  { key: "blue", label: "colour.channel.blue" },
 ] as const;
 
 function reset() {
@@ -23,16 +24,16 @@ function reset() {
 </script>
 
 <template>
-  <FloatCard class="fixed" title="RGB Balance" @close="closeFunction('RGB Balance')">
+  <FloatCard class="fixed" :title="functionLabel('RGB Balance')" @close="closeFunction('RGB Balance')">
     <template #actions>
-      <button type="button" class="link" :disabled="mono" title="Gives red and blue the level of green on the planet" @click="autoBalance">Auto</button>
-      <button type="button" class="link" :disabled="mono" @click="reset">Reset</button>
+      <button type="button" class="link" :disabled="mono" :title="t('colour.rgbBalance.autoTip')" @click="autoBalance">{{ t("colour.auto") }}</button>
+      <button type="button" class="link" :disabled="mono" @click="reset">{{ t("cards.reset") }}</button>
     </template>
-    <fieldset class="cardbody" :disabled="mono" :title="mono ? 'Needs a color image' : undefined">
+    <fieldset class="cardbody" :disabled="mono" :title="mono ? t('colour.needsColorImage') : undefined">
       <div v-for="channel in channels" :key="channel.key" class="line">
-        <span>{{ channel.label }}</span>
-        <input v-model.number="tone[channel.key]" type="range" :min="min" :max="max" :aria-label="channel.label" />
-        <span class="pct"><NumberField v-model="tone[channel.key]" :min="min" :max="max" :width="56" :label="`${channel.label} percent`" />%</span>
+        <span>{{ t(channel.label) }}</span>
+        <input v-model.number="tone[channel.key]" type="range" :min="min" :max="max" :aria-label="t(channel.label)" />
+        <span class="pct"><NumberField v-model="tone[channel.key]" :min="min" :max="max" :width="56" :label="t('colour.rgbBalance.percentAria', { channel: t(channel.label) })" />%</span>
       </div>
     </fieldset>
   </FloatCard>

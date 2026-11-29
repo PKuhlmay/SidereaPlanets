@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { applyLanguage, t } from "../i18n";
 import {
   applyGeometrySection,
   defaultGeometry,
@@ -81,6 +82,23 @@ describe("Flip and Rotate", () => {
     expect(isOrientationNeutral(o)).toBe(true);
   });
 
+  afterEach(() => applyLanguage("en"));
+
+  it("writes the turn of the summary with the decimal separator of the language", () => {
+    const o = defaultGeometry().orientation;
+    setAngle(o, 12.5);
+    applyLanguage("de");
+    expect(orientationSummary(o)).toContain("12,5°");
+    applyLanguage("en");
+    expect(orientationSummary(o)).toContain("12.5°");
+    flipVertically(o);
+    expect(orientationSummary(o)).toBe("turned 12.5° counterclockwise, flipped vertically");
+    const flipsOnly = defaultGeometry().orientation;
+    flipHorizontally(flipsOnly);
+    flipVertically(flipsOnly);
+    expect(orientationSummary(flipsOnly)).toBe("flipped horizontally, flipped vertically");
+  });
+
   it("names what changes and leaves the method out of the layout", () => {
     const o = defaultGeometry().orientation;
     expect(orientationSummary(o)).toBeNull();
@@ -155,7 +173,7 @@ describe("Resize Image", () => {
   });
 
   it("offers the methods with Lanczos3 first", () => {
-    expect(RESIZE_METHODS.map((m) => m.title)).toEqual(["Lanczos3", "Bicubic", "Bilinear", "Nearest Neighbor"]);
+    expect(RESIZE_METHODS.map((m) => t(m.labelKey))).toEqual(["Lanczos3", "Bicubic", "Bilinear", "Nearest Neighbor"]);
     expect(defaultGeometry().resize.method).toBe("lanczos3");
   });
 });

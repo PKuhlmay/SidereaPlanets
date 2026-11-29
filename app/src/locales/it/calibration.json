@@ -1,0 +1,33 @@
+{
+  "calibration.kind.darkframe": "Darkframe",
+  "calibration.kind.flatfield": "Flatfield",
+  "calibration.kind.reference": "Immagine di riferimento",
+
+  "calibration.loadAria.darkframe": "Carica Darkframe",
+  "calibration.loadAria.flatfield": "Carica Flatfield",
+  "calibration.loadAria.reference": "Carica immagine di riferimento",
+  "calibration.removeAria.darkframe": "Rimuovi Darkframe",
+  "calibration.removeAria.flatfield": "Rimuovi Flatfield",
+  "calibration.removeAria.reference": "Rimuovi immagine di riferimento",
+
+  "calibration.job.darkframe": "Carica Darkframe",
+  "calibration.job.flatfield": "Carica Flatfield",
+  "calibration.job.reference": "Carica immagine di riferimento",
+  "calibration.loading.darkframe": "Caricamento del Darkframe…",
+  "calibration.loading.flatfield": "Caricamento del Flatfield…",
+  "calibration.loading.reference": "Caricamento dell’immagine di riferimento…",
+  "calibration.loaded.darkframe": "Darkframe caricato: {name}",
+  "calibration.loaded.flatfield": "Flatfield caricato: {name}",
+  "calibration.loaded.reference": "Immagine di riferimento caricata: {name}",
+  "calibration.removed.darkframe": "Darkframe rimosso",
+  "calibration.removed.flatfield": "Flatfield rimosso",
+  "calibration.removed.reference": "Immagine di riferimento rimossa",
+  "calibration.removeFailed.darkframe": "Rimuovi Darkframe",
+  "calibration.removeFailed.flatfield": "Rimuovi Flatfield",
+  "calibration.removeFailed.reference": "Rimuovi immagine di riferimento",
+
+  "calibration.filter.stills": "Immagini singole (*.bmp *.jpg *.tif *.png)",
+  "calibration.filter.fits": "Immagini FITS (*.fit *.fits *.fts)",
+  "calibration.filter.video": "Video (*.avi *.ser)",
+  "calibration.filter.all": "Tutti i file"
+}

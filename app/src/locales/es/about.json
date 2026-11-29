@@ -1,0 +1,14 @@
+{
+  "about.tagline": "Alinea, apila y enfoca grabaciones planetarias y lunares.",
+  "about.license": "Licencia",
+  "about.sourceCode": "Código fuente",
+  "about.sourceCodeTip": "Abre el código fuente en el navegador",
+  "about.free": "Siderea Planets es software libre: puedes redistribuirlo y modificarlo según los términos de la Licencia Pública General de GNU, versión 3 o cualquier versión posterior. Se ofrece sin ninguna garantía.",
+  "about.thirdParty": "Licencias de terceros",
+  "about.thirdPartyTip": "Las licencias de los componentes que contiene Siderea Planets",
+  "about.back": "Atrás",
+  "about.loading": "Cargando…",
+  "about.noNotice": "La lista de licencias de terceros no forma parte de esta compilación. Ejecuta “pnpm gen:licenses” en la carpeta app y vuelve a compilar.",
+  "about.machineTranslation": "Esta traducción es automática y puede contener errores. Las correcciones son bienvenidas en GitHub.",
+  "about.machineTranslationLink": "Sugerir una corrección"
+}

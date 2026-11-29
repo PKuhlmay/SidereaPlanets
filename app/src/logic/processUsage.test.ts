@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { applyLanguage } from "../i18n";
 import { byteText, cpuPercent, cpuReading, isHigh, isMeasuring } from "./processUsage";
 
 // The rules of Siderea, so that the readout looks the same across the suite.
@@ -39,6 +40,8 @@ describe("cpuReading: the text of the CPU field", () => {
 });
 
 describe("byteText: the text of the RAM field", () => {
+  afterEach(() => applyLanguage("en"));
+
   it("is plain below one kilobyte and counts in 1024s above", () => {
     expect(byteText(0)).toBe("0 B");
     expect(byteText(1000)).toBe("1000 B");
@@ -53,6 +56,11 @@ describe("byteText: the text of the RAM field", () => {
     expect(byteText(1_048_575)).toBe("1.0 MB");
     expect(byteText(102_370)).toBe("100 KB");
     expect(byteText(102_300)).toBe("99.9 KB");
+  });
+
+  it("writes the decimals the way the language does", () => {
+    applyLanguage("de");
+    expect(byteText(1_572_864)).toBe("1,5 MB");
   });
 
   it("is never longer than 8 characters", () => {

@@ -91,7 +91,7 @@ Zu jeder Funktion gehört Anwenderdoku, die **in der App über die UI erreichbar
 Design aus `docs/design.md`, gleiche Tokens und Komponenten). Sie wird mit der Funktion zusammen geschrieben und **in jedem
 Commit mitgepflegt, wo die Änderung sie betrifft** (neue Funktion, geändertes Verhalten, neue Begriffe/Formate).
 Die Doku beschreibt Bedienung und Ergebnis, nicht die technische Beschreibung der Algorithmen — die bleibt in `docs/`.
-Die Seiten liegen als Markdown in `app/src/docs/pages/` (Kopf mit `title`, `group`, `order`), die Ansicht ist `app/src/docs/DocsView.vue`; Help in der Werkzeugleiste öffnet sie. Eine neue Seite ist nur eine neue Datei.
+Die Seiten liegen als Markdown in `app/src/docs/pages/<sprache>/` (Kopf mit `title`, `group`, `order`; Englisch ist die Quelle, die Hilfe fällt je Seite auf Englisch zurück), die Ansicht ist `app/src/docs/DocsView.vue`; Help in der Werkzeugleiste öffnet sie. Eine neue Seite ist nur eine neue Datei.
 
 ## Eine App für drei Plattformen
 
@@ -118,7 +118,7 @@ crates/session/ Sitzungslogik (`Session`): offene Aufnahme, Ergebnisse je Schrit
 app/         Die App (Tauri): `app/src` = Vue-Frontend (hier entsteht das Design), `app/src-tauri` = Rust-Shell mit Commands
 scripts/   Skripte, z. B. `deploy-debug.sh` für den Deploy-Hook (`.githooks/post-commit`), `changelog-section.sh` (Release-Notes), `make-icons.sh`
 .github/workflows/ `ci.yml` (Prüfungen), `release.yml` (Tag `v*` baut die Releases), `pages.yml` (Projektseite)
-site/      Projektseite (Landing und Anwenderdoku, gerendert aus `app/src/docs/pages/`), über `pages.yml` auf GitHub Pages
+site/      Projektseite (Landing und Anwenderdoku, nur Englisch, gerendert aus `app/src/docs/pages/en/`), über `pages.yml` auf GitHub Pages
 docs/      Technische Beschreibung (Ablauf, Oberfläche, Algorithmen, Formate, Design), dazu `docs/release.md`
            (Signieren und Notarisieren für macOS)
 re-local/  Lokal, nicht in Git: Beispielaufnahmen, eigene Referenzbilder, Screenshots, interne Notizen
@@ -131,6 +131,13 @@ re-local/  Lokal, nicht in Git: Beispielaufnahmen, eigene Referenzbilder, Screen
 - Tickets liegen in **Jira**, Projekt **PLANETS** auf treupo.atlassian.net (MCP-Tools `mcp__treupo-jira__*`, Cloud-ID siehe globale
   Anweisungen). Es gibt keine Ticket-Dateien im Repo; die Akzeptanzkriterien stehen im Jira-Ticket.
 - Commits: `[TYPE] PLANETS-N - Message in English` (Types wie in den globalen Regeln).
+
+## Sprachen
+
+Kein sichtbarer Text steht im Code: Oberfläche, Tooltips, Statusmeldungen und Fehlertexte kommen aus `app/src/locales/<sprache>/<bereich>.json`
+über `t()` (en, de, fr, it, es; Englisch ist die Quelle). Ein neuer Text kommt in die englische Datei **und** in die anderen vier; Hilfeseiten
+liegen je Sprache unter `app/src/docs/pages/<sprache>/`. Aufbau und Regeln: `docs/design.md`, Abschnitt „Sprachen“. fr, it und es sind
+maschinenübersetzt. Die Sperrliste gilt auch für alle Übersetzungen.
 
 ## Eigene Implementierung
 

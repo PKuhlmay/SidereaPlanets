@@ -1,0 +1,35 @@
+{
+  "save.note.saves": "Enregistre le stack accentué avec vos réglages de couleur et de tonalité.",
+  "save.note.doAllFirst": "Vos dernières modifications sont d’abord appliquées à toute l’image (Tout appliquer).",
+
+  "save.crop.heading": "Recadrage",
+  "save.crop.tip": "Découpe l’image selon un rectangle à l’enregistrement.",
+  "save.crop.summaryApplied": "Seule cette zone est enregistrée : {size}.",
+  "save.crop.summaryWhole": "L’image entière est enregistrée.",
+  "save.crop.button": "Recadrer…",
+  "save.crop.buttonTip": "Trace la partie de l’image à garder, en Libre, 1:1, 3:2 ou 4:3.",
+  "save.crop.remove": "Supprimer le recadrage",
+  "save.crop.removeTip": "Enregistre de nouveau l’image entière.",
+
+  "save.size.heading": "Taille",
+  "save.size.tip": "La taille du fichier qu’écrit Enregistrer l’image.",
+  "save.size.saved": "L’image est enregistrée en {size}.",
+  "save.size.turned": "Elle est {orientation}.",
+  "save.size.where": "Retourner et pivoter et Redimensionner l’image se trouvent dans les Ajustements de l’étape Wavelets.",
+
+  "save.image.label": "Enregistrer l’image",
+  "save.image.tip": "Enregistre l’image dans un fichier ; choisissez d’abord le type de fichier.",
+  "save.image.formatItem": "{label} · .{extension}…",
+
+  "save.status.saved": "{name} enregistré",
+  "save.status.cancelled": "Enregistrement annulé",
+  "save.status.writingFrame": "Écriture du frame : {done}",
+  "save.status.projectNoRecording": "Enregistrer le projet : aucun enregistrement n’est ouvert",
+  "save.status.opened": "{name} ouvert",
+  "save.status.openMissing": "Ouvrir un projet : l’enregistrement est introuvable : {names}",
+  "save.status.openNoRecording": "Ouvrir un projet : le projet ne contient aucun enregistrement",
+
+  "save.name.image": "Enregistrer l’image",
+  "save.name.project": "Enregistrer le projet",
+  "save.name.openProject": "Ouvrir un projet"
+}

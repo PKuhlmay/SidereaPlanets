@@ -71,9 +71,28 @@ small amount of own code to a large dependency for one function.
 
 ## User documentation
 
-The documentation inside the app lives in `app/src/docs/pages/` as Markdown, one file per page. When a change affects what users see
+The documentation inside the app lives in `app/src/docs/pages/<language>/` as Markdown, one file per page; the English pages (`en/`) are the source, see [Translations](#translations) for the others. When a change affects what users see
 or do (buttons, texts, shortcuts, steps, values, new terms or formats), update the page in the same pull request. Describe how to
 use the feature and what comes out of it. Where something does not work yet, say **Not available yet** on the page.
+
+## Translations
+
+The interface and the documentation are available in English (the source), German, French, Italian and Spanish. German is written by the
+maintainer; **French, Italian and Spanish are machine translations** and can contain mistakes. The About dialog says so in those languages.
+Corrections are very welcome, from a pull request or from an issue that names the text and your better wording.
+
+- The texts of the interface are JSON files, one folder per language: `app/src/locales/<language>/<area>.json`. The English folder is the
+  source and gives the keys their type. Fix a wording by editing the message in your language; do not rename keys and keep every `{placeholder}`.
+  A plural message is an object with the forms of the language (`one`, `other`).
+- The help pages are Markdown: `app/src/docs/pages/<language>/<page>.md`. The names of buttons and fields in a page are the ones the language file
+  writes; a page that a language does not have yet is shown in English.
+- Terms of astrophotography (Alignpoints, Stack, Wavelets, Frame, …) stay recognisable in every language; the Glossary names both forms.
+- Text that a person reads never lives in a component or a function: add the English message to the right area file, add it to the other languages
+  (a copy of the English text is better than no entry, and says "translate me"), and use `t("area.key")`. `pnpm test` checks that every language has
+  the same files, keys, placeholders and plural forms.
+- To add a language: add its folder with all files, add it to `LANGUAGES` in `app/src/i18n/index.ts` and to `Language::ALL` in
+  `app/src-tauri/src/lang.rs`, and add its pages under `app/src/docs/pages/`. If it is a machine translation, add it to `MACHINE_TRANSLATED`
+  in `app/src/i18n/translation.ts`. The project site (`site/`) is English only for now.
 
 ## Commits
 

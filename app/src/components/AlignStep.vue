@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { runAction } from "../actions";
+import { t } from "../i18n";
 import { session, settings, status } from "../state";
 import NumberField from "./NumberField.vue";
 import StepPanel from "./StepPanel.vue";
@@ -11,52 +12,41 @@ const align = settings.align;
 // Like Draw Region, the scan frame is part of Align, so it only changes before Align.
 const canScan = computed(() => (session.step === "loaded" || session.step === "points") && status.busy === null);
 const scanning = computed(() => session.scanFrameDrawing || session.scanFrame !== null);
-const scanHelp = computed(() =>
-  scanning.value
-    ? "Remove the scan frame: the whole image is searched for the movement of the frames again."
-    : "Drag a rectangle on the image around the planet: only inside it the frames are searched for their movement. For a planet that wanders far, or a bright moon or star that would pull the search away.",
-);
-const rotationHelp =
-  "Looks for a turn of the frames about the middle of the alignpoints, as it happens when the mount does not follow the sky, and follows it. It stops the alignpoints at the rim of the planet from getting lost, and each frame gets its angle (see the Frame List).";
-const gravityHelp =
-  "Follows the planet by the centre of its brightness, however far it jumps between frames. For a whole planet against a dark sky; leave it off for the Moon or the Sun in close-up.";
-const thresholdHelp =
-  "Pixels up to this brightness (0–255) do not count towards the centre: the sky and its noise. Raise it if a moon or a bright edge pulls the planet off.";
-const thresholdOffHelp = "Turn on Align by center of gravity to use it.";
+const scanHelp = computed(() => (scanning.value ? t("align.scanFrames.removeTip") : t("align.scanFrames.drawTip")));
 </script>
 
 <template>
   <StepPanel id="align" :more="5">
-    <label class="row" title="Edge length of the square around each alignpoint that is searched for in the other frames, in pixels.">
-      Box size per point (px) <NumberField v-model="align.boxSize" />
+    <label class="row" :title="t('align.boxSize.tip')">
+      {{ t("align.boxSize.label") }} <NumberField v-model="align.boxSize" />
     </label>
-    <label class="row" title="How far an alignpoint may move from one frame to the next, in pixels.">
-      Max. point shift (px) <NumberField v-model="align.maxMovement" />
+    <label class="row" :title="t('align.maxShift.tip')">
+      {{ t("align.maxShift.label") }} <NumberField v-model="align.maxMovement" />
     </label>
 
     <template #advanced>
       <div class="grp">
-        <div class="gh">Alignment Setup</div>
-        <div class="sub first">Alignment mode</div>
+        <div class="gh">{{ t("align.setup.heading") }}</div>
+        <div class="sub first">{{ t("align.mode.label") }}</div>
         <div class="seg">
-          <button type="button" disabled title="Not available yet">No Align</button>
-          <button type="button" :disabled="!canScan" :aria-pressed="scanning" :title="scanHelp" @click="runAction('scanFrames')">Scan Frames</button>
+          <button type="button" disabled :title="t('common.notAvailableYet')">{{ t("align.noAlign.label") }}</button>
+          <button type="button" :disabled="!canScan" :aria-pressed="scanning" :title="scanHelp" @click="runAction('scanFrames')">{{ t("align.scanFrames.label") }}</button>
         </div>
-        <span class="factor">{{ session.scanFrameDrawing ? "Drag a rectangle in the image" : "No Align: not available yet" }}</span>
+        <span class="factor">{{ session.scanFrameDrawing ? t("align.scanFrames.dragNote") : t("common.unavailableMessage", { action: t("align.noAlign.label") }) }}</span>
         <!-- Locked: the window does not draw the alignment yet -->
-        <div class="inl" title="Not available yet">
-          <label class="chk"><input type="checkbox" disabled />Show alignment</label>
-          <span class="factor">Not available yet</span>
+        <div class="inl" :title="t('common.notAvailableYet')">
+          <label class="chk"><input type="checkbox" disabled />{{ t("align.showAlignment.label") }}</label>
+          <span class="factor">{{ t("common.notAvailableYet") }}</span>
         </div>
-        <div class="inl" :title="gravityHelp">
-          <label class="chk"><input v-model="align.centreOfGravity" type="checkbox" />Align by center of gravity</label>
+        <div class="inl" :title="t('align.centreOfGravity.tip')">
+          <label class="chk"><input v-model="align.centreOfGravity" type="checkbox" />{{ t("align.centreOfGravity.label") }}</label>
         </div>
-        <label class="row indent" :title="align.centreOfGravity ? thresholdHelp : thresholdOffHelp">
-          Brightness threshold
-          <NumberField v-model="align.brightnessThreshold" :min="0" :max="255" :disabled="!align.centreOfGravity" :class="{ dim: !align.centreOfGravity }" label="Brightness threshold" />
+        <label class="row indent" :title="align.centreOfGravity ? t('align.brightnessThreshold.tip') : t('align.brightnessThreshold.offTip')">
+          {{ t("align.brightnessThreshold.label") }}
+          <NumberField v-model="align.brightnessThreshold" :min="0" :max="255" :disabled="!align.centreOfGravity" :class="{ dim: !align.centreOfGravity }" :label="t('align.brightnessThreshold.label')" />
         </label>
-        <div class="inl" :title="rotationHelp">
-          <label class="chk"><input v-model="align.estimateRotation" type="checkbox" />Estimate rotation</label>
+        <div class="inl" :title="t('align.estimateRotation.tip')">
+          <label class="chk"><input v-model="align.estimateRotation" type="checkbox" />{{ t("align.estimateRotation.label") }}</label>
         </div>
       </div>
     </template>

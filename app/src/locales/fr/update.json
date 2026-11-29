@@ -1,0 +1,23 @@
+{
+  "update.available": "Siderea Planets {version} est disponible",
+  "update.current": "Vous avez la version {version}.",
+  "update.whatsNew": "Nouveautés",
+  "update.notesLabel": "Notes de version",
+  "update.noNotes": "Cette version n’a pas de notes.",
+  "update.cannotInstall": "Cette installation ne peut pas se mettre à jour elle-même. Téléchargez la nouvelle version sur {url}.",
+  "update.skip": "Ignorer cette version",
+  "update.skipTip": "Ne plus proposer cette version ; une version plus récente sera encore proposée",
+  "update.later": "Plus tard",
+  "update.laterTip": "Redemander à la prochaine vérification",
+  "update.install": "Installer et redémarrer",
+  "update.installTip": "Télécharger la mise à jour, l’installer et relancer Siderea Planets",
+  "update.waiting": "En attente de la fin du calcul…",
+  "update.downloading": "Téléchargement…",
+  "update.downloadingPercent": "Téléchargement… {percent} %",
+  "update.installing": "Installation…",
+  "update.blockUnsupported": "Cette installation ne peut pas se mettre à jour elle-même. Téléchargez la nouvelle version sur la page des versions.",
+  "update.blockBusy": "Un calcul est en cours. Attendez qu’il soit terminé, ou annulez-le.",
+  "update.upToDate": "Siderea Planets est à jour",
+  "update.checkFailed": "Impossible de rechercher les mises à jour : {error}",
+  "update.installFailed": "Impossible d’installer la mise à jour : {error}"
+}

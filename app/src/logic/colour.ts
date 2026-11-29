@@ -1,6 +1,7 @@
 // Pure helpers of the colour and tone cards: the values sent to the engine, the histogram graph and the
 // Copy To views. Talking to the backend is in ../colour.ts.
 
+import { t, type MessageKey } from "../i18n";
 import { contrastField, IDENTITY_MIX, TONE_LIMITS, type ChannelShifts, type RefineValues, type ToneSettings } from "./settings";
 
 /** The cards that exist so far; the other Functions buttons only report that they are not available yet. */
@@ -93,14 +94,14 @@ export const balanceFields = (found: BalanceGains): BalanceGains => {
 export const clampWeight = (value: number): number =>
   Math.min(TONE_LIMITS.mix.max, Math.max(TONE_LIMITS.mix.min, Math.round(value)));
 
-/** The ready-made matrices of the Color Mixing card; Preserve brightness stays as it is. */
-export const mixPresets: { name: string; matrix: number[] }[] = [
-  { name: "Neutral", matrix: [...IDENTITY_MIX] },
-  { name: "Swap Red and Blue", matrix: [0, 0, 100, 0, 100, 0, 100, 0, 0] },
+/** The ready-made matrices of the Color Mixing card; Preserve brightness stays as it is. `labelKey` is the text on the menu entry. */
+export const mixPresets: { id: string; labelKey: MessageKey; matrix: number[] }[] = [
+  { id: "neutral", labelKey: "colour.mix.preset.neutral", matrix: [...IDENTITY_MIX] },
+  { id: "swapRedBlue", labelKey: "colour.mix.preset.swapRedBlue", matrix: [0, 0, 100, 0, 100, 0, 100, 0, 0] },
   // The weights of the luminance, so that all three channels show the brightness of the color image.
-  { name: "Luminance Gray", matrix: [30, 59, 11, 30, 59, 11, 30, 59, 11] },
+  { id: "luminanceGray", labelKey: "colour.mix.preset.luminanceGray", matrix: [30, 59, 11, 30, 59, 11, 30, 59, 11] },
   // For infrared-pass and other single-filter data: the red channel drives all three outputs.
-  { name: "Red to All Channels", matrix: [100, 0, 0, 100, 0, 0, 100, 0, 0] },
+  { id: "redToAll", labelKey: "colour.mix.preset.redToAll", matrix: [100, 0, 0, 100, 0, 0, 100, 0, 0] },
 ];
 
 const isIdentity = (matrix: number[]): boolean => matrix.every((w, i) => w === IDENTITY_MIX[i]);
@@ -199,25 +200,25 @@ export const isFunctionBuilt = (name: string): boolean => isToneCard(name) || vi
 export const isFunctionLocked = (name: string, mono: boolean): boolean =>
   !isFunctionBuilt(name) || (mono && (name === "RGB Align" || name === "RGB Balance"));
 
-const functionHelps: Record<ToneCard, string> = {
-  Histogram: "Black point, white point and brightness of the image.",
-  Gamma: "Brightens or darkens the midtones.",
-  "Color Mixing": "Builds each color channel from a mix of red, green and blue.",
-  "Denoise/Deringing": "Smooths noise without blurring edges and softens the dark ring next to bright edges.",
-  Masking: "Limits the sharpening to the planet, so the sky stays untouched.",
-  "Flip and Rotate": "Mirrors the picture or turns it, by 90° or by any angle.",
-  "Resize Image": "Makes the picture bigger or smaller when it is saved, by a percentage or to a size in pixels.",
-  "RGB Align": "Shifts red, green and blue so that they lie on top of each other.",
-  "RGB Balance": "Changes the share of red, green and blue.",
+const functionHelpKeys: Record<ToneCard, MessageKey> = {
+  Histogram: "cards.help.histogram",
+  Gamma: "cards.help.gamma",
+  "Color Mixing": "cards.help.colorMixing",
+  "Denoise/Deringing": "cards.help.denoiseDeringing",
+  Masking: "cards.help.masking",
+  "Flip and Rotate": "cards.help.flipAndRotate",
+  "Resize Image": "cards.help.resizeImage",
+  "RGB Align": "cards.help.rgbAlign",
+  "RGB Balance": "cards.help.rgbBalance",
 };
 
-const viewHelps: Record<string, string> = {
-  "View Compare": "Splits the image: the stack on the left, the result on the right.",
-  Crop: "Cuts the picture to a rectangle when it is saved.",
+const viewHelpKeys: Record<string, MessageKey> = {
+  "View Compare": "cards.help.viewCompare",
+  Crop: "cards.help.crop",
 };
 
 /** The tooltip of an Adjustments button: what its card does, or that the button is locked. */
 export const functionHelp = (name: string, mono = false): string => {
-  if (mono && isFunctionBuilt(name) && isFunctionLocked(name, mono)) return "Needs a color image";
-  return isToneCard(name) ? functionHelps[name] : (viewHelps[name] ?? "Not available yet");
+  if (mono && isFunctionBuilt(name) && isFunctionLocked(name, mono)) return t("colour.needsColorImage");
+  return t(isToneCard(name) ? functionHelpKeys[name] : (viewHelpKeys[name] ?? "common.notAvailableYet"));
 };

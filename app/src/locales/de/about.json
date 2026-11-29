@@ -1,0 +1,14 @@
+{
+  "about.tagline": "Richtet Planeten- und Mondaufnahmen aus, stackt und schärft sie.",
+  "about.license": "Lizenz",
+  "about.sourceCode": "Quellcode",
+  "about.sourceCodeTip": "Quellcode im Browser öffnen",
+  "about.free": "Siderea Planets ist freie Software: Du kannst sie unter den Bedingungen der GNU General Public License, Version 3 oder jeder späteren Version, weitergeben und verändern. Sie wird ohne jede Gewährleistung bereitgestellt.",
+  "about.thirdParty": "Lizenzen von Drittanbietern",
+  "about.thirdPartyTip": "Die Lizenzen der Bestandteile, die Siderea Planets enthält",
+  "about.back": "Zurück",
+  "about.loading": "Wird geladen…",
+  "about.noNotice": "Die Liste der Drittanbieter-Lizenzen fehlt in diesem Build. Führe im Ordner app „pnpm gen:licenses“ aus und baue erneut.",
+  "about.machineTranslation": "Diese Übersetzung wurde maschinell erstellt und kann Fehler enthalten. Korrekturen sind auf GitHub willkommen.",
+  "about.machineTranslationLink": "Korrektur vorschlagen"
+}

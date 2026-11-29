@@ -1,0 +1,80 @@
+{
+  "steps.label.open": "Ouvrir",
+  "steps.label.alignpoints": "Alignpoints",
+  "steps.label.align": "Align",
+  "steps.label.limit": "Meilleurs frames",
+  "steps.label.stack": "Stack",
+  "steps.label.wavelets": "Wavelets",
+  "steps.label.save": "Enregistrer",
+
+  "steps.info.open.action": "Sélectionner un enregistrement…",
+  "steps.info.open.again": "Sélectionner un autre enregistrement…",
+  "steps.info.open.sentence": "Choisissez un enregistrement : une vidéo SER ou AVI ou une série d’images. Vous pouvez aussi la déposer sur la fenêtre.",
+  "steps.info.open.explanation": "Ouvrir : choisir la vidéo ou les images à traiter.",
+  "steps.info.open.actionTip": "Choisir la vidéo ou les images à traiter.",
+
+  "steps.info.alignpoints.action": "Placer les Alignpoints",
+  "steps.info.alignpoints.again": "Placer à nouveau les Alignpoints",
+  "steps.info.alignpoints.sentence": "Place des repères sur des détails de la surface sur lesquels chaque frame est alignée. Déplacez le curseur vers la gauche pour plus de points, vers la droite pour moins.",
+  "steps.info.alignpoints.explanation": "Alignpoints : repères sur des détails de la surface sur lesquels chaque frame est alignée.",
+  "steps.info.alignpoints.actionTip": "Place automatiquement les alignpoints sur le frame affiché.",
+
+  "steps.info.align.action": "Align",
+  "steps.info.align.again": "Relancer Align",
+  "steps.info.align.sentence": "Aligne chaque frame sur les alignpoints et évalue la netteté de chacun.",
+  "steps.info.align.explanation": "Align : aligne chaque frame sur les alignpoints et évalue la netteté de chaque frame.",
+  "steps.info.align.actionTip": "Aligne chaque frame sur les alignpoints et évalue la netteté de chaque frame.",
+
+  "steps.info.limit.action": "Garder les meilleurs frames",
+  "steps.info.limit.again": "Garder à nouveau les meilleurs frames",
+  "steps.info.limit.sentence": "Garde les frames les plus nets et écarte les autres. Seuls les frames gardés entrent dans le stack.",
+  "steps.info.limit.explanation": "Meilleurs frames : choisir les frames qui entrent dans le stack, les plus nets.",
+  "steps.info.limit.actionTip": "Garde les frames choisis dans les réglages ci-dessus et laisse de côté les autres.",
+
+  "steps.info.stack.action": "Stack",
+  "steps.info.stack.again": "Relancer Stack",
+  "steps.info.stack.sentence": "Additionne les frames gardés en une seule image beaucoup moins bruitée.",
+  "steps.info.stack.explanation": "Stack : fait la moyenne des frames gardés en une seule image beaucoup moins bruitée.",
+  "steps.info.stack.actionTip": "Fait la moyenne des frames gardés en une seule image beaucoup moins bruitée.",
+
+  "steps.info.wavelets.action": "Tout appliquer",
+  "steps.info.wavelets.again": "Tout appliquer à nouveau",
+  "steps.info.wavelets.sentence": "Accentue le stack. Augmentez les premières couches pour les détails fins, puis cliquez sur Tout appliquer pour les appliquer à toute l’image.",
+  "steps.info.wavelets.explanation": "Wavelets : accentue le stack par couches, des détails fins aux détails grossiers.",
+  "steps.info.wavelets.actionTip": "Applique l’accentuation à toute l’image (l’aperçu ne montre que la Preview Area).",
+
+  "steps.info.save.action": "Enregistrer l’image",
+  "steps.info.save.again": "Enregistrer à nouveau l’image",
+  "steps.info.save.sentence": "Écrit l’image terminée dans un fichier.",
+  "steps.info.save.explanation": "Enregistrer : écrit l’image terminée dans un fichier.",
+  "steps.info.save.actionTip": "Écrit l’image terminée dans un fichier.",
+
+  "steps.lock.open": "Ouvrez d’abord un enregistrement",
+  "steps.lock.run": "Lancez d’abord {action}",
+
+  "steps.result.open": "{name} · {frames}",
+  "steps.result.alignpoints": { "one": "{count} point", "other": "{count} points" },
+  "steps.result.align": "Évalués : {frames}",
+  "steps.result.limit": { "one": "{kept} frame gardé sur {count}", "other": "{kept} frames gardés sur {count}" },
+  "steps.result.stack": "{frames} · {width}×{height}",
+  "steps.result.wavelets": "Accentuation appliquée",
+
+  "steps.caption.frame": "Frame {frame} sur {total}",
+  "steps.caption.sharpened": "Stack accentué",
+  "steps.caption.stack": { "one": "Stack de {count} frame", "other": "Stack de {count} frames" },
+
+  "steps.panel.count": "Étape {number} sur {total}",
+  "steps.panel.advanced": "Avancé",
+  "steps.panel.moreSettings": { "one": "{count} réglage de plus", "other": "{count} réglages de plus" },
+  "steps.panel.updatePreview": "Actualiser l’aperçu",
+  "steps.panel.updatePreviewTip": "Calcule la Preview Area avec les réglages actuels.",
+  "steps.panel.discardsLater": "Une nouvelle exécution écarte les résultats des étapes suivantes.",
+  "steps.panel.continue": "Continuer : {step} ›",
+  "steps.panel.then": "Ensuite : {step}",
+  "steps.panel.previousResult": "✓ {step} · {result}",
+  "steps.panel.result": "✓ {result}",
+
+  "steps.bar.label": "Étapes",
+  "steps.bar.doneLine": "{step} · {result}",
+  "steps.bar.shortcut": "Raccourci : {shortcut}"
+}

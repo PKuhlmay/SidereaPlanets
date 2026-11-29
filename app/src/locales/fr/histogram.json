@@ -1,0 +1,11 @@
+{
+  "histogram.aria": "Histogram",
+  "histogram.tip": "Faites glisser les triangles pour régler le point noir et le point blanc",
+  "histogram.blackPoint": "Point noir",
+  "histogram.whitePoint": "Point blanc",
+  "histogram.input": "Entrée",
+  "histogram.result": "Résultat",
+  "histogram.clip": "Écrêtage (%)",
+  "histogram.clipTip": "Part des pixels les plus sombres et les plus clairs que Auto peut couper.",
+  "histogram.clipAria": "Écrêtage, pourcentage"
+}

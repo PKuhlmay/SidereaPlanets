@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { t } from "../i18n";
 import { installBlock, RELEASES_URL } from "../logic/updates";
 import { about, status } from "../state";
 import { updates } from "../updater";
@@ -13,9 +14,9 @@ const visible = computed(() => update.value !== null && !about.open);
 const block = computed(() => (update.value ? installBlock(status.busy !== null, update.value.canInstall) : null));
 const working = computed(() => state.installing);
 const progressText = computed(() => {
-  if (state.waiting) return "Waiting for the calculation to finish…";
-  if (state.progress === null) return "Downloading…";
-  return state.progress >= 1 ? "Installing…" : `Downloading… ${Math.round(state.progress * 100)}%`;
+  if (state.waiting) return t("update.waiting");
+  if (state.progress === null) return t("update.downloading");
+  return state.progress >= 1 ? t("update.installing") : t("update.downloadingPercent", { percent: Math.round(state.progress * 100) });
 });
 
 const root = ref<HTMLElement | null>(null);
@@ -61,17 +62,17 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
 <template>
   <div v-if="update && visible" class="backdrop">
     <section ref="root" class="dialog" role="dialog" aria-modal="true" aria-labelledby="update-title">
-      <h2 id="update-title">Siderea Planets {{ update.version }} is available</h2>
-      <p class="sub">You have version {{ current }}.</p>
+      <h2 id="update-title">{{ t('update.available', { version: update.version }) }}</h2>
+      <p class="sub">{{ t('update.current', { version: current }) }}</p>
 
-      <div class="cap">What’s new</div>
-      <div class="notes" tabindex="0" aria-label="Release notes">
+      <div class="cap">{{ t('update.whatsNew') }}</div>
+      <div class="notes" tabindex="0" :aria-label="t('update.notesLabel')">
         <template v-if="update.notes">{{ update.notes }}</template>
-        <span v-else class="none">This release has no notes.</span>
+        <span v-else class="none">{{ t('update.noNotes') }}</span>
       </div>
 
       <p v-if="!update.canInstall" class="hint">
-        This installation cannot update itself. Download the new version from {{ RELEASES_URL }}.
+        {{ t('update.cannotInstall', { url: RELEASES_URL }) }}
       </p>
       <p v-if="state.error" class="hint">{{ state.error }}</p>
 
@@ -81,18 +82,18 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
       </div>
 
       <div class="actions">
-        <button type="button" class="btn ghost skip" :disabled="working" title="Do not offer this version again; a newer one will still be offered" @click="updates.skip()">
-          Skip This Version
+        <button type="button" class="btn ghost skip" :disabled="working" :title="t('update.skipTip')" @click="updates.skip()">
+          {{ t('update.skip') }}
         </button>
-        <button type="button" class="btn" :disabled="working" title="Ask again at the next check" @click="updates.later()">Later</button>
+        <button type="button" class="btn" :disabled="working" :title="t('update.laterTip')" @click="updates.later()">{{ t('update.later') }}</button>
         <button
           type="button"
           class="btn next"
           :disabled="working || block !== null"
-          :title="block ?? 'Download the update, install it and start Siderea Planets again'"
+          :title="block ?? t('update.installTip')"
           @click="updates.install()"
         >
-          Install and Restart
+          {{ t('update.install') }}
         </button>
       </div>
     </section>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { cpu } from "../compute";
+import { t } from "../i18n";
 import { appBuildLabel } from "../logic/buildInfo";
 import { byteText, cpuReading, isHigh } from "../logic/processUsage";
 import { formatDuration } from "../logic/workflow";
@@ -18,33 +19,32 @@ const build = appBuildLabel();
 </script>
 
 <template>
-  <footer class="statusbar" :class="{ usage: resourceSettings.shown }" aria-label="Status">
+  <footer class="statusbar" :class="{ usage: resourceSettings.shown }" :aria-label="t('statusbar.label')">
     <div v-if="resourceSettings.shown" class="usage-field">
       <!-- The number of cores in brackets says what 100 % stands for. -->
-      <span
-        :title="`CPU load of Siderea Planets as a share of all ${cores} processor cores. 100 % means every core is fully busy.`"
-        >CPU ({{ cores }}) <b :class="{ high }">{{ cpuText }}</b></span
+      <span :title="t('statusbar.cpu.tip', { cores })"
+        >{{ t("statusbar.cpu.label", { cores }) }} <b :class="{ high }">{{ cpuText }}</b></span
       >
-      <span class="ram" title="Memory Siderea Planets currently holds.">RAM <b>{{ ramText }}</b></span>
+      <span class="ram" :title="t('statusbar.ram.tip')">{{ t("statusbar.ram.label") }} <b>{{ ramText }}</b></span>
     </div>
     <div class="prog">
       <div
         class="bar"
         role="progressbar"
-        aria-label="Progress"
+        :aria-label="t('statusbar.progress.label')"
         aria-valuemin="0"
         aria-valuemax="100"
         :aria-valuenow="Math.round(status.progress * 100)"
       >
         <i :style="{ width: `${status.progress * 100}%` }" />
       </div>
-      <span>{{ Math.round(status.progress * 100) }}%</span>
+      <span>{{ t("statusbar.progress.value", { value: Math.round(status.progress * 100) }) }}</span>
     </div>
     <div class="msg action" :title="status.action">{{ status.action }}</div>
     <div class="msg result" role="status" :title="status.result">{{ status.result }}</div>
     <div v-if="status.position" class="pos">{{ status.position }}</div>
-    <div class="time">Time used {{ formatDuration(status.timeUsed) }} · Time left {{ formatDuration(status.timeLeft) }}</div>
-    <div class="build" title="Version of Siderea Planets and the time this build was made.">{{ build }}</div>
+    <div class="time">{{ t("statusbar.time", { used: formatDuration(status.timeUsed), left: formatDuration(status.timeLeft) }) }}</div>
+    <div class="build" :title="t('statusbar.build.tip')">{{ build }}</div>
   </footer>
 </template>
 
@@ -142,7 +142,8 @@ const build = appBuildLabel();
   border-radius: 3px;
 }
 .prog span {
-  width: 34px;
+  min-width: 34px;
+  white-space: nowrap;
   color: var(--text);
   text-align: right;
 }

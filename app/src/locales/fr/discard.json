@@ -1,0 +1,12 @@
+{
+  "discard.title": "Abandonner le résultat non enregistré ?",
+  "discard.body.open.stack": "Le stack n’a pas été enregistré. Ouvrir un autre enregistrement l’abandonne. Utilisez Enregistrer l’image pour le conserver.",
+  "discard.body.open.sharpened": "L’image accentuée n’a pas été enregistrée. Ouvrir un autre enregistrement l’abandonne. Utilisez Enregistrer l’image pour la conserver.",
+  "discard.body.close.stack": "Le stack n’a pas été enregistré. Fermer la fenêtre l’abandonne. Utilisez Enregistrer l’image pour le conserver.",
+  "discard.body.close.sharpened": "L’image accentuée n’a pas été enregistrée. Fermer la fenêtre l’abandonne. Utilisez Enregistrer l’image pour la conserver.",
+  "discard.body.quit.stack": "Le stack n’a pas été enregistré. Quitter l’abandonne. Utilisez Enregistrer l’image pour le conserver.",
+  "discard.body.quit.sharpened": "L’image accentuée n’a pas été enregistrée. Quitter l’abandonne. Utilisez Enregistrer l’image pour la conserver.",
+  "discard.confirm.open": "Abandonner et ouvrir",
+  "discard.confirm.close": "Abandonner et fermer",
+  "discard.confirm.quit": "Abandonner et quitter"
+}

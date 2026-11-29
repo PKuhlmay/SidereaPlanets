@@ -1,0 +1,10 @@
+{
+  "open.calibration.heading": "Calibración",
+  "open.calibration.tip": "Los frames tomados con la lente tapada (Darkframe) y de una superficie iluminada de forma uniforme (Flatfield) corrigen la grabación antes de alinearla y apilarla.",
+  "open.darkframe.help": "Se resta de cada frame: elimina los píxeles calientes y el resplandor del sensor. Una imagen, o un vídeo o una serie de imágenes que se promedian. Debe tener el tamaño de la grabación.",
+  "open.flatfield.help": "Cada frame se divide por él: uniformiza el viñeteado y las sombras del polvo. Una imagen, o un vídeo o una serie de imágenes que se promedian. Debe tener el tamaño de la grabación.",
+  "open.recent.heading": "Grabaciones recientes",
+  "open.recent.none": "Sin grabaciones recientes",
+  "open.recent.clear.label": "Borrar recientes",
+  "open.recent.clear.tip": "Quita todas las grabaciones de esta lista; los archivos permanecen donde están"
+}
