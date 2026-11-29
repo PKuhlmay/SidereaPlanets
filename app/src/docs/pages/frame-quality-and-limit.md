@@ -9,7 +9,7 @@ Not all frames are equally good. After [Align](align-your-frames) every frame ha
 
 ## Quality
 
-The quality of a frame says how sharp it is. It is measured inside the boxes around the alignpoints, where the planet has detail: the sharper the edges and markings there, the higher the value. It is related to the brightness of the frame, so a frame that was exposed longer does not win only for being brighter.
+The quality of a frame says how sharp it is. It is measured inside the boxes around the alignpoints, where the planet has detail: the sharper the edges and markings there, the higher the value. It is related to the brightness of the frame, so a frame that was exposed longer does not win only for being brighter. The picture is smoothed very slightly before it is measured, so that the grain of a noisy recording does not count as detail.
 
 Only the order and the ratios between frames matter. The value is not a percentage of anything, and it cannot be compared between two recordings.
 

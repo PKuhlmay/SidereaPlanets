@@ -856,29 +856,29 @@ impl Reference {
 
     /// Rates every tracked point and returns the quality of the frame, the mean of those.
     ///
-    /// The quality of a point is the mean gradient magnitude (central differences) inside its box at
-    /// the position where it was found, relative to the mean brightness of the frame so that
-    /// exposure does not matter. On reference case R1 the resulting frame order correlated at Spearman 0.79
-    /// with an order obtained independently of this program; the squared gradient used before gave 0.54.
+    /// The quality of a point is the mean gradient magnitude (central differences) of the frame smoothed with a
+    /// Gaussian of sigma 0.5 pixel, inside its box at the position where it was found, relative to the mean brightness
+    /// of the frame so that exposure does not matter. The smoothing keeps sensor noise from counting as detail: on a
+    /// noisy recording the unsmoothed gradient ranks by noise as much as by sharpness (`docs/quality-measure.md`). The
+    /// first version, without smoothing, correlated at Spearman 0.79 with an order obtained independently of this
+    /// program on reference case R1; the squared gradient used before that gave 0.54.
     fn rate_points(&self, luma: &Image, matches: &mut [Option<PointShift>]) -> f32 {
         let (w, h) = (luma.width as isize, luma.height as isize);
         let half = (self.params.box_size / 2) as isize;
         let mean = luma.data.iter().sum::<f32>() / luma.data.len().max(1) as f32;
+        let kernel = smoothing_kernel();
         let (mut total, mut count) = (0.0f64, 0u32);
         for (p, m) in self.points.iter().zip(matches.iter_mut()) {
             let Some(m) = m else { continue };
             let cx = p.x as isize + m.dx.round() as isize;
             let cy = p.y as isize + m.dy.round() as isize;
-            let (mut sum, mut n) = (0.0f64, 0u64);
-            for y in (cy - half).max(1)..(cy + half).min(h - 1) {
-                for x in (cx - half).max(1)..(cx + half).min(w - 1) {
-                    let at = |xx: isize, yy: isize| luma.data[(yy * w + xx) as usize];
-                    let gx = (at(x + 1, y) - at(x - 1, y)) / 2.0;
-                    let gy = (at(x, y + 1) - at(x, y - 1)) / 2.0;
-                    sum += f64::from(gx.hypot(gy));
-                    n += 1;
-                }
-            }
+            let (sum, n) = smoothed_gradient_sum(
+                &luma.data,
+                (w as usize, h as usize),
+                &kernel,
+                (cx - half).max(1)..(cx + half).min(w - 1),
+                (cy - half).max(1)..(cy + half).min(h - 1),
+            );
             m.quality = if n == 0 || mean <= 0.0 {
                 0.0
             } else {
@@ -893,6 +893,82 @@ impl Reference {
             (total / f64::from(count)) as f32
         }
     }
+}
+
+/// Width (sigma, in pixels) of the Gaussian that smooths a frame before its sharpness is measured. Chosen in
+/// `docs/quality-measure.md`: 0.5 never ranked worse than no smoothing on the recordings of the study and ranked
+/// noisy ones better; larger values do better on noise but lose the fine detail that separates the frames of a clean
+/// recording.
+const SMOOTH_SIGMA: f32 = 0.5;
+
+/// Taps of the smoothing kernel to either side of the centre; the weight beyond is below 0.1 %.
+const SMOOTH_RADIUS: usize = 2;
+
+/// Gaussian of [`SMOOTH_SIGMA`], [`SMOOTH_RADIUS`] taps to either side, normalised to a sum of 1.
+fn smoothing_kernel() -> [f32; 2 * SMOOTH_RADIUS + 1] {
+    let mut kernel = [0.0f32; 2 * SMOOTH_RADIUS + 1];
+    for (i, tap) in kernel.iter_mut().enumerate() {
+        let d = i as f32 - SMOOTH_RADIUS as f32;
+        *tap = (-d * d / (2.0 * SMOOTH_SIGMA * SMOOTH_SIGMA)).exp();
+    }
+    let sum: f32 = kernel.iter().sum();
+    kernel.map(|tap| tap / sum)
+}
+
+/// Sum of the gradient magnitudes (central differences) of the smoothed `luma` over the pixels `xs` x `ys`, and how many
+/// pixels that is. The pixels must lie at least one pixel inside the frame; the smoothing reads beyond the box (and
+/// repeats the edge pixels where the frame ends), and only the region that is needed is smoothed.
+fn smoothed_gradient_sum(
+    luma: &[f32],
+    (w, h): (usize, usize),
+    kernel: &[f32; 2 * SMOOTH_RADIUS + 1],
+    xs: std::ops::Range<isize>,
+    ys: std::ops::Range<isize>,
+) -> (f64, u64) {
+    if xs.is_empty() || ys.is_empty() {
+        return (0.0, 0);
+    }
+    let r = SMOOTH_RADIUS as isize;
+    // The gradient needs the smoothed value one pixel beyond the box on every side.
+    let (x0, y0) = (xs.start - 1, ys.start - 1);
+    let (sw, sh) = (
+        (xs.end - xs.start + 2) as usize,
+        (ys.end - ys.start + 2) as usize,
+    );
+    let clamp = |v: isize, len: usize| v.clamp(0, len as isize - 1) as usize;
+    // Horizontal pass over the rows that the vertical pass reads.
+    let mut rows = vec![0.0f32; sw * (sh + 2 * SMOOTH_RADIUS)];
+    for (row, line) in rows.chunks_exact_mut(sw).enumerate() {
+        let src = &luma[clamp(y0 - r + row as isize, h) * w..][..w];
+        for (col, value) in line.iter_mut().enumerate() {
+            *value = kernel
+                .iter()
+                .enumerate()
+                .map(|(k, tap)| tap * src[clamp(x0 + col as isize + k as isize - r, w)])
+                .sum();
+        }
+    }
+    // Vertical pass.
+    let mut smooth = vec![0.0f32; sw * sh];
+    for (y, line) in smooth.chunks_exact_mut(sw).enumerate() {
+        for (x, value) in line.iter_mut().enumerate() {
+            *value = kernel
+                .iter()
+                .enumerate()
+                .map(|(k, tap)| tap * rows[(y + k) * sw + x])
+                .sum();
+        }
+    }
+    let (mut sum, mut n) = (0.0f64, 0u64);
+    for y in 1..sh - 1 {
+        for x in 1..sw - 1 {
+            let gx = (smooth[y * sw + x + 1] - smooth[y * sw + x - 1]) / 2.0;
+            let gy = (smooth[(y + 1) * sw + x] - smooth[(y - 1) * sw + x]) / 2.0;
+            sum += f64::from(gx.hypot(gy));
+            n += 1;
+        }
+    }
+    (sum, n)
 }
 
 fn median(values: impl Iterator<Item = f32>) -> f32 {
@@ -1298,6 +1374,89 @@ mod tests {
         let a = reference.align_frame(&sharp).quality;
         let b = reference.align_frame(&dim).quality;
         assert!((a - b).abs() < a * 0.01, "{a} vs {b}");
+    }
+
+    /// `frame` plus uniform noise of the given amplitude (deterministic for a seed).
+    fn with_noise(frame: &Image, amplitude: f32, seed: u32) -> Image {
+        let mut state = seed.wrapping_mul(2654435761).wrapping_add(1);
+        let mut out = frame.clone();
+        for v in &mut out.data {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            *v += amplitude * (((state >> 8) as f32 / (1u32 << 24) as f32) - 0.5) * 2.0;
+        }
+        out
+    }
+
+    /// Spearman rank correlation of two series (no ties expected).
+    fn rank_correlation(a: &[f32], b: &[f32]) -> f32 {
+        let ranks = |v: &[f32]| {
+            let mut idx: Vec<usize> = (0..v.len()).collect();
+            idx.sort_by(|&i, &j| v[i].total_cmp(&v[j]));
+            let mut r = vec![0.0f32; v.len()];
+            for (rank, &i) in idx.iter().enumerate() {
+                r[i] = rank as f32;
+            }
+            r
+        };
+        let (ra, rb) = (ranks(a), ranks(b));
+        let n = a.len() as f32;
+        let d2: f32 = ra.iter().zip(&rb).map(|(x, y)| (x - y).powi(2)).sum();
+        1.0 - 6.0 * d2 / (n * (n * n - 1.0))
+    }
+
+    /// A sequence in which only the softness varies (0.0 to 2.0, in a scrambled order) and every frame carries
+    /// the same amount of noise, as the frames of one recording do.
+    fn noisy_sequence(count: usize, noise: f32) -> (Vec<Image>, Vec<f32>) {
+        let softness: Vec<f32> = (0..count)
+            .map(|i| ((i * 7) % count) as f32 / (count - 1) as f32 * 2.0)
+            .collect();
+        let frames = softness
+            .iter()
+            .enumerate()
+            .map(|(i, &s)| with_noise(&blobs(300, 240, (0.0, 0.0), s), noise, i as u32))
+            .collect();
+        (frames, softness)
+    }
+
+    #[test]
+    fn noise_does_not_hide_the_order_of_sharpness() {
+        let (frames, softness) = noisy_sequence(40, 0.1);
+        let reference = reference_of(&blobs(300, 240, (0.0, 0.0), 0.0));
+        let quality: Vec<f32> = frames
+            .iter()
+            .map(|f| reference.align_frame(f).quality)
+            .collect();
+        let sharpness: Vec<f32> = softness.iter().map(|s| -s).collect();
+        let rho = rank_correlation(&quality, &sharpness);
+        assert!(rho > 0.98, "rank correlation with the true sharpness {rho}");
+    }
+
+    #[test]
+    fn noise_barely_raises_the_quality() {
+        let sharp = blobs(300, 240, (0.0, 0.0), 0.0);
+        let reference = reference_of(&sharp);
+        let clean = reference.align_frame(&sharp).quality;
+        let noisy = reference.align_frame(&with_noise(&sharp, 0.05, 5)).quality;
+        // Noise is not detail: without smoothing this frame would rate three times as high.
+        assert!(noisy < clean * 2.6, "{clean} -> {noisy}");
+    }
+
+    #[test]
+    fn smoothed_gradient_of_a_ramp_is_its_slope() {
+        let (w, h) = (80usize, 60usize);
+        let luma: Vec<f32> = (0..w * h).map(|i| 0.01 * (i % w) as f32).collect();
+        let kernel = smoothing_kernel();
+        assert!((kernel.iter().sum::<f32>() - 1.0).abs() < 1e-6);
+        let (sum, n) = smoothed_gradient_sum(&luma, (w, h), &kernel, 30..60, 20..40);
+        assert_eq!(n, 30 * 20);
+        assert!((sum / n as f64 - 0.01).abs() < 1e-5, "{}", sum / n as f64);
+        // A box at the edge of the frame is measured too; the smoothing repeats the edge pixels.
+        let (_, n) = smoothed_gradient_sum(&luma, (w, h), &kernel, 1..16, 1..16);
+        assert_eq!(n, 15 * 15);
+        assert_eq!(
+            smoothed_gradient_sum(&luma, (w, h), &kernel, 5..5, 1..9).1,
+            0
+        );
     }
 
     fn rated(qualities: &[f32]) -> Vec<FrameAlignment> {

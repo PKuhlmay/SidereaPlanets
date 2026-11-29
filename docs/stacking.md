@@ -96,8 +96,9 @@ Korrelationsspitze wählen oder gewichten) würde die lokale Korrektur auch bei 
 
 ### Regressionsprüfung
 
-Tests: `crates/io/tests/stack_reference.rs` (Stack), `align_reference.rs` (Alignpoints, Qualitätsreihenfolge), `wavelet_reference.rs` und
-`color_reference.rs` (`docs/wavelets.md`). Sie vergleichen das Ergebnis mit gespeicherten Ergebnissen **dieses Programms** für Referenzfall R1
+Tests: `crates/io/tests/stack_reference.rs` (Stack), `align_reference.rs` (Alignpoints, Qualitätsreihenfolge), `quality_reference.rs`
+(Qualitätsmaß an einem Fall mit bekannter Schärfe, `docs/quality-measure.md`), `wavelet_reference.rs` und `color_reference.rs`
+(`docs/wavelets.md`). Sie vergleichen das Ergebnis mit gespeicherten Ergebnissen **dieses Programms** für Referenzfall R1
 (Jupiter-Testaufnahme `re-local/testdata/astropix/JUPITER.AVI`), die in `re-local/reference-own/` liegen. `re-local/` ist nicht in Git; fehlt
 die Aufnahme oder `reference-own`, werden die Tests übersprungen (in einem Worktree findet der Test das `re-local/` des Haupt-Checkouts selbst,
 sonst zeigt `PLANETS_RE_LOCAL` darauf). Die Tests fangen Änderungen am Verhalten ab; ob das Verhalten richtig ist, sagen sie nicht.
@@ -112,7 +113,8 @@ sonst zeigt `PLANETS_RE_LOCAL` darauf). Die Tests fangen Änderungen am Verhalte
 
 **Erzeugen der Referenzen.** `scripts/gen-reference.sh` führt den `#[ignore]`-Test `generate_the_reference_results`
 (`crates/io/tests/reference_gen.rs`) im Release-Bau aus. Er rechnet die aktuelle Pipeline über `JUPITER.AVI` und schreibt `jupiter-stack.tif`,
-`jupiter-wavelet-default.tif`, `jupiter-wavelet-l1-10.tif`, `jupiter-l1-10.rwv` und `jupiter-align.json` nach `re-local/reference-own/`
+`jupiter-wavelet-default.tif`, `jupiter-wavelet-l1-10.tif`, `jupiter-l1-10.rwv`, `jupiter-align.json` sowie `jupiter-degraded-stack.tif` und
+`jupiter-degraded-align.json` nach `re-local/reference-own/`
 (Pipeline und Vergleich benutzen dieselben Funktionen in `crates/io/tests/common/mod.rs`). Das Skript nur **nach einer gewollten, geprüften
 Änderung an den Algorithmen** aufrufen, danach die Abweichung ansehen (`cargo test -p planets-io --release --test stack_reference --test
 wavelet_reference --test align_reference -- --nocapture` vor dem Erzeugen zeigt, wie weit sie ist) und die Kanalmittel in
@@ -120,6 +122,10 @@ wavelet_reference --test align_reference -- --nocapture` vor dem Erzeugen zeigt,
 
 Letzter Lauf (2026-11-27, Referenzen frisch erzeugt): Stack und beide Wavelet-Ergebnisse **unendlich dB** (bitgleich), Qualitätsreihenfolge
 1, 3, 10, 2, 8, 9, 4, 5, 6, 7, 87 Kandidaten und 78 Alignpoints.
+
+Mit PLANETS-23 glättet das Qualitätsmaß das Bild vor dem Messen (`docs/quality-measure.md`). Die Reihenfolge von R1 wird dadurch 1, 10, 2, 3, 8, 4, 9, 5, 7, 6
+(Spearman 0,94 zur bisherigen); Stack und Wavelet-Ergebnisse bleiben bitgleich, weil der Stack von R1 alle Frames nimmt. `jupiter-align.json` und
+die beiden `jupiter-degraded-*` sind danach neu zu erzeugen.
 
 ## Darkframe und Flatfield
 

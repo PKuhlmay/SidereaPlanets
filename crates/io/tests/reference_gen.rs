@@ -7,7 +7,9 @@
 //! - `jupiter-wavelet-default.tif`, `jupiter-wavelet-l1-10.tif`: *Do All* on that stack with the default settings and
 //!   with Layer 1 = 10.0,
 //! - `jupiter-l1-10.rwv`: the scheme of the second case,
-//! - `jupiter-align.json`: candidates, alignpoints and the quality order of the frames.
+//! - `jupiter-align.json`: candidates, alignpoints and the quality order of the frames,
+//! - `jupiter-degraded-stack.tif`, `jupiter-degraded-align.json`: stack and quality order of the degraded Jupiter case
+//!   (`docs/quality-measure.md`).
 
 use planets_core::wavelet::{ColourMode, WaveletSettings, do_all, scheme};
 use planets_io::{
@@ -48,6 +50,15 @@ fn generate_the_reference_results() {
     std::fs::write(
         dir.join("jupiter-align.json"),
         serde_json::to_string_pretty(&summary).unwrap() + "\n",
+    )
+    .unwrap();
+
+    let mut rec = Recording::open(&video).unwrap();
+    let degraded = common::degraded_case(&mut rec);
+    save("jupiter-degraded-stack.tif", &degraded.stack);
+    std::fs::write(
+        dir.join("jupiter-degraded-align.json"),
+        serde_json::to_string_pretty(&degraded.summary).unwrap() + "\n",
     )
     .unwrap();
     eprintln!("wrote the reference results to {}", dir.display());

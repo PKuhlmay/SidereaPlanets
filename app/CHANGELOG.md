@@ -25,6 +25,7 @@
 - Stack: *Stretch histogram after stacking* now works. It spreads the stack from its darkest to its brightest value over the full range.
 - Project files now also remember the files of the darkframe, the flatfield and the reference image.
 - Stack: the options that did nothing are gone: *Output size*, *Resampling*, *Drizzling*, and under *Create AVI* the options *Codec*, *Compression quality*, *Frame size*, *Use prefilters* and *Method*. The stack always has the size of the frames and the videos are always uncompressed.
+- Align: the frame quality ignores sensor noise better, so on a noisy recording the ranking in *Best Frames* follows the sharpness of the frames more closely. The order of the frames can differ slightly from earlier versions.
 
 ### Deutsch
 
@@ -49,6 +50,7 @@
 - Stack: *Stretch histogram after stacking* funktioniert jetzt. Es dehnt das Summenbild von seinem dunkelsten bis zum hellsten Wert über den ganzen Bereich.
 - Projektdateien merken sich jetzt auch die Dateien von Darkframe, Flatfield und Referenzbild.
 - Stack: die Optionen ohne Wirkung sind entfernt: *Output size*, *Resampling*, *Drizzling* und unter *Create AVI* die Optionen *Codec*, *Compression quality*, *Frame size*, *Use prefilters* und *Method*. Der Stack hat immer die Größe der Frames, und die Videos sind immer unkomprimiert.
+- Align: die Frame-Qualität lässt sich weniger vom Sensorrauschen täuschen; bei einer verrauschten Aufnahme folgt die Rangfolge in *Best Frames* der Schärfe der Frames genauer. Die Reihenfolge der Frames kann sich gegenüber früheren Versionen leicht ändern.
 
 ## 1.0.1 — 2026-11-29
 
