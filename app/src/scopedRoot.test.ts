@@ -1,5 +1,3 @@
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
 import { compileStyle, parse } from "vue/compiler-sfc";
 import { describe, expect, it } from "vitest";
 
@@ -7,19 +5,11 @@ import { describe, expect, it } from "vitest";
 // drops the rest, so the rules meant for a small control land on <html>: in 1.1.0 that shrank and turned the whole window into an
 // empty page on the Mac.
 
-const srcDir = join(__dirname);
-
-function vueFiles(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) return entry.name === "node_modules" ? [] : vueFiles(path);
-    return entry.name.endsWith(".vue") ? [path] : [];
-  });
-}
+const components = import.meta.glob("./**/*.vue", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 
 /** The selectors of the compiled scoped styles of a component that address the root element alone. */
-function rootSelectors(file: string): string[] {
-  const { descriptor } = parse(readFileSync(file, "utf8"), { filename: file });
+function rootSelectors(file: string, source: string): string[] {
+  const { descriptor } = parse(source, { filename: file });
   return descriptor.styles
     .filter((style) => style.scoped)
     .flatMap((style) => {
@@ -32,8 +22,14 @@ function rootSelectors(file: string): string[] {
 }
 
 describe("scoped component styles", () => {
+  it("are found", () => {
+    expect(Object.keys(components).length).toBeGreaterThan(10);
+  });
+
   it("never style the root element of the page", () => {
-    const offending = vueFiles(srcDir).flatMap((file) => rootSelectors(file).map((selector) => `${file}: ${selector}`));
+    const offending = Object.entries(components).flatMap(([file, source]) =>
+      rootSelectors(file, source).map((selector) => `${file}: ${selector}`),
+    );
     expect(offending).toEqual([]);
   });
 });
