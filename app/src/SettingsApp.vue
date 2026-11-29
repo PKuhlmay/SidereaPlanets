@@ -119,6 +119,11 @@ function onLanguage(event: Event) {
   margin: 0 0 4px;
   font-size: var(--fs);
 }
+/* Every check box on a line of its own, never two side by side */
+.chk {
+  display: flex;
+  margin: 4px 0;
+}
 .hint {
   margin: 0 0 8px;
   font-size: var(--fs-s);
