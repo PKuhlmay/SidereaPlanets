@@ -4,6 +4,7 @@ import { reactive } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { clearCrop } from "./cropTool";
+import { confirmDiscard } from "./discard";
 import { failureText } from "./jobs";
 import { planetFromName } from "./logic/derotation";
 import { pushRecent, fileName, firstFile } from "./logic/recent";
@@ -74,25 +75,39 @@ export async function chooseFiles() {
   if (picked && picked.length > 0) await openRecording(picked);
 }
 
-export async function openRecording(paths: string[]) {
+/** Opens a recording and starts the work over; false when it was not opened (the user kept the unsaved result, or the file failed). */
+export async function openRecording(paths: string[]): Promise<boolean> {
+  // A new recording throws the stack and the sharpened image away: ask first when they are not saved (PLANETS-30).
+  if (!(await confirmDiscard("open"))) return false;
   let info: RecordingInfo;
   try {
     info = await invoke<RecordingInfo>("open_recording", { paths });
   } catch (e) {
     status.result = failureText("Open", e);
-    return;
+    return false;
   }
   // An image series is read in natural order: its name is the first file after sorting, not the one picked first.
   startSession(info, fileName(firstFile(paths)));
   session.paths = [...paths];
   recent.list = pushRecent(recent.list, paths);
+  storeRecent();
+  await showFrame(0);
+  status.result = `Loaded ${framesText(info.frameCount)}`;
+  return true;
+}
+
+/** Clear Recent: empties the list of Recent Recordings, in the window and in the menu bar. */
+export function clearRecent(): void {
+  recent.list = [];
+  storeRecent();
+}
+
+function storeRecent(): void {
   try {
     localStorage.setItem(RECENT_KEY, JSON.stringify(recent.list));
   } catch {
     // The list then lasts for this run only.
   }
-  await showFrame(0);
-  status.result = `Loaded ${framesText(info.frameCount)}`;
 }
 
 /** Puts the window into the state "recording loaded". */
@@ -105,6 +120,7 @@ export function startSession(info: RecordingInfo, name: string) {
   session.view = "alignpoints";
   session.saved = false;
   session.savedName = "";
+  session.stackSaved = false;
   session.frame = 0;
   session.frameImage = null;
   session.stackImage = null;

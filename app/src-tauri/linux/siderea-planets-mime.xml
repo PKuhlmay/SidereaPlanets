@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Teaches the system that *.sidereaplanets is a Siderea Planets project; the desktop entry of the app lists the type (PLANETS-30). -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-sidereaplanets-project">
+    <comment>Siderea Planets project</comment>
+    <glob pattern="*.sidereaplanets"/>
+    <sub-class-of type="application/json"/>
+  </mime-type>
+</mime-info>

@@ -8,7 +8,7 @@ import { helpShortcut } from "../logic/keys";
 import { chord, isMac } from "../logic/platform";
 import { recentLabel } from "../logic/recent";
 import { applyTheme } from "../theme";
-import { chooseFiles, openRecording, recent } from "../recording";
+import { chooseFiles, clearRecent, openRecording, recent } from "../recording";
 import { about, session, settings, status, theme } from "../state";
 import { openHelp } from "../helpWindow";
 import { resourceSettings } from "../resource";
@@ -71,6 +71,12 @@ const lockedSettings = [
         >
           {{ recentLabel(paths) }}
         </button>
+        <template v-if="recent.list.length > 0">
+          <hr />
+          <button type="button" class="mi" title="Remove all recordings from this list; the files stay where they are" @click="close(), clearRecent()">
+            Clear Recent
+          </button>
+        </template>
       </MenuButton>
 
       <MenuButton ref="settingsMenu" v-slot="{ close }" label="Settings" wide :title="`Settings (${chord(',', isMac)})`">

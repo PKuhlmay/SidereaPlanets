@@ -49,6 +49,7 @@ export async function stack(): Promise<void> {
     session.stackSize = stacked.frames;
     // A new stack makes an earlier sharpened image obsolete.
     session.processedImage = null;
+    session.stackSaved = false;
     session.step = "stacked";
     advance();
     const messages = stackMessages(stacked.frames, stacked.width, stacked.height);

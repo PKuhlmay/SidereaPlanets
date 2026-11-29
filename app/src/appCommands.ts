@@ -6,7 +6,8 @@ import { cancelJob, togglePause } from "./jobs";
 import { commandEnabled, type CommandId, type CommandState } from "./logic/commands";
 import { atLeast, viewSteps, type ViewStep } from "./logic/workflow";
 import { openHelp } from "./helpWindow";
-import { chooseFiles, recent } from "./recording";
+import { leave } from "./discard";
+import { chooseFiles, clearRecent, recent } from "./recording";
 import { openProject, saveImage, saveProject } from "./saving";
 import { about, session, status } from "./state";
 import { states } from "./steps";
@@ -39,6 +40,10 @@ export async function runCommand(id: CommandId): Promise<void> {
       return chooseFiles();
     case "openProject":
       return openProject();
+    case "clearRecent":
+      return clearRecent();
+    case "quit":
+      return leave("quit");
     case "saveImage":
       return saveImage();
     case "saveProject":

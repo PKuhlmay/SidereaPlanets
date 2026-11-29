@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "fileAssociations": [
+      {
+        "ext": ["sidereaplanets"],
+        "name": "Siderea Planets project",
+        "description": "Siderea Planets project",
+        "mimeType": "application/x-sidereaplanets-project"
+      }
+    ],
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/share/mime/packages/siderea-planets.xml": "linux/siderea-planets-mime.xml"
+        }
+      },
+      "rpm": {
+        "files": {
+          "/usr/share/mime/packages/siderea-planets.xml": "linux/siderea-planets-mime.xml"
+        }
+      }
+    }
+  }
+}

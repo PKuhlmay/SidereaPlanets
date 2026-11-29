@@ -6,7 +6,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check } from "@tauri-apps/plugin-updater";
 import { watch } from "vue";
-import { about, status } from "./state";
+import { about, discard, status } from "./state";
 import { createUpdater, type AvailableUpdate, type KeyValueStore } from "./updateController";
 
 /** Waits this long after the start before the automatic check, so it does not compete with the window coming up. */
@@ -84,9 +84,9 @@ export const updates = createUpdater({
   report: (text) => (status.result = text),
 });
 
-/** Whether a dialog sits on top of the window (About or the new version): the keys and the menu bar do not reach what is behind it. */
+/** Whether a dialog sits on top of the window (About, the new version or the unsaved result): the keys and the menu bar do not reach what is behind it. */
 export function dialogOpen(): boolean {
-  return about.open || updates.state.update !== null;
+  return about.open || updates.state.update !== null || discard.pending !== null;
 }
 
 const inTauri = (): boolean => "__TAURI_INTERNALS__" in window;

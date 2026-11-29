@@ -7,6 +7,8 @@ import { viewSteps, type ViewStep } from "./workflow";
 export type CommandId =
   | "selectRecording"
   | "openProject"
+  | "clearRecent"
+  | "quit"
   | "saveImage"
   | "saveProject"
   | "cancel"
@@ -23,6 +25,8 @@ export type CommandId =
 const commandIds: readonly string[] = [
   "selectRecording",
   "openProject",
+  "clearRecent",
+  "quit",
   "saveImage",
   "saveProject",
   "cancel",
@@ -73,6 +77,8 @@ export function commandEnabled(id: CommandId, state: CommandState): boolean {
     case "openProject":
     case "checkForUpdates":
       return !state.busy;
+    case "clearRecent":
+      return state.recent.length > 0;
     case "saveImage":
       return state.stacked && !state.busy;
     case "saveProject":
@@ -88,6 +94,7 @@ export function commandEnabled(id: CommandId, state: CommandState): boolean {
     case "settings":
     case "help":
     case "about":
+    case "quit":
       return true;
   }
 }

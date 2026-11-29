@@ -9,6 +9,9 @@
 - Opening a project file now keeps RGB Align, RGB Balance, Histogram, Gamma, Contrast and Brightness within the range of their controls.
 - Align: **Scan Frames** (under *Advanced*) lets you draw a rectangle around the planet; only inside it is the drift of the frames looked for, so a moon or a bright star outside cannot pull the alignment off. *Keep points inside the scan frame* (step *Alignpoints*) keeps only the alignpoints inside it. Stack uses the same scan frame.
 - Align: **Estimate rotation** follows a slow turn of the picture during the recording and finds alignpoints again that the turn had carried out of reach. The angle of every frame is in the Frame List, the range in the status bar after Align. Stack and *Save Aligned Video* turn the frames back as well.
+- Opening another recording, closing the window and quitting now ask first when the stack or the sharpened image has not been saved; Cancel keeps it. On the Mac, **Quit Siderea Planets (⌘Q)** is an entry of the app menu that asks too.
+- *Recent Recordings* can be emptied: **Clear Recent** in the toolbar menu and under the list in the step *Open*, **Clear Menu** in the Mac menu *Open Recent*.
+- Windows and Linux: a double-click on a project file (`.sidereaplanets`) opens it in Siderea Planets, also at startup and, if the app is already running, in the open window.
 
 ### Deutsch
 
@@ -17,6 +20,9 @@
 - Beim Öffnen einer Projektdatei bleiben RGB Align, RGB Balance, Histogram, Gamma, Contrast und Brightness im Bereich ihrer Regler.
 - Align: **Scan Frames** (unter *Advanced*) zeichnet ein Rechteck um den Planeten; nur darin wird der Versatz der Frames gesucht, ein Mond oder ein heller Stern außerhalb zieht die Ausrichtung nicht mehr weg. *Keep points inside the scan frame* (Schritt *Alignpoints*) behält nur die Alignpoints darin. Stack nutzt denselben Scan Frame.
 - Align: **Estimate rotation** folgt einer langsamen Drehung des Bildes während der Aufnahme und findet Alignpoints wieder, die die Drehung aus der Reichweite getragen hatte. Der Winkel jedes Frames steht in der Frame List, der Bereich in der Statusleiste nach Align. Stack und *Save Aligned Video* drehen die Frames ebenfalls zurück.
+- Eine andere Aufnahme öffnen, das Fenster schließen und Beenden fragen jetzt vorher nach, wenn der Stack oder das geschärfte Bild nicht gespeichert ist; Cancel behält es. Auf dem Mac ist **Quit Siderea Planets (⌘Q)** ein Eintrag des App-Menüs, der ebenfalls fragt.
+- *Recent Recordings* lässt sich leeren: **Clear Recent** im Menü der Werkzeugleiste und unter der Liste im Schritt *Open*, **Clear Menu** im Mac-Menü *Open Recent*.
+- Windows und Linux: ein Doppelklick auf eine Projektdatei (`.sidereaplanets`) öffnet sie in Siderea Planets, auch beim Start und, wenn die App schon läuft, im offenen Fenster.
 
 ## 1.0.1 — 2026-11-29
 

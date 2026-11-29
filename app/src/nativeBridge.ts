@@ -5,6 +5,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { watch } from "vue";
 import { commandState, goToStep, runCommand } from "./appCommands";
+import { leave, unsavedResults } from "./discard";
 import { menuUpdate, parseMenuId } from "./logic/commands";
 import { isMac } from "./logic/platform";
 import { openPaths } from "./openFromOutside";
@@ -16,6 +17,8 @@ const inTauri = (): boolean => "__TAURI_INTERNALS__" in window;
 
 /** What a click on a menu item does, from the id the menu sent. */
 export async function runMenuAction(id: string): Promise<void> {
+  // Quit always works: it asks about an unsaved result itself, also above another dialog.
+  if (id === "quit") return runCommand("quit");
   // The About and update dialogs sit on top of the window: the menu does not reach what is behind them.
   if (dialogOpen()) return;
   const target = parseMenuId(id);
@@ -38,6 +41,9 @@ async function openRequestedFiles(): Promise<void> {
 export async function startNativeBridge(): Promise<void> {
   if (!inTauri()) return;
   await listen("files-opened", () => void openRequestedFiles());
+  // The backend holds the close of the window back while a result is unsaved and asks the window to confirm (leave.rs).
+  await listen("leave-requested", () => void leave("close"));
+  watch(unsavedResults, (unsaved) => void invoke("set_unsaved_results", { unsaved }).catch(() => undefined), { immediate: true });
   await openRequestedFiles();
   if (!isMac) return;
   await listen<string>("menu-action", ({ payload }) => void runMenuAction(payload));

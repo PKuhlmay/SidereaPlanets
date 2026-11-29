@@ -4,6 +4,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import AlignpointsStep from "./components/AlignpointsStep.vue";
 import AlignStep from "./components/AlignStep.vue";
 import AboutDialog from "./components/AboutDialog.vue";
+import DiscardDialog from "./components/DiscardDialog.vue";
 import FloatingCards from "./components/FloatingCards.vue";
 import FunctionCards from "./components/FunctionCards.vue";
 import FrameBar from "./components/FrameBar.vue";
@@ -203,6 +204,7 @@ watch(
     </div>
     <AboutDialog />
     <UpdateDialog />
+    <DiscardDialog />
   </div>
 </template>
 

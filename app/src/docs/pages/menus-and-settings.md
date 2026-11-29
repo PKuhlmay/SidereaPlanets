@@ -9,7 +9,7 @@ A menu closes with Escape or a click outside. An entry with an arrow opens a sub
 
 ## Recent Recordings
 
-The recordings you opened last, newest first (up to ten). A click opens the file again. When there are none yet, the menu says *No recent recordings*. The list is kept between runs.
+The recordings you opened last, newest first (up to ten). A click opens the file again. When there are none yet, the menu says *No recent recordings*. The list is kept between runs. **Clear Recent** at the end of the menu (and under the list in the step *Open*) empties it; the files themselves stay where they are, and the recording that is open stays open.
 
 ## Settings
 
@@ -32,14 +32,14 @@ Below them, under *Not available yet*, the menu lists dimmed entries that no ste
 
 The Mac has a menu bar as well as the toolbar; every item does what the same button of the window does and is dimmed when the button is locked.
 
-- **Siderea Planets ▸ About Siderea Planets** opens the same About dialog as the toolbar (version, license, source code). **Check for Updates…** looks for a new version, see [Updates](updates). **Settings… (⌘,)** opens the *Settings* menu of the toolbar. The theme follows the appearance of macOS, light or dark, also while the app runs, so there is no *Theme* entry. The field **CPUs** stays in the toolbar.
-- **File** has **Select Recording… (⌘O)**, **Open Recent** (the list of *Recent Recordings*; it is dimmed while a calculation runs), **Open Project…**, **Save Image… (⌘S)** and **Save Project…**. **Save Image…** writes the stacked or sharpened image in the file type chosen last (*TIFF (16 bit)* at the start), without asking for the type again; it is dimmed until the stack exists.
+- **Siderea Planets ▸ About Siderea Planets** opens the same About dialog as the toolbar (version, license, source code). **Check for Updates…** looks for a new version, see [Updates](updates). **Settings… (⌘,)** opens the *Settings* menu of the toolbar. **Quit Siderea Planets (⌘Q)** asks first when a result is not saved (see [Save and export](save-and-export)). The theme follows the appearance of macOS, light or dark, also while the app runs, so there is no *Theme* entry. The field **CPUs** stays in the toolbar.
+- **File** has **Select Recording… (⌘O)**, **Open Recent** (the list of *Recent Recordings*; it is dimmed while a calculation runs, and **Clear Menu** at its end empties it), **Open Project…**, **Save Image… (⌘S)** and **Save Project…**. **Save Image…** writes the stacked or sharpened image in the file type chosen last (*TIFF (16 bit)* at the start), without asking for the type again; it is dimmed until the stack exists.
 - **Edit** has Undo, Redo, Cut, Copy, Paste and Select All for the number and text fields.
 - **View** has **Zoom In (⌘+)**, **Zoom Out (⌘-)**, **Zoom to Fit (⌘0)** and **Actual Size (⌘1)** for the image, and full screen.
 - **Run** has **Cancel (⌘.)**, **Pause** (it reads **Resume** while paused) and **Go to Step** with the seven steps, named as in the step bar (*Open*, *Alignpoints*, *Align*, *Best Frames*, *Stack*, *Wavelets*, *Save*; ⌥⌘1 to ⌥⌘7), which open a step like a click on the step bar.
 - **Window** has Minimize and Zoom. **Help ▸ Siderea Planets Help (⇧⌘H)** opens this documentation.
 
-Double-clicking a project file (`.sidereaplanets`) in Finder, or choosing **Open With ▸ Siderea Planets**, opens the project. Dropping a recording or a project file on the window opens it too.
+Double-clicking a project file (`.sidereaplanets`) in Finder, or choosing **Open With ▸ Siderea Planets**, opens the project. On Windows and Linux a double-click in the file manager does the same, once the app is installed with its installer or package; if Siderea Planets is already running, the project opens in that window. Dropping a recording or a project file on the window opens it too.
 
 ## Keyboard shortcuts
 

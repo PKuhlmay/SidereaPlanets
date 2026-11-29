@@ -33,6 +33,10 @@ tauri-plugin-process = "2"
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-updater = "2"
 
+# A second start hands its files to the running app (PLANETS-30); the Mac does that through the system.
+[target.'cfg(any(target_os = "windows", target_os = "linux"))'.dependencies]
+tauri-plugin-single-instance = "2"
+
 [dev-dependencies]
 # Only to check in a test that the accelerator strings of the menu parse (Tauri drops one it cannot parse without a word).
 muda = "0.20"

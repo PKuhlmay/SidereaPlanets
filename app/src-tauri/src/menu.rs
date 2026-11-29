@@ -5,7 +5,7 @@
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::sync::Mutex;
-use tauri::menu::{Menu, MenuItem, MenuItemKind, Submenu, SubmenuBuilder};
+use tauri::menu::{Menu, MenuItem, MenuItemKind, PredefinedMenuItem, Submenu, SubmenuBuilder};
 use tauri::{App, AppHandle, Emitter, Manager, Wry};
 
 /// The step ids and their names, in the order of the step bar (`viewSteps` in `app/src/logic/workflow.ts`).
@@ -67,7 +67,9 @@ pub fn install(app: &App) -> tauri::Result<()> {
         .hide_others()
         .show_all()
         .separator()
-        .quit()
+        // Not the system Quit: macOS ends the process without asking, so the window could not confirm that results are lost. The
+        // item goes through the window (command `quit`, leave.rs) like every other one.
+        .item(&item("quit", "Quit Siderea Planets", Some("Cmd+Q"))?)
         .build()?;
 
     let recent_menu = SubmenuBuilder::new(handle, "Open Recent").build()?;
@@ -211,7 +213,48 @@ fn recent_enabled(enabled: &HashMap<String, bool>, index: usize) -> bool {
         .unwrap_or(true)
 }
 
-/// Replaces the entries of Open Recent: one per recording (`recent:<index>`), or a dimmed note when there is none.
+/// The id of the item at the end of Open Recent that empties the list (command `clearRecent`, `app/src/logic/commands.ts`).
+const CLEAR_RECENT_ID: &str = "clearRecent";
+
+/// One row of Open Recent.
+#[derive(Debug, PartialEq, Eq)]
+enum RecentRow {
+    /// The dimmed note that stands in for an empty list.
+    Note(&'static str),
+    /// A recording, `recent:<index>`.
+    Entry {
+        id: String,
+        text: String,
+        enabled: bool,
+    },
+    Separator,
+    /// Clear Menu: dimmed while there is nothing to clear.
+    Clear {
+        enabled: bool,
+    },
+}
+
+/// The rows of Open Recent: one per recording or the note, then a separator and Clear Menu (as the macOS Open Recent menus have it).
+fn recent_rows(labels: &[String], enabled: &HashMap<String, bool>) -> Vec<RecentRow> {
+    let mut rows = Vec::new();
+    if labels.is_empty() {
+        rows.push(RecentRow::Note("No Recent Recordings"));
+    }
+    for (index, label) in labels.iter().enumerate() {
+        rows.push(RecentRow::Entry {
+            id: format!("recent:{index}"),
+            text: label.clone(),
+            enabled: recent_enabled(enabled, index),
+        });
+    }
+    rows.push(RecentRow::Separator);
+    rows.push(RecentRow::Clear {
+        enabled: !labels.is_empty(),
+    });
+    rows
+}
+
+/// Replaces the entries of Open Recent with [`recent_rows`].
 fn rebuild_recent(
     app: &AppHandle,
     submenu: &Submenu<Wry>,
@@ -227,25 +270,32 @@ fn rebuild_recent(
             MenuItemKind::Icon(item) => submenu.remove(&item)?,
         }
     }
-    if labels.is_empty() {
-        submenu.append(&MenuItem::new(
-            app,
-            "No Recent Recordings",
-            false,
-            None::<&str>,
-        )?)?;
-    }
-    for (index, label) in labels.iter().enumerate() {
-        let id = format!("recent:{index}");
-        let on = recent_enabled(enabled, index);
-        submenu.append(&MenuItem::with_id(app, id, label, on, None::<&str>)?)?;
+    for row in recent_rows(labels, enabled) {
+        match row {
+            RecentRow::Note(text) => {
+                submenu.append(&MenuItem::new(app, text, false, None::<&str>)?)?
+            }
+            RecentRow::Entry { id, text, enabled } => {
+                submenu.append(&MenuItem::with_id(app, id, text, enabled, None::<&str>)?)?
+            }
+            RecentRow::Separator => submenu.append(&PredefinedMenuItem::separator(app)?)?,
+            RecentRow::Clear { enabled } => submenu.append(&MenuItem::with_id(
+                app,
+                CLEAR_RECENT_ID,
+                "Clear Menu",
+                enabled,
+                None::<&str>,
+            )?)?,
+        }
     }
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{HELP_ACCELERATOR, STEPS, ZOOM_IN_ACCELERATOR, recent_enabled};
+    use super::{
+        HELP_ACCELERATOR, RecentRow, STEPS, ZOOM_IN_ACCELERATOR, recent_enabled, recent_rows,
+    };
     use muda::accelerator::{Accelerator, Code, Modifiers};
     use std::collections::HashMap;
 
@@ -277,6 +327,30 @@ mod tests {
         assert!(!recent_enabled(&enabled, 0));
         assert!(recent_enabled(&enabled, 1));
         assert!(recent_enabled(&enabled, 2));
+    }
+
+    fn labels(names: &[&str]) -> Vec<String> {
+        names.iter().map(|n| (*n).to_owned()).collect()
+    }
+
+    #[test]
+    fn open_recent_ends_with_clear_menu_after_the_recordings() {
+        let rows = recent_rows(&labels(&["a.ser", "b.ser"]), &HashMap::new());
+        assert_eq!(rows.len(), 4);
+        assert_eq!(rows[2], RecentRow::Separator);
+        assert_eq!(rows[3], RecentRow::Clear { enabled: true });
+    }
+
+    #[test]
+    fn clear_menu_is_dimmed_while_the_list_is_empty() {
+        let rows = recent_rows(&[], &HashMap::new());
+        assert_eq!(rows[0], RecentRow::Note("No Recent Recordings"));
+        assert_eq!(rows[2], RecentRow::Clear { enabled: false });
+    }
+
+    #[test]
+    fn the_quit_item_has_cmd_q() {
+        assert_eq!(parse("Cmd+Q").key(), Code::KeyQ);
     }
 
     #[test]

@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { directoryOf } from "../logic/exporting";
 import { recentLabel } from "../logic/recent";
 import { recordingRows, rowExplanation } from "../logic/recordingDetails";
-import { openRecording, recent } from "../recording";
+import { clearRecent, openRecording, recent } from "../recording";
 import { session, status } from "../state";
 import StepPanel from "./StepPanel.vue";
 
@@ -37,6 +37,15 @@ const rows = computed(() => (session.info ? recordingRows(session.info) : []));
       >
         <span>{{ recentLabel(paths) }}</span>
         <small>{{ directoryOf(paths[0]) }}</small>
+      </button>
+      <button
+        v-if="recent.list.length > 0"
+        type="button"
+        class="btn ghost small clear"
+        title="Remove all recordings from this list; the files stay where they are"
+        @click="clearRecent"
+      >
+        Clear Recent
       </button>
     </div>
   </StepPanel>
@@ -92,6 +101,10 @@ const rows = computed(() => (session.info ? recordingRows(session.info) : []));
   border: 0;
   border-radius: var(--r-s);
   cursor: pointer;
+}
+.clear {
+  align-self: flex-start;
+  margin-top: 4px;
 }
 .file:hover:not(:disabled) {
   background: var(--raised-h);

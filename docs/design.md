@@ -110,6 +110,12 @@ Das Fenster ist auf allen Plattformen dasselbe; der Mac bekommt zusätzlich, was
 - **Bildbereich**: Unter Windows und Linux zoomt das Mausrad um den Zeiger. Auf dem Mac verschiebt Scrollen (Trackpad, Mausrad) das Bild; Zoomen
   geht mit gedrückter Option- oder Cmd-Taste plus Scrollen und mit der Zwei-Finger-Geste (Pinch).
 - Doppelklick auf eine Projektdatei im Finder und „Öffnen mit“ öffnen das Projekt, ebenso das Ablegen einer Aufnahme oder Projektdatei auf dem Fenster.
+  Unter Windows (NSIS, `tauri.windows.conf.json`) und Linux (.desktop und MIME-Typ `application/x-sidereaplanets-project`, `tauri.linux.conf.json`,
+  `app/src-tauri/linux/`) trägt der Installer dieselbe Zuordnung ein; die Datei kommt als Kommandozeilenargument (Pfad oder `file://`-Adresse,
+  `app/src-tauri/src/launch.rs`). Läuft die App schon, reicht ein zweiter Start seine Dateien an das laufende Fenster weiter
+  (`tauri-plugin-single-instance`, nur Windows und Linux) und holt es nach vorn.
+- **Quit Siderea Planets (⌘Q)** ist ein eigener Eintrag des Menüs Siderea Planets, nicht der des Systems: macOS beendet die App bei
+  `terminate:`, ohne sie zu fragen. Der Dock-Eintrag Beenden fragt deshalb nicht.
 
 ## Komponenten
 
@@ -293,6 +299,22 @@ Die Karten sind nicht verschiebbar.
 - Quality Graph: Liniendiagramm, Quality in `--accent`, Difference in `--info`, Legende darunter. Vor Align steht
   ein Hinweis statt leerer Achsen.
 
+### Rückfrage vor dem Verwerfen
+
+`app/src/components/DiscardDialog.vue` (PLANETS-30), gebaut wie der Update-Dialog (Hintergrund `rgba(0,0,0,.5)`, z-Index 110 über den
+anderen Dialogen, Karte 440 px, Innenabstand 16 px, Zeilenabstand 8 px). Er erscheint, wenn die Aufnahme gewechselt, das Fenster
+geschlossen (Schließen-Knopf, Alt+F4, ⌘W) oder die App beendet wird (Mac: Quit Siderea Planets, ⌘Q) und das Fenster ein Ergebnis hält,
+das in keiner Datei steht: der Stack, den *Save Image* nicht geschrieben hat, oder das geschärfte Bild nach Do All (`logic/discard.ts`).
+
+- Kopf „Discard the unsaved result?“ (15 px, Gewicht 600), darunter in `--muted` ein Satz, der das Ergebnis und die Folge nennt
+  („The stack has not been saved. Closing the window discards it. Use Save Image to keep it.“).
+- Fuß, rechtsbündig: **Cancel** (Hauptschaltfläche in `--accent`, beim Öffnen fokussiert, Escape und Klick auf den Hintergrund) und die
+  Schaltfläche, die verwirft und weitermacht: **Discard and Open**, **Discard and Close** oder **Discard and Quit** (Standard, nicht gefüllt).
+- Solange er offen ist, erreichen weder Tastenkürzel noch Menüleiste das Fenster dahinter; ein zweites Quit stellt die Frage nicht noch einmal.
+- Kein Ergebnis in Gefahr: kein Dialog. Das gilt vor dem Stack, nach dem Speichern des Stacks (solange danach nichts geschärft wurde) und nach
+  dem Speichern des geschärften Bildes. Das Fenster meldet dem Rust-Teil, ob es etwas hält (`set_unsaved_results`); der hält das Schließen
+  des Hauptfensters dann zurück (`app/src-tauri/src/leave.rs`) und das Fenster antwortet mit `leave_app`.
+
 ### Update-Dialog
 
 `app/src/components/UpdateDialog.vue` (PLANETS-13), modal wie der About-Dialog: Hintergrund `rgba(0,0,0,.5)` über dem ganzen Fenster
@@ -428,7 +450,8 @@ die Einteilung in wichtig und Advanced ist die Vorgabe dieses Dokuments.
 *„Choose a recording: a SER or AVI video or a series of images. You can also drop it onto the window.“*
 
 - Wichtig: **Recent Recordings**, die zuletzt geöffneten Dateien als Zeilen (Name, darunter der Ordner in 12 px `--muted`), ein
-  Klick öffnet die Datei; leer „No recent recordings“ in `--muted`. Nach dem Laden steht darüber die geladene Datei mit
+  Klick öffnet die Datei; leer „No recent recordings“ in `--muted`. Darunter **Clear Recent** (kleine Textschaltfläche, nur bei nicht leerer
+  Liste), im Menü Recent Recordings der Werkzeugleiste als letzter Eintrag nach einer Trennlinie, im Mac-Menü Open Recent als **Clear Menu**. Nach dem Laden steht darüber die geladene Datei mit
   Codec, Größe und Frame-Zahl.
 - Advanced: entfällt.
 - Aktion: **Select Recording…** (der Knopf öffnet Videos und Bildserien). Select Recording… und Recent Recordings in der Werkzeugleiste bleiben und tun dasselbe.

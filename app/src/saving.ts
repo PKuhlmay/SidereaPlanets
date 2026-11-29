@@ -64,6 +64,8 @@ export async function saveImage(): Promise<void> {
       session.saved = true;
       session.savedName = fileName(path);
       advance();
+    } else if (path) {
+      session.stackSaved = true;
     }
   } catch (e) {
     status.result = failureText("Save Image", e);
@@ -175,9 +177,8 @@ async function useProject(loaded: LoadedProject): Promise<void> {
     status.result = "Open Project: the project has no recording";
     return;
   }
-  await openRecording(project.recording);
-  // openRecording reports its own error; the settings only apply if the recording is the one that is open now.
-  if (session.paths.join("|") !== project.recording.join("|")) return;
+  // openRecording reports its own error and asks before it discards an unsaved result; the settings only apply to a recording that was opened.
+  if (!(await openRecording(project.recording))) return;
   applyProject(settings, project);
   keepWaveletValuesForNextStack();
   status.result = `Opened ${fileName(loaded.path)}`;

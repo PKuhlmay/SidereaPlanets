@@ -1,0 +1,99 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { answerDiscard } from "../discard";
+import { discardText } from "../logic/discard";
+import { discard } from "../state";
+
+// The question before a result is thrown away (PLANETS-30): another recording, closing the window, quitting. Cancel is the default
+// (it has the focus, Escape means Cancel); the button that discards names what it goes on with.
+const pending = computed(() => discard.pending);
+const text = computed(() => (pending.value ? discardText(pending.value.kind, pending.value.sharpened) : null));
+const root = ref<HTMLElement | null>(null);
+
+// The listener is on the window and runs first, so the shortcuts behind the dialog do not see these keys. Tab stays inside.
+function onKey(event: KeyboardEvent) {
+  if (event.key === "Escape") {
+    event.stopPropagation();
+    answerDiscard(false);
+    return;
+  }
+  if (event.key !== "Tab" || !root.value) return;
+  const buttons = [...root.value.querySelectorAll<HTMLButtonElement>("button")];
+  const first = buttons[0];
+  const last = buttons[buttons.length - 1];
+  if (!first) return;
+  const outside = !root.value.contains(document.activeElement);
+  if (outside || (event.shiftKey && document.activeElement === first)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+watch(pending, async (now) => {
+  if (!now) {
+    window.removeEventListener("keydown", onKey, true);
+    return;
+  }
+  window.addEventListener("keydown", onKey, true);
+  await nextTick();
+  root.value?.querySelector<HTMLButtonElement>("button")?.focus();
+});
+onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
+</script>
+
+<template>
+  <div v-if="text" class="backdrop" @pointerdown.self="answerDiscard(false)">
+    <section ref="root" class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="discard-title" aria-describedby="discard-body">
+      <h2 id="discard-title">{{ text.title }}</h2>
+      <p id="discard-body">{{ text.body }}</p>
+      <div class="actions">
+        <button type="button" class="btn next" @click="answerDiscard(false)">Cancel</button>
+        <button type="button" class="btn" @click="answerDiscard(true)">{{ text.confirm }}</button>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.5);
+}
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 440px;
+  max-width: 100%;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-l);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 18px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+</style>

@@ -24,7 +24,7 @@ Press **Select Recording** in the step *Open* (or in the toolbar) and pick a rec
 2. Choose a .ser or .avi file, or one or more images. The file type list in the dialog offers *Video (\*.avi \*.ser)*, *Still frames (\*.bmp \*.jpg \*.tif \*.png)*, *FITS frames (\*.fit \*.fits \*.fts)* and *All files*. To open a series of images, select all of its files at once in the dialog, or drop them on the window.
 3. The recording opens and the step *Alignpoints* follows. Name, size, number of frames and codec appear at the right of the step bar, for example `1024×680 · 10 frames · DIB`. The step *Open* then lists the file in detail: format, codec, size, bit depth, number of frames, color and frame rate, and observer, instrument and telescope where the file has them.
 
-To open another recording later, click the step *Open* again, or press **Select Recording** in the toolbar. A new recording starts the work over. When you are done with a recording, the step *Open* offers **Select Another Recording…**.
+To open another recording later, click the step *Open* again, or press **Select Recording** in the toolbar. A new recording starts the work over; if the stack or the sharpened image has not been saved, you are asked first (see [Save and export](save-and-export)). **Clear Recent** under the list of *Recent Recordings* empties it. When you are done with a recording, the step *Open* offers **Select Another Recording…**.
 
 ## Series of images
 

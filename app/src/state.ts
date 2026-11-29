@@ -5,6 +5,7 @@ import { reactive } from "vue";
 import type { Rect } from "./logic/align";
 import type { CropFormat, CropRectangle } from "./logic/crop";
 import type { DerotationInfo } from "./logic/derotation";
+import type { LeaveKind } from "./logic/discard";
 import { createSettings } from "./logic/settings";
 import type { Step, ViewStep } from "./logic/workflow";
 import type { Theme } from "./logic/settings";
@@ -69,6 +70,8 @@ export const session = reactive({
   /** Save image wrote the sharpened image since the last Do All (the Save step is done); its file name. */
   saved: false,
   savedName: "",
+  /** Save image wrote the stack of the current stack run (Stack step); a new stack or another recording forgets it. */
+  stackSaved: false,
   frame: 0,
   frameImage: null as ImageData | null,
   /** The stacked image and the sharpened one. */
@@ -133,3 +136,6 @@ export const theme = reactive({ current: "dark" as Theme });
 
 /** Whether the About dialog is open (AboutDialog.vue). */
 export const about = reactive({ open: false });
+
+/** The question "discard the unsaved result?" while it is shown (DiscardDialog.vue); `sharpened` says which result it names. */
+export const discard = reactive({ pending: null as { kind: LeaveKind; sharpened: boolean } | null });

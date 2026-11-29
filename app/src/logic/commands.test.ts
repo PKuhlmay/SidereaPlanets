@@ -23,12 +23,15 @@ describe("parseMenuId", () => {
     expect(parseMenuId("checkForUpdates")).toEqual({ kind: "command", id: "checkForUpdates" });
     expect(parseMenuId("step:wavelets")).toEqual({ kind: "step", step: "wavelets" });
     expect(parseMenuId("recent:2")).toEqual({ kind: "recent", index: 2 });
+    // Clear Menu at the end of Open Recent, and Quit Siderea Planets, which asks about an unsaved result first.
+    expect(parseMenuId("clearRecent")).toEqual({ kind: "command", id: "clearRecent" });
+    expect(parseMenuId("quit")).toEqual({ kind: "command", id: "quit" });
   });
 
   it("ignores everything else", () => {
     expect(parseMenuId("step:nowhere")).toBeNull();
     expect(parseMenuId("recent:x")).toBeNull();
-    expect(parseMenuId("quit")).toBeNull();
+    expect(parseMenuId("hide")).toBeNull();
   });
 });
 
@@ -61,6 +64,17 @@ describe("commandEnabled", () => {
     expect(commandEnabled("settings", { ...idle, busy: true })).toBe(true);
     expect(commandEnabled("help", { ...idle, busy: true })).toBe(true);
     expect(commandEnabled("about", { ...idle, busy: true })).toBe(true);
+  });
+
+  it("clears the recent recordings only when there are some, also during a calculation", () => {
+    expect(commandEnabled("clearRecent", idle)).toBe(true);
+    expect(commandEnabled("clearRecent", { ...idle, busy: true })).toBe(true);
+    expect(commandEnabled("clearRecent", { ...idle, recent: [] })).toBe(false);
+  });
+
+  it("quits at any time", () => {
+    expect(commandEnabled("quit", { ...idle, loaded: false })).toBe(true);
+    expect(commandEnabled("quit", { ...idle, busy: true })).toBe(true);
   });
 });
 
