@@ -80,6 +80,12 @@ export function applyProject(settings: Settings, project: ProjectFile): void {
   const matrix = [...settings.wavelet.tone.mix.matrix];
   mergeKnown(settings.wavelet, wavelet);
   settings.wavelet.tone.mix.matrix = mixMatrix(wavelet) ?? matrix;
+  const tone = settings.wavelet.tone;
+  for (const shift of [tone.shifts.red, tone.shifts.green, tone.shifts.blue]) {
+    shift.x = clampTo(shift.x, -TONE_LIMITS.shift, TONE_LIMITS.shift);
+    shift.y = clampTo(shift.y, -TONE_LIMITS.shift, TONE_LIMITS.shift);
+  }
+  tone.maxShift = clamp(tone.maxShift, TONE_LIMITS.maxShift);
   mergeKnown(settings.refine, refine);
   applyGeometrySection(geometry, settings.geometry);
   const r = settings.refine;
@@ -95,6 +101,9 @@ export function applyProject(settings: Settings, project: ProjectFile): void {
 }
 
 const clamp = (value: number, range: { min: number; max: number }): number => Math.min(range.max, Math.max(range.min, Math.round(value)));
+
+/** Holds a value to the range without rounding it, for fields that take decimals. */
+const clampTo = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
 
 /** `wavelet.tone.mix.matrix` of a project when it is nine finite numbers, held to the limits of a weight; null otherwise. */
 function mixMatrix(wavelet: unknown): number[] | null {

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### English
+
+- RGB Align: a shift by a fraction of a pixel now keeps the fine detail of the channel (smooth interpolation instead of a linear one), in the preview and in the saved file.
+- RGB Align: values in a project file are cut back to the limits of the card when the project is opened.
+
+### Deutsch
+
+- RGB Align: eine Verschiebung um Bruchteile eines Pixels erhält jetzt das feine Detail des Kanals (glatte statt linearer Interpolation), in der Vorschau und in der gespeicherten Datei.
+- RGB Align: Werte aus einer Projektdatei werden beim Öffnen auf die Grenzen der Karte zurückgeschnitten.
+
 ## 1.0.1 — 2026-11-29
 
 ### English

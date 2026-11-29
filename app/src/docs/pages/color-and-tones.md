@@ -64,7 +64,9 @@ Air acts like a weak prism: low in the sky, the red and the blue image of a plan
 2. Check the limb of the planet. If a fringe is left, change the **X (px)** and **Y (px)** fields of a channel by hand, in steps of 0.1 pixel.
 3. **Reset** puts all channels back.
 
-A positive **X (px)** moves a channel to the right, a positive **Y (px)** moves it down. The shift can have decimals, the image keeps its size, and at the edge the last pixel is repeated.
+A positive **X (px)** moves a channel to the right, a positive **Y (px)** moves it down. The arrows at the right of a field, or the up and down keys while the field is selected, change the value by 0.1 pixel; you can also type a value, from −20 to 20. The shift can have decimals: the channel is then moved with a smooth interpolation that keeps its fine detail. The image keeps its size, and at the edge the last pixel is repeated. The shifts are saved in the project file.
+
+Auto compares the edges of the channels, not their brightness, so it also works when the planet is much darker in blue than in red. It needs a planet or other structure with edges: on a flat image there is nothing to find and the values stay 0. If the best shift lies at the very end of **Max shift (px)**, raise that value and press **Auto** again.
 
 ## Color Mixing
 

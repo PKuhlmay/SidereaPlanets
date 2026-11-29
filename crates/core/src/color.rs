@@ -78,16 +78,47 @@ impl Default for ChannelMix {
     }
 }
 
-/// Bilinear sample at a fractional position; positions outside the plane repeat the edge pixels.
+/// Catmull-Rom weights for the four samples around a fractional position `t` in `0.0..1.0`
+/// (the samples at offsets -1, 0, 1 and 2). They sum to 1 and are `[0, 1, 0, 0]` at `t == 0`.
+fn cubic_weights(t: f32) -> [f32; 4] {
+    let (t2, t3) = (t * t, t * t * t);
+    [
+        0.5 * (-t3 + 2.0 * t2 - t),
+        0.5 * (3.0 * t3 - 5.0 * t2 + 2.0),
+        0.5 * (-3.0 * t3 + 4.0 * t2 + t),
+        0.5 * (t3 - t2),
+    ]
+}
+
+/// Bicubic (Catmull-Rom) sample at a fractional position; positions outside the plane repeat the
+/// edge pixels. Unlike a bilinear sample it keeps the contrast of fine detail at a fractional
+/// shift, which matters because the channels are sharpened and shifted afterwards. The result is
+/// held to the range of the 4 x 4 samples it is built from, so a bright limb against dark sky gets
+/// no ring. A whole-pixel position returns the sample itself.
 fn sample(plane: &[f32], w: usize, h: usize, x: f32, y: f32) -> f32 {
     let x = x.clamp(0.0, (w - 1) as f32);
     let y = y.clamp(0.0, (h - 1) as f32);
     let (x0, y0) = (x.floor() as usize, y.floor() as usize);
-    let (x1, y1) = ((x0 + 1).min(w - 1), (y0 + 1).min(h - 1));
     let (fx, fy) = (x - x0 as f32, y - y0 as f32);
-    let top = plane[y0 * w + x0] * (1.0 - fx) + plane[y0 * w + x1] * fx;
-    let bottom = plane[y1 * w + x0] * (1.0 - fx) + plane[y1 * w + x1] * fx;
-    top * (1.0 - fy) + bottom * fy
+    if fx == 0.0 && fy == 0.0 {
+        return plane[y0 * w + x0];
+    }
+    let (wx, wy) = (cubic_weights(fx), cubic_weights(fy));
+    let column = |i: usize| (x0 + i).saturating_sub(1).min(w - 1);
+    let row = |j: usize| (y0 + j).saturating_sub(1).min(h - 1);
+    let (mut value, mut low, mut high) = (0.0f32, f32::MAX, f32::MIN);
+    for (j, weight_y) in wy.into_iter().enumerate() {
+        let line = &plane[row(j) * w..][..w];
+        let mut across = 0.0f32;
+        for (i, weight_x) in wx.into_iter().enumerate() {
+            let v = line[column(i)];
+            across += v * weight_x;
+            low = low.min(v);
+            high = high.max(v);
+        }
+        value += across * weight_y;
+    }
+    value.clamp(low, high)
 }
 
 /// The samples of one channel as a plane.
@@ -100,7 +131,8 @@ fn plane(image: &Image, channel: usize) -> Vec<f32> {
         .collect()
 }
 
-/// *RGB Align*, manual: moves the colour channels by the given shifts, with sub-pixel accuracy.
+/// *RGB Align*, manual: moves the colour channels by the given shifts, with sub-pixel accuracy
+/// (bicubic, see [`sample`]).
 /// The image keeps its size; samples that come from outside repeat the edge.
 pub fn shift_channels(image: &mut Image, shifts: &RgbShifts) {
     let stride = usize::from(image.channels);
@@ -490,7 +522,33 @@ mod tests {
             },
         );
         let red: Vec<f32> = (0..3).map(|i| img.data[i * 3]).collect();
-        assert_eq!(red, vec![0.0, 0.5, 0.5]);
+        // Catmull-Rom at the half position weights the four neighbours -1/16, 9/16, 9/16, -1/16;
+        // the negative lobes are held back by the range of the neighbours, so the impulse leaves
+        // no dip below zero.
+        assert_eq!(red, vec![0.0, 0.5625, 0.5625]);
+    }
+
+    #[test]
+    fn fractional_shift_keeps_the_contrast_of_fine_detail() {
+        // A stripe pattern five pixels wide, shifted by half a pixel. A bilinear shift would
+        // flatten it to 81 % of its amplitude, the bicubic one keeps more than 95 %.
+        let (w, h) = (64usize, 3usize);
+        let wave = |x: f32| 0.5 + 0.4 * (std::f32::consts::TAU * x / 5.0).sin();
+        let mut img = Image::new(w as u32, h as u32, 3);
+        for i in 0..w * h {
+            img.data[i * 3] = wave((i % w) as f32);
+        }
+        shift_channels(
+            &mut img,
+            &RgbShifts {
+                red: Shift { x: 0.5, y: 0.0 },
+                ..RgbShifts::default()
+            },
+        );
+        let worst = (8..w - 8)
+            .map(|x| (img.data[(w + x) * 3] - wave(x as f32 - 0.5)).abs())
+            .fold(0.0, f32::max);
+        assert!(worst < 0.03, "the shifted stripes differ by {worst}");
     }
 
     #[test]

@@ -241,6 +241,33 @@ Beschränkt das Schärfen auf einen Bereich, meist die Scheibe:
 - Zurücksetzen: **Reset** in der Karte und `resetTone` (Restore) setzen auf „aus“; der Standard kommt aus dem Kern
   (`refine_default_settings`).
 
+## RGB Align (eigener Entwurf)
+
+Die Luft bricht das Licht wie ein schwaches Prisma: tief am Himmel liegen das rote und das blaue Bild eines Planeten gegeneinander verschoben
+(atmosphärische Dispersion), am Rand zeigt sich ein roter und ein blauer Saum. Die Karte **RGB Align** verschiebt die Kanäle gegeneinander
+zurück. Umgesetzt in `crates/core/src/color.rs` (`shift_channels` von Hand und gespeichert, `estimate_rgb_shifts` für **Auto**), Sitzung
+`Session::estimate_rgb_align`, Befehl `estimate_rgb_align`.
+
+**Entwurfsentscheidungen**
+
+- **Verschiebung je Kanal in Pixeln, mit Dezimalstellen** (`RgbShifts`, ±20 px, Schritt 0,1 px in der Karte). Positives X verschiebt nach rechts,
+  positives Y nach unten. Die Bildgröße bleibt gleich, Pixel von außerhalb wiederholen den Randpixel.
+- **Abtastung bikubisch (Catmull-Rom), begrenzt auf den Wertebereich der 4 × 4 Nachbarn.** Eine bilineare Abtastung wäre einfacher, glättet aber bei
+  einer halben Pixelverschiebung ein Muster mit 5 px Periode auf 81 % des Kontrasts und nimmt dem später geschärften Kanal Detail; Catmull-Rom hält
+  mehr als 95 %. Die Begrenzung auf Minimum und Maximum der Nachbarn verhindert einen Ring neben dem hellen Planetenrand. Eine ganze
+  Pixelverschiebung ist bitgleich eine Kopie. Eine Verschiebung im Fourier-Raum (Phasenrampe) wäre für bandbegrenzte Bilder exakt, wiederholt aber
+  den Rand zyklisch und lässt neben dem Planeten Wellen laufen; deshalb nicht gewählt.
+- **Auto: Kantenkorrelation gegen Grün.** Grün ist der Bezug, weil es bei den meisten Farbkameras der schärfste Kanal ist; Rot und Blau werden einzeln
+  auf Grün gelegt. Verglichen werden nicht die Helligkeiten, sondern die **Gradientenbeträge** der Kanäle: Kanten haben alle Kanäle gemeinsam, auch wenn
+  der Planet in Blau viel dunkler ist als in Rot. Für jede ganzzahlige Verschiebung bis **Max shift** (1 bis 20 px, Standard 5) wird die normierte
+  Korrelation (Pearson) über den Überlapp berechnet (mindestens ein Viertel der Fläche, sonst wird die Verschiebung nicht gewertet); der Gipfel wird
+  je Achse mit einer Parabel durch die drei Nachbarwerte auf Bruchteile eines Pixels genau gemacht. Findet sich keine Korrelation (flaches Bild), ist das Ergebnis 0.
+- Das Ergebnis füllt die Felder der Karte; es wird **nichts** verborgen angewendet. Von Hand lässt es sich danach weiter ändern.
+- **Reihenfolge:** als erster Schritt der Farb- und Tonwerte, vor Color Mixing und RGB Balance (`color::adjust`), sowohl in der Anzeige als auch beim
+  Speichern. Graustufenbilder bleiben unverändert, die Schaltfläche ist dafür gesperrt.
+- **Projektdatei:** die Werte stehen im Abschnitt `wavelet` unter `tone.shifts` (`red`, `green`, `blue`, je `x` und `y`) und `tone.maxShift`. Beim Laden werden sie auf die
+  Grenzen der Karte gekürzt.
+
 ## Schemadateien
 
 Wavelet-Schemata liegen im **`.rwv`-Format** (INI-Datei, `docs/formats.md`). Es gilt: Groß-/Kleinschreibung egal, fehlende Schlüssel

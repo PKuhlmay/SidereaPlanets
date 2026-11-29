@@ -115,6 +115,27 @@ describe("Color Mixing and the refine cards in the project file", () => {
     expect(target.refine).toMatchObject({ denoise: 30, maskOn: true, feather: 9 });
   });
 
+  it("stores the RGB Align shifts under wavelet.tone and cuts them to the limits of the card", () => {
+    const saved = createSettings();
+    saved.wavelet.tone.shifts.red = { x: -1.25, y: 0.5 };
+    saved.wavelet.tone.shifts.blue = { x: 2, y: -3.75 };
+    saved.wavelet.tone.maxShift = 8;
+    const project = JSON.parse(JSON.stringify(buildProject(["x.ser"], saved)));
+    const target = createSettings();
+    applyProject(target, project);
+    expect(target.wavelet.tone.shifts).toEqual(saved.wavelet.tone.shifts);
+    expect(target.wavelet.tone.maxShift).toBe(8);
+
+    applyProject(target, {
+      formatVersion: 1,
+      recording: [],
+      sections: { wavelet: { tone: { shifts: { red: { x: 500, y: -500 }, blue: { x: 0.25, y: 1e9 } }, maxShift: 99 } } },
+    });
+    expect(target.wavelet.tone.shifts.red).toEqual({ x: 20, y: -20 });
+    expect(target.wavelet.tone.shifts.blue).toEqual({ x: 0.25, y: 20 });
+    expect(target.wavelet.tone.maxShift).toBe(20);
+  });
+
   it("cuts refine values to their limits and takes a matrix only when it is nine numbers", () => {
     const target = createSettings();
     applyProject(target, {
