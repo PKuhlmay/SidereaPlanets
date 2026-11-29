@@ -2,8 +2,11 @@
 
 ## Unreleased
 
+## 1.1.0 — 2026-11-29
+
 ### English
 
+- The interface comes in **English, Deutsch, Français, Italiano and Español**: windows, menus (also the menu bar of the Mac), tooltips, status messages, dialogs and the documentation in the Help. At the first start the app takes the language of the computer, English if it does not have it; **Settings ▸ Language** changes it at once, without a restart, and the choice is kept. Numbers follow the language (German has the decimal comma; in a number field you can type a point or a comma). French, Italian and Spanish are machine translations, marked as such in *About*; corrections are welcome on GitHub (see CONTRIBUTING.md, *Translations*). The project website stays English for now.
 - RGB Align: a shift by a fraction of a pixel now keeps the fine detail of the channel (smooth interpolation instead of a linear one), in the preview and in the saved file.
 - RGB Balance: new *Auto* sets red and blue to the level of green on the planet, ignoring the dark sky.
 - Opening a project file now keeps RGB Align, RGB Balance, Histogram, Gamma, Contrast and Brightness within the range of their controls.
@@ -26,10 +29,10 @@
 - Project files now also remember the files of the darkframe, the flatfield and the reference image.
 - Stack: the options that did nothing are gone: *Output size*, *Resampling*, *Drizzling*, and under *Create AVI* the options *Codec*, *Compression quality*, *Frame size*, *Use prefilters* and *Method*. The stack always has the size of the frames and the videos are always uncompressed.
 - Align: the frame quality ignores sensor noise better, so on a noisy recording the ranking in *Best Frames* follows the sharpness of the frames more closely. The order of the frames can differ slightly from earlier versions.
-- The interface comes in **English, Deutsch, Français, Italiano and Español**: windows, menus (also the menu bar of the Mac), tooltips, status messages, dialogs and the documentation in the Help. At the first start the app takes the language of the computer, English if it does not have it; **Settings ▸ Language** changes it at once, without a restart, and the choice is kept. Numbers follow the language (German has the decimal comma; in a number field you can type a point or a comma). French, Italian and Spanish are machine translations, marked as such in *About*; corrections are welcome on GitHub (see CONTRIBUTING.md, *Translations*). The project website stays English for now.
 
 ### Deutsch
 
+- Die Oberfläche gibt es auf **Englisch, Deutsch, Französisch, Italienisch und Spanisch**: Fenster, Menüs (auch die Menüleiste am Mac), Tooltips, Statusmeldungen, Dialoge und die Dokumentation in der Hilfe. Beim ersten Start nimmt die App die Sprache des Computers, sonst Englisch; **Settings ▸ Language** wechselt sofort ohne Neustart, die Wahl bleibt erhalten. Zahlen folgen der Sprache (Deutsch hat das Dezimalkomma; in einem Zahlenfeld darf man Punkt oder Komma tippen). Französisch, Italienisch und Spanisch sind maschinell übersetzt und im *About*-Dialog so gekennzeichnet; Korrekturen sind auf GitHub willkommen (siehe CONTRIBUTING.md, *Translations*). Die Projektseite bleibt vorerst Englisch.
 - RGB Align: eine Verschiebung um Bruchteile eines Pixels erhält jetzt das feine Detail des Kanals (glatte statt linearer Interpolation), in der Vorschau und in der gespeicherten Datei.
 - RGB Balance: neu *Auto* stellt Rot und Blau auf den Pegel von Grün auf dem Planeten ein, der dunkle Himmel zählt nicht mit.
 - Beim Öffnen einer Projektdatei bleiben RGB Align, RGB Balance, Histogram, Gamma, Contrast und Brightness im Bereich ihrer Regler.
@@ -52,7 +55,6 @@
 - Projektdateien merken sich jetzt auch die Dateien von Darkframe, Flatfield und Referenzbild.
 - Stack: die Optionen ohne Wirkung sind entfernt: *Output size*, *Resampling*, *Drizzling* und unter *Create AVI* die Optionen *Codec*, *Compression quality*, *Frame size*, *Use prefilters* und *Method*. Der Stack hat immer die Größe der Frames, und die Videos sind immer unkomprimiert.
 - Align: die Frame-Qualität lässt sich weniger vom Sensorrauschen täuschen; bei einer verrauschten Aufnahme folgt die Rangfolge in *Best Frames* der Schärfe der Frames genauer. Die Reihenfolge der Frames kann sich gegenüber früheren Versionen leicht ändern.
-- Die Oberfläche gibt es auf **Englisch, Deutsch, Französisch, Italienisch und Spanisch**: Fenster, Menüs (auch die Menüleiste am Mac), Tooltips, Statusmeldungen, Dialoge und die Dokumentation in der Hilfe. Beim ersten Start nimmt die App die Sprache des Computers, sonst Englisch; **Settings ▸ Language** wechselt sofort ohne Neustart, die Wahl bleibt erhalten. Zahlen folgen der Sprache (Deutsch hat das Dezimalkomma; in einem Zahlenfeld darf man Punkt oder Komma tippen). Französisch, Italienisch und Spanisch sind maschinell übersetzt und im *About*-Dialog so gekennzeichnet; Korrekturen sind auf GitHub willkommen (siehe CONTRIBUTING.md, *Translations*). Die Projektseite bleibt vorerst Englisch.
 
 ## 1.0.1 — 2026-11-29
 
