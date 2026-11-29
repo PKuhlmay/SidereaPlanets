@@ -30,7 +30,8 @@ pub use align::{
     PointSettings, RoiSettings,
 };
 pub use color::{
-    ChannelShift, ChannelShifts, ColorMix, ColorSettings, HistogramData, HistogramPoints,
+    BalancePercent, ChannelShift, ChannelShifts, ColorMix, ColorSettings, HistogramData,
+    HistogramPoints,
 };
 pub use compute::logical_cores;
 pub use derotate::{DerotationInfo, DerotationSettings};

@@ -307,6 +307,74 @@ pub fn balance_rgb(image: &mut Image, balance: &RgbBalance) {
     });
 }
 
+/// Highest gain *RGB Balance, Auto* proposes: the upper end of the 0 to 200 % range of the card.
+pub const MAX_AUTO_GAIN: f32 = 2.0;
+
+/// A pixel counts as part of the object when its luminance is at least this share of the bright end of the image.
+const LIT_SHARE: f32 = 0.25;
+
+/// Resolution of the search for the bright end of the image.
+const BALANCE_BINS: usize = 1024;
+
+/// Share of the pixels that may lie above the bright end, so that a few hot pixels do not decide what is bright.
+const BRIGHT_END_OUTLIERS: f64 = 0.001;
+
+/// *RGB Balance*, automatic: the gains that give red and blue the same mean as green over the lit part of the image,
+/// green being the reference as in *RGB Align*.
+///
+/// The sky of a planetary image is nearly black and says nothing about the colour cast, so only pixels with at least
+/// [`LIT_SHARE`] of the bright end's luminance are measured. The bright end is the luminance below which all but
+/// [`BRIGHT_END_OUTLIERS`] of the pixels lie. Gains are limited to [`MAX_AUTO_GAIN`]. Images with fewer than three
+/// channels, without lit pixels or with a channel without light give the neutral balance.
+pub fn estimate_rgb_balance(image: &Image) -> RgbBalance {
+    let stride = usize::from(image.channels);
+    if stride < 3 {
+        return RgbBalance::default();
+    }
+    let [wr, wg, wb] = crate::LUMA_WEIGHTS;
+    let luma = |px: &[f32]| wr * px[0] + wg * px[1] + wb * px[2];
+    let level = |l: f32| {
+        ((l.clamp(0.0, 1.0) * (BALANCE_BINS - 1) as f32).round() as usize).min(BALANCE_BINS - 1)
+    };
+
+    let mut counts = vec![0u64; BALANCE_BINS];
+    for px in image.data.chunks_exact(stride) {
+        counts[level(luma(px))] += 1;
+    }
+    let total: u64 = counts.iter().sum();
+    let allowed = (total as f64 * BRIGHT_END_OUTLIERS) as u64;
+    let mut above = 0u64;
+    let mut bright_bin = 0;
+    for (bin, &count) in counts.iter().enumerate().rev() {
+        above += count;
+        if above > allowed {
+            bright_bin = bin;
+            break;
+        }
+    }
+    let bright = bright_bin as f32 / (BALANCE_BINS - 1) as f32;
+    let floor = (LIT_SHARE * bright).max(1.0 / BALANCE_BINS as f32);
+
+    let (mut sums, mut lit) = ([0.0f64; 3], 0u64);
+    for px in image.data.chunks_exact(stride) {
+        if luma(px) >= floor {
+            lit += 1;
+            for (sum, &v) in sums.iter_mut().zip(px) {
+                *sum += f64::from(v);
+            }
+        }
+    }
+    if lit == 0 || sums.iter().any(|&sum| sum <= 0.0) {
+        return RgbBalance::default();
+    }
+    let gain = |sum: f64| ((sums[1] / sum) as f32).clamp(0.0, MAX_AUTO_GAIN);
+    RgbBalance {
+        red: gain(sums[0]),
+        green: 1.0,
+        blue: gain(sums[2]),
+    }
+}
+
 /// *Color Mixing*: replaces each pixel by the weighted sums of its channels. Negative sums become 0
 /// (there is no negative light). With `preserve_brightness` the result is scaled so that its
 /// luminance equals the one of the input; a pixel that mixes to black becomes gray at the input
@@ -412,6 +480,17 @@ impl Adjustments {
             contrast: 1.0,
             brightness: 0.0,
             ..self.clone()
+        }
+    }
+}
+
+impl Adjustments {
+    /// The steps up to, not including, *RGB Balance*: what *Auto* measures the colour cast on.
+    pub fn before_balance(&self) -> Self {
+        Self {
+            shifts: self.shifts,
+            mix: self.mix,
+            ..Self::default()
         }
     }
 }
@@ -629,6 +708,90 @@ mod tests {
         assert!(
             shifts.blue.x.abs() < 0.1 && shifts.blue.y.abs() < 0.1,
             "{shifts:?}"
+        );
+    }
+
+    /// A black sky with a disc of the colour `disc` (radius 20 px) and a faint `sky` level.
+    fn disc_scene(disc: [f32; 3], sky: [f32; 3]) -> Image {
+        let mut img = Image::new(64, 64, 3);
+        for y in 0..64usize {
+            for x in 0..64usize {
+                let inside = (x as f32 - 32.0).powi(2) + (y as f32 - 32.0).powi(2) < 400.0;
+                let i = (y * 64 + x) * 3;
+                img.data[i..i + 3].copy_from_slice(if inside { &disc } else { &sky });
+            }
+        }
+        img
+    }
+
+    fn close(got: f32, want: f32) -> bool {
+        (got - want).abs() < 0.01
+    }
+
+    #[test]
+    fn auto_balance_equalises_the_channels_of_the_planet() {
+        let img = disc_scene([0.8, 0.5, 0.4], [0.0; 3]);
+        let b = estimate_rgb_balance(&img);
+        // Red and blue are brought to the level of green.
+        assert!(
+            close(b.red, 0.625) && close(b.green, 1.0) && close(b.blue, 1.25),
+            "{b:?}"
+        );
+        let mut balanced = img.clone();
+        balance_rgb(&mut balanced, &b);
+        let centre = (32 * 64 + 32) * 3;
+        let px = &balanced.data[centre..centre + 3];
+        assert!(close(px[0], px[1]) && close(px[2], px[1]), "{px:?}");
+    }
+
+    #[test]
+    fn auto_balance_ignores_the_sky() {
+        // A coloured, faint sky must not pull the result away from the disc.
+        let plain = estimate_rgb_balance(&disc_scene([0.8, 0.5, 0.4], [0.0; 3]));
+        let tinted = estimate_rgb_balance(&disc_scene([0.8, 0.5, 0.4], [0.04, 0.01, 0.06]));
+        assert!(
+            close(tinted.red, plain.red) && close(tinted.blue, plain.blue),
+            "{tinted:?}"
+        );
+    }
+
+    #[test]
+    fn auto_balance_of_a_neutral_image_changes_nothing_and_is_stable() {
+        let neutral = estimate_rgb_balance(&disc_scene([0.5; 3], [0.0; 3]));
+        assert_eq!(neutral, RgbBalance::default());
+
+        let mut img = disc_scene([0.7, 0.45, 0.3], [0.0; 3]);
+        let first = estimate_rgb_balance(&img);
+        balance_rgb(&mut img, &first);
+        let again = estimate_rgb_balance(&img);
+        assert!(close(again.red, 1.0) && close(again.blue, 1.0), "{again:?}");
+    }
+
+    #[test]
+    fn auto_balance_stays_within_the_range_of_the_card() {
+        // Almost no red: the gain would be far above 200 %.
+        let b = estimate_rgb_balance(&disc_scene([0.02, 0.5, 0.5], [0.0; 3]));
+        assert_eq!(b.red, MAX_AUTO_GAIN);
+        assert!(close(b.blue, 1.0));
+    }
+
+    #[test]
+    fn auto_balance_leaves_images_without_colour_alone() {
+        let mono = Image {
+            width: 2,
+            height: 1,
+            channels: 1,
+            data: vec![0.2, 0.8],
+        };
+        assert_eq!(estimate_rgb_balance(&mono), RgbBalance::default());
+        assert_eq!(
+            estimate_rgb_balance(&Image::new(4, 4, 3)),
+            RgbBalance::default()
+        );
+        // A channel without any light has no gain that would make sense.
+        assert_eq!(
+            estimate_rgb_balance(&disc_scene([0.5, 0.0, 0.5], [0.0; 3])),
+            RgbBalance::default()
         );
     }
 

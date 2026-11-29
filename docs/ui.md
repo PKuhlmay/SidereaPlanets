@@ -183,7 +183,7 @@ Schaltfläche öffnet eine Karte über dem Bild (View Compare ist eine Ansicht V
 | Gamma | Regler und Zahl **Gamma** | 1,00 | 0,1 … 5 |
 | Color Mixing | Preset (Neutral · Swap Red and Blue · Luminance Gray · Red to All Channels), neun Gewichte in %, **Preserve brightness** | Neutral (100 auf der Diagonalen), aus | −200 … 200 % |
 | RGB Align | **X (px)** und **Y (px)** je Kanal, **Max shift**, **Auto** (verschiebt Rot und Blau auf Grün) | 0, Max shift 5 | Verschiebung ±20 px, Max shift 1 … 20 |
-| RGB Balance | Rot, Grün, Blau in % | 100 | 0 … 200 |
+| RGB Balance | Rot, Grün, Blau in %, **Auto** (gleicht Rot und Blau auf Grün an) | 100 | 0 … 200 |
 | Denoise/Deringing | **Denoise (%)**, **Deringing (%)**, **Radius (px)** | 0, 0, 4 | Prozent 0 … 100, Radius 1 … 10 |
 | Masking | **Use mask**, **Threshold**, **Feather (px)**, **Invert**, **Show mask** | aus, 20, 4, aus, aus | Threshold 0 … 255, Feather 0 … 50 |
 | Flip and Rotate | Flip: Horizontal · Vertical; Rotate: Left 90° · Right 90° · 180°; **Angle (°)**; Interpolation (Bilinear · Bicubic) | keine Änderung | Angle −180 … 180 |

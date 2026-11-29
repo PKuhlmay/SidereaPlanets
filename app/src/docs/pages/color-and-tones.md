@@ -11,7 +11,7 @@ After stacking, the Wavelets step has a set of tools to fix the color and the br
 |---|---|
 | RGB Align | Moves the red, green and blue channels against each other |
 | Color Mixing | Builds each color channel from a mix of red, green and blue |
-| RGB Balance | Makes a channel stronger or weaker |
+| RGB Balance | Makes a channel stronger or weaker, also automatically |
 | Histogram | Sets the black point and the white point and so stretches the brightness range of the image |
 | Gamma | Brightens or darkens the midtones |
 | Contrast/Brightness | Spreads the tones and shifts them up or down |
@@ -109,6 +109,10 @@ Resize Image is the very last thing before a file is written: **Do All** (or the
 ## RGB Balance
 
 One slider per channel, from 0 to 200%, 100 is unchanged; the fields carry the % sign. Lower red to remove a red cast, or raise it to warm the image. Values that get brighter than white are cut off.
+
+**Auto** sets red and blue so that, on the planet, they have the same average level as green. Siderea Planets measures only the lit part of the image (every pixel with at least a quarter of the brightness of the bright end), so the black sky does not count. Green stays at 100; red and blue are cut to the 0 to 200% range of the sliders. It measures the image as it is after RGB Align and Color Mixing, so the values already in the card do not change the result, and you can press it again after you changed one of those.
+
+Auto removes a color cast, but it also makes the planet itself neutral: a planet with a natural color, such as the brown and orange of Jupiter, comes out grayer than it is. Use it as a starting point and move the sliders back to taste. **Reset** puts all three back to 100. The values are stored in the project file.
 
 ## Histogram
 

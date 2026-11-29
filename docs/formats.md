@@ -66,7 +66,7 @@ Dateidialog des Betriebssystems):
   den Werten von RGB Align, RGB Balance, Histogram, Gamma und Contrast/Brightness. Die Oberfläche schickt die Werte mit
   (`adjustments` bei `save_image` und `save_image_as`), der Befehl rechnet `planets_core::color::adjust` auf dem
   Bild in voller Genauigkeit, nicht auf der 8-Bit-Anzeige. Sind alle Werte neutral, wird das Bild unverändert geschrieben.
-  Das Summenbild als Quelle wird ohne diese Werte geschrieben.
+  Das Summenbild als Quelle wird ohne diese Werte geschrieben. Die Werte (`wavelet.tone`: RGB Balance, Black/White point, Gamma; `wavelet.contrast`, `wavelet.brightness`) stehen in der Projektdatei; beim Öffnen werden sie auf die Bereiche ihrer Regler begrenzt, Black point bleibt unter White point.
 - Die Bildgröße bleibt beim Stacken mit Standardwerten gleich, solange weder Resampling noch Drizzling an ist.
 - Geschrieben wird in eine Datei mit Endung `.part` und danach umbenannt, ein Fehler lässt eine vorhandene Datei also unverändert.
 - Nicht umgesetzt: eine FITS-Ausgabe mit je einer Datei je Kanal, *Save to Subdir* und *Record Processing Information in Filename*.

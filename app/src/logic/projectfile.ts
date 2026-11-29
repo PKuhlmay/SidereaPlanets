@@ -3,7 +3,7 @@
 
 import { applyDerotationSection, DEROTATION_KEYS, derotationSection } from "./derotation";
 import { applyGeometrySection, geometrySection } from "./geometry";
-import { IDENTITY_MIX, REFINE_LIMITS, TONE_LIMITS, type createSettings } from "./settings";
+import { BRIGHTNESS_RANGE, CONTRAST_RANGE, IDENTITY_MIX, REFINE_LIMITS, TONE_LIMITS, type createSettings } from "./settings";
 
 type Settings = ReturnType<typeof createSettings>;
 
@@ -80,12 +80,7 @@ export function applyProject(settings: Settings, project: ProjectFile): void {
   const matrix = [...settings.wavelet.tone.mix.matrix];
   mergeKnown(settings.wavelet, wavelet);
   settings.wavelet.tone.mix.matrix = mixMatrix(wavelet) ?? matrix;
-  const tone = settings.wavelet.tone;
-  for (const shift of [tone.shifts.red, tone.shifts.green, tone.shifts.blue]) {
-    shift.x = clampTo(shift.x, -TONE_LIMITS.shift, TONE_LIMITS.shift);
-    shift.y = clampTo(shift.y, -TONE_LIMITS.shift, TONE_LIMITS.shift);
-  }
-  tone.maxShift = clamp(tone.maxShift, TONE_LIMITS.maxShift);
+  holdToneLimits(settings.wavelet);
   mergeKnown(settings.refine, refine);
   applyGeometrySection(geometry, settings.geometry);
   const r = settings.refine;
@@ -104,6 +99,30 @@ const clamp = (value: number, range: { min: number; max: number }): number => Ma
 
 /** Holds a value to the range without rounding it, for fields that take decimals. */
 const clampTo = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
+
+/** Holds the values of RGB Align, RGB Balance, Histogram, Gamma and Contrast/Brightness to the limits of their controls, whatever a file says. */
+function holdToneLimits(wavelet: Settings["wavelet"]): void {
+  const { tone } = wavelet;
+  for (const shift of [tone.shifts.red, tone.shifts.green, tone.shifts.blue]) {
+    shift.x = clampTo(shift.x, -TONE_LIMITS.shift, TONE_LIMITS.shift);
+    shift.y = clampTo(shift.y, -TONE_LIMITS.shift, TONE_LIMITS.shift);
+  }
+  tone.maxShift = clamp(tone.maxShift, TONE_LIMITS.maxShift);
+  tone.red = clamp(tone.red, TONE_LIMITS.balance);
+  tone.green = clamp(tone.green, TONE_LIMITS.balance);
+  tone.blue = clamp(tone.blue, TONE_LIMITS.balance);
+  tone.black = clamp(tone.black, TONE_LIMITS.level);
+  tone.white = clamp(tone.white, TONE_LIMITS.level);
+  // The black point lies below the white point; a file that says otherwise gets the full range back.
+  if (tone.black >= tone.white) {
+    tone.black = TONE_LIMITS.level.min;
+    tone.white = TONE_LIMITS.level.max;
+  }
+  tone.gamma = Math.min(TONE_LIMITS.gamma.max, Math.max(TONE_LIMITS.gamma.min, tone.gamma));
+  tone.clip = Math.min(TONE_LIMITS.clip.max, Math.max(TONE_LIMITS.clip.min, tone.clip));
+  wavelet.contrast = clamp(wavelet.contrast, CONTRAST_RANGE);
+  wavelet.brightness = clamp(wavelet.brightness, BRIGHTNESS_RANGE);
+}
 
 /** `wavelet.tone.mix.matrix` of a project when it is nine finite numbers, held to the limits of a weight; null otherwise. */
 function mixMatrix(wavelet: unknown): number[] | null {

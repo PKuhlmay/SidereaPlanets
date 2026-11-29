@@ -44,7 +44,7 @@ The words of planetary photography in plain language, with the name each one has
 | RGB Align | RGB Align | Shifts red, green and blue against each other so that they lie on top of each other. This removes the colored fringes that the air causes on a planet |
 | Color Mixing | Color Mixing, Preserve brightness | Builds each color channel (red, green, blue) from a weighted mix of the three channels of the image, in percent. Useful to correct a color cast or to turn data from a single filter into a color image. Preserve brightness keeps the brightness of every pixel while the colors change. See [Color and tones](color-and-tones) |
 | View Compare | View Compare, Before, After | Splits the image at a divider you drag: the stack as it was before sharpening on the left, the result with sharpening and all adjustments on the right, both at the same zoom and position. See [Color and tones](color-and-tones) |
-| RGB Balance | RGB Balance | Makes red, green or blue stronger or weaker, for example to remove a color cast |
+| RGB Balance | RGB Balance | Makes red, green or blue stronger or weaker, for example to remove a color cast; Auto matches red and blue to green |
 | Contrast, Brightness | Contrast/Brightness | Contrast spreads the tones away from mid gray; Brightness shifts them up or down |
 | Remember, Restore | Remember, Restore, Difference | Remember keeps the image you see now so that you can compare it later; Restore brings it back; Difference shows where the two differ |
 

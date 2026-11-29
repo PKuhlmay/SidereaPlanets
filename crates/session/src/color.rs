@@ -9,7 +9,10 @@ use crate::{
 };
 use planets_core::{
     Image,
-    color::{Adjustments, ChannelMix, RgbBalance, RgbShifts, Shift, adjust, estimate_rgb_shifts},
+    color::{
+        Adjustments, ChannelMix, RgbBalance, RgbShifts, Shift, adjust, estimate_rgb_balance,
+        estimate_rgb_shifts,
+    },
     refine::{RefineSettings, mask, mask_overlay, refine},
     tone::{HISTOGRAM_BINS, Levels, auto_levels, histogram},
 };
@@ -192,6 +195,14 @@ pub struct HistogramPoints {
     pub white: f32,
 }
 
+/// The gains of *RGB Balance* in percent, as the card shows them (100 = unchanged).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct BalancePercent {
+    pub red: f32,
+    pub green: f32,
+    pub blue: f32,
+}
+
 impl Session {
     /// Takes the image the panels work on from the window: the sharpened image, or the stack before
     /// Wavelet has run, as raw RGBA bytes of `width` x `height`.
@@ -256,6 +267,28 @@ impl Session {
                 .compute
                 .install(|| estimate_rgb_shifts(image, max_shift))
                 .into())
+        })
+    }
+
+    /// *RGB Balance*, automatic: the percentages that give red and blue the level of green over the lit part of the image, in
+    /// percent as the card shows them. Measured on the image before the balance (after *Denoise/Deringing*, *Masking*,
+    /// *RGB Align* and *Color Mixing*), so the values already on the card do not change the answer. Does not change the image;
+    /// the card puts the result into its fields.
+    pub fn auto_rgb_balance(
+        &self,
+        settings: &ColorSettings,
+    ) -> Result<BalancePercent, SessionError> {
+        let adjustments = Adjustments::from(*settings).before_balance();
+        let found = self.with_color_source(|image| {
+            let image = self.refined(image, &settings.refine);
+            Ok(self
+                .compute
+                .install(|| estimate_rgb_balance(&adjust(&image, &adjustments))))
+        })?;
+        Ok(BalancePercent {
+            red: found.red * 100.0,
+            green: found.green * 100.0,
+            blue: found.blue * 100.0,
         })
     }
 
@@ -420,6 +453,41 @@ mod tests {
         settings.mix.matrix = [0.0, 0.0, 100.0, 0.0, 100.0, 0.0, 100.0, 0.0, 0.0];
         let out = session.apply_colors(&settings).unwrap();
         assert_eq!(&out.into_rgba()[..3], &[50, 100, 200]);
+    }
+
+    #[test]
+    fn auto_balance_measures_the_image_before_the_balance_and_answers_in_percent() {
+        let session = Session::new().unwrap();
+        // A bright, reddish disc stand-in: every pixel is lit, red is 1.6 times green and blue 0.8 times.
+        let px: Vec<u8> = (0..16).flat_map(|_| [200u8, 125, 100, 255]).collect();
+        session.set_color_source(4, 4, &px).unwrap();
+        let found = session.auto_rgb_balance(&neutral_settings(None)).unwrap();
+        assert!((found.red - 62.5).abs() < 0.5, "{found:?}");
+        assert_eq!(found.green, 100.0);
+        assert!((found.blue - 125.0).abs() < 0.5, "{found:?}");
+
+        // Values already on the card do not change the answer: it is measured before the balance.
+        let mut settings = neutral_settings(None);
+        settings.red = 30.0;
+        settings.blue = 170.0;
+        let again = session.auto_rgb_balance(&settings).unwrap();
+        assert!((again.red - found.red).abs() < 0.01 && (again.blue - found.blue).abs() < 0.01);
+
+        // Colour mixing comes before the balance, so it is part of what is measured: with red and blue swapped,
+        // red is the weak channel and blue the strong one.
+        settings.mix.matrix = [0.0, 0.0, 100.0, 0.0, 100.0, 0.0, 100.0, 0.0, 0.0];
+        let swapped = session.auto_rgb_balance(&settings).unwrap();
+        assert!((swapped.red - 125.0).abs() < 0.5 && (swapped.blue - 62.5).abs() < 0.5);
+    }
+
+    #[test]
+    fn auto_balance_needs_an_image() {
+        assert!(
+            Session::new()
+                .unwrap()
+                .auto_rgb_balance(&neutral_settings(None))
+                .is_err()
+        );
     }
 
     // --- Denoise/Deringing and Masking ----------------------------------------------------------

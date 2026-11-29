@@ -567,7 +567,7 @@ Contrast/Brightness bleibt das feste Panel unter dem Raster. **Flip and Rotate**
 | Gamma | Regler mit „darker“ links und „brighter“ rechts (12 px, `--muted`) über der Spur, darunter das Feld **Gamma** rechts in der Zeile | 1.00 · 0.10 … 5.00; Regler in Schritten von 0.01 |
 | RGB Align | Spaltenköpfe **X (px)** und **Y (px)** (12 px, `--muted`), drei Zeilen **Red**, **Green**, **Blue** mit je zwei Feldern, darunter die Zeile **Max shift (px)** mit Feld, Hinweis „Auto moves Red and Blue onto Green“ (12 px, `--muted`) | Verschiebung 0.00 px · −20.00 … 20.00, Pfeiltasten ±0.1; positives X nach rechts, positives Y nach unten; Max shift 5 · 1 … 20 |
 | Color Mixing | Zeile **Preset** (Beschriftung links, Menü-Schaltfläche **Choose** rechts: Neutral · Swap Red and Blue · Luminance Gray · Red to All Channels). Darunter drei Gruppen **Red output**, **Green output**, **Blue output** (Gruppenkopf 12 px, `--muted`), jede mit drei Zeilen **Red**, **Green**, **Blue** (Eingangskanal): Beschriftung links (40 px), Regler, Feld (36 px) mit „%“ dahinter, wie bei RGB Balance. Zuletzt das Häkchen **Preserve brightness**. In der Titelzeile **Reset** (gesperrt, solange die Matrix neutral ist) | Diagonale 100 %, sonst 0 % · je −200 … 200; Preserve brightness aus |
-| RGB Balance | Drei Zeilen **Red**, **Green**, **Blue**: Beschriftung links, Regler, Feld rechts (56 px) mit „%“ dahinter. Die Regler bleiben in der Akzentfarbe, die Kanäle erkennt man an der Beschriftung | 100 % · 0 … 200 |
+| RGB Balance | Drei Zeilen **Red**, **Green**, **Blue**: Beschriftung links, Regler, Feld rechts (56 px) mit „%“ dahinter. Die Regler bleiben in der Akzentfarbe, die Kanäle erkennt man an der Beschriftung. In der Titelzeile **Auto** und **Reset** (beide bei Graustufen gesperrt) | 100 % · 0 … 200 |
 | Denoise/Deringing | Drei Zeilen aus Beschriftung links, Feld rechts (40 px) und Regler darunter: **Denoise (%)**, **Deringing (%)**, **Radius (px)**; darunter ein Hinweis (12 px, `--muted`) | Denoise 0 · 0 … 100, Deringing 0 · 0 … 100, Radius 4 · 1 … 10; Reset setzt alles auf 0 und 4 |
 | Masking | Häkchen **Use mask**, zwei Zeilen wie oben: **Threshold**, **Feather (px)**, darunter in einer Zeile die Häkchen **Invert** und **Show mask** | aus · Threshold 20 · 0 … 255, Feather 4 · 0 … 50; Invert aus, Show mask aus |
 
@@ -575,6 +575,11 @@ Contrast/Brightness bleibt das feste Panel unter dem Raster. **Flip and Rotate**
   das Ergebnis nach allen Schritten. **Auto** setzt Black und White so, dass vom dunkelsten und vom hellsten Ende je Clip %
   der Pixel abgeschnitten werden (gemessen an der Luminanz). Black und White wirken gleich auf alle Kanäle, die Farbe
   bleibt also erhalten.
+- **RGB Balance**: **Auto** trägt Gains ein, die Rot und Blau im Mittel auf den Pegel von Grün bringen (Grün bleibt 100 %), gemessen nur
+  über den hellen Teil des Bildes (Verfahren und Begründung in `docs/wavelets.md`, Abschnitt „RGB Balance, Auto“). Gemessen wird das Bild vor der
+  Balance (nach Deringing/Denoise/Maske, RGB Align und Color Mixing), die Werte der Karte ändern das Ergebnis also nicht; die Felder bekommen ganze Prozent.
+  Danach lässt sich von Hand nachstellen. Die Werte stehen in `wavelet.tone.red/green/blue` der Projektdatei; beim Öffnen werden
+  Balance, Histogram, Gamma, Contrast und Brightness auf die Bereiche ihrer Regler zurückgesetzt.
 - **Gamma**: über 1.00 wird das Bild in den Mitteltönen heller, darunter dunkler; Schwarz und Weiß bleiben.
 - **Color Mixing**: jede Ausgabe ist die Summe der drei Eingangskanäle mal ihrem Prozentwert (3 × 3 Matrix, Zeile = Ausgabe).
   Negative Summen werden 0, Summen über Weiß abgeschnitten. **Preserve brightness** skaliert jedes Pixel nach dem Mischen so, dass

@@ -5,12 +5,14 @@
 ### English
 
 - RGB Align: a shift by a fraction of a pixel now keeps the fine detail of the channel (smooth interpolation instead of a linear one), in the preview and in the saved file.
-- RGB Align: values in a project file are cut back to the limits of the card when the project is opened.
+- RGB Balance: new *Auto* sets red and blue to the level of green on the planet, ignoring the dark sky.
+- Opening a project file now keeps RGB Align, RGB Balance, Histogram, Gamma, Contrast and Brightness within the range of their controls.
 
 ### Deutsch
 
 - RGB Align: eine Verschiebung um Bruchteile eines Pixels erhält jetzt das feine Detail des Kanals (glatte statt linearer Interpolation), in der Vorschau und in der gespeicherten Datei.
-- RGB Align: Werte aus einer Projektdatei werden beim Öffnen auf die Grenzen der Karte zurückgeschnitten.
+- RGB Balance: neu *Auto* stellt Rot und Blau auf den Pegel von Grün auf dem Planeten ein, der dunkle Himmel zählt nicht mit.
+- Beim Öffnen einer Projektdatei bleiben RGB Align, RGB Balance, Histogram, Gamma, Contrast und Brightness im Bereich ihrer Regler.
 
 ## 1.0.1 — 2026-11-29
 

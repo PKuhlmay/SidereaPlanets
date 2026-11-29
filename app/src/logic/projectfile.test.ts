@@ -159,6 +159,45 @@ describe("Color Mixing and the refine cards in the project file", () => {
   });
 });
 
+describe("tone values in the project file", () => {
+  it("keeps balance, histogram, gamma, contrast and brightness within the limits of their controls", () => {
+    const target = createSettings();
+    applyProject(target, {
+      formatVersion: 1,
+      recording: [],
+      sections: {
+        wavelet: {
+          contrast: 5000,
+          brightness: -9000,
+          tone: { red: 9000, green: -3, blue: 64.6, black: 300, white: -20, gamma: 0, clip: 80 },
+        },
+      },
+    });
+    const { tone, contrast, brightness } = target.wavelet;
+    expect([tone.red, tone.green, tone.blue]).toEqual([200, 0, 65]);
+    // Black stays below white, both on the 0..255 scale.
+    expect(tone.black).toBeLessThan(tone.white);
+    expect(tone.black).toBeGreaterThanOrEqual(0);
+    expect(tone.white).toBeLessThanOrEqual(255);
+    expect(tone.gamma).toBe(0.1);
+    expect(tone.clip).toBe(49);
+    expect([contrast, brightness]).toEqual([1000, -512]);
+  });
+
+  it("round-trips the values of the cards", () => {
+    const saved = createSettings();
+    Object.assign(saved.wavelet.tone, { red: 76, blue: 85, black: 12, white: 240, gamma: 1.4 });
+    saved.wavelet.contrast = 300;
+    saved.wavelet.brightness = -40;
+    const project = JSON.parse(JSON.stringify(buildProject([], saved)));
+    const target = createSettings();
+    applyProject(target, project);
+    expect(target.wavelet.tone).toMatchObject({ red: 76, green: 100, blue: 85, black: 12, white: 240, gamma: 1.4 });
+    expect(target.wavelet.contrast).toBe(300);
+    expect(target.wavelet.brightness).toBe(-40);
+  });
+});
+
 describe("Flip and Rotate and Resize Image in the project file", () => {
   it("writes the section geometry and reads it back, cut to the limits", () => {
     const saved = createSettings();

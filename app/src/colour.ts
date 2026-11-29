@@ -7,11 +7,13 @@ import { handlers } from "./actions";
 import { COMPARE, CROP, toggleCompare, toggleCrop } from "./cropTool";
 import { failureText } from "./jobs";
 import {
+  balanceFields,
   colourPayload,
   differencePixels,
   refinePayload,
   isNeutral,
   isToneCard,
+  type BalanceGains,
   type ColourPayload,
   type HistogramData,
 } from "./logic/colour";
@@ -103,6 +105,24 @@ export async function autoAlign(): Promise<void> {
     status.result = "RGB Align: shifts found";
   } catch (e) {
     status.result = failureText("RGB Align", e);
+  }
+}
+
+/** RGB Balance, Auto: puts the percentages that give red and blue the level of green into the fields. */
+export async function autoBalance(): Promise<void> {
+  try {
+    if (!(await ensureSource())) {
+      status.result = "RGB Balance: no image yet";
+      return;
+    }
+    const found = balanceFields(await invoke<BalanceGains>("auto_rgb_balance", { settings: payload() }));
+    const tone = settings.wavelet.tone;
+    tone.red = found.red;
+    tone.green = found.green;
+    tone.blue = found.blue;
+    status.result = "RGB Balance: balance found";
+  } catch (e) {
+    status.result = failureText("RGB Balance", e);
   }
 }
 

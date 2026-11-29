@@ -7,7 +7,10 @@
 
 use planets_core::{
     Image,
-    color::{Adjustments, RgbShifts, Shift, adjust, estimate_rgb_shifts, shift_channels},
+    color::{
+        Adjustments, RgbBalance, RgbShifts, Shift, adjust, balance_rgb, estimate_rgb_balance,
+        estimate_rgb_shifts, shift_channels,
+    },
     tone::{auto_levels, histogram, stretch_levels},
 };
 use planets_io::images::ImageSequenceReader;
@@ -132,5 +135,56 @@ fn auto_align_follows_a_known_shift_on_real_colour_data() {
             && within(estimate.blue.x, own.blue.x - applied.blue.x)
             && within(estimate.blue.y, own.blue.y - applied.blue.y),
         "estimate {estimate:?}, expected the own shifts {own:?} minus the applied {applied:?}"
+    );
+}
+
+/// Mean of each channel over the pixels whose luminance is at least a quarter of the brightest planet pixel: the planet
+/// without the sky.
+fn planet_means(image: &Image) -> [f64; 3] {
+    let luma = image.to_luma();
+    let peak = luma.data.iter().copied().fold(0.0f32, f32::max);
+    let (mut sums, mut lit) = ([0.0f64; 3], 0usize);
+    for (px, &l) in image.data.as_chunks::<3>().0.iter().zip(&luma.data) {
+        if l >= 0.25 * peak {
+            lit += 1;
+            for (sum, &v) in sums.iter_mut().zip(px) {
+                *sum += f64::from(v);
+            }
+        }
+    }
+    sums.map(|sum| sum / lit as f64)
+}
+
+#[test]
+fn auto_balance_equalises_the_channels_of_the_planet_on_real_colour_data() {
+    let Some(stack) = jupiter_stack() else {
+        eprintln!("jupiter-stack.tif not found in re-local/reference-own, skipped");
+        return;
+    };
+    let gains = estimate_rgb_balance(&stack);
+    eprintln!("auto balance of the reference stack: {gains:?}");
+    // The stack is warm: red is the strongest channel and blue stronger than green, so both gains lie below 1.
+    assert_eq!(gains.green, 1.0);
+    assert!(gains.red < 1.0 && gains.blue < 1.0, "{gains:?}");
+    assert_ne!(gains, RgbBalance::default());
+
+    let before = planet_means(&stack);
+    let mut balanced = stack.clone();
+    balance_rgb(&mut balanced, &gains);
+    let after = planet_means(&balanced);
+    // The measurement and the check use the same pixels, so the means agree closely; the unbalanced ones do not.
+    assert!((before[0] / before[1] - 1.0).abs() > 0.1, "{before:?}");
+    assert!((after[0] / after[1] - 1.0).abs() < 0.02, "{after:?}");
+    assert!((after[2] / after[1] - 1.0).abs() < 0.02, "{after:?}");
+    // Balancing only lowers the channels here, so nothing is clipped and green keeps its value.
+    assert_eq!(
+        balanced
+            .data
+            .iter()
+            .skip(1)
+            .step_by(3)
+            .copied()
+            .sum::<f32>(),
+        stack.data.iter().skip(1).step_by(3).copied().sum::<f32>()
     );
 }

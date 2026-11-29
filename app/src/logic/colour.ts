@@ -76,6 +76,19 @@ export function refinePayload(refine: RefineValues): RefinePayload {
   };
 }
 
+/** What `auto_rgb_balance` answers: the gains of the three channels in percent. */
+export interface BalanceGains {
+  red: number;
+  green: number;
+  blue: number;
+}
+
+/** The answer of RGB Balance, Auto as the card's fields take it: whole percent within the range of the sliders. */
+export const balanceFields = (found: BalanceGains): BalanceGains => {
+  const field = (value: number) => Math.min(TONE_LIMITS.balance.max, Math.max(TONE_LIMITS.balance.min, Math.round(value)));
+  return { red: field(found.red), green: field(found.green), blue: field(found.blue) };
+};
+
 /** One weight of Color Mixing, a whole percent within -200 … 200. */
 export const clampWeight = (value: number): number =>
   Math.min(TONE_LIMITS.mix.max, Math.max(TONE_LIMITS.mix.min, Math.round(value)));

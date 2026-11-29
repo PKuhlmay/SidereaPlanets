@@ -180,6 +180,25 @@ Einstellungen gehen als JSON mit den Feldern von `WaveletSettings` (camelCase): 
 | `wavelet_do_all(settings, mode)` | ganzes Bild mit Kennlinie und Farbbehandlung; Antwort binär wie `read_frame` (Breite, Höhe als u32 LE, RGBA). Das Ergebnis bleibt in `WaveletState::processed()` für *Save image* |
 | `save_wavelet_scheme(path, settings)` / `load_wavelet_scheme(path)` | `.rwv` schreiben und lesen |
 
+## RGB Balance, Auto (eigener Entwurf)
+
+**Auto** der Karte RGB Balance (`estimate_rgb_balance` in `crates/core/src/color.rs`, `Session::auto_rgb_balance`, Befehl `auto_rgb_balance`) bestimmt
+die Gains, die Rot und Blau im Mittel auf den Pegel von Grün bringen. Es ändert das Bild nicht; die Karte trägt die Werte in ihre Felder ein.
+
+1. **Gemessenes Bild**: die Quelle nach Deringing/Denoise/Maske, RGB Align und Color Mixing, aber **vor** der Balance (`Adjustments::before_balance`).
+   Die Werte, die schon in der Karte stehen, ändern die Antwort daher nicht; Auto ist wiederholbar.
+2. **Heller Teil**: Der Himmel eines Planetenbilds ist fast schwarz und sagt nichts über den Farbstich. Gemessen werden nur Pixel, deren
+   Luminanz (0,299 R + 0,587 G + 0,114 B) mindestens 25 % des hellen Endes beträgt. Das helle Ende ist die Luminanz, unter der alle bis auf
+   0,1 % der Pixel liegen (1024 Stufen), damit einzelne Hotpixel nicht bestimmen, was hell ist. Beide Anteile sind Entwurfsentscheidungen.
+3. **Gains**: Mittelwert je Kanal über diese Pixel, `gain_rot = Mittel_grün / Mittel_rot`, entsprechend Blau, Grün = 1. Grün ist die
+   Bezugsfarbe wie bei RGB Align. Die Gains werden auf 0 bis 2 (die 0 … 200 % der Regler) begrenzt.
+4. **Neutral** bleibt die Balance bei Bildern mit weniger als drei Kanälen, ohne helle Pixel oder wenn ein Kanal im hellen Teil kein Licht hat.
+
+Das Verfahren ist ein Grauabgleich auf dem Planeten (Graue-Welt-Annahme, nur über das Objekt): ein Planet mit echter Eigenfarbe (Jupiter) wird dadurch
+auch grauer. Das ist gewollt als Ausgangspunkt, den man von Hand zurücknimmt; es gibt keine Annahme über die „richtige“ Planetenfarbe. Geprüft wird an
+synthetischen Bildern (Scheibe mit bekanntem Farbstich, gefärbter Himmel, Grenzen, Wiederholbarkeit) und am Farbstack von Referenzfall R1
+(`crates/io/tests/color_reference.rs`): nach dem Abgleich liegen die Kanalmittel über dem Planeten innerhalb von 2 %.
+
 ## Denoise/Deringing und Masking (eigener Entwurf)
 
 Die Karten **Denoise/Deringing** und **Masking** des Adjustments-Panels sind ein eigener Entwurf, einfach gehalten und im Rechenkern

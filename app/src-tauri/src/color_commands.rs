@@ -5,7 +5,8 @@
 use crate::{CommandResult, pack};
 use planets_core::refine::RefineSettings;
 use planets_session::{
-    ChannelShifts, ColorSettings, HistogramData, HistogramPoints, Session, SourceInfo,
+    BalancePercent, ChannelShifts, ColorSettings, HistogramData, HistogramPoints, Session,
+    SourceInfo,
 };
 use tauri::{State, ipc::Response};
 
@@ -39,6 +40,16 @@ pub async fn estimate_rgb_align(
     session: State<'_, Session>,
 ) -> CommandResult<ChannelShifts> {
     Ok(session.estimate_rgb_align(max_shift)?)
+}
+
+/// *RGB Balance*, automatic: the percentages that give red and blue the level of green over the lit part of the image. Does
+/// not change the image; the panel puts the result into its fields and calls [`apply_colors`].
+#[tauri::command]
+pub async fn auto_rgb_balance(
+    settings: ColorSettings,
+    session: State<'_, Session>,
+) -> CommandResult<BalancePercent> {
+    Ok(session.auto_rgb_balance(&settings)?)
 }
 
 /// Applies all panel settings to the source and returns the result as binary, like `read_frame`.

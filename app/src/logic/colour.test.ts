@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  balanceFields,
   colourPayload,
   differencePixels,
   histogramKey,
@@ -213,5 +214,15 @@ describe("isFunctionLocked", () => {
 
   it("keeps the buttons that do nothing yet locked", () => {
     expect(isFunctionLocked("View Zoomed", false)).toBe(true);
+  });
+});
+
+describe("balanceFields", () => {
+  it("rounds to whole percent", () => {
+    expect(balanceFields({ red: 76.49, green: 100, blue: 85.19 })).toEqual({ red: 76, green: 100, blue: 85 });
+  });
+
+  it("keeps the values within the range of the sliders", () => {
+    expect(balanceFields({ red: 230, green: 100, blue: -4 })).toEqual({ red: 200, green: 100, blue: 0 });
   });
 });

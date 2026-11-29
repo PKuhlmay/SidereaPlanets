@@ -212,6 +212,7 @@ pub fn run() {
             color_commands::apply_colors,
             color_commands::color_histogram,
             color_commands::auto_histogram_points,
+            color_commands::auto_rgb_balance,
             color_commands::refine_mask_overlay,
             geometry_commands::orient_preview,
             export_commands::export_formats,
