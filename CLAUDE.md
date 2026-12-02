@@ -46,6 +46,7 @@ cd app && pnpm build                         # Frontend bauen (vue-tsc + vite)
 cd app && pnpm test                          # Frontend-Tests (vitest), z. B. Doku-Logik
 cd app && pnpm check:licenses                # Lizenzen der npm-Abhängigkeiten gegen die GPL-Liste prüfen
 cd app && pnpm gen:licenses                  # app/public/third-party-licenses.html (cargo-about + npm), läuft auch vor tauri build
+node site/build.ts                           # Projektseite nach site/dist bauen (nach cd app && pnpm install, Node ≥ 22.18)
 cargo test -p planets-core --release --test wavelet_preview_timing -- --ignored --nocapture   # Zeit eines Reglerschritts im Kern (Messung, nur Release)
 cargo test -p planets-session --release --test preview_timing -- --ignored --nocapture        # Reglerschritt in der Session samt Antwort-Packen (braucht re-local/…/JUPITER.AVI)
 PLANETS_PREVIEW_BENCH=<Aufnahme> PLANETS_PREVIEW_BENCH_OUT=<datei.json> <Release-App>        # Messlauf im Fenster, startet je Plattform anders: docs/wavelets.md, Abschnitt Vorschau und Do All

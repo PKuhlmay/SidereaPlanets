@@ -1,8 +1,9 @@
 // Progressive enhancement for the site: theme toggle, before/after slider and the download links.
 // Without JavaScript the page still works: the download buttons point to the releases page.
-(function () {
-  "use strict";
+// Loaded as a module (type="module" in layout.ts); the logic that can be tested without a browser is in platform.js.
+import { detectPlatform, downloadEntries, PLATFORM_NAMES, KIND_PATTERNS } from "./platform.js";
 
+(function () {
   // ---- Theme toggle -------------------------------------------------------------------------------------------
   function currentTheme() {
     return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -49,39 +50,6 @@
   }
 
   // ---- Downloads ----------------------------------------------------------------------------------------------
-  function detectPlatform() {
-    var ua = navigator.userAgent.toLowerCase();
-    var data = navigator.userAgentData;
-    var platform = ((data && data.platform) || navigator.platform || "").toLowerCase();
-    if (/android|iphone|ipad|ipod/.test(ua)) return "mobile";
-    if (platform.indexOf("mac") === 0 || ua.indexOf("macintosh") >= 0) {
-      // iPadOS pretends to be a Mac but has a touch screen.
-      return navigator.maxTouchPoints > 1 ? "mobile" : "mac";
-    }
-    if (platform.indexOf("win") === 0 || ua.indexOf("windows") >= 0) return "windows";
-    if (platform.indexOf("linux") >= 0 || ua.indexOf("linux") >= 0 || ua.indexOf("cros") >= 0) return "linux";
-    return "unknown";
-  }
-
-  var PLATFORM_NAMES = { mac: "macOS", windows: "Windows", linux: "Linux" };
-  var KIND_PATTERNS = {
-    dmg: /\.dmg$/i,
-    exe: /\.exe$/i,
-    appimage: /\.appimage$/i,
-    deb: /\.deb$/i,
-  };
-  var KIND_LABELS = { dmg: "the .dmg", exe: "the installer", appimage: "the AppImage", deb: "the .deb" };
-
-  function archLabel(name) {
-    if (/universal/i.test(name)) return "universal";
-    if (/aarch64|arm64/i.test(name)) return "ARM64";
-    if (/x64|amd64|x86_64/i.test(name)) return "64-bit Intel/AMD";
-    return "";
-  }
-  function formatSize(bytes) {
-    return bytes > 0 ? (bytes / 1048576 >= 10 ? Math.round(bytes / 1048576) : (bytes / 1048576).toFixed(1)) + " MB" : "";
-  }
-
   function fetchLatestRelease(repo) {
     var key = "latest-release:" + repo;
     try {
@@ -110,21 +78,18 @@
     Object.keys(KIND_PATTERNS).forEach(function (kind) {
       var holder = document.querySelector('[data-kind="' + kind + '"]');
       if (!holder) return;
-      var matches = assets.filter(function (asset) {
-        return KIND_PATTERNS[kind].test(asset.name);
-      });
-      if (matches.length === 0) return; // keep the fallback link to the releases page
+      var entries = downloadEntries(assets, kind);
+      if (entries.length === 0) return; // keep the fallback link to the releases page
       var primary = holder.querySelector(".btn").classList.contains("primary");
       holder.textContent = "";
-      matches.forEach(function (asset) {
-        var arch = matches.length > 1 ? archLabel(asset.name) : "";
+      entries.forEach(function (entry) {
         var link = document.createElement("a");
         link.className = "btn" + (primary ? " primary" : "");
-        link.href = asset.browser_download_url;
-        link.textContent = "Download " + KIND_LABELS[kind] + (arch ? " (" + arch + ")" : "");
+        link.href = entry.href;
+        link.textContent = entry.label;
         var file = document.createElement("span");
         file.className = "file";
-        file.textContent = asset.name + (asset.size ? " · " + formatSize(asset.size) : "");
+        file.textContent = entry.file;
         var wrap = document.createElement("div");
         wrap.appendChild(link);
         wrap.appendChild(file);
@@ -146,7 +111,12 @@
   }
 
   function initDownloads() {
-    var platform = detectPlatform();
+    var data = navigator.userAgentData;
+    var platform = detectPlatform({
+      userAgent: navigator.userAgent,
+      platform: (data && data.platform) || navigator.platform || "",
+      maxTouchPoints: navigator.maxTouchPoints,
+    });
     var name = PLATFORM_NAMES[platform];
     if (name) {
       var card = document.querySelector('[data-platform="' + platform + '"]');

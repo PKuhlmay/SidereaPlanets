@@ -27,6 +27,7 @@ cargo fmt --all
 cd app && pnpm build                      # frontend build (vue-tsc and vite)
 cd app && pnpm test                       # frontend tests (vitest)
 cd app && pnpm check:licenses             # licences of the npm packages
+node site/build.ts                        # build the project site into site/dist (after pnpm install in app/, Node 22.18 or newer)
 cargo deny check                          # licences and advisories of the Rust crates
 cd app && pnpm tauri build                # installable app for your system
 ```

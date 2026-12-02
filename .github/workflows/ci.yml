@@ -94,6 +94,11 @@ jobs:
         working-directory: app
         run: pnpm test
 
+      # PLANETS-16: the project site must keep building (needs Node 22.18 or newer; the job runs Node 24). Once, on Linux.
+      - name: Build the project site
+        if: runner.os == 'Linux'
+        run: node site/build.ts
+
       # Debug build without bundle: proves that the Tauri shell links and the frontend embeds, without the cost of LTO or signing.
       # beforeBuildCommand generates the third-party notice (cargo-about), so a broken licence set fails here too.
       - name: Tauri build (smoke test)

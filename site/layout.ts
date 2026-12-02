@@ -36,7 +36,7 @@ export function layout(page: PageOptions): string {
 <link rel="stylesheet" href="${base}assets/tokens.css">
 <link rel="stylesheet" href="${base}assets/style.css">
 <script>${themeScript}</script>
-<script src="${base}assets/site.js" defer></script>
+<script type="module" src="${base}assets/site.js"></script>
 </head>
 <body data-repo="${escapeHtml(REPO)}">
 <a class="skip" href="#main">Skip to content</a>

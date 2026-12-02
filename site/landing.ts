@@ -9,7 +9,7 @@ function img(image: SiteImage, src: ImageSrc, extra = ""): string {
 }
 
 const steps: [string, string][] = [
-  ["Open", "Choose a SER or AVI video or a series of images."],
+  ["Open", "Choose a SER or AVI video, or one image or a series of images."],
   ["Alignpoints", "Mark the surface details that every frame is lined up on."],
   ["Align", "Line up every frame and rate how sharp it is."],
   ["Best Frames", "Keep the sharpest frames and drop the rest."],
@@ -72,7 +72,7 @@ export function landingBody(src: ImageSrc): string {
     <div class="cards">
       ${features.map(([title, text]) => `<article class="card"><h3>${title}</h3><p>${text}</p></article>`).join("\n      ")}
     </div>
-    <p class="formats"><strong>Reads</strong> SER and AVI videos (uncompressed, Lagarith, MJPEG, HuffYUV). More formats are on the way, see <a href="docs/supported-formats/">Supported formats</a>.</p>
+    <p class="formats"><strong>Reads</strong> SER and AVI videos (uncompressed, Lagarith, MJPEG, HuffYUV) and single images or image series in BMP, JPEG, TIFF, PNG and FITS. See <a href="docs/supported-formats/">Supported formats</a> for the details.</p>
   </div>
 </section>
 
