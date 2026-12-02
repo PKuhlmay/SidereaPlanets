@@ -5,6 +5,7 @@ import { computed, reactive, watch } from "vue";
 import { nextOpenStep, stepResult, stepStates, viewSteps, type Progress, type ResultData, type ViewStep } from "./logic/workflow";
 import { session, settings } from "./state";
 import { doAllIsUpToDate } from "./wavelet";
+import { recordingName } from "./logic/recordingDetails";
 
 export const progress = computed<Progress>(() => ({
   step: session.step,
@@ -18,7 +19,7 @@ export const nextOpen = computed(() => nextOpenStep(progress.value));
 /** What the result texts of the steps are made of. */
 export const resultData = computed<ResultData>(() => {
   return {
-    fileName: session.fileName,
+    fileName: recordingName(session.info, session.fileName),
     frameCount: session.info?.frameCount ?? session.frames.length,
     alignpoints: session.alignpoints.length,
     rated: session.frames.filter((f) => f.quality !== null).length,

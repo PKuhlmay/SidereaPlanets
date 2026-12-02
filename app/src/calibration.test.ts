@@ -54,6 +54,7 @@ const info: RecordingInfo = {
   hasTimestamps: false,
   startTime: null,
   startTimeFromFileDate: false,
+  parts: [],
 };
 
 const file = (name: string) => ({ name, width: 2, height: 1, channels: 1 });

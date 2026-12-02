@@ -51,6 +51,7 @@ const info: RecordingInfo = {
   hasTimestamps: false,
   startTime: null,
   startTimeFromFileDate: false,
+  parts: [],
 };
 
 // A banded disc on black, a little blurrier for frames of lower quality.

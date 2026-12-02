@@ -61,6 +61,7 @@ const info: RecordingInfo = {
   hasTimestamps: false,
   startTime: null,
   startTimeFromFileDate: false,
+  parts: [],
 };
 
 function frame(): ArrayBuffer {

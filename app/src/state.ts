@@ -29,6 +29,14 @@ export interface RecordingInfo {
   startTime: number | null;
   /** `startTime` is a guess from the date of the file. */
   startTimeFromFileDate: boolean;
+  /** Several videos opened together: each file in the order they play, with its frames. Empty for one file or still frames. */
+  parts: RecordingPart[];
+}
+
+/** One of several videos opened together as one recording. */
+export interface RecordingPart {
+  name: string;
+  frameCount: number;
 }
 
 export interface Alignpoint {

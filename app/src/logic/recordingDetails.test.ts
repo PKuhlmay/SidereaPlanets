@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyLanguage } from "../i18n";
-import { formatRate, recordingRows, rowExplanation, videoParts } from "./recordingDetails";
+import { formatRate, recordingName, recordingRows, rowExplanation } from "./recordingDetails";
 import type { RecordingInfo } from "../state";
 
 const info = (more: Partial<RecordingInfo> = {}): RecordingInfo => ({
@@ -18,6 +18,7 @@ const info = (more: Partial<RecordingInfo> = {}): RecordingInfo => ({
   hasTimestamps: false,
   startTime: null,
   startTimeFromFileDate: false,
+  parts: [],
   ...more,
 });
 
@@ -65,15 +66,19 @@ describe("rowExplanation", () => {
   });
 });
 
-describe("videoParts (the videos of a joined recording, PLANETS-32)", () => {
-  it("lists the file names of several videos in the order they play", () => {
-    const paths = ["/d/Jupiter__000010.avi", "/d/Jupiter__000002.avi", "/d/Jupiter__000001.avi"];
-    expect(videoParts(info(), paths)).toEqual(["Jupiter__000001.avi", "Jupiter__000002.avi", "Jupiter__000010.avi"]);
-    expect(videoParts(info({ format: "SER" }), ["/d/b.ser", "/d/a.ser"])).toEqual(["a.ser", "b.ser"]);
+describe("recordingName (the name of a recording in the window, PLANETS-32)", () => {
+  const parts = [
+    { name: "Jupiter__000001.avi", frameCount: 3000 },
+    { name: "Jupiter__000002.avi", frameCount: 3000 },
+    { name: "Jupiter__000003.avi", frameCount: 2999 },
+  ];
+
+  it("counts the further videos of a joined recording", () => {
+    expect(recordingName(info({ parts }), "Jupiter__000001.avi")).toBe("Jupiter__000001.avi (+2)");
   });
 
-  it("lists nothing for one video or for a series of still frames", () => {
-    expect(videoParts(info(), ["/d/one.avi"])).toEqual([]);
-    expect(videoParts(info({ format: "PNG" }), ["/d/f1.png", "/d/f2.png"])).toEqual([]);
+  it("is the file name for one video or a series of still frames", () => {
+    expect(recordingName(info(), "one.avi")).toBe("one.avi");
+    expect(recordingName(null, "")).toBe("");
   });
 });

@@ -3,7 +3,8 @@ import { computed } from "vue";
 import { t } from "../i18n";
 import { directoryOf } from "../logic/exporting";
 import { recentLabel } from "../logic/recent";
-import { recordingRows, rowExplanation, videoParts } from "../logic/recordingDetails";
+import { recordingName, recordingRows, rowExplanation } from "../logic/recordingDetails";
+import { framesText } from "../logic/text";
 import { clearRecent, opening, openRecording, recent } from "../recording";
 import { session, status } from "../state";
 import CalibrationRow from "./CalibrationRow.vue";
@@ -12,24 +13,25 @@ import StepPanel from "./StepPanel.vue";
 // Step 1 Open: the loaded recording with its file info, the Calibration group (darkframe and flatfield, docs/stacking.md) and the
 // files opened last; a click on one opens it (like Recent Recordings in the toolbar).
 const rows = computed(() => (session.info ? recordingRows(session.info) : []));
-// Several videos opened together: their names in the order they play.
-const parts = computed(() => (session.info ? videoParts(session.info, session.paths) : []));
+const name = computed(() => recordingName(session.info, session.fileName));
 </script>
 
 <template>
   <StepPanel id="open">
     <div v-if="session.info" class="loaded">
-      <b :title="session.fileName">{{ session.fileName }}</b>
+      <b :title="name">{{ name }}</b>
       <dl class="info">
         <template v-for="row in rows" :key="row.label">
           <dt :title="rowExplanation(row.label)">{{ row.label }}</dt>
           <dd>{{ row.value }}</dd>
         </template>
-        <template v-if="parts.length > 0">
+        <template v-if="session.info.parts.length > 0">
           <dt>{{ t("recording.row.files") }}</dt>
           <dd>
             <ol class="parts">
-              <li v-for="name in parts" :key="name">{{ name }}</li>
+              <li v-for="part in session.info.parts" :key="part.name">
+                {{ part.name }} <span class="part-frames">· {{ framesText(part.frameCount) }}</span>
+              </li>
             </ol>
           </dd>
         </template>
@@ -109,6 +111,10 @@ const parts = computed(() => (session.info ? videoParts(session.info, session.pa
 .parts {
   margin: 0;
   padding-left: 1.4em;
+}
+.part-frames {
+  color: var(--muted);
+  white-space: nowrap;
 }
 .none,
 .file small {

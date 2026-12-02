@@ -39,6 +39,17 @@ pub struct RecordingInfo {
     pub start_time: Option<f64>,
     /// `start_time` is a guess from the date of the file, not a time the file records.
     pub start_time_from_file_date: bool,
+    /// Several videos opened together: each file in the order they play, with its frames. Empty for one file or still frames.
+    pub parts: Vec<RecordingPart>,
+}
+
+/// One of several videos opened together as one recording.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RecordingPart {
+    /// The file name, without the folder.
+    pub name: String,
+    pub frame_count: u32,
 }
 
 impl From<IoInfo> for RecordingInfo {
@@ -58,6 +69,7 @@ impl From<IoInfo> for RecordingInfo {
             has_timestamps: i.has_timestamps,
             start_time: i.start_time,
             start_time_from_file_date: false,
+            parts: Vec::new(),
         }
     }
 }
@@ -102,6 +114,17 @@ impl Session {
     pub fn open_recording(&self, paths: &[PathBuf]) -> Result<RecordingInfo, SessionError> {
         let mut recording = Recording::open_files(paths).map_err(SessionError::failed)?;
         let mut info: RecordingInfo = recording.info().into();
+        info.parts = recording
+            .video_parts()
+            .into_iter()
+            .map(|(path, frame_count)| RecordingPart {
+                name: path.file_name().map_or_else(
+                    || path.display().to_string(),
+                    |n| n.to_string_lossy().into_owned(),
+                ),
+                frame_count,
+            })
+            .collect();
         if info.start_time.is_none() {
             info.start_time = match paths {
                 [path] => start_time_from_file_date(path, info.frame_count, info.fps),

@@ -48,7 +48,7 @@ pub use planets_core::geometry::{Geometry, Orientation, Resampling, Resize, Resi
 pub use planets_core::planet::{Planet, PoleGeometry, unix_seconds};
 pub use progress::{NoProgress, Operation, ProgressSink};
 pub use sequence::{SavedVideo, SequenceSettings, with_avi_extension};
-pub use session::{RecordingInfo, Session};
+pub use session::{RecordingInfo, RecordingPart, Session};
 pub use stack::{PointPosition, StackSettings, Stacked};
 pub use wavelet::{
     SourceInfo, WaveletPreview, load_wavelet_scheme, save_wavelet_scheme, wavelet_default_settings,

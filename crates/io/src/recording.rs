@@ -86,6 +86,8 @@ fn is_video(path: &Path) -> bool {
 pub struct VideoSeries {
     /// Each one a [`Recording::Ser`] or [`Recording::Avi`].
     parts: Vec<Recording>,
+    /// The file of every part.
+    paths: Vec<PathBuf>,
     /// The index of the first frame of every part in the joined recording.
     firsts: Vec<u32>,
     frame_count: u32,
@@ -168,6 +170,7 @@ impl VideoSeries {
                 first.fps,
             ),
             parts,
+            paths: paths.to_vec(),
             firsts,
             frame_count,
             offsets,
@@ -324,6 +327,19 @@ impl Recording {
         }
     }
 
+    /// For several videos, every file in the order they play and its number of frames; empty for anything else.
+    pub fn video_parts(&self) -> Vec<(PathBuf, u32)> {
+        match self {
+            Self::Videos(v) => v
+                .paths
+                .iter()
+                .zip(&v.parts)
+                .map(|(path, part)| (path.clone(), part.info().frame_count))
+                .collect(),
+            _ => Vec::new(),
+        }
+    }
+
     /// For several videos, the start of the first one guessed from its file date (see [`start_time_from_file_date`]); `None`
     /// for anything else, where the caller knows the one path.
     pub fn start_time_from_file_dates(&self) -> Option<f64> {
@@ -477,6 +493,12 @@ mod tests {
         );
         assert_eq!(first_values(&mut rec), vec![10.0, 20.0, 30.0, 40.0, 50.0]);
         assert!(rec.read_frame(5).is_err());
+        assert_eq!(
+            rec.video_parts(),
+            vec![(paths[1].clone(), 2), (paths[0].clone(), 3)]
+        );
+        // One video is not a series of parts.
+        assert_eq!(Recording::open(&paths[0]).unwrap().video_parts(), vec![]);
     }
 
     #[test]

@@ -234,6 +234,15 @@ fn several_videos_keep_the_pause_between_them() {
     let session = Session::new().unwrap();
     let opened = session.open_recording(&paths).unwrap();
     assert_eq!(opened.frame_count, 3);
+    let parts: Vec<(&str, u32)> = opened
+        .parts
+        .iter()
+        .map(|p| (p.name.as_str(), p.frame_count))
+        .collect();
+    assert_eq!(
+        parts,
+        vec![("Jupiter__000001.avi", 2), ("Jupiter__000002.avi", 1)]
+    );
     // The start is the start of the first video, guessed from its date.
     assert!(opened.start_time_from_file_date);
     assert!((opened.start_time.unwrap() - start()).abs() < 1e-3);

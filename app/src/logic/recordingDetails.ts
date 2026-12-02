@@ -3,7 +3,6 @@
 import { t } from "../i18n";
 import { decimalText } from "../i18n/format";
 import type { RecordingInfo } from "../state";
-import { fileName, naturalSortPaths } from "./recent";
 
 export interface RecordingRow {
   label: string;
@@ -38,8 +37,8 @@ export function rowExplanation(label: string): string | undefined {
   return undefined;
 }
 
-/** The file names of several videos opened together, in the order they play; empty otherwise. */
-export function videoParts(info: RecordingInfo, paths: string[]): string[] {
-  if (paths.length < 2 || (info.format !== "AVI" && info.format !== "SER")) return [];
-  return naturalSortPaths(paths).map(fileName);
+/** The name of a recording in the window: the file name, with the number of further videos when several play as one. */
+export function recordingName(info: RecordingInfo | null, fileName: string): string {
+  const parts = info?.parts.length ?? 0;
+  return parts > 1 ? t("recording.recent.more", { name: fileName, count: parts - 1 }) : fileName;
 }

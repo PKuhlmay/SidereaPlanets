@@ -38,6 +38,7 @@ import { pickToneImage } from "./logic/colour";
 import { frameBarSteps, imageCaption, imageKind, pickImage, windowTitle } from "./logic/workflow";
 import { session, settings, status } from "./state";
 import "./steps";
+import { recordingName } from "./logic/recordingDetails";
 
 // "Before/After" in the zoom bar of the Wavelets and Save steps (`session.before`): the unprocessed stack instead of the sharpened
 // image. It and View Compare exclude each other (cropTool.ts).
@@ -150,7 +151,7 @@ function onHover(pixel: { x: number; y: number } | null) {
 
 // The title of the window shows the file and, during a calculation, step and percent (also in the taskbar).
 watch(
-  () => windowTitle(session.fileName, status.busy ? { name: status.busy.name, progress: status.progress } : null),
+  () => windowTitle(recordingName(session.info, session.fileName), status.busy ? { name: status.busy.name, progress: status.progress } : null),
   (title) => {
     document.title = title;
     try {

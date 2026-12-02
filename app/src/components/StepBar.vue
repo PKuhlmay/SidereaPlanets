@@ -7,6 +7,7 @@ import { framesText } from "../logic/text";
 import { stepInfo, stepLabel, viewSteps, type ViewStep } from "../logic/workflow";
 import { session, status } from "../state";
 import { resultOf, states } from "../steps";
+import { recordingName } from "../logic/recordingDetails";
 
 // The step bar under the toolbar (docs/design.md, "Schrittleiste"): the seven steps as pills, the details of the
 // recording at the right. Done and possible steps open in the left panel; nothing opens during a calculation.
@@ -16,7 +17,7 @@ const details = computed(() => {
   const info = session.info;
   if (!info) return "";
   // The codec comes last: it means least to a newcomer.
-  return [session.fileName, `${info.width}×${info.height}`, framesText(info.frameCount), info.codec].filter(Boolean).join(" · ");
+  return [recordingName(info, session.fileName), `${info.width}×${info.height}`, framesText(info.frameCount), info.codec].filter(Boolean).join(" · ");
 });
 
 // The tooltip of a pill says what the step is, then what is missing (locked) or what it gave (done), then its shortcut.
