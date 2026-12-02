@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+## 1.3.0 — 2026-12-02
+
+### English
+
+- *File › New Project* (Cmd+N, Ctrl+N on Windows and Linux) and a button in the toolbar clear the window for a fresh project. Settings, schemes and the recent list stay; an unsaved stack or sharpened image is asked about first (*Discard and Start New*).
+- *File › New Window* (Cmd+Shift+N, Ctrl+Shift+N on Windows and Linux) and a button in the toolbar open another window with its own recording and results. Calculations in one window leave the others alone, all windows share the CPUs chosen in the settings, and the menu bar follows the window in front. A recording opened from the Finder or Explorer goes into the front window if it is empty, otherwise into a new one. Quitting asks in every window that holds unsaved results.
+- Single entries can be taken out of *Recent Recordings*: with the × next to an entry or with *Remove from list* in its context menu. The file stays where it is; *Clear Recent* still empties the whole list.
+- While a calculation runs, the action buttons of the step panel look locked, and the one that is running shows a spinner.
+- The step panel on the left is wider, so the wavelet layers, the scheme buttons and *Do All* fit without being cut off.
+- The toolbar fits the smallest window in every language: when space runs short, less used buttons show only their icon, with the name in the tooltip.
+
+### Deutsch
+
+- *Datei › Neues Projekt* (Cmd+N, unter Windows und Linux Strg+N) und ein Knopf in der Werkzeugleiste leeren das Fenster für ein neues Projekt. Einstellungen, Schemata und die Liste der letzten Aufnahmen bleiben; nach einem ungespeicherten Stack oder geschärften Bild wird vorher gefragt (*Verwerfen und neu beginnen*).
+- *Datei › Neues Fenster* (Cmd+Shift+N, unter Windows und Linux Strg+Shift+N) und ein Knopf in der Werkzeugleiste öffnen ein weiteres Fenster mit eigener Aufnahme und eigenen Ergebnissen. Berechnungen in einem Fenster lassen die anderen in Ruhe, alle Fenster teilen sich die in den Einstellungen gewählten CPUs, und die Menüleiste folgt dem vorderen Fenster. Eine Aufnahme aus dem Finder oder Explorer öffnet sich im vorderen Fenster, wenn es leer ist, sonst in einem neuen. Beim Beenden fragt jedes Fenster mit ungespeicherten Ergebnissen nach.
+- Einzelne Einträge lassen sich aus *Letzte Aufnahmen* entfernen: mit dem × neben dem Eintrag oder mit *Aus Liste entfernen* im Kontextmenü. Die Datei bleibt, wo sie ist; *Liste leeren* leert weiterhin die ganze Liste.
+- Während einer Berechnung sehen die Aktionsknöpfe im Schrittpanel gesperrt aus, und der laufende zeigt einen Ladekreis.
+- Das Schrittpanel links ist breiter, sodass Wavelet-Layer, Schema-Knöpfe und *Alles anwenden* nicht mehr abgeschnitten werden.
+- Die Werkzeugleiste passt in jeder Sprache ins kleinste Fenster: Wird der Platz knapp, zeigen seltener gebrauchte Knöpfe nur ihr Icon, der Name steht im Tooltip.
+
 ## 1.2.0 — 2026-12-02
 
 ### English
