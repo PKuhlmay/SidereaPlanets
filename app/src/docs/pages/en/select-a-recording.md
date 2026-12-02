@@ -36,6 +36,6 @@ More details on the files are on the page [Supported formats](supported-formats)
 
 ## Several videos
 
-Several SER or AVI files, selected together in the dialog or dropped on the window, open as **one recording**: the frames of the first video, then those of the second, and so on, in natural order by name as with images. That way the captures of one night are stacked together. All videos must have the same size and the same color as the first one; otherwise none is opened and the message names the file that does not fit. SER and AVI can be mixed, videos and images cannot.
+Several SER or AVI files, selected together in the dialog or dropped on the window, open as **one recording**: the frames of the first video, then those of the second, and so on, in natural order by name as with images. That way the captures of one night are stacked together. The step *Open* lists the videos under *Files* in the order they play; while they open, the status bar says so. All videos must have the same size and the same color as the first one; otherwise none is opened and the message names the file that does not fit. SER and AVI can be mixed, videos and images cannot.
 
 For *De-rotate images* the pauses between the videos count. SER files whose frames all carry a time use those times. Otherwise each video starts when its file was last saved minus its length; if those dates are missing or overlap (a copy can give every file the same date), the videos count as recorded back to back.

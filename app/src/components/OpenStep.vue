@@ -3,8 +3,8 @@ import { computed } from "vue";
 import { t } from "../i18n";
 import { directoryOf } from "../logic/exporting";
 import { recentLabel } from "../logic/recent";
-import { recordingRows, rowExplanation } from "../logic/recordingDetails";
-import { clearRecent, openRecording, recent } from "../recording";
+import { recordingRows, rowExplanation, videoParts } from "../logic/recordingDetails";
+import { clearRecent, opening, openRecording, recent } from "../recording";
 import { session, status } from "../state";
 import CalibrationRow from "./CalibrationRow.vue";
 import StepPanel from "./StepPanel.vue";
@@ -12,6 +12,8 @@ import StepPanel from "./StepPanel.vue";
 // Step 1 Open: the loaded recording with its file info, the Calibration group (darkframe and flatfield, docs/stacking.md) and the
 // files opened last; a click on one opens it (like Recent Recordings in the toolbar).
 const rows = computed(() => (session.info ? recordingRows(session.info) : []));
+// Several videos opened together: their names in the order they play.
+const parts = computed(() => (session.info ? videoParts(session.info, session.paths) : []));
 </script>
 
 <template>
@@ -22,6 +24,14 @@ const rows = computed(() => (session.info ? recordingRows(session.info) : []));
         <template v-for="row in rows" :key="row.label">
           <dt :title="rowExplanation(row.label)">{{ row.label }}</dt>
           <dd>{{ row.value }}</dd>
+        </template>
+        <template v-if="parts.length > 0">
+          <dt>{{ t("recording.row.files") }}</dt>
+          <dd>
+            <ol class="parts">
+              <li v-for="name in parts" :key="name">{{ name }}</li>
+            </ol>
+          </dd>
         </template>
       </dl>
     </div>
@@ -45,7 +55,7 @@ const rows = computed(() => (session.info ? recordingRows(session.info) : []));
         type="button"
         class="file"
         :title="paths.join(', ')"
-        :disabled="status.busy !== null"
+        :disabled="status.busy !== null || opening"
         @click="openRecording(paths)"
       >
         <span>{{ recentLabel(paths) }}</span>
@@ -95,6 +105,10 @@ const rows = computed(() => (session.info ? recordingRows(session.info) : []));
   margin: 0;
   overflow-wrap: anywhere;
   user-select: text;
+}
+.parts {
+  margin: 0;
+  padding-left: 1.4em;
 }
 .none,
 .file small {

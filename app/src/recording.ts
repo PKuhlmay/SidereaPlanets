@@ -1,6 +1,6 @@
 // Opening a recording and reading its frames through the Tauri commands of the backend.
 
-import { reactive } from "vue";
+import { reactive, ref } from "vue";
 import { invoke } from "@tauri-apps/api/core";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { clearCrop } from "./cropTool";
@@ -8,7 +8,7 @@ import { confirmDiscard } from "./discard";
 import { t } from "./i18n";
 import { failureText } from "./jobs";
 import { planetFromName } from "./logic/derotation";
-import { pushRecent, fileName, firstFile } from "./logic/recent";
+import { pushRecent, fileName, firstFile, recentLabel } from "./logic/recent";
 import { recordingFilters } from "./logic/recordingFormats";
 import { session, settings, status, type RecordingInfo } from "./state";
 import { framesText } from "./logic/text";
@@ -69,6 +69,9 @@ export function onRecordingOpened(hook: () => Promise<void>): void {
   openedHooks.push(hook);
 }
 
+/** True while the backend opens a recording. */
+export const opening = ref(false);
+
 /** Select: asks for files and opens them. */
 export async function chooseFiles() {
   // Several still frames together form one sequence, so multiple selection is allowed.
@@ -80,14 +83,22 @@ export async function chooseFiles() {
 
 /** Opens a recording and starts the work over; false when it was not opened (the user kept the unsaved result, or the file failed). */
 export async function openRecording(paths: string[]): Promise<boolean> {
+  if (opening.value) return false;
   // A new recording throws the stack and the sharpened image away: ask first when they are not saved (PLANETS-30).
   if (!(await confirmDiscard("open"))) return false;
   let info: RecordingInfo;
+  // Several large videos take a while to open: the status bar says what is being opened until the backend answers.
+  opening.value = true;
+  status.result = "";
+  status.action = t("recording.opening", { name: recentLabel(paths) });
   try {
     info = await invoke<RecordingInfo>("open_recording", { paths });
   } catch (e) {
     status.result = failureText(t("recording.error.open"), e);
     return false;
+  } finally {
+    opening.value = false;
+    status.action = "";
   }
   // An image series is read in natural order: its name is the first file after sorting, not the one picked first.
   startSession(info, fileName(firstFile(paths)));

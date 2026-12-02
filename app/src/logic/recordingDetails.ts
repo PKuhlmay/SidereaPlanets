@@ -3,6 +3,7 @@
 import { t } from "../i18n";
 import { decimalText } from "../i18n/format";
 import type { RecordingInfo } from "../state";
+import { fileName, naturalSortPaths } from "./recent";
 
 export interface RecordingRow {
   label: string;
@@ -35,4 +36,10 @@ export function rowExplanation(label: string): string | undefined {
   if (label === t("recording.row.codec")) return t("recording.row.codecTip");
   if (label === t("recording.row.bitDepth")) return t("recording.row.bitDepthTip");
   return undefined;
+}
+
+/** The file names of several videos opened together, in the order they play; empty otherwise. */
+export function videoParts(info: RecordingInfo, paths: string[]): string[] {
+  if (paths.length < 2 || (info.format !== "AVI" && info.format !== "SER")) return [];
+  return naturalSortPaths(paths).map(fileName);
 }
