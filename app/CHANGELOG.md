@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 1.1.1 — 2026-12-02
+
+### English
+
+- Image area: after the system has taken the graphics context away from the canvas and given it back (for example after the computer wakes from sleep or the graphics card is switched), the image is painted again completely instead of staying blank or partly drawn.
+- The English texts of the app and of the Help use American spelling throughout (*center*, *disk*, *canceled*, *color*).
+- The project website has real example images (Saturn before and after, three screenshots) and a download for the portable ZIP of Windows.
+
+### Deutsch
+
+- Bildbereich: Hat das System der Zeichenfläche den Grafikkontext entzogen und wieder gegeben (etwa nach dem Aufwachen des Rechners oder beim Umschalten der Grafikkarte), wird das Bild wieder vollständig gezeichnet, statt leer oder nur teilweise zu bleiben.
+- Die englischen Texte der App und der Hilfe schreiben durchgehend amerikanisch (*center*, *disk*, *canceled*, *color*).
+- Die Projektseite zeigt echte Beispielbilder (Saturn vorher und nachher, drei Screenshots) und bietet die portable ZIP-Datei für Windows zum Download an.
+
 ## 1.1.0 — 2026-11-29
 
 ### English
