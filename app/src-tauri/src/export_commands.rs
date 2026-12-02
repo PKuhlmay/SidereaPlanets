@@ -8,6 +8,7 @@
 use crate::CommandResult;
 use crate::geometry_commands::GeometryArea;
 use crate::lang::{CurrentLanguage, Language, text};
+use crate::siderea;
 use crate::windows::WindowSession;
 use planets_io::{
     export::ExportFormat,
@@ -15,8 +16,8 @@ use planets_io::{
 };
 use planets_session::Geometry;
 use planets_session::{
-    ColorSettings, CropRect, FormatInfo, ImageSource, LoadedProject, project_load as load_project,
-    project_save as write_project,
+    ColorSettings, CropRect, FormatInfo, ImageSource, LoadedProject, SavedImage,
+    project_load as load_project, project_save as write_project,
 };
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
@@ -50,7 +51,11 @@ impl From<CropArea> for CropRect {
 }
 
 /// Writes the image of `source` to `path` in `format`. The extension is corrected to match the
-/// format; the result is the path that was written.
+/// format; the result is the path that was written. `send_to_siderea` is the name of the recording
+/// when the picture is to be sent to Siderea as well; the result then says what became of that, and
+/// a failed send does not fail the save.
+// A Tauri command takes its arguments by name from the window; grouping them would only move the list into a struct.
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub async fn save_image(
     source: ImageSource,
@@ -59,22 +64,26 @@ pub async fn save_image(
     adjustments: Option<ColorSettings>,
     crop: Option<CropArea>,
     geometry: Option<GeometryArea>,
+    send_to_siderea: Option<String>,
     session: WindowSession,
-) -> CommandResult<String> {
+) -> CommandResult<SavedImage> {
     let geometry = geometry.map(Geometry::from);
-    Ok(session.save_image(
+    let mirror = send_to_siderea.map(siderea::target);
+    Ok(session.save_image_and_send(
         source,
         format,
         Path::new(&path),
         adjustments.as_ref(),
         crop.map(Into::into),
         geometry.as_ref(),
+        mirror.as_ref(),
     )?)
 }
 
 /// Opens the save dialog for `format` and writes the image there. `None` if the user cancels.
 /// `suggested_name` is the proposed file name (by default the name of the recording) and
-/// `directory` the folder the dialog starts in (the folder of the recording).
+/// `directory` the folder the dialog starts in (the folder of the recording). `send_to_siderea`
+/// as in [`save_image`].
 // A Tauri command takes its arguments by name from the window; grouping them would only move the list into a struct.
 #[allow(clippy::too_many_arguments)]
 #[tauri::command]
@@ -87,9 +96,11 @@ pub async fn save_image_as(
     adjustments: Option<ColorSettings>,
     crop: Option<CropArea>,
     geometry: Option<GeometryArea>,
+    send_to_siderea: Option<String>,
     session: WindowSession,
-) -> CommandResult<Option<String>> {
+) -> CommandResult<Option<SavedImage>> {
     let geometry = geometry.map(Geometry::from);
+    let mirror = send_to_siderea.map(siderea::target);
     // Fail before the dialog if there is nothing to save.
     session.require_image(source)?;
     let name = suggested_name.map(|n| format.with_extension(Path::new(&n)));
@@ -97,13 +108,14 @@ pub async fn save_image_as(
         .set_title(shell_text(&app, "shell.dialog.saveImage"))
         .add_filter(format.label(), format.extensions());
     match pick_save(dialog)? {
-        Some(path) => Ok(Some(session.save_image(
+        Some(path) => Ok(Some(session.save_image_and_send(
             source,
             format,
             &path,
             adjustments.as_ref(),
             crop.map(Into::into),
             geometry.as_ref(),
+            mirror.as_ref(),
         )?)),
         None => Ok(None),
     }

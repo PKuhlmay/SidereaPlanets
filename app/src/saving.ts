@@ -13,11 +13,14 @@ import { jobLabel } from "./logic/jobLabel";
 import { readCalibrationSection } from "./logic/calibration";
 import { colourPayload, isNeutral } from "./logic/colour";
 import { directoryOf, stem } from "./logic/exporting";
+import { isMac } from "./logic/platform";
 import { applyProject, buildProject, type ProjectFile } from "./logic/projectfile";
 import { fileName } from "./logic/recent";
 import { buildSequenceRequest } from "./logic/stack";
 import { openRecording } from "./recording";
+import { savedText, sendsToSiderea, type SavedImage } from "./logic/siderea";
 import { imageKind } from "./logic/workflow";
+import { siderea } from "./siderea";
 import { advance } from "./steps";
 import { doAllIsUpToDate, keepWaveletValuesForNextStack, runDoAll } from "./wavelet";
 import { session, settings, status } from "./state";
@@ -53,7 +56,9 @@ export async function saveImage(): Promise<void> {
   if (source === "wavelet" && !doAllIsUpToDate() && !(await runDoAll())) return;
   const values = colourPayload(settings.wavelet, settings.refine);
   try {
-    const path = await invoke<string | null>("save_image_as", {
+    // Send to Siderea sends every picture that is saved, from the Stack step as well; the project is named after the recording.
+    const send = sendsToSiderea(isMac, siderea.send, siderea.available);
+    const saved = await invoke<SavedImage | null>("save_image_as", {
       source,
       format: saveChoice.format,
       suggestedName: stem(session.fileName),
@@ -62,8 +67,10 @@ export async function saveImage(): Promise<void> {
       // The crop belongs to the sharpened picture; the stack of the Stack step is always written whole.
       crop: source === "wavelet" ? saveCrop() : null,
       geometry: source === "wavelet" ? saveGeometry() : null,
+      sendToSiderea: send ? stem(session.fileName) : null,
     });
-    status.result = path ? t("save.status.saved", { name: fileName(path) }) : t("save.status.cancelled");
+    const path = saved?.path ?? null;
+    status.result = saved ? savedText(fileName(saved.path), saved.sent) : t("save.status.cancelled");
     if (path && source === "wavelet") {
       session.saved = true;
       session.savedName = fileName(path);

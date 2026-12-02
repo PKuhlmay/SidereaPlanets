@@ -14,12 +14,14 @@ use planets_core::{
 };
 use planets_io::{
     export::{ExportFormat, save_image as write_image},
+    mirror::{MirrorError, send_to_mirror},
     project::Project,
 };
 use serde::{Deserialize, Serialize};
 use std::{
-    path::Path,
+    path::{Path, PathBuf},
     sync::{Arc, Mutex},
+    time::{SystemTime, UNIX_EPOCH},
 };
 
 /// The images that *Save image* can write.
@@ -115,6 +117,36 @@ struct SaveOptions<'a> {
     geometry: Option<&'a Geometry>,
 }
 
+/// The image of `source` as `options` say: refined, adjusted, oriented, cropped and resized.
+fn finish_image(
+    state: &ExportState,
+    source: ImageSource,
+    options: &SaveOptions,
+) -> Result<Arc<Image>, SessionError> {
+    let mut image = state.get(source)?;
+    match options.refine {
+        Some(r) if source == ImageSource::Wavelet && !r.is_neutral() => {
+            let stack = state.get(ImageSource::Stack).ok();
+            image = Arc::new(refine_image(&image, stack.as_deref(), r));
+        }
+        _ => {}
+    }
+    if let Some(a) = options.adjustments {
+        image = Arc::new(adjust(&image, a));
+    }
+    if options.crop.is_some() || options.geometry.is_some() {
+        image = Arc::new(
+            options
+                .geometry
+                .copied()
+                .unwrap_or_default()
+                .finish(&image, options.crop)
+                .ok_or_else(|| SessionError::failed("the crop rectangle is outside the image"))?,
+        );
+    }
+    Ok(image)
+}
+
 /// Writes the image of `source` as `options` say.
 fn save(
     state: &ExportState,
@@ -123,39 +155,85 @@ fn save(
     path: &Path,
     options: &SaveOptions,
 ) -> Result<String, SessionError> {
-    let image = state.get(source)?;
-    let refined;
-    let image = match options.refine {
-        Some(r) if source == ImageSource::Wavelet && !r.is_neutral() => {
-            let stack = state.get(ImageSource::Stack).ok();
-            refined = refine_image(&image, stack.as_deref(), r);
-            &refined
-        }
-        _ => &*image,
-    };
-    let adjusted;
-    let image = match options.adjustments {
-        Some(a) => {
-            adjusted = adjust(image, a);
-            &adjusted
-        }
-        None => image,
-    };
-    let finished;
-    let image = if options.crop.is_some() || options.geometry.is_some() {
-        finished = options
-            .geometry
-            .copied()
-            .unwrap_or_default()
-            .finish(image, options.crop)
-            .ok_or_else(|| SessionError::failed("the crop rectangle is outside the image"))?;
-        &finished
-    } else {
-        image
-    };
-    write_image(image, path, format)
+    let image = finish_image(state, source, options)?;
+    write_image(&image, path, format)
         .map(|p| p.to_string_lossy().into_owned())
         .map_err(SessionError::failed)
+}
+
+/// Where *Save image* sends the finished picture on: the project folder of the recording below `root` (`planets_io::mirror`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MirrorTarget {
+    /// The folder that holds the project folders; `None` where the platform has no such folder.
+    pub root: Option<PathBuf>,
+    /// The name of the recording; the project is named after it.
+    pub recording_name: String,
+}
+
+/// What became of the send to Siderea.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(tag = "status", rename_all = "camelCase")]
+pub enum SendOutcome {
+    /// The picture is in the project folder.
+    Sent { folder: String },
+    /// There is no folder to send to (no root on this platform, or the folder does not exist).
+    Unavailable,
+    /// Writing failed; `reason` is the message of the error.
+    Failed { reason: String },
+}
+
+/// A saved picture and, if it was to be sent on, what became of that. A failed send does not fail the save.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SavedImage {
+    pub path: String,
+    pub sent: Option<SendOutcome>,
+}
+
+/// Seconds since 1970 UTC.
+fn now_unix() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
+}
+
+/// Writes the image of `source` as `options` say and then sends it to `target`.
+fn save_and_send(
+    state: &ExportState,
+    source: ImageSource,
+    format: ExportFormat,
+    path: &Path,
+    options: &SaveOptions,
+    target: Option<&MirrorTarget>,
+    now: i64,
+) -> Result<SavedImage, SessionError> {
+    let image = finish_image(state, source, options)?;
+    let written = write_image(&image, path, format).map_err(SessionError::failed)?;
+    let sent = target.map(|target| {
+        let Some(root) = &target.root else {
+            return SendOutcome::Unavailable;
+        };
+        match send_to_mirror(
+            root,
+            &target.recording_name,
+            &image,
+            &written,
+            format.is_fits(),
+            now,
+        ) {
+            Ok(folder) => SendOutcome::Sent {
+                folder: folder.to_string_lossy().into_owned(),
+            },
+            Err(MirrorError::RootMissing) => SendOutcome::Unavailable,
+            Err(e) => SendOutcome::Failed {
+                reason: e.to_string(),
+            },
+        }
+    });
+    Ok(SavedImage {
+        path: written.to_string_lossy().into_owned(),
+        sent,
+    })
 }
 
 /// A project read from disk.
@@ -220,6 +298,41 @@ impl Session {
                     crop,
                     geometry,
                 },
+            )
+        })
+    }
+
+    /// [`Session::save_image`], and with a `mirror` target the finished picture is sent on to Siderea: a preview (and for FITS the file)
+    /// into the project folder of the recording (`planets_io::mirror`). The result says what became of the send; a send that fails
+    /// is no error of the save.
+    // The arguments are the ones of `save_image` and the target; grouping them would only move the list into a struct.
+    #[allow(clippy::too_many_arguments)]
+    pub fn save_image_and_send(
+        &self,
+        source: ImageSource,
+        format: ExportFormat,
+        path: &Path,
+        adjustments: Option<&ColorSettings>,
+        crop: Option<CropRect>,
+        geometry: Option<&Geometry>,
+        mirror: Option<&MirrorTarget>,
+    ) -> Result<SavedImage, SessionError> {
+        let refine = adjustments.map(|a| a.refine);
+        let adjustments = adjustments.map(|a| Adjustments::from(*a));
+        self.compute.install(|| {
+            save_and_send(
+                &self.export,
+                source,
+                format,
+                path,
+                &SaveOptions {
+                    adjustments: adjustments.as_ref(),
+                    refine: refine.as_ref(),
+                    crop,
+                    geometry,
+                },
+                mirror,
+                now_unix(),
             )
         })
     }
@@ -709,6 +822,150 @@ mod tests {
         let stack = read(ImageSource::Stack, "s.tif");
         for (got, want) in stack.iter().zip([0.05, 0.05, 0.8, 0.8]) {
             assert!((got - want).abs() < 1e-4, "{got} vs {want}");
+        }
+    }
+
+    fn send_dir(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("planets-send-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn target(root: Option<PathBuf>) -> MirrorTarget {
+        MirrorTarget {
+            root,
+            recording_name: "JUPITER".into(),
+        }
+    }
+
+    fn send(
+        dir: &Path,
+        format: ExportFormat,
+        options: &SaveOptions,
+        target: Option<&MirrorTarget>,
+    ) -> Result<SavedImage, SessionError> {
+        let state = ExportState::default();
+        state.set_stack(ramp());
+        save_and_send(
+            &state,
+            ImageSource::Stack,
+            format,
+            &dir.join("out"),
+            options,
+            target,
+            1_795_789_041,
+        )
+    }
+
+    #[test]
+    fn without_a_target_nothing_is_sent() {
+        let dir = send_dir("none");
+        let saved = send(&dir, ExportFormat::Tiff16, &SaveOptions::default(), None).unwrap();
+        assert!(saved.path.ends_with("out.tif"), "{}", saved.path);
+        assert_eq!(saved.sent, None);
+    }
+
+    #[test]
+    fn the_picture_that_is_saved_is_the_one_that_is_sent() {
+        let dir = send_dir("sent");
+        let root = dir.join("Siderea");
+        std::fs::create_dir_all(&root).unwrap();
+        // The crop and the colours are in the saved file and so in the preview.
+        let crop = CropRect {
+            x: 1,
+            y: 1,
+            width: 2,
+            height: 2,
+        };
+        let saved = send(
+            &dir,
+            ExportFormat::Tiff16,
+            &SaveOptions {
+                crop: Some(crop),
+                ..SaveOptions::default()
+            },
+            Some(&target(Some(root.clone()))),
+        )
+        .unwrap();
+        let folder = root.join("JUPITER · Planets");
+        assert_eq!(
+            saved.sent,
+            Some(SendOutcome::Sent {
+                folder: folder.to_string_lossy().into_owned()
+            })
+        );
+        let preview = planets_io::images::ImageSequenceReader::open(vec![folder.join("out.jpg")])
+            .unwrap()
+            .read_frame(0)
+            .unwrap();
+        assert_eq!((preview.width, preview.height), (2, 2));
+        let manifest = std::fs::read_to_string(folder.join("project.json")).unwrap();
+        assert!(
+            manifest.contains("\"createdAt\": \"2026-11-27T14:17:21Z\""),
+            "{manifest}"
+        );
+        assert!(manifest.contains("\"fileName\": \"out.jpg\""), "{manifest}");
+    }
+
+    #[test]
+    fn a_fits_file_is_sent_along() {
+        let dir = send_dir("fits");
+        let root = dir.join("Siderea");
+        std::fs::create_dir_all(&root).unwrap();
+        let saved = send(
+            &dir,
+            ExportFormat::Fits16,
+            &SaveOptions::default(),
+            Some(&target(Some(root.clone()))),
+        )
+        .unwrap();
+        let folder = root.join("JUPITER · Planets");
+        assert_eq!(
+            std::fs::read(folder.join("out.fits")).unwrap(),
+            std::fs::read(&saved.path).unwrap()
+        );
+        assert!(folder.join("out.jpg").is_file());
+    }
+
+    #[test]
+    fn a_missing_folder_is_unavailable_and_the_save_still_happens() {
+        let dir = send_dir("missing");
+        for root in [None, Some(dir.join("not-there"))] {
+            let saved = send(
+                &dir,
+                ExportFormat::Tiff16,
+                &SaveOptions::default(),
+                Some(&target(root)),
+            )
+            .unwrap();
+            assert_eq!(saved.sent, Some(SendOutcome::Unavailable));
+            assert!(Path::new(&saved.path).is_file());
+        }
+    }
+
+    #[test]
+    fn a_failed_send_does_not_fail_the_save() {
+        let dir = send_dir("failed");
+        let root = dir.join("Siderea");
+        let folder = root.join("JUPITER · Planets");
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(
+            folder.join("project.json"),
+            r#"{"name": "x", "version": 2}"#,
+        )
+        .unwrap();
+        let saved = send(
+            &dir,
+            ExportFormat::Tiff16,
+            &SaveOptions::default(),
+            Some(&target(Some(root))),
+        )
+        .unwrap();
+        assert!(Path::new(&saved.path).is_file());
+        match saved.sent {
+            Some(SendOutcome::Failed { reason }) => assert!(reason.contains("version"), "{reason}"),
+            other => panic!("expected a failed send, got {other:?}"),
         }
     }
 

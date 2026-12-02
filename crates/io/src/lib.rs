@@ -8,6 +8,7 @@ pub mod export;
 pub mod fits;
 pub mod fits_write;
 pub mod images;
+pub mod mirror;
 pub mod project;
 pub mod recording;
 pub mod ser;

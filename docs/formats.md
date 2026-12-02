@@ -76,6 +76,47 @@ Dateidialog des Betriebssystems):
 - Geschrieben wird in eine Datei mit Endung `.part` und danach umbenannt, ein Fehler lässt eine vorhandene Datei also unverändert.
 - Nicht umgesetzt: eine FITS-Ausgabe mit je einer Datei je Kanal, *Save to Subdir* und *Record Processing Information in Filename*.
 
+### Siderea (Spiegelordner)
+
+Auf dem Mac kann *Save Image* das gespeicherte Bild an Siderea weiterreichen, damit es in Siderea Viewer auf iPhone und iPad erscheint
+(PLANETS-36). Der Schalter ist die Checkbox *Send to Siderea when saving* in der Gruppe *Siderea* des Schritts Save; er steht im
+`localStorage` der App (`sp-send-to-siderea`) und gilt für jedes *Save Image*, in beiden Schritten und für alle Formate. Unter Windows
+und Linux gibt es die Gruppe nicht.
+
+Siderea Stack spiegelt seine Ergebnisse in den iCloud-Ordner „Siderea“; Siderea Viewer liest dort je Projektordner das Manifest
+`project.json`. Siderea Planets schreibt dasselbe Format (Version 1), der Viewer braucht keine Änderung. Geschrieben wird direkt in
+`$HOME/Library/Mobile Documents/iCloud~de~kuhlmay~siderea/Documents/`: keine Entitlements, keine Swift-Brücke. Fehlt der Ordner (Siderea
+Stack lief nie, iCloud Drive aus), ist die Checkbox abgeblendet, und ein Sendeversuch meldet das als „nicht verfügbar“. Den Pfad
+kennt nur die Shell (`app/src-tauri/src/siderea.rs`, `cfg(target_os = "macos")`); `planets_io::mirror` bekommt den Ordner als Parameter.
+
+- **Projektordner**: je Aufnahme einer, `<Aufnahmename> · Planets`. Das Suffix verhindert, dass Siderea Stack ein gleichnamiges
+  Projekt als eigenes sieht und Einträge von Planets beim Abgleich entfernt. Der Name wird wie bei Stack bereinigt: `/` und `:` werden
+  zu `-`, Leerraum am Rand fällt weg, die Länge bleibt unter etwa 200 Byte (UTF-8, an einer Zeichengrenze gekürzt). Hat die Bereinigung
+  den Namen verändert (oder ist er leer, dann `Project`), folgt ` (` und der FNV-1a-32-Hash der ursprünglichen Bytes des Namens als 8 Hexziffern in
+  Kleinbuchstaben und `)`; FNV-1a: `h = 2166136261`, je Byte `h = (h ^ byte) * 16777619` (32 Bit, mit Überlauf). `name` im Manifest ist
+  der unbereinigte Anzeigename `<Aufnahmename> · Planets`.
+- **Inhalt je gespeichertem Bild**: immer eine Vorschau `<stem>.jpg` (JPEG, Qualität 95), das fertige Bild genau wie gespeichert
+  (Refine, Farb- und Tonwerte, Ausrichtung, Zuschnitt, Größe), mit höchstens 2048 Pixeln auf der langen Seite, per Flächenmittel
+  verkleinert und nie vergrößert. Ist das gespeicherte Format ein FITS-Format, kommt die gespeicherte Datei als `<stem>.fits`
+  unverändert dazu. `stem` ist der Dateiname der lokal gespeicherten Datei ohne Endung.
+- **Eintrag** in `results`: `fileName` (`<stem>.fits` bei FITS, sonst `<stem>.jpg`), `previewFileName` (`<stem>.jpg`), `title`
+  (`stem`), `createdAt` (jetzt, UTC, ganze Sekunden, `2026-11-27T14:17:21Z`), `size` (Bytes der Datei `fileName`). Erneutes Speichern
+  mit demselben `stem` ersetzt Dateien und Eintrag und nimmt `fileName` aus `hiddenFileNames` (ein neues Bild); eine FITS-Datei eines
+  früheren Sendens, die jetzt nicht mehr dazugehört, wird gelöscht. `results` ist neueste zuerst sortiert, `date` ist das neueste
+  `createdAt`.
+- **Manifest**: JSON, eingerückt, Schlüssel sortiert, Daten ISO 8601 in UTC ohne Bruchteile. Oberste Ebene: `version` (1), `name`,
+  `date`, `results`, `hiddenFileNames`; dazu können `objectName`, `totalExposure`, `frameCount` und `field` stehen, die Planets nicht
+  schreibt. Fehlende Schlüssel (`nil`) werden weggelassen. Beim Lesen ist nur `name` Pflicht, fehlende Listen sind leer, eine
+  `version` über 1 wird abgelehnt (Fehler, nichts wird geschrieben). Lesen, Ändern und Schreiben erhält alle Schlüssel, die Planets
+  nicht kennt (oberste Ebene, in jedem Eintrag, `field` unverändert).
+- **Schreibreihenfolge**: erst die Bilddateien, zuletzt das Manifest; jede Datei über eine Datei `….part` im selben Ordner und Umbenennen.
+- **Fehler**: Ein fehlgeschlagenes Senden lässt das lokale Speichern nie scheitern. `save_image` und `save_image_as` liefern
+  `{ path, sent }`; `sent` ist `null` (nicht gesendet) oder `{ status: "sent" | "unavailable" | "failed", … }`. Die Statusleiste sagt
+  „… · sent to Siderea“ oder „… · could not send to Siderea: <Grund>“.
+- **Bekannte Grenze**: Das Schreiben ist nicht mit dem Viewer über Dateikoordination (`NSFileCoordinator`) abgestimmt. Hat der Nutzer
+  ein Bild auf dem iPhone gelöscht und iCloud hat das noch nicht auf den Mac geliefert, kann ein erneutes Senden den alten Stand des
+  Manifests zurückschreiben.
+
 ### Create AVI
 
 Der Schreiber `planets_io::avi_write::AviWriter` erzeugt unkomprimierte AVI (24 Bit), Bild für Bild und damit auch für

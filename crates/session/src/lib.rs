@@ -41,7 +41,8 @@ pub use compute::logical_cores;
 pub use derotate::{DerotationInfo, DerotationSettings};
 pub use error::SessionError;
 pub use export::{
-    FormatInfo, ImageSource, LoadedProject, export_formats, project_load, project_save,
+    FormatInfo, ImageSource, LoadedProject, MirrorTarget, SavedImage, SendOutcome, export_formats,
+    project_load, project_save,
 };
 pub use image::RgbaImage;
 pub use planets_core::crop::CropRect;

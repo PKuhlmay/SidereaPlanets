@@ -17,11 +17,20 @@
   "save.size.turned": "Está {orientation}.",
   "save.size.where": "Voltear y girar y Cambiar tamaño de imagen están en los ajustes de imagen del paso Wavelets.",
 
+  "save.siderea.heading": "Siderea",
+  "save.siderea.tip": "Envía la imagen a la app Siderea al guardarla.",
+  "save.siderea.send": "Enviar a Siderea al guardar",
+  "save.siderea.sendTip": "Cada Guardar imagen coloca además una vista previa de la imagen en la carpeta de iCloud de Siderea; un archivo FITS se envía completo.",
+  "save.siderea.note": "Siderea Viewer en iPhone y iPad la muestra en un proyecto que lleva el nombre de la grabación y termina en «· Planets».",
+  "save.siderea.missing": "No se encontró la carpeta Siderea en iCloud Drive. Abre Siderea Stack una vez para que se cree y comprueba que iCloud Drive esté activado.",
+
   "save.image.label": "Guardar imagen",
   "save.image.tip": "Guarda la imagen como archivo; elige primero el tipo de archivo.",
   "save.image.formatItem": "{label} · .{extension}…",
 
   "save.status.saved": "{name} guardado",
+  "save.status.savedSent": "Guardado {name} · enviado a Siderea",
+  "save.status.savedNotSent": "Guardado {name} · no se pudo enviar a Siderea: {reason}",
   "save.status.cancelled": "Guardado cancelado",
   "save.status.writingFrame": "Escribiendo frame: {done}",
   "save.status.projectNoRecording": "Guardar proyecto: no hay ninguna grabación abierta",

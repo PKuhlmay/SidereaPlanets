@@ -14,6 +14,7 @@ mod launch;
 mod leave;
 mod menu;
 mod sequence_commands;
+mod siderea;
 mod stack_commands;
 mod update_commands;
 mod usage_commands;
@@ -296,6 +297,7 @@ pub fn run() {
             export_commands::export_formats,
             export_commands::save_image,
             export_commands::save_image_as,
+            siderea::siderea_available,
             export_commands::project_save,
             export_commands::project_save_as,
             export_commands::project_load,

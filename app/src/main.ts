@@ -12,6 +12,7 @@ import { SETTINGS_QUERY } from "./settingsWindow";
 import { handleContextMenu, handleHelpShortcut } from "./shortcuts";
 import { isFirstWindow } from "./windowEvents";
 import { startPreviewAreaStore } from "./previewArea";
+import { startSidereaStore } from "./siderea";
 import { isMac } from "./logic/platform";
 import { restoreTheme } from "./theme";
 import "../../docs/design/tokens.css";
@@ -40,6 +41,8 @@ if (!mainWindow) window.addEventListener("keydown", handleHelpShortcut);
 if (mainWindow) startBackendLanguage();
 // Settings > Preview Area comes back as it was left.
 if (mainWindow) startPreviewAreaStore();
+// Send to Siderea in the Save step comes back as it was left.
+if (mainWindow) startSidereaStore();
 // The CPUs field needs the number of cores from the backend.
 if (mainWindow) void initCpus();
 // De-rotate images asks the core for span, rotation and disc whenever its settings or the kept frames change.

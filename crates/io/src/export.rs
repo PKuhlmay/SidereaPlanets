@@ -94,6 +94,11 @@ impl ExportFormat {
         }
     }
 
+    /// Whether the format is one of the three FITS formats.
+    pub fn is_fits(self) -> bool {
+        matches!(self, Self::Fits16 | Self::Fits32 | Self::Fits32Float)
+    }
+
     /// All extensions (lower case, no dot) that count as this format.
     pub fn extensions(self) -> &'static [&'static str] {
         match self {

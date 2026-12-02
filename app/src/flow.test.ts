@@ -168,7 +168,7 @@ function installBackend() {
     wavelet_do_all: () => imageBuffer(),
     cancel_processing: () => undefined,
     cancel_stacking: () => undefined,
-    save_image_as: () => "C:/out/JUPITER.tif",
+    save_image_as: () => ({ path: "C:/out/JUPITER.tif", sent: null }),
     cancel_wavelet: () => undefined,
     pause_wavelet: () => undefined,
   };

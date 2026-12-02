@@ -85,7 +85,7 @@ beforeEach(() => {
     set_unsaved_results: () => undefined,
     take_opened_files: () => [],
     close_recording: () => undefined,
-    save_image_as: () => "C:/out/JUPITER.tif",
+    save_image_as: () => ({ path: "C:/out/JUPITER.tif", sent: null }),
   };
   startSession(info, "JUPITER.AVI");
   status.busy = null;

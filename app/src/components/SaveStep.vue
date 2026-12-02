@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onMounted } from "vue";
 import { canCrop, removeCrop, startCrop } from "../cropTool";
 import { t } from "../i18n";
 import { sizeText } from "../logic/crop";
 import { resultSize } from "../geometryView";
 import { orientationSummary, sizeLabel } from "../logic/geometry";
+import { isMac } from "../logic/platform";
 import { session, settings, status } from "../state";
+import { siderea, refreshSidereaFolder } from "../siderea";
 import { progress } from "../steps";
 import StepPanel from "./StepPanel.vue";
 
@@ -14,6 +16,9 @@ import StepPanel from "./StepPanel.vue";
 // The group Size: what Save Image writes after Flip and Rotate, Crop and Resize Image.
 const result = computed(() => resultSize());
 const turned = computed(() => orientationSummary(settings.geometry.orientation));
+// The group Siderea (macOS only): Save Image also sends the picture to the iCloud folder of Siderea. The folder is looked for when the step opens.
+onMounted(() => void refreshSidereaFolder());
+const sending = computed(() => siderea.send && siderea.available);
 const summary = computed(() => (session.crop.applied ? t("save.crop.summaryApplied", { size: sizeText(session.crop.applied) }) : t("save.crop.summaryWhole")));
 </script>
 
@@ -51,6 +56,14 @@ const summary = computed(() => (session.crop.applied ? t("save.crop.summaryAppli
       <p class="note">{{ t('save.size.saved', { size: sizeLabel(result) }) }}</p>
       <p v-if="turned" class="note">{{ t('save.size.turned', { orientation: turned }) }}</p>
       <p class="note">{{ t('save.size.where') }}</p>
+    </div>
+    <div v-if="isMac" class="grp">
+      <div class="gh" :title="t('save.siderea.tip')">{{ t('save.siderea.heading') }}</div>
+      <label class="chk" :title="t('save.siderea.sendTip')">
+        <input type="checkbox" :checked="sending" :disabled="!siderea.available" @change="siderea.send = ($event.target as HTMLInputElement).checked" />
+        {{ t('save.siderea.send') }}
+      </label>
+      <p class="note">{{ siderea.available ? t('save.siderea.note') : t('save.siderea.missing') }}</p>
     </div>
   </StepPanel>
 </template>

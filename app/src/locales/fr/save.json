@@ -17,11 +17,20 @@
   "save.size.turned": "Elle est {orientation}.",
   "save.size.where": "Retourner et pivoter et Redimensionner l’image se trouvent dans les Ajustements de l’étape Wavelets.",
 
+  "save.siderea.heading": "Siderea",
+  "save.siderea.tip": "Envoie l’image à l’app Siderea lors de l’enregistrement.",
+  "save.siderea.send": "Envoyer à Siderea lors de l’enregistrement",
+  "save.siderea.sendTip": "Chaque Enregistrer l’image place aussi un aperçu de l’image dans le dossier iCloud de Siderea ; un fichier FITS est envoyé en entier.",
+  "save.siderea.note": "Siderea Viewer sur iPhone et iPad l’affiche dans un projet nommé d’après l’enregistrement et se terminant par « · Planets ».",
+  "save.siderea.missing": "Le dossier Siderea d’iCloud Drive est introuvable. Ouvrez Siderea Stack une fois pour qu’il soit créé et vérifiez qu’iCloud Drive est activé.",
+
   "save.image.label": "Enregistrer l’image",
   "save.image.tip": "Enregistre l’image dans un fichier ; choisissez d’abord le type de fichier.",
   "save.image.formatItem": "{label} · .{extension}…",
 
   "save.status.saved": "{name} enregistré",
+  "save.status.savedSent": "{name} enregistré · envoyé à Siderea",
+  "save.status.savedNotSent": "{name} enregistré · envoi à Siderea impossible : {reason}",
   "save.status.cancelled": "Enregistrement annulé",
   "save.status.writingFrame": "Écriture du frame : {done}",
   "save.status.projectNoRecording": "Enregistrer le projet : aucun enregistrement n’est ouvert",

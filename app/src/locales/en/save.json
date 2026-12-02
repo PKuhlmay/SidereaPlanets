@@ -17,11 +17,20 @@
   "save.size.turned": "It is {orientation}.",
   "save.size.where": "Flip and Rotate and Resize Image are in the Adjustments of the step Wavelets.",
 
+  "save.siderea.heading": "Siderea",
+  "save.siderea.tip": "Sends the picture on to the Siderea app when it is saved.",
+  "save.siderea.send": "Send to Siderea when saving",
+  "save.siderea.sendTip": "Every Save Image also puts a preview of the picture into the iCloud folder of Siderea; a FITS file goes along in full.",
+  "save.siderea.note": "Siderea Viewer on iPhone and iPad shows it in a project named after the recording and ending in “· Planets”.",
+  "save.siderea.missing": "The folder Siderea in iCloud Drive was not found. Open Siderea Stack once so that it exists, and check that iCloud Drive is on.",
+
   "save.image.label": "Save Image",
   "save.image.tip": "Saves the image as a file; choose the file type first.",
   "save.image.formatItem": "{label} · .{extension}…",
 
   "save.status.saved": "Saved {name}",
+  "save.status.savedSent": "Saved {name} · sent to Siderea",
+  "save.status.savedNotSent": "Saved {name} · could not send to Siderea: {reason}",
   "save.status.cancelled": "Save canceled",
   "save.status.writingFrame": "Writing frame: {done}",
   "save.status.projectNoRecording": "Save Project: no recording is open",

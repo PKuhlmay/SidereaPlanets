@@ -17,11 +17,20 @@
   "save.size.turned": "Es ist {orientation}.",
   "save.size.where": "Spiegeln und Drehen sowie Bildgröße ändern findest du in den Anpassungen im Schritt Wavelets.",
 
+  "save.siderea.heading": "Siderea",
+  "save.siderea.tip": "Schickt das Bild beim Speichern an die Siderea-App weiter.",
+  "save.siderea.send": "Beim Speichern an Siderea senden",
+  "save.siderea.sendTip": "Jedes Bild speichern legt zusätzlich eine Vorschau des Bildes in den iCloud-Ordner von Siderea; eine FITS-Datei wird vollständig mitgeschickt.",
+  "save.siderea.note": "Siderea Viewer auf iPhone und iPad zeigt es in einem Projekt, das nach der Aufnahme benannt ist und auf „· Planets“ endet.",
+  "save.siderea.missing": "Der Ordner Siderea in iCloud Drive wurde nicht gefunden. Öffne einmal Siderea Stack, damit er angelegt wird, und prüfe, ob iCloud Drive eingeschaltet ist.",
+
   "save.image.label": "Bild speichern",
   "save.image.tip": "Speichert das Bild als Datei; wähle zuerst den Dateityp.",
   "save.image.formatItem": "{label} · .{extension}…",
 
   "save.status.saved": "{name} gespeichert",
+  "save.status.savedSent": "{name} gespeichert · an Siderea gesendet",
+  "save.status.savedNotSent": "{name} gespeichert · Senden an Siderea fehlgeschlagen: {reason}",
   "save.status.cancelled": "Speichern abgebrochen",
   "save.status.writingFrame": "Frame wird geschrieben: {done}",
   "save.status.projectNoRecording": "Projekt speichern: Keine Aufnahme geöffnet",

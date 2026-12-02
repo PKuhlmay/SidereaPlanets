@@ -17,11 +17,20 @@
   "save.size.turned": "È {orientation}.",
   "save.size.where": "Rifletti e ruota e Ridimensiona immagine si trovano nelle Regolazioni del passo Wavelets.",
 
+  "save.siderea.heading": "Siderea",
+  "save.siderea.tip": "Invia l’immagine all’app Siderea quando la salvi.",
+  "save.siderea.send": "Invia a Siderea durante il salvataggio",
+  "save.siderea.sendTip": "Ogni Salva immagine mette anche un’anteprima dell’immagine nella cartella iCloud di Siderea; un file FITS viene inviato per intero.",
+  "save.siderea.note": "Siderea Viewer su iPhone e iPad la mostra in un progetto che prende il nome dalla registrazione e termina con «· Planets».",
+  "save.siderea.missing": "La cartella Siderea in iCloud Drive non è stata trovata. Apri una volta Siderea Stack perché venga creata e controlla che iCloud Drive sia attivo.",
+
   "save.image.label": "Salva immagine",
   "save.image.tip": "Salva l’immagine come file; scegli prima il tipo di file.",
   "save.image.formatItem": "{label} · .{extension}…",
 
   "save.status.saved": "Salvato {name}",
+  "save.status.savedSent": "Salvato {name} · inviato a Siderea",
+  "save.status.savedNotSent": "Salvato {name} · invio a Siderea non riuscito: {reason}",
   "save.status.cancelled": "Salvataggio annullato",
   "save.status.writingFrame": "Scrittura del frame: {done}",
   "save.status.projectNoRecording": "Salva progetto: nessuna registrazione aperta",
