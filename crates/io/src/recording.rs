@@ -21,9 +21,15 @@ pub enum RecordingError {
     )]
     UnknownFormat(String),
     #[error(
-        "several files can only be opened together if all are image or FITS files ('{0}' is not)"
+        "several files can only be opened together if all are videos (SER, AVI) or all are image or FITS files ('{0}' does not fit)"
     )]
-    NotAnImageSeries(String),
+    MixedFiles(String),
+    #[error(
+        "several videos can only be opened together if all have the size and color of the first ('{0}' does not)"
+    )]
+    VideoMismatch(String),
+    #[error("frame {index} out of range ({count} frames)")]
+    FrameOutOfRange { index: u32, count: u32 },
 }
 
 /// Format-independent summary of a recording.
@@ -64,6 +70,119 @@ pub enum Recording {
     Avi(AviReader),
     /// Still images or FITS files, one file per frame.
     Images(ImageSequenceReader),
+    /// Several videos opened together, played one after the other.
+    Videos(VideoSeries),
+}
+
+/// Whether the file is a video by its extension (SER or AVI, case-insensitive).
+fn is_video(path: &Path) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("ser") || e.eq_ignore_ascii_case("avi"))
+}
+
+/// Several SER or AVI files as one recording: the frames of the first, then those of the second, and so on. All have the size
+/// and color of the first.
+pub struct VideoSeries {
+    /// Each one a [`Recording::Ser`] or [`Recording::Avi`].
+    parts: Vec<Recording>,
+    /// The index of the first frame of every part in the joined recording.
+    firsts: Vec<u32>,
+    frame_count: u32,
+    /// Seconds from the start of the first part to the start of every part.
+    offsets: Vec<f64>,
+    /// The time stamps of all parts joined, if every part has them.
+    timestamps: Option<Vec<f64>>,
+    /// The start of the first part guessed from its file date.
+    start_from_file_date: Option<f64>,
+}
+
+/// Allowed lateness of one capture's file date against the end of the one before, seconds: file dates have whole seconds on
+/// some file systems.
+const FILE_DATE_SLACK: f64 = 1.0;
+
+impl VideoSeries {
+    /// Joins the videos in the order given.
+    fn new(paths: &[PathBuf]) -> Result<Self, RecordingError> {
+        let parts = paths
+            .iter()
+            .map(|p| Recording::open(p))
+            .collect::<Result<Vec<_>, _>>()?;
+        let infos: Vec<RecordingInfo> = parts.iter().map(Recording::info).collect();
+        let first = &infos[0];
+        for (info, path) in infos.iter().zip(paths).skip(1) {
+            if (info.width, info.height, &info.color) != (first.width, first.height, &first.color) {
+                return Err(RecordingError::VideoMismatch(path.display().to_string()));
+            }
+        }
+
+        let mut firsts = Vec::with_capacity(parts.len());
+        let mut frame_count = 0u32;
+        for info in &infos {
+            firsts.push(frame_count);
+            frame_count += info.frame_count;
+        }
+
+        let timestamps = parts
+            .iter()
+            .map(|p| p.frame_timestamps().map(<[f64]>::to_vec))
+            .collect::<Option<Vec<_>>>()
+            .map(|t| t.concat());
+
+        // Captures of one night have pauses between them, which de-rotation must count. The file dates say how long they
+        // were; if a date is missing or the dates overlap (a copy may give every file the same date), the videos follow each
+        // other without a pause.
+        let lengths: Vec<f64> = infos
+            .iter()
+            .map(|i| i.fps.map_or(0.0, |fps| f64::from(i.frame_count) / fps))
+            .collect();
+        let starts: Option<Vec<f64>> = infos
+            .iter()
+            .zip(paths)
+            .map(|(i, path)| {
+                i.start_time
+                    .or_else(|| start_time_from_file_date(path, i.frame_count, i.fps))
+            })
+            .collect();
+        let dates_fit = starts.as_ref().is_some_and(|s| {
+            s.windows(2)
+                .zip(&lengths)
+                .all(|(pair, length)| pair[1] >= pair[0] + length - FILE_DATE_SLACK)
+        });
+        let offsets = match starts {
+            Some(s) if dates_fit => s.iter().map(|t| t - s[0]).collect(),
+            _ => lengths
+                .iter()
+                .scan(0.0, |end, length| {
+                    let start = *end;
+                    *end += length;
+                    Some(start)
+                })
+                .collect(),
+        };
+
+        Ok(Self {
+            start_from_file_date: start_time_from_file_date(
+                &paths[0],
+                first.frame_count,
+                first.fps,
+            ),
+            parts,
+            firsts,
+            frame_count,
+            offsets,
+            timestamps,
+        })
+    }
+
+    /// The part that holds frame `index` and the frame's index in it.
+    fn locate(&self, index: u32) -> Option<(usize, u32)> {
+        if index >= self.frame_count {
+            return None;
+        }
+        let part = self.firsts.partition_point(|&f| f <= index) - 1;
+        Some((part, index - self.firsts[part]))
+    }
 }
 
 impl Recording {
@@ -84,21 +203,33 @@ impl Recording {
         }
     }
 
-    /// Opens a selection from a file dialog. A single path behaves like [`Recording::open`];
-    /// several paths must all be image or FITS files and become one frame series in natural
-    /// order (`frame2` before `frame10`). Formats may be mixed as long as every frame has the
-    /// size and channel count of the first one (checked per frame by `read_frame`).
+    /// Opens a selection from a file dialog. A single path behaves like [`Recording::open`].
+    /// Several paths are sorted in natural order (`frame2` before `frame10`) and must be all
+    /// videos or all image or FITS files: videos (SER and AVI may be mixed) are joined one after
+    /// the other and must all have the size and color of the first; still frames become one
+    /// series, and may mix formats as long as every frame has the size and channel count of the
+    /// first one (checked per frame by `read_frame`).
     pub fn open_files(paths: &[PathBuf]) -> Result<Self, RecordingError> {
         match paths {
             [] => Err(ImageSeqError::NoFiles.into()),
             [single] => Self::open(single),
             many => {
-                if let Some(bad) = many.iter().find(|p| !images::is_image_file(p)) {
-                    return Err(RecordingError::NotAnImageSeries(bad.display().to_string()));
+                // The first file decides whether the selection is a series of videos or of still frames.
+                let fits: fn(&Path) -> bool = if is_video(&many[0]) {
+                    is_video
+                } else {
+                    images::is_image_file
+                };
+                if let Some(bad) = many.iter().find(|p| !fits(p)) {
+                    return Err(RecordingError::MixedFiles(bad.display().to_string()));
                 }
                 let mut sorted = many.to_vec();
                 images::natural_sort(&mut sorted);
-                Ok(Self::Images(ImageSequenceReader::open(sorted)?))
+                if is_video(&many[0]) {
+                    Ok(Self::Videos(VideoSeries::new(&sorted)?))
+                } else {
+                    Ok(Self::Images(ImageSequenceReader::open(sorted)?))
+                }
             }
         }
     }
@@ -160,6 +291,14 @@ impl Recording {
                     start_time: None,
                 }
             }
+            Self::Videos(v) => {
+                let first = v.parts[0].info();
+                RecordingInfo {
+                    frame_count: v.frame_count,
+                    has_timestamps: v.timestamps.is_some(),
+                    ..first
+                }
+            }
         }
     }
 
@@ -167,6 +306,29 @@ impl Recording {
     pub fn frame_timestamps(&self) -> Option<&[f64]> {
         match self {
             Self::Ser(r) => r.timestamps(),
+            Self::Videos(v) => v.timestamps.as_deref(),
+            _ => None,
+        }
+    }
+
+    /// When frame `index` was taken, seconds after the first frame, from the frame rate: for several videos the pauses
+    /// between them count too (see [`VideoSeries`]). `None` without a frame rate.
+    pub fn seconds_after_start(&self, index: u32) -> Option<f64> {
+        let at_rate = |count: u32, fps: Option<f64>| fps.map(|fps| f64::from(count) / fps);
+        match self {
+            Self::Videos(v) => {
+                let (part, local) = v.locate(index)?;
+                at_rate(local, v.parts[part].info().fps).map(|s| v.offsets[part] + s)
+            }
+            other => at_rate(index, other.info().fps),
+        }
+    }
+
+    /// For several videos, the start of the first one guessed from its file date (see [`start_time_from_file_date`]); `None`
+    /// for anything else, where the caller knows the one path.
+    pub fn start_time_from_file_dates(&self) -> Option<f64> {
+        match self {
+            Self::Videos(v) => v.start_from_file_date,
             _ => None,
         }
     }
@@ -176,6 +338,13 @@ impl Recording {
             Self::Ser(r) => r.read_frame(index)?,
             Self::Avi(r) => r.read_frame(index)?,
             Self::Images(r) => r.read_frame(index)?,
+            Self::Videos(v) => {
+                let (part, local) = v.locate(index).ok_or(RecordingError::FrameOutOfRange {
+                    index,
+                    count: v.frame_count,
+                })?;
+                v.parts[part].read_frame(local)?
+            }
         })
     }
 }
@@ -260,7 +429,138 @@ mod tests {
     fn videos_cannot_be_mixed_with_images() {
         let paths = [temp_png("mix.png", 1), PathBuf::from("video.ser")];
         let err = Recording::open_files(&paths).err().unwrap();
-        assert!(matches!(err, RecordingError::NotAnImageSeries(p) if p == "video.ser"));
+        assert!(matches!(err, RecordingError::MixedFiles(p) if p == "video.ser"));
+        // The other way round as well: the first file decides what the selection is.
+        let paths = [PathBuf::from("a.avi"), temp_png("mix2.png", 1)];
+        let err = Recording::open_files(&paths).err().unwrap();
+        assert!(matches!(err, RecordingError::MixedFiles(p) if p.ends_with("mix2.png")));
+    }
+
+    /// An AVI of `values.len()` gray frames of 2 x 2 pixels at `fps`, last written at `written` (Unix seconds).
+    fn temp_avi(name: &str, size: u32, fps: u32, values: &[u8], written: u64) -> PathBuf {
+        let path =
+            std::env::temp_dir().join(format!("planets-rec-test-{}-{name}", std::process::id()));
+        let mut writer = crate::avi_write::AviWriter::create(&path, size, size, fps).unwrap();
+        for &v in values {
+            let mut frame = Image::new(size, size, 3);
+            frame.data.fill(f32::from(v) / 255.0);
+            writer.write_frame(&frame).unwrap();
+        }
+        writer.finish().unwrap();
+        let date = std::time::UNIX_EPOCH + std::time::Duration::from_secs(written);
+        std::fs::File::options()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_modified(date)
+            .unwrap();
+        path
+    }
+
+    fn first_values(rec: &mut Recording) -> Vec<f32> {
+        (0..rec.info().frame_count)
+            .map(|i| (rec.read_frame(i).unwrap().data[0] * 255.0).round())
+            .collect()
+    }
+
+    #[test]
+    fn several_videos_play_one_after_the_other_in_natural_order() {
+        let paths = [
+            temp_avi("v10.avi", 2, 2, &[30, 40, 50], 1_700_000_100),
+            temp_avi("v2.avi", 2, 2, &[10, 20], 1_700_000_000),
+        ];
+        let mut rec = Recording::open_files(&paths).unwrap();
+        let info = rec.info();
+        assert_eq!(
+            (info.format, info.frame_count, info.width, info.fps),
+            ("AVI", 5, 2, Some(2.0))
+        );
+        assert_eq!(first_values(&mut rec), vec![10.0, 20.0, 30.0, 40.0, 50.0]);
+        assert!(rec.read_frame(5).is_err());
+    }
+
+    #[test]
+    fn the_pause_between_two_videos_comes_from_their_file_dates() {
+        // v2: 2 frames at 2 per second, written at 1000, so it started at 999. v10: 3 frames, written at 1012 → started at 1010.5.
+        let paths = [
+            temp_avi("gap-v2.avi", 2, 2, &[1, 2], 1_700_001_000),
+            temp_avi("gap-v10.avi", 2, 2, &[3, 4, 5], 1_700_001_012),
+        ];
+        let rec = Recording::open_files(&paths).unwrap();
+        let after: Vec<f64> = (0..5)
+            .map(|i| rec.seconds_after_start(i).unwrap())
+            .collect();
+        assert_eq!(after, vec![0.0, 0.5, 11.5, 12.0, 12.5]);
+        assert_eq!(rec.start_time_from_file_dates(), Some(1_700_000_999.0));
+    }
+
+    #[test]
+    fn videos_whose_file_dates_overlap_follow_each_other_without_a_pause() {
+        // A copy gives both files the same date: the dates say nothing about the pause.
+        let paths = [
+            temp_avi("same-v2.avi", 2, 2, &[1, 2], 1_700_002_000),
+            temp_avi("same-v10.avi", 2, 2, &[3, 4, 5], 1_700_002_000),
+        ];
+        let rec = Recording::open_files(&paths).unwrap();
+        let after: Vec<f64> = (0..5)
+            .map(|i| rec.seconds_after_start(i).unwrap())
+            .collect();
+        assert_eq!(after, vec![0.0, 0.5, 1.0, 1.5, 2.0]);
+    }
+
+    #[test]
+    fn a_single_video_counts_frames_over_the_frame_rate() {
+        let rec = Recording::open(&temp_avi("one.avi", 2, 4, &[1, 2, 3], 1_700_003_000)).unwrap();
+        assert_eq!(rec.seconds_after_start(2), Some(0.5));
+    }
+
+    #[test]
+    fn videos_of_another_size_are_rejected() {
+        let paths = [
+            temp_avi("size-a.avi", 2, 2, &[1], 1_700_004_000),
+            temp_avi("size-b.avi", 4, 2, &[1], 1_700_004_010),
+        ];
+        let err = Recording::open_files(&paths).err().unwrap();
+        assert!(matches!(err, RecordingError::VideoMismatch(p) if p.ends_with("size-b.avi")));
+    }
+
+    /// A SER file (8 bit mono, 2 x 2) whose trailer gives every frame the time in `times`.
+    fn temp_ser(name: &str, values: &[u8], times: &[f64]) -> PathBuf {
+        let mut bytes = vec![0u8; 178];
+        bytes[..14].copy_from_slice(b"LUCAM-RECORDER");
+        bytes[22..26].copy_from_slice(&1i32.to_le_bytes());
+        bytes[26..30].copy_from_slice(&2i32.to_le_bytes());
+        bytes[30..34].copy_from_slice(&2i32.to_le_bytes());
+        bytes[34..38].copy_from_slice(&8i32.to_le_bytes());
+        bytes[38..42].copy_from_slice(&(values.len() as i32).to_le_bytes());
+        for &v in values {
+            bytes.extend_from_slice(&[v; 4]);
+        }
+        for unix in times {
+            let ticks = (unix * 1e7) as i64 + 621_355_968_000_000_000;
+            bytes.extend_from_slice(&ticks.to_le_bytes());
+        }
+        let path =
+            std::env::temp_dir().join(format!("planets-rec-test-{}-{name}", std::process::id()));
+        std::fs::write(&path, bytes).unwrap();
+        path
+    }
+
+    #[test]
+    fn the_time_stamps_of_several_ser_files_are_joined() {
+        let paths = [
+            temp_ser("b.ser", &[30], &[1_700_000_100.0]),
+            temp_ser("a.ser", &[10, 20], &[1_700_000_000.0, 1_700_000_001.0]),
+        ];
+        let mut rec = Recording::open_files(&paths).unwrap();
+        assert_eq!(first_values(&mut rec), vec![10.0, 20.0, 30.0]);
+        let info = rec.info();
+        assert!(info.has_timestamps);
+        assert_eq!(info.start_time, Some(1_700_000_000.0));
+        assert_eq!(
+            rec.frame_timestamps(),
+            Some(&[1_700_000_000.0, 1_700_000_001.0, 1_700_000_100.0][..])
+        );
     }
 
     #[test]

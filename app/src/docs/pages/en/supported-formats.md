@@ -21,6 +21,8 @@ Raw video from astronomy cameras. Bit depths from 8 to 16 bit, mono as well as R
 | HuffYUV | Works |
 | MPEG (.mpg, .mpeg) | Not available yet |
 
+Several SER or AVI files opened together play one after the other as one recording, see [Select a recording](select-a-recording).
+
 ## Single images
 
 Still frames in BMP, JPEG, TIFF, PNG and FITS format. One file opens as a recording of one frame. Several files, selected together in the dialog or dropped on the window, open as one series with one frame per file, in natural order by name (`frame2` before `frame10`).

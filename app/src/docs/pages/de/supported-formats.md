@@ -21,6 +21,8 @@ Rohvideo von Astrokameras. Bittiefen von 8 bis 16 Bit, mono sowie in RGB- und BG
 | HuffYUV | Funktioniert |
 | MPEG (.mpg, .mpeg) | Noch nicht verfügbar |
 
+Mehrere SER- oder AVI-Dateien, zusammen geöffnet, laufen nacheinander als eine Aufnahme, siehe [Aufnahme auswählen](select-a-recording).
+
 ## Einzelbilder
 
 Einzelbilder im Format BMP, JPEG, TIFF, PNG und FITS. Eine einzelne Datei öffnet sich als Aufnahme mit einem Frame. Mehrere Dateien, die du im Dialog zusammen auswählst oder auf das Fenster ziehst, öffnen sich als eine Serie mit einem Frame je Datei, in natürlicher Reihenfolge nach Namen (`frame2` vor `frame10`).

@@ -21,6 +21,8 @@ Vídeo sin procesar de cámaras de astronomía. Profundidades de bits de 8 a 16 
 | HuffYUV | Funciona |
 | MPEG (.mpg, .mpeg) | Aún no disponible |
 
+Varios archivos SER o AVI abiertos juntos se suceden como una sola grabación, consulta [Seleccionar una grabación](select-a-recording).
+
 ## Imágenes individuales
 
 Imágenes fijas en formato BMP, JPEG, TIFF, PNG y FITS. Un archivo se abre como una grabación de un solo frame. Varios archivos, seleccionados juntos en el diálogo o soltados sobre la ventana, se abren como una serie con un frame por archivo, en orden natural por nombre (`frame2` antes de `frame10`).

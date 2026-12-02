@@ -61,7 +61,8 @@ pub(crate) struct Plan {
 
 impl Session {
     /// The time of the frames `indices` in Unix seconds: from the time stamps of the file if it has them and the settings say so,
-    /// else the start time plus the index over the frame rate.
+    /// else the start time plus the time after the first frame (the index over the frame rate, with the pauses between several
+    /// videos).
     fn frame_times(
         &self,
         settings: &DerotationSettings,
@@ -83,15 +84,16 @@ impl Session {
         let start = settings.start_time_utc.ok_or_else(|| {
             SessionError::failed("De-rotation needs the start time of the recording")
         })?;
-        let fps = recording.info().fps.ok_or_else(|| {
-            SessionError::failed(
-                "De-rotation needs time stamps or a frame rate, and this recording has neither",
-            )
-        })?;
-        Ok(indices
+        indices
             .iter()
-            .map(|&i| start + f64::from(i) / fps)
-            .collect())
+            .map(|&i| {
+                recording.seconds_after_start(i).map(|s| start + s).ok_or_else(|| {
+                    SessionError::failed(
+                        "De-rotation needs time stamps or a frame rate, and this recording has neither",
+                    )
+                })
+            })
+            .collect()
     }
 
     /// Measures the planet in `reference` (read from `reference_frame`) for the time in the middle of `frames`.

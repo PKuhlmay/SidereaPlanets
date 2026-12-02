@@ -205,6 +205,53 @@ fn without_time_stamps_the_start_time_and_the_frame_rate_decide() {
 }
 
 #[test]
+fn several_videos_keep_the_pause_between_them() {
+    // Two captures of the same night: frames 0 and 1 at one per second, then frame 2 in a second video five minutes later.
+    let dir = temp("videos");
+    std::fs::create_dir_all(&dir).unwrap();
+    let all = frames();
+    let write = |name: &str, frames: &[Image], written: f64| {
+        let path = dir.join(name);
+        let mut writer = AviWriter::create(&path, 320, 240, 1).unwrap();
+        for frame in frames {
+            writer.write_frame(frame).unwrap();
+        }
+        writer.finish().unwrap();
+        let date = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(written);
+        std::fs::File::options()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_modified(date)
+            .unwrap();
+        path
+    };
+    let paths = [
+        write("Jupiter__000002.avi", &all[2..], start() + 301.0),
+        write("Jupiter__000001.avi", &all[..2], start() + 2.0),
+    ];
+
+    let session = Session::new().unwrap();
+    let opened = session.open_recording(&paths).unwrap();
+    assert_eq!(opened.frame_count, 3);
+    // The start is the start of the first video, guessed from its date.
+    assert!(opened.start_time_from_file_date);
+    assert!((opened.start_time.unwrap() - start()).abs() < 1e-3);
+
+    let given = DerotationSettings {
+        start_time_utc: opened.start_time,
+        ..jupiter_settings()
+    };
+    let info = session.derotation_info(&given, 1, &[0, 1, 2]).unwrap();
+    assert_eq!(info.problem, None);
+    assert!(
+        (info.span_seconds - 300.0).abs() < 1e-3,
+        "{}",
+        info.span_seconds
+    );
+}
+
+#[test]
 fn a_planet_that_is_not_in_the_frame_is_reported() {
     let dark = vec![Image::new(320, 240, 1); 3];
     let session = Session::new().unwrap();

@@ -33,3 +33,9 @@ To open another recording later, click the step *Open* again, or press **Select 
 Several image files open as **one recording with one frame per file**, for example the frames a camera saved as single PNG or TIFF files. The files are ordered by name with numbers counted by their value, so `frame2` comes before `frame10`. The name shown in the window title and in the step bar is the first file in that order, whichever file you picked first. PNG, TIFF, BMP, JPEG and FITS files can be mixed, as long as every image has the same size and the same color layout (mono or color) as the first one; otherwise the frame that does not fit is refused with a message. A video file cannot be mixed with images. Alpha channels are ignored, and images deeper than 8 bit are kept at up to 16 bit.
 
 More details on the files are on the page [Supported formats](supported-formats).
+
+## Several videos
+
+Several SER or AVI files, selected together in the dialog or dropped on the window, open as **one recording**: the frames of the first video, then those of the second, and so on, in natural order by name as with images. That way the captures of one night are stacked together. All videos must have the same size and the same color as the first one; otherwise none is opened and the message names the file that does not fit. SER and AVI can be mixed, videos and images cannot.
+
+For *De-rotate images* the pauses between the videos count. SER files whose frames all carry a time use those times. Otherwise each video starts when its file was last saved minus its length; if those dates are missing or overlap (a copy can give every file the same date), the videos count as recorded back to back.

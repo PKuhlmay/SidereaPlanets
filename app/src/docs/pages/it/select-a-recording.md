@@ -33,3 +33,9 @@ Per aprire un’altra registrazione più tardi, fai di nuovo clic sul passo *Apr
 Più file di immagini si aprono come **una registrazione con un frame per file**, per esempio i frame che una camera ha salvato come singoli file PNG o TIFF. I file sono ordinati per nome, con i numeri contati per il loro valore, quindi `frame2` viene prima di `frame10`. Il nome mostrato nel titolo della finestra e nella barra dei passi è il primo file in quell’ordine, qualunque file tu abbia scelto per primo. File PNG, TIFF, BMP, JPEG e FITS si possono mescolare, purché ogni immagine abbia le stesse dimensioni e la stessa disposizione dei colori (mono o a colori) della prima; altrimenti il frame che non corrisponde viene rifiutato con un messaggio. Un file video non si può mescolare con delle immagini. I canali alfa vengono ignorati, e le immagini con più di 8 bit vengono mantenute fino a 16 bit.
 
 Altri dettagli sui file si trovano nella pagina [Formati supportati](supported-formats).
+
+## Più video
+
+Più file SER o AVI, selezionati insieme nella finestra di dialogo o trascinati sulla finestra, si aprono come **un’unica registrazione**: prima i frame del primo video, poi quelli del secondo e così via, in ordine naturale per nome come per le immagini. Così le riprese di una notte vengono sommate insieme. Tutti i video devono avere le dimensioni e il colore del primo; altrimenti non se ne apre nessuno e il messaggio indica il file che non va. SER e AVI si possono mescolare, video e immagini no.
+
+Per *Derotazione delle immagini* contano le pause tra i video. I file SER i cui frame portano tutti un’ora usano quelle ore. Altrimenti ogni video inizia all’ora in cui il suo file è stato salvato per ultimo meno la sua durata; se queste date mancano o si sovrappongono (una copia può dare a tutti i file la stessa data), i video contano come ripresi uno subito dopo l’altro.

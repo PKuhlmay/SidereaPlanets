@@ -21,6 +21,8 @@ Vidéo brute des caméras d’astronomie. Profondeurs de 8 à 16 bits, en monoch
 | HuffYUV | Fonctionne |
 | MPEG (.mpg, .mpeg) | Pas encore disponible |
 
+Plusieurs fichiers SER ou AVI ouverts ensemble se suivent comme un seul enregistrement, voir [Sélectionner un enregistrement](select-a-recording).
+
 ## Images seules
 
 Images fixes aux formats BMP, JPEG, TIFF, PNG et FITS. Un fichier s’ouvre comme un enregistrement d’un seul frame. Plusieurs fichiers, sélectionnés ensemble dans la boîte de dialogue ou déposés sur la fenêtre, s’ouvrent comme une série avec un frame par fichier, dans l’ordre naturel des noms (`frame2` avant `frame10`).

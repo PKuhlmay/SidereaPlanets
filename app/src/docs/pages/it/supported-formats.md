@@ -21,6 +21,8 @@ Video grezzo delle camere astronomiche. Profondità da 8 a 16 bit, mono come pur
 | HuffYUV | Funziona |
 | MPEG (.mpg, .mpeg) | Non ancora disponibile |
 
+Più file SER o AVI aperti insieme si susseguono come un’unica registrazione, vedi [Selezionare una registrazione](select-a-recording).
+
 ## Immagini singole
 
 Immagini singole in formato BMP, JPEG, TIFF, PNG e FITS. Un file si apre come registrazione di un solo frame. Più file, selezionati insieme nella finestra di dialogo o trascinati sulla finestra, si aprono come un’unica serie con un frame per file, in ordine naturale per nome (`frame2` prima di `frame10`).

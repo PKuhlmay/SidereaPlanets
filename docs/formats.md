@@ -21,6 +21,10 @@ Aufnahmen lassen sich auch auf das Fenster ziehen.
 - **Einzelbilder** werden als Serie geöffnet: mehrere Dateien im Dialog wählen, jede Datei ist ein Frame, sortiert in
   natürlicher Reihenfolge (`frame2` vor `frame10`). Alle Frames brauchen die Größe und Kanalzahl des ersten.
   8 und 16 Bit, Mono und RGB; Alpha wird verworfen.
+- **Mehrere Videos** (SER und AVI, auch gemischt) werden zu einer Aufnahme verkettet (`planets_io::recording::VideoSeries`):
+  natürliche Reihenfolge nach Namen, Frame-Nummern laufen über alle Dateien durch. Alle brauchen Breite, Höhe und Farbe des
+  ersten, sonst wird die Auswahl abgelehnt. Videos und Einzelbilder gemischt werden abgelehnt; die erste gewählte Datei
+  entscheidet, was die Auswahl ist.
 - **FITS**: nur die primäre HDU. `BITPIX` 8, 16, 32, −32, −64 mit `BZERO`/`BSCALE`, 2 Achsen (Mono) oder 3 Achsen mit
   3 Ebenen (RGB). Ganzzahlen werden auf den Bereich des Typs normiert. Bei Fließkomma gilt (Entwurfsentscheidung): Maximum ≤ 1
   bleibt, Maximum ≤ 65535 wird durch 65535 geteilt, sonst durch das Maximum des Frames. Nicht unterstützt: Erweiterungs-HDUs,

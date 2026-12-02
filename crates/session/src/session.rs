@@ -95,14 +95,18 @@ impl Session {
         })
     }
 
-    /// Opens the files picked in the dialog: one video, or one or more still frames as a sequence.
+    /// Opens the files picked in the dialog: one or more videos (several play one after the other), or one or more still
+    /// frames as a sequence.
     /// The recording replaces the open one; results built on the old one stay until the next
     /// Set Alignpoints (the window starts over at Open).
     pub fn open_recording(&self, paths: &[PathBuf]) -> Result<RecordingInfo, SessionError> {
         let mut recording = Recording::open_files(paths).map_err(SessionError::failed)?;
         let mut info: RecordingInfo = recording.info().into();
-        if let ([path], None) = (paths, info.start_time) {
-            info.start_time = start_time_from_file_date(path, info.frame_count, info.fps);
+        if info.start_time.is_none() {
+            info.start_time = match paths {
+                [path] => start_time_from_file_date(path, info.frame_count, info.fps),
+                _ => recording.start_time_from_file_dates(),
+            };
             info.start_time_from_file_date = info.start_time.is_some();
         }
         // A darkframe, flatfield or reference image of another size or color does not belong to this recording.

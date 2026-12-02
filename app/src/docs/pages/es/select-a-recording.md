@@ -33,3 +33,9 @@ Para abrir otra grabación más tarde, haz clic de nuevo en el paso *Abrir*, o p
 Varios archivos de imagen se abren como **una grabación con un frame por archivo**, por ejemplo los frames que una cámara guardó como archivos PNG o TIFF sueltos. Los archivos se ordenan por nombre, con los números contados por su valor, así que `frame2` va antes que `frame10`. El nombre que se muestra en el título de la ventana y en la barra de pasos es el del primer archivo en ese orden, sea cual sea el que elegiste primero. Se pueden mezclar archivos PNG, TIFF, BMP, JPEG y FITS, siempre que cada imagen tenga el mismo tamaño y la misma disposición de color (mono o color) que la primera; de lo contrario, el frame que no encaja se rechaza con un mensaje. Un archivo de vídeo no se puede mezclar con imágenes. Los canales alfa se ignoran, y las imágenes de más de 8 bits se conservan hasta 16 bits.
 
 Encontrarás más detalles sobre los archivos en la página [Formatos admitidos](supported-formats).
+
+## Varios vídeos
+
+Varios archivos SER o AVI, seleccionados juntos en el diálogo o soltados sobre la ventana, se abren como **una sola grabación**: primero los frames del primer vídeo, luego los del segundo, y así sucesivamente, en orden natural por nombre como con las imágenes. Así se apilan juntas las capturas de una noche. Todos los vídeos deben tener el tamaño y el color del primero; si no, no se abre ninguno y el mensaje nombra el archivo que no encaja. SER y AVI se pueden mezclar, vídeos e imágenes no.
+
+Para *Derrotar imágenes* cuentan las pausas entre los vídeos. Los archivos SER cuyos frames llevan todos una hora usan esas horas. Si no, cada vídeo empieza a la hora en que su archivo se guardó por última vez menos su duración; si esas fechas faltan o se solapan (una copia puede dar a todos los archivos la misma fecha), los vídeos cuentan como grabados uno justo después del otro.

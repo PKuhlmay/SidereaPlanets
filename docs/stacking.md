@@ -226,6 +226,11 @@ synthetische Szenen (unten). Code: `crates/core/src/planet.rs`
 wenn alle Werte zwischen 1990 und 2100 liegen (Kameras ohne Uhr schreiben Nullen), der Kopf (`DateTimeUTC`) liefert sonst die Startzeit.
 Alles andere (AVI, Bildserien): Startzeit plus Frame-Nummer durch Bildrate. Die Startzeit gibt der Nutzer an; der Vorschlag ist die
 Änderungszeit der Datei minus Länge der Aufnahme (die Datei wurde zuletzt am Ende geschrieben), er ist nur ein Vorschlag.
+Mehrere verkettete Videos: haben alle Teile SER-Zeitstempel, gelten die aneinandergehängten Zeitstempel. Sonst ist die Zeit eines
+Frames Startzeit plus Versatz seines Teils plus Frame-Nummer im Teil durch dessen Bildrate. Den Versatz liefern die Starts der Teile
+(SER-Startzeit oder Änderungszeit minus Länge) relativ zum ersten — aber nur, wenn jeder Teil frühestens 1 s vor dem Ende des
+vorigen beginnt (Entwurfsentscheidung: eine Kopie gibt allen Dateien dasselbe Datum, dann sagen die Daten nichts über die Pausen);
+sonst folgen die Teile lückenlos aufeinander. Der Vorschlag für die Startzeit ist der Start des ersten Teils.
 Ohne Bildrate und ohne Zeitstempel (SER ohne Nachspann) gibt es keine Zeiten: Fehler „De-rotation needs time stamps or a frame rate, and this recording has neither“.
 Bezugszeit ist die Mitte zwischen dem ersten und dem letzten der ausgewählten Frames; das Bezugsframe, auf dem die Alignpoints stehen,
 wird auf diese Zeit gedreht, bevor das `Reference` entsteht, sonst folgten die Alignpoints Strukturen, die gewandert sind.

@@ -33,3 +33,9 @@ Um später eine andere Aufnahme zu öffnen, klick wieder auf den Schritt *Öffne
 Mehrere Bilddateien öffnen sich als **eine Aufnahme mit einem Frame pro Datei**, zum Beispiel die Frames, die eine Kamera als einzelne PNG- oder TIFF-Dateien gespeichert hat. Die Dateien werden nach Namen sortiert, wobei Zahlen nach ihrem Wert zählen, `frame2` kommt also vor `frame10`. Der Name im Fenstertitel und in der Schrittleiste ist die erste Datei in dieser Reihenfolge, egal welche Datei du zuerst ausgewählt hast. PNG-, TIFF-, BMP-, JPEG- und FITS-Dateien lassen sich mischen, solange jedes Bild dieselbe Größe und denselben Farbaufbau (mono oder Farbe) hat wie das erste; sonst wird der Frame, der nicht passt, mit einer Meldung abgelehnt. Eine Videodatei lässt sich nicht mit Bildern mischen. Alphakanäle werden ignoriert, und Bilder mit mehr als 8 Bit bleiben mit bis zu 16 Bit erhalten.
 
 Mehr zu den Dateien steht auf der Seite [Unterstützte Formate](supported-formats).
+
+## Mehrere Videos
+
+Mehrere SER- oder AVI-Dateien, die du im Dialog zusammen auswählst oder auf das Fenster ziehst, öffnen sich als **eine Aufnahme**: erst die Frames des ersten Videos, dann die des zweiten und so weiter, wie bei Bildern in natürlicher Reihenfolge nach Namen. So stackst du die Aufnahmen einer Nacht zusammen. Alle Videos müssen die Größe und die Farbe des ersten haben; sonst öffnet sich keines, und die Meldung nennt die Datei, die nicht passt. SER und AVI lassen sich mischen, Videos und Bilder nicht.
+
+Für *Bilder derotieren* zählen die Pausen zwischen den Videos. SER-Dateien, deren Frames alle eine Zeit tragen, liefern diese Zeiten. Sonst beginnt jedes Video, als seine Datei zuletzt gespeichert wurde, minus seiner Länge; fehlen diese Daten oder überschneiden sie sich (eine Kopie kann allen Dateien dasselbe Datum geben), zählen die Videos als direkt hintereinander aufgenommen.
