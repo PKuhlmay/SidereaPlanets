@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 1.2.0 — 2026-12-02
+
+### English
+
+- Several SER or AVI videos can be opened together, for example the captures of one night: they play one after the other as one recording and are stacked together. All of them must have the size and color of the first one; videos and still images cannot be mixed.
+- *De-rotate images* counts the pauses between the videos: from the time stamps of SER files, otherwise from the dates of the files.
+- The window names such a recording after its first video with the number of further ones (*(+2)*), and the step *Open* lists every video under *Files* with its number of frames.
+- While a recording opens, the status bar says *Opening …*; large videos on an external drive take a while.
+
+### Deutsch
+
+- Mehrere SER- oder AVI-Videos lassen sich zusammen öffnen, etwa die Aufnahmen einer Nacht: Sie laufen nacheinander als eine Aufnahme und werden zusammen gestackt. Alle brauchen die Größe und Farbe des ersten; Videos und Einzelbilder lassen sich nicht mischen.
+- *Bilder derotieren* zählt die Pausen zwischen den Videos: aus den Zeitstempeln von SER-Dateien, sonst aus dem Datum der Dateien.
+- Das Fenster benennt eine solche Aufnahme nach ihrem ersten Video mit der Zahl der weiteren (*(+2)*), und der Schritt *Open* listet unter *Dateien* jedes Video mit seiner Zahl an Frames.
+- Während sich eine Aufnahme öffnet, steht *Öffne …* in der Statusleiste; große Videos auf einer externen Platte brauchen eine Weile.
+
 ## 1.1.1 — 2026-12-02
 
 ### English
