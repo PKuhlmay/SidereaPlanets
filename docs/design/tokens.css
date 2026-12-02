@@ -54,7 +54,7 @@
   --r-l:8px;             /* menus, floating cards, zoom bar */
   --h-btn:28px;
   --h-field:26px;
-  --side:272px;          /* left panel */
+  --side:320px;          /* left panel */
   --side-right:248px;    /* Functions panel (Wavelet tab) */
 }
 :root[data-theme="light"]{

@@ -301,7 +301,7 @@ und ist von der nächsten durch eine Linie in `--line` getrennt. Innenabstand de
 
 Scrollbalken (Panels, Seitenliste der Doku, Text) sind schmal: 10 px breit, ohne Pfeilknöpfe, Spur durchsichtig, Griff in
 `--line-strong` mit Radius 5 px, beim Überfahren `--off`. Der Standardbalken von Windows kommt nirgends vor; er würde
-außerdem 17 px der 272 px des Panels kosten und Beschriftungen wie „Min. distance between points (px)“ umbrechen.
+außerdem 17 px der 320 px des Panels kosten und Beschriftungen wie „Min. distance between points (px)“ umbrechen.
 
 ### Schwebende Karten
 
@@ -670,7 +670,7 @@ nicht in der App selbst. Ein zweiter Klick holt das offene Fenster nach vorn; Es
 Arbeitsansicht bleibt unberührt und benutzbar. Das Help-Fenster zeigt nur die Doku, ohne Werkzeugleiste, Schrittleiste
 und Statusleiste; die Schaltfläche Help bleibt im Hauptfenster ungedrückt wie jede Schaltfläche ohne Zustand.
 
-Zwei Spalten: links die Seitenliste (Breite wie das linke Panel, 272 px, `--panel`, Linie rechts), rechts der Text auf
+Zwei Spalten: links die Seitenliste (Breite wie das linke Panel, 320 px, `--panel`, Linie rechts), rechts der Text auf
 `--bg`, 720 px breit und waagerecht zentriert, 36 px Abstand oben. In einem schmaleren Fenster schrumpft die Spalte samt
 Seitenrand (48 px, bis 16 px) mit; es gibt keinen waagerechten Balken, auch nicht bei 640 px Fensterbreite.
 
@@ -853,7 +853,7 @@ Die Oberfläche gibt es auf Englisch (Quelle), Deutsch, Französisch, Italienisc
   Die Projektseite (`site/`) bleibt vorerst englisch (Entscheidung PLANETS-28), sie rendert `pages/en/`.
 - **Maschinenübersetzt:** Französisch, Italienisch und Spanisch (`i18n/translation.ts`); der About-Dialog sagt es in diesen Sprachen,
   Korrekturen laufen über GitHub (CONTRIBUTING.md, Abschnitt „Translations“). Deutsch schreibt und prüft der Maintainer.
-- **Platz:** die Beschriftungen in schmalen Elementen (Schrittpanel 272 px, Werkzeugleiste, Schrittleiste, Statusleiste) müssen in Deutsch
+- **Platz:** die Beschriftungen in schmalen Elementen (Schrittpanel 320 px, Werkzeugleiste, Schrittleiste, Statusleiste) müssen in Deutsch
   und Französisch noch passen; dort steht die kürzere Fassung, lange Erklärungen gehören in den Tooltip.
 - **Tests:** `app/src/i18n/locales.test.ts` prüft, dass alle Sprachen dieselben Dateien, Schlüssel, Platzhalter und Mehrzahl-Formen haben
   und keinen gesperrten Namen enthalten; `app/src/docs/languages.test.ts` prüft die Hilfeseiten in allen Sprachen; in Rust prüft

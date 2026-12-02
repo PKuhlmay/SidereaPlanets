@@ -145,7 +145,7 @@ function run(id: ViewStep) {
   padding: 12px 12px 12px;
   overflow: auto;
 }
-/* the panel is fixed at 272 px and the rows are built for one line, but a long label (German, French) wraps onto a second line
+/* the panel is fixed at 320 px and the rows are built for one line, but a long label (German, French) wraps onto a second line
    instead of being cut off; the field keeps its place at the right */
 .scroll :deep(.row) {
   white-space: normal;
