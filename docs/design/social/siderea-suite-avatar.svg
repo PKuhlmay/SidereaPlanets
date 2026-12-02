@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Siderea Suite avatar: own artwork. A four-pointed star with a tilted orbit and a small planet, on the warm dark of the app icons. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34302b"/>
+      <stop offset="1" stop-color="#151413"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#F0963C" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#F0963C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="planet" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#f7c27a"/>
+      <stop offset="1" stop-color="#c46f22"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- faint background stars -->
+  <g fill="#FBE7CF">
+    <circle cx="190" cy="230" r="5" opacity="0.55"/>
+    <circle cx="820" cy="190" r="4" opacity="0.45"/>
+    <circle cx="860" cy="760" r="5" opacity="0.5"/>
+    <circle cx="210" cy="820" r="4" opacity="0.4"/>
+    <circle cx="700" cy="120" r="3" opacity="0.35"/>
+    <circle cx="120" cy="560" r="3" opacity="0.35"/>
+  </g>
+  <circle cx="512" cy="512" r="300" fill="url(#glow)"/>
+  <!-- orbit, back half behind the star -->
+  <g transform="rotate(-24 512 512)">
+    <path d="M 152 512 A 360 130 0 0 1 872 512" fill="none" stroke="#F0963C" stroke-width="26" stroke-linecap="round" opacity="0.55"/>
+  </g>
+  <!-- the star -->
+  <path d="M512 200 L546 478 L824 512 L546 546 L512 824 L478 546 L200 512 L478 478 Z" fill="#FBE7CF"/>
+  <circle cx="512" cy="512" r="34" fill="#F0963C"/>
+  <!-- orbit, front half over the star -->
+  <g transform="rotate(-24 512 512)">
+    <path d="M 872 512 A 360 130 0 0 1 152 512" fill="none" stroke="#F0963C" stroke-width="26" stroke-linecap="round"/>
+    <circle cx="300" cy="617" r="58" fill="url(#planet)" stroke="#151413" stroke-width="14"/>
+  </g>
+</svg>

@@ -11,7 +11,7 @@ Prerequisites (Rust through rustup, Node 24, pnpm, cargo-about, the Tauri system
 [README](README.md#build-from-source).
 
 ```bash
-git clone https://github.com/PKuhlmay/SidereaPlanets.git
+git clone https://github.com/SidereaSuite/SidereaPlanets.git
 cd SidereaPlanets
 git config core.hooksPath .githooks     # once per clone, see "Git hook" below
 cd app && pnpm install

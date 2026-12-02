@@ -10,7 +10,7 @@ export const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
  * Where the releases live. The updater plugin reads its endpoint from `plugins.updater.endpoints` in `src-tauri/tauri.conf.json`;
  * a test keeps that and this address together, so a move of the repository is a change in these two places only.
  */
-export const RELEASES_URL = "https://github.com/PKuhlmay/SidereaPlanets/releases";
+export const RELEASES_URL = "https://github.com/SidereaSuite/SidereaPlanets/releases";
 
 export interface Version {
   major: number;

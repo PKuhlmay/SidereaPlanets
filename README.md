@@ -1,6 +1,6 @@
 # Siderea Planets
 
-[![CI](https://github.com/PKuhlmay/SidereaPlanets/actions/workflows/ci.yml/badge.svg)](https://github.com/PKuhlmay/SidereaPlanets/actions/workflows/ci.yml)
+[![CI](https://github.com/SidereaSuite/SidereaPlanets/actions/workflows/ci.yml/badge.svg)](https://github.com/SidereaSuite/SidereaPlanets/actions/workflows/ci.yml)
 
 Siderea Planets is a free app for planetary and lunar astrophotography. It aligns the frames of a video, keeps the sharpest ones,
 stacks them into one clean image and brings out fine detail with wavelet sharpening. The window leads you through the work step by
@@ -22,12 +22,12 @@ GPL-3.0-or-later. It is still young: the user documentation inside the app says 
 - **Finishing:** Flip and Rotate, Crop, Resize Image, Before/After and View Compare, Remember/Restore/Difference.
 - **Save image** (TIFF, PNG or FITS, 16 bit) and **project files** (`.sidereaplanets`) to continue a session later.
 - **Built-in updater** that finds new versions on GitHub Releases.
-- **User documentation inside the app** (Help in the toolbar), also on the [project site](https://pkuhlmay.github.io/SidereaPlanets/).
+- **User documentation inside the app** (Help in the toolbar), also on the [project site](https://sidereasuite.github.io/SidereaPlanets/).
 
 ## Download
 
-Get the latest version from the [Releases page](https://github.com/PKuhlmay/SidereaPlanets/releases/latest) or from the
-[project site](https://pkuhlmay.github.io/SidereaPlanets/), which suggests the right file for your system.
+Get the latest version from the [Releases page](https://github.com/SidereaSuite/SidereaPlanets/releases/latest) or from the
+[project site](https://sidereasuite.github.io/SidereaPlanets/), which suggests the right file for your system.
 
 | System | File | Notes |
 |---|---|---|
@@ -60,7 +60,7 @@ You need:
 Then:
 
 ```bash
-git clone https://github.com/PKuhlmay/SidereaPlanets.git
+git clone https://github.com/SidereaSuite/SidereaPlanets.git
 cd SidereaPlanets
 
 cd app

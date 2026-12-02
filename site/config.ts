@@ -1,5 +1,5 @@
 // The one place that knows where the project lives. Change REPO if the GitHub repository moves.
-export const REPO = "PKuhlmay/SidereaPlanets";
+export const REPO = "SidereaSuite/SidereaPlanets";
 export const SITE_NAME = "Siderea Planets";
 export const LICENSE = "GPL-3.0-or-later";
 
