@@ -29,11 +29,11 @@ describe("rewritePageLinks", () => {
 });
 
 describe("pickImage", () => {
-  it("falls back to the svg placeholder when there is no real picture", () => {
-    expect(pickImage("before", () => false)).toBe("assets/before.svg");
+  it("stops the build with the name of the image when there is no real picture", () => {
+    expect(() => pickImage("before", () => false)).toThrow(/before/);
   });
 
-  it("prefers a real picture over the svg", () => {
+  it("takes a png or webp when there is no jpg", () => {
     expect(pickImage("before", (file) => file === "before.png")).toBe("assets/before.png");
     expect(pickImage("before", (file) => file === "before.webp")).toBe("assets/before.webp");
   });
@@ -44,7 +44,7 @@ describe("pickImage", () => {
   });
 
   it("only looks at files of the given name", () => {
-    expect(pickImage("after", (file) => file === "before.jpg")).toBe("assets/after.svg");
+    expect(() => pickImage("after", (file) => file === "before.jpg")).toThrow(/after/);
   });
 });
 

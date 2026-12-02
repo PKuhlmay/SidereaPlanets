@@ -7,12 +7,13 @@ export function rewritePageLinks(html: string, base: string): string {
   return html.replace(/<a href="#([a-z0-9-]+)" data-page="[a-z0-9-]+">/g, `<a href="${base}docs/$1/">`);
 }
 
-// Real pictures (jpg, png, webp) win over the SVG placeholder of the same name. `exists` tells whether a file of site/assets is there.
+// The picture of the given name in site/assets, as jpg, png or webp in that order. `exists` tells whether a file of site/assets is
+// there. A missing picture stops the build, so CI and the Pages deploy fail instead of publishing a broken image.
 export function pickImage(name: string, exists: (file: string) => boolean): string {
   for (const ext of ["jpg", "png", "webp"]) {
     if (exists(`${name}.${ext}`)) return `assets/${name}.${ext}`;
   }
-  return `assets/${name}.svg`;
+  throw new Error(`site/assets/${name}.jpg, .png or .webp is missing`);
 }
 
 export function docsNav(pages: DocPage[], base: string, activeSlug: string | null): string {

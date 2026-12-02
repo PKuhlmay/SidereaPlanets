@@ -117,4 +117,45 @@ describe("downloadEntries", () => {
     const tricky = [{ name: "notes.dmg.txt", size: 10, browser_download_url: "https://example.org/notes" }];
     expect(downloadEntries(tricky, "dmg")).toEqual([]);
   });
+
+  // The asset names of the real release v1.1.0 (gh release view v1.1.0), as release.yml names them. Updater files, signatures,
+  // the portable ZIP and the checksums must not turn into buttons: one clean button per kind.
+  describe("with the assets of a real release", () => {
+    const names = [
+      "latest.json",
+      "SHA256SUMS.txt",
+      "Siderea-Planets_1.1.0_Linux-x64.AppImage",
+      "Siderea-Planets_1.1.0_Linux-x64.AppImage.sig",
+      "Siderea-Planets_1.1.0_Linux-x64.deb",
+      "Siderea-Planets_1.1.0_Linux-x64.deb.sig",
+      "Siderea-Planets_1.1.0_macOS-universal.app.tar.gz",
+      "Siderea-Planets_1.1.0_macOS-universal.app.tar.gz.sig",
+      "Siderea-Planets_1.1.0_macOS-universal.dmg",
+      "Siderea-Planets_1.1.0_Windows-x64-portable.zip",
+      "Siderea-Planets_1.1.0_Windows-x64-setup.exe",
+      "Siderea-Planets_1.1.0_Windows-x64-setup.exe.sig",
+    ];
+    const release = names.map((name) => ({ name, browser_download_url: `https://example.org/${name}` }));
+
+    it("gives exactly one button per kind, without an architecture", () => {
+      expect(downloadEntries(release, "dmg")).toEqual([
+        { href: "https://example.org/Siderea-Planets_1.1.0_macOS-universal.dmg", label: "Download the .dmg", file: "Siderea-Planets_1.1.0_macOS-universal.dmg" },
+      ]);
+      expect(downloadEntries(release, "exe")).toEqual([
+        { href: "https://example.org/Siderea-Planets_1.1.0_Windows-x64-setup.exe", label: "Download the installer", file: "Siderea-Planets_1.1.0_Windows-x64-setup.exe" },
+      ]);
+      expect(downloadEntries(release, "appimage")).toEqual([
+        { href: "https://example.org/Siderea-Planets_1.1.0_Linux-x64.AppImage", label: "Download the AppImage", file: "Siderea-Planets_1.1.0_Linux-x64.AppImage" },
+      ]);
+      expect(downloadEntries(release, "deb")).toEqual([
+        { href: "https://example.org/Siderea-Planets_1.1.0_Linux-x64.deb", label: "Download the .deb", file: "Siderea-Planets_1.1.0_Linux-x64.deb" },
+      ]);
+    });
+
+    it("reads the architecture from the release names", () => {
+      expect(archLabel("Siderea-Planets_1.1.0_macOS-universal.dmg")).toBe("universal");
+      expect(archLabel("Siderea-Planets_1.1.0_Windows-x64-setup.exe")).toBe("64-bit Intel/AMD");
+      expect(archLabel("Siderea-Planets_1.1.0_Linux-x64.AppImage")).toBe("64-bit Intel/AMD");
+    });
+  });
 });

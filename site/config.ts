@@ -9,8 +9,7 @@ export const LATEST_RELEASE_URL = `${REPO_URL}/releases/latest`;
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
 export const ISSUES_URL = `${REPO_URL}/issues`;
 
-// Images on the landing page. Each name resolves to site/assets/<name>.{jpg,png,webp} when such a file exists and
-// falls back to the placeholder site/assets/<name>.svg. So real pictures only need to be dropped into site/assets/.
+// Images on the landing page. Each name resolves to site/assets/<name>.{jpg,png,webp}; the build stops when none of them exists.
 export interface SiteImage {
   name: string;
   alt: string;
