@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 1.4.0 — 2026-12-02
+
+### English
+
+- On the Mac, the step *Save* has a new group *Siderea* with *Send to Siderea when saving*. When it is on, every *Save Image* also puts a preview of the picture into the iCloud folder of Siderea, and a FITS file goes along in full, so Siderea Viewer shows it on iPhone and iPad in a project named after the recording and ending in “· Planets”. If sending fails, the file is still saved and the status bar says why.
+- SER videos recorded with INDI open; before, they were refused as “not a SER file”.
+- The number fields no longer spin while nothing is running.
+
+### Deutsch
+
+- Auf dem Mac hat der Schritt *Save* eine neue Gruppe *Siderea* mit *Beim Speichern an Siderea senden*. Ist sie an, legt jedes *Save Image* zusätzlich eine Vorschau des Bildes in den iCloud-Ordner von Siderea, eine FITS-Datei geht vollständig mit, sodass Siderea Viewer das Bild auf iPhone und iPad in einem Projekt zeigt, das nach der Aufnahme benannt ist und auf „· Planets“ endet. Schlägt das Senden fehl, wird die Datei trotzdem gespeichert, und die Statusleiste nennt den Grund.
+- Mit INDI aufgenommene SER-Videos lassen sich öffnen; vorher wurden sie als „not a SER file“ abgelehnt.
+- Die Zahlenfelder drehen sich nicht mehr, wenn nichts rechnet.
+
 ## 1.3.0 — 2026-12-02
 
 ### English
