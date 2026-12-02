@@ -67,6 +67,10 @@ fn unix_from_ticks(ticks: i64) -> Option<f64> {
         .then_some(seconds)
 }
 
+/// The 14 bytes a SER file starts with. Most writers put `LUCAM-RECORDER` there; INDI writes its own name, padded with a zero,
+/// and keeps the rest of the header as it is.
+const FILE_IDS: [&[u8]; 2] = [b"LUCAM-RECORDER", b"INDI-RECORDER\0"];
+
 fn i32_at(b: &[u8], off: usize) -> i32 {
     i32::from_le_bytes([b[off], b[off + 1], b[off + 2], b[off + 3]])
 }
@@ -79,7 +83,7 @@ fn text_at(b: &[u8], off: usize) -> String {
 
 impl SerHeader {
     pub fn parse(bytes: &[u8]) -> Result<Self, SerError> {
-        if bytes.len() < HEADER_LEN || &bytes[..14] != b"LUCAM-RECORDER" {
+        if bytes.len() < HEADER_LEN || !FILE_IDS.contains(&&bytes[..14]) {
             return Err(SerError::BadMagic);
         }
         let color = match i32_at(bytes, 18) {
@@ -293,6 +297,16 @@ mod tests {
         let mut bytes = build(0, 1, 1, 1, 8, &[vec![0]]);
         bytes[0] = b'X';
         assert!(matches!(SerHeader::parse(&bytes), Err(SerError::BadMagic)));
+    }
+
+    #[test]
+    fn accepts_the_file_id_of_indi_recordings() {
+        // INDI writes its own name into the 14 bytes of the file ID, padded with a zero; the rest of the header is the same.
+        let mut bytes = build(100, 0, 1, 1, 8, &[vec![0, 0, 0]]);
+        bytes[..14].copy_from_slice(b"INDI-RECORDER\0");
+        let h = SerHeader::parse(&bytes).unwrap();
+        assert_eq!(h.color, ColorId::Rgb);
+        assert_eq!((h.width, h.height, h.frame_count), (1, 1, 1));
     }
 
     #[test]

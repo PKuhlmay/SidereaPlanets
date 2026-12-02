@@ -9,7 +9,7 @@ Was Siderea Planets heute lesen kann. Was geplant ist, aber noch nicht funktioni
 
 ## SER
 
-Rohvideo von Astrokameras. Bittiefen von 8 bis 16 Bit, mono sowie in RGB- und BGR-Farbe. Bayer-Daten bleiben als Rohdaten mitsamt ihrem Muster erhalten.
+Rohvideo von Astrokameras. Bittiefen von 8 bis 16 Bit, mono sowie in RGB- und BGR-Farbe. Bayer-Daten bleiben als Rohdaten mitsamt ihrem Muster erhalten. Auch mit INDI aufgenommene Videos lassen sich öffnen.
 
 ## AVI
 

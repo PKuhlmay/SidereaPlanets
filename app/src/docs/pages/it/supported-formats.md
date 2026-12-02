@@ -9,7 +9,7 @@ Cosa Siderea Planets sa leggere oggi. Tutto ciò che è pianificato ma ancora no
 
 ## SER
 
-Video grezzo delle camere astronomiche. Profondità da 8 a 16 bit, mono come pure colore RGB e BGR. I dati Bayer vengono mantenuti come dati grezzi insieme al loro schema.
+Video grezzo delle camere astronomiche. Profondità da 8 a 16 bit, mono come pure colore RGB e BGR. I dati Bayer vengono mantenuti come dati grezzi insieme al loro schema. Si aprono anche i video registrati con INDI.
 
 ## AVI
 

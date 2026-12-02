@@ -9,7 +9,7 @@ What Siderea Planets can read today. Anything that is planned but does not work 
 
 ## SER
 
-Raw video from astronomy cameras. Bit depths from 8 to 16 bit, mono as well as RGB and BGR color. Bayer data is kept as raw data together with its pattern.
+Raw video from astronomy cameras. Bit depths from 8 to 16 bit, mono as well as RGB and BGR color. Bayer data is kept as raw data together with its pattern. Recordings made with INDI open as well.
 
 ## AVI
 

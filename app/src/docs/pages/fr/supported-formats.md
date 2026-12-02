@@ -9,7 +9,7 @@ Ce que Siderea Planets sait lire aujourd’hui. Tout ce qui est prévu mais ne f
 
 ## SER
 
-Vidéo brute des caméras d’astronomie. Profondeurs de 8 à 16 bits, en monochrome ainsi qu’en couleur RGB et BGR. Les données Bayer sont conservées comme données brutes avec leur motif.
+Vidéo brute des caméras d’astronomie. Profondeurs de 8 à 16 bits, en monochrome ainsi qu’en couleur RGB et BGR. Les données Bayer sont conservées comme données brutes avec leur motif. Les vidéos enregistrées avec INDI s’ouvrent aussi.
 
 ## AVI
 

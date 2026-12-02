@@ -9,7 +9,7 @@ Lo que Siderea Planets puede leer hoy. Todo lo que está previsto pero todavía 
 
 ## SER
 
-Vídeo sin procesar de cámaras de astronomía. Profundidades de bits de 8 a 16 bits, mono y también color RGB y BGR. Los datos Bayer se conservan como datos sin procesar junto con su patrón.
+Vídeo sin procesar de cámaras de astronomía. Profundidades de bits de 8 a 16 bits, mono y también color RGB y BGR. Los datos Bayer se conservan como datos sin procesar junto con su patrón. También se abren los vídeos grabados con INDI.
 
 ## AVI
 

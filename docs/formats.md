@@ -29,7 +29,8 @@ Aufnahmen lassen sich auch auf das Fenster ziehen.
   3 Ebenen (RGB). Ganzzahlen werden auf den Bereich des Typs normiert. Bei Fließkomma gilt (Entwurfsentscheidung): Maximum ≤ 1
   bleibt, Maximum ≤ 65535 wird durch 65535 geteilt, sonst durch das Maximum des Frames. Nicht unterstützt: Erweiterungs-HDUs,
   komprimiertes FITS, `BITPIX` 64.
-- **SER**: Version 3 des SER-Formats; Mono, RGB und BGR werden gelesen, Bayer-Aufnahmen kommen als rohe Mono-Ebene.
+- **SER**: Version 3 des SER-Formats; Mono, RGB und BGR werden gelesen, Bayer-Aufnahmen kommen als rohe Mono-Ebene. Als Kennung am
+  Dateianfang gelten `LUCAM-RECORDER` und `INDI-RECORDER` (mit Null aufgefüllt, so schreibt INDI seine Aufnahmen); der übrige Kopf ist gleich.
 - **AVI-Codecs**, alle eigene Dekoder ohne Systemcodecs (die Ergebnisse hängen nicht von installierten Codecs ab), YUV nach BT.601
   (begrenzter Bereich) in RGB umgerechnet:
   - `DIB`: unkomprimiertes RGB.
