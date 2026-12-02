@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { runCommand, ui } from "../appCommands";
 import { cpu } from "../compute";
 import { cancelJob, togglePause } from "../jobs";
@@ -9,6 +9,7 @@ import { PROCESSING_AREAS } from "../logic/settings";
 import { helpShortcut, newWindowShortcut } from "../logic/keys";
 import { chord, isMac } from "../logic/platform";
 import { focusAfterRemoval, recentLabel } from "../logic/recent";
+import { fitLevel, isCollapsed, type CollapseItem } from "../logic/toolbarFit";
 import { applyTheme } from "../theme";
 import { chooseFiles, clearRecent, openRecording, recent, removeRecentEntry } from "../recording";
 import { about, session, settings, status, theme } from "../state";
@@ -29,6 +30,46 @@ function onHelp(event: MouseEvent) {
   void openHelp();
 }
 const busy = computed(() => status.busy !== null);
+
+// At the minimum window width the toolbar is wider than the window in some languages. It then collapses the labels of its
+// buttons to icons, the least important first (logic/toolbarFit.ts); the tooltip stays and the label becomes the aria-label.
+const toolbar = ref<HTMLElement | null>(null);
+const level = ref(0);
+const iconOnly = (item: CollapseItem) => isCollapsed(item, level.value);
+/** The accessible name of a button that shows only its icon; a button with its label shown needs none. */
+const nameWhenIcon = (item: CollapseItem, label: string) => (iconOnly(item) ? label : undefined);
+let fitRun = 0;
+
+/** Starts from the full labels every time, so that a wider window or a shorter text brings the labels back. */
+async function fitToolbar() {
+  const el = toolbar.value;
+  if (!el) return;
+  const run = ++fitRun;
+  const next = await fitLevel(async (candidate) => {
+    level.value = candidate;
+    await nextTick();
+    return run !== fitRun || el.scrollWidth <= el.clientWidth;
+  });
+  if (run === fitRun) level.value = next;
+}
+
+let observer: ResizeObserver | null = null;
+let lastWidth = 0;
+onMounted(() => {
+  observer = new ResizeObserver(() => {
+    const width = toolbar.value?.clientWidth ?? 0;
+    if (width === lastWidth) return;
+    lastWidth = width;
+    void fitToolbar();
+  });
+  if (toolbar.value) observer.observe(toolbar.value);
+});
+onBeforeUnmount(() => observer?.disconnect());
+// The texts change the widths too: another language, Pause turning into Resume, Cancel turning bold while a calculation runs.
+watch(
+  () => [language.value, status.busy?.paused, busy.value],
+  () => void nextTick(fitToolbar),
+);
 
 // Right-click on a recent entry offers Remove from list; the x button at its end does the same. Neither opens or deletes the file.
 const recentMenu = ref<{ paths: string[]; index: number; x: number; y: number } | null>(null);
@@ -73,7 +114,7 @@ const lockedSettings: MessageKey[] = [
 </script>
 
 <template>
-  <header class="toolbar">
+  <header ref="toolbar" class="toolbar">
     <div class="zone">
       <button type="button" class="btn ghost select" :disabled="busy" :title="t('toolbar.selectRecordingTip', { shortcut: chord('O', isMac) })" @click="chooseFiles">
         {{ t('toolbar.selectRecording') }}
@@ -176,6 +217,8 @@ const lockedSettings: MessageKey[] = [
       <button
         type="button"
         class="btn ghost"
+        :class="{ icon: iconOnly('new') }"
+        :aria-label="nameWhenIcon('new', t('menu.newProject'))"
         :title="t('toolbar.newProjectTip', { shortcut: chord('N', isMac) })"
         :disabled="!loaded || busy"
         @click="runCommand('newProject')"
@@ -183,7 +226,7 @@ const lockedSettings: MessageKey[] = [
         <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
           <path d="M3.5 2.5h6l3 3v8h-9zM9.5 2.5v3h3M8 7.5v4M6 9.5h4" />
         </svg>
-        {{ t('menu.newProject') }}
+        <span class="lbl">{{ t('menu.newProject') }}</span>
       </button>
       <!-- Another window with its own recording and results; always possible. -->
       <!-- Icon only: the toolbar is already full at the minimum width; the name is the accessible name and the tooltip says the rest. -->
@@ -202,6 +245,8 @@ const lockedSettings: MessageKey[] = [
       <button
         type="button"
         class="btn ghost"
+        :class="{ icon: iconOnly('open') }"
+        :aria-label="nameWhenIcon('open', t('toolbar.openProject'))"
         :title="t('toolbar.openProjectTip')"
         :disabled="busy"
         @click="openProject"
@@ -209,11 +254,13 @@ const lockedSettings: MessageKey[] = [
         <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
           <path d="M1.5 3.5h4l1.5 1.5h7.5v7.5h-13z" />
         </svg>
-        {{ t('toolbar.openProject') }}
+        <span class="lbl">{{ t('toolbar.openProject') }}</span>
       </button>
       <button
         type="button"
         class="btn ghost"
+        :class="{ icon: iconOnly('save') }"
+        :aria-label="nameWhenIcon('save', t('toolbar.saveProject'))"
         :title="t('toolbar.saveProjectTip')"
         :disabled="!loaded || busy"
         @click="saveProject"
@@ -221,33 +268,71 @@ const lockedSettings: MessageKey[] = [
         <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
           <path d="M2.5 2.5h8l3 3v8h-11zM5 2.5v3.5h5V2.5M5 13.5v-4h6v4" />
         </svg>
-        {{ t('toolbar.saveProject') }}
+        <span class="lbl">{{ t('toolbar.saveProject') }}</span>
       </button>
     </div>
 
     <div class="zone mid">
-      <button type="button" class="btn" :class="{ next: busy }" :disabled="!busy" :title="t('toolbar.cancelTip', { shortcut: chord('.', isMac) })" @click="cancelJob">{{ t('toolbar.cancel') }}</button>
       <button
         type="button"
         class="btn"
+        :class="{ next: busy, icon: iconOnly('run') }"
+        :aria-label="nameWhenIcon('run', t('toolbar.cancel'))"
+        :disabled="!busy"
+        :title="t('toolbar.cancelTip', { shortcut: chord('.', isMac) })"
+        @click="cancelJob"
+      >
+        <svg v-if="iconOnly('run')" class="ico solid" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" />
+        </svg>
+        <span class="lbl">{{ t('toolbar.cancel') }}</span>
+      </button>
+      <button
+        type="button"
+        class="btn"
+        :class="{ icon: iconOnly('run') }"
+        :aria-label="nameWhenIcon('run', status.busy?.paused ? t('toolbar.resume') : t('toolbar.pause'))"
         :disabled="!busy"
         :title="t('toolbar.pauseTip', { shortcut: chord('P', isMac) })"
         @click="togglePause"
       >
-        {{ status.busy?.paused ? t('toolbar.resume') : t('toolbar.pause') }}
+        <svg v-if="iconOnly('run')" class="ico solid" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path v-if="status.busy?.paused" d="M5 3.5v9l7-4.5z" />
+          <path v-else d="M5.5 3.5v9M10.5 3.5v9" />
+        </svg>
+        <span class="lbl">{{ status.busy?.paused ? t('toolbar.resume') : t('toolbar.pause') }}</span>
       </button>
     </div>
 
     <div class="zone right">
-      <button type="button" class="btn ghost" :title="t('toolbar.helpTip', { shortcut: helpShortcut(isMac) })" @click="onHelp">
+      <button
+        type="button"
+        class="btn ghost"
+        :class="{ icon: iconOnly('help') }"
+        :aria-label="nameWhenIcon('help', t('toolbar.help'))"
+        :title="t('toolbar.helpTip', { shortcut: helpShortcut(isMac) })"
+        @click="onHelp"
+      >
         <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
           <path d="M8 3.5C6.5 2.5 4.5 2.3 1.5 2.5v10c3-.2 5 0 6.5 1zm0 0c1.5-1 3.5-1.2 6.5-1v10c-3-.2-5 0-6.5 1" />
         </svg>
-        {{ t('toolbar.help') }}
+        <span class="lbl">{{ t('toolbar.help') }}</span>
       </button>
-      <button type="button" class="btn ghost" :title="t('toolbar.aboutTip')" @click="about.open = true">{{ t('toolbar.about') }}</button>
+      <button
+        type="button"
+        class="btn ghost"
+        :class="{ icon: iconOnly('about') }"
+        :aria-label="nameWhenIcon('about', t('toolbar.about'))"
+        :title="t('toolbar.aboutTip')"
+        @click="about.open = true"
+      >
+        <svg v-if="iconOnly('about')" class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM8 7.2v4M8 4.9v.1" />
+        </svg>
+        <span class="lbl">{{ t('toolbar.about') }}</span>
+      </button>
       <label v-if="!isMac" class="cpus" :title="t('settings.cpusTip')">
-        {{ t('settings.cpus') }} <NumberField v-model="settings.cpus" :min="1" :max="cpu.max" :width="52" :label="t('settings.cpusLabel')" />
+        <span v-if="!iconOnly('cpus')">{{ t('settings.cpus') }}</span> <NumberField v-model="settings.cpus" :min="1" :max="cpu.max" :width="52" :label="t('settings.cpusLabel')" />
       </label>
     </div>
   </header>
@@ -274,6 +359,14 @@ const lockedSettings: MessageKey[] = [
 .zone.right {
   justify-content: flex-end;
   gap: 10px;
+}
+/* A collapsed button shows only its icon (the same 42 px as New Window); the label stays out of the layout. */
+.btn.icon .lbl {
+  display: none;
+}
+/* the icons of Cancel and Pause follow the text colour, also on the filled Cancel */
+.ico.solid {
+  stroke: currentColor;
 }
 .select {
   margin-right: 4px;
