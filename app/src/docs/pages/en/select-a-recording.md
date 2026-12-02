@@ -26,7 +26,7 @@ Press **Select Recording** in the step *Open* (or in the toolbar) and pick a rec
 
 Two optional helper pictures, a **darkframe** and a **flatfield**, can be loaded in the step *Open* once the recording is open; see [Darkframe, flatfield and reference image](calibration).
 
-To open another recording later, click the step *Open* again, or press **Select Recording** in the toolbar. A new recording starts the work over; if the stack or the sharpened image has not been saved, you are asked first (see [Save and export](save-and-export)). **Clear Recent** under the list of *Recent Recordings* empties it. When you are done with a recording, the step *Open* offers **Select Another Recording…**.
+To open another recording later, click the step *Open* again, or press **Select Recording** in the toolbar. A new recording starts the work over; if the stack or the sharpened image has not been saved, you are asked first (see [Save and export](save-and-export)). **Clear Recent** under the list of *Recent Recordings* empties it. When you are done with a recording, the step *Open* offers **Select Another Recording…**. To start over with an empty window instead, choose **File ▸ New Project** (**⌘N**, Windows and Linux: **Ctrl+N**): the recording and all results are closed, while your settings and *Recent Recordings* stay. If the stack or the sharpened image has not been saved, you are asked first.
 
 ## Series of images
 

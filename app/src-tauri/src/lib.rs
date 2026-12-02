@@ -107,6 +107,12 @@ async fn open_recording(
     Ok(session.open_recording(&paths)?)
 }
 
+/// New project: closes the open recording and drops every result, so the next recording starts from nothing.
+#[tauri::command]
+fn close_recording(session: State<'_, Session>) -> CommandResult<()> {
+    Ok(session.close_recording()?)
+}
+
 /// Returns one frame as binary, see [`pack`].
 #[tauri::command]
 async fn read_frame(index: u32, session: State<'_, Session>) -> CommandResult<Response> {
@@ -221,6 +227,7 @@ pub fn run() {
         .manage(usage_commands::UsageState::default())
         .invoke_handler(tauri::generate_handler![
             open_recording,
+            close_recording,
             read_frame,
             cpu_count,
             set_cpus,

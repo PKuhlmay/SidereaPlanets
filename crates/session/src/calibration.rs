@@ -82,6 +82,12 @@ impl CalibrationState {
         Ok(self.get()?.reference.clone())
     }
 
+    /// Drops the darkframe, the flatfield and the reference image.
+    pub(crate) fn clear(&self) -> Result<(), SessionError> {
+        *lock(&self.loaded)? = Arc::default();
+        Ok(())
+    }
+
     /// Drops what does not fit a recording of this size and color.
     pub(crate) fn keep_only_fitting(&self, want: (u32, u32, u8)) -> Result<(), SessionError> {
         self.update(|loaded| {

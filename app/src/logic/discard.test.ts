@@ -35,11 +35,16 @@ describe("discardText", () => {
     );
     expect(discardText("close", true).body).toContain("The sharpened image has not been saved. Closing the window discards it.");
     expect(discardText("quit", true).body).toContain("Quitting discards it.");
+    expect(discardText("newProject", false).body).toBe(
+      "The stack has not been saved. Starting a new project discards it. Use Save Image to keep it.",
+    );
+    expect(discardText("newProject", true).body).toContain("The sharpened image has not been saved. Starting a new project discards it.");
   });
 
   it("names the button after the action", () => {
     expect(discardText("open", false).confirm).toBe("Discard and Open");
     expect(discardText("close", false).confirm).toBe("Discard and Close");
     expect(discardText("quit", false).confirm).toBe("Discard and Quit");
+    expect(discardText("newProject", false).confirm).toBe("Discard and Start New");
   });
 });

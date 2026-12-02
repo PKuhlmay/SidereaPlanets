@@ -1,11 +1,11 @@
-// Results that would be lost (PLANETS-30): opening another recording, closing the window and quitting ask first when the stack or
+// Results that would be lost (PLANETS-30): opening another recording, starting a new project, closing the window and quitting ask first when the stack or
 // the sharpened image has not been saved. This file decides whether there is something to lose and what the question says.
 
 import { t } from "../i18n";
 import { atLeast, type Step } from "./workflow";
 
 /** What the user is about to do that throws the results away. */
-export type LeaveKind = "open" | "close" | "quit";
+export type LeaveKind = "open" | "newProject" | "close" | "quit";
 
 /** The facts that decide whether results exist that are not saved. */
 export interface ResultState {

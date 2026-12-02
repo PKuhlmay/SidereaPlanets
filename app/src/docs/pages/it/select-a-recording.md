@@ -26,7 +26,7 @@ Premi **Seleziona registrazione** nel passo *Apri* (o nella barra degli strument
 
 Due immagini ausiliarie facoltative, un **Darkframe** e un **Flatfield**, si possono caricare nel passo *Apri* una volta aperta la registrazione; vedi [Darkframe, Flatfield e immagine di riferimento](calibration).
 
-Per aprire un’altra registrazione più tardi, fai di nuovo clic sul passo *Apri*, oppure premi **Seleziona registrazione** nella barra degli strumenti. Una nuova registrazione ricomincia il lavoro da capo; se lo stack o l’immagine resa nitida non sono stati salvati, ti viene chiesto prima (vedi [Salvare ed esportare](save-and-export)). **Cancella recenti** sotto l’elenco delle *Registrazioni recenti* lo svuota. Quando hai finito con una registrazione, il passo *Apri* offre **Seleziona un’altra registrazione…**.
+Per aprire un’altra registrazione più tardi, fai di nuovo clic sul passo *Apri*, oppure premi **Seleziona registrazione** nella barra degli strumenti. Una nuova registrazione ricomincia il lavoro da capo; se lo stack o l’immagine resa nitida non sono stati salvati, ti viene chiesto prima (vedi [Salvare ed esportare](save-and-export)). **Cancella recenti** sotto l’elenco delle *Registrazioni recenti* lo svuota. Quando hai finito con una registrazione, il passo *Apri* offre **Seleziona un’altra registrazione…**. Per ricominciare invece con una finestra vuota, scegli **File ▸ Nuovo progetto** (**⌘N**, Windows e Linux: **Ctrl+N**): la registrazione e tutti i risultati vengono chiusi, mentre le tue impostazioni e le *Registrazioni recenti* restano. Se lo stack o l’immagine resa nitida non sono stati salvati, ti viene chiesto prima.
 
 ## Serie di immagini
 

@@ -6,6 +6,7 @@ import { recentMenuLabel } from "./recent";
 import { viewSteps, type ViewStep } from "./workflow";
 
 export type CommandId =
+  | "newProject"
   | "selectRecording"
   | "openProject"
   | "clearRecent"
@@ -26,6 +27,7 @@ export type CommandId =
   | "nextFrame";
 
 const commandIds: readonly string[] = [
+  "newProject",
   "selectRecording",
   "openProject",
   "clearRecent",
@@ -98,6 +100,7 @@ export function commandEnabled(id: CommandId, state: CommandState): boolean {
     case "saveImage":
       return state.stacked && !state.busy;
     case "saveProject":
+    case "newProject":
       return state.loaded && !state.busy;
     case "cancel":
     case "togglePause":

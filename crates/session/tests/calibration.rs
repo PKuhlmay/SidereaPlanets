@@ -293,3 +293,15 @@ fn the_stack_can_be_stretched_to_the_full_range() {
     session.stack(&stretched, &NoProgress).unwrap();
     assert_eq!(range(&session), (0, 255));
 }
+
+#[test]
+fn closing_the_recording_drops_the_darkframe_and_the_reference_image() {
+    let session = session("close-calibration");
+    let dark = picture("close-calibration", "dark.png", |_, _| 0.1);
+    let reference = picture("close-calibration", "reference.png", |_, _| 0.5);
+    session.load_darkframe(&[dark]).unwrap();
+    session.load_reference_image(&reference).unwrap();
+    session.close_recording().unwrap();
+    assert_eq!(session.calibration_info().unwrap(), Default::default());
+    assert!(session.reference_image().is_err());
+}

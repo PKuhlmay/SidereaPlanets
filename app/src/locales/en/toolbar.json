@@ -6,6 +6,7 @@
   "toolbar.noRecent": "No recent recordings",
   "toolbar.clearRecent": "Clear Recent",
   "toolbar.clearRecentTip": "Remove all recordings from this list; the files stay where they are",
+  "toolbar.newProjectTip": "Clear the window and start a new project ({shortcut})",
   "toolbar.openProject": "Open Project…",
   "toolbar.openProjectTip": "Open a project file: the recording and the settings of an earlier session",
   "toolbar.saveProject": "Save Project…",

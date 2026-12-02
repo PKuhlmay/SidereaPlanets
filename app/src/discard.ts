@@ -1,4 +1,4 @@
-// Asking before results are thrown away (PLANETS-30): opening another recording, closing the window and quitting. The question is
+// Asking before results are thrown away (PLANETS-30): opening another recording, starting a new project, closing the window and quitting. The question is
 // DiscardDialog.vue; the backend holds the close of the window back while results are unsaved (src-tauri/src/leave.rs).
 
 import { invoke } from "@tauri-apps/api/core";

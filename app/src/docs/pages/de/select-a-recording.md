@@ -26,7 +26,7 @@ Drück **Aufnahme auswählen** im Schritt *Öffnen* (oder in der Werkzeugleiste)
 
 Zwei optionale Hilfsbilder, ein **Darkframe** und ein **Flatfield**, kannst du im Schritt *Öffnen* laden, sobald die Aufnahme offen ist; siehe [Darkframe, Flatfield und Referenzbild](calibration).
 
-Um später eine andere Aufnahme zu öffnen, klick wieder auf den Schritt *Öffnen* oder drück **Aufnahme auswählen** in der Werkzeugleiste. Eine neue Aufnahme beginnt die Arbeit von vorn; ist der Stack oder das geschärfte Bild nicht gespeichert, wirst du vorher gefragt (siehe [Speichern und exportieren](save-and-export)). **Liste leeren** unter der Liste der *Letzten Aufnahmen* leert sie. Bist du mit einer Aufnahme fertig, bietet der Schritt *Öffnen* **Andere Aufnahme auswählen…** an.
+Um später eine andere Aufnahme zu öffnen, klick wieder auf den Schritt *Öffnen* oder drück **Aufnahme auswählen** in der Werkzeugleiste. Eine neue Aufnahme beginnt die Arbeit von vorn; ist der Stack oder das geschärfte Bild nicht gespeichert, wirst du vorher gefragt (siehe [Speichern und exportieren](save-and-export)). **Liste leeren** unter der Liste der *Letzten Aufnahmen* leert sie. Bist du mit einer Aufnahme fertig, bietet der Schritt *Öffnen* **Andere Aufnahme auswählen…** an. Willst du stattdessen mit einem leeren Fenster neu beginnen, wähl **Datei ▸ Neues Projekt** (**⌘N**, Windows und Linux: **Ctrl+N**): Die Aufnahme und alle Ergebnisse werden geschlossen, deine Einstellungen und die *Letzten Aufnahmen* bleiben. Ist der Stack oder das geschärfte Bild nicht gespeichert, wirst du vorher gefragt.
 
 ## Bildserien
 

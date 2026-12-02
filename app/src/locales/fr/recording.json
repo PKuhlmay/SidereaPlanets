@@ -1,5 +1,6 @@
 {
   "recording.error.open": "Ouvrir",
+  "recording.error.newProject": "Démarrage d’un nouveau projet",
   "recording.error.showFrame": "Affichage du frame",
   "recording.loaded": "Chargé : {frames}",
   "recording.opening": "Ouverture de {name}…",

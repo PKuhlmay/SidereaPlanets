@@ -110,3 +110,13 @@ fn a_new_wavelet_run_does_not_touch_the_stack() {
         .unwrap();
     assert_kept(&session);
 }
+
+#[test]
+fn closing_the_recording_forgets_the_recording_and_every_result() {
+    let (session, _) = processed("close");
+    session.close_recording().unwrap();
+    assert_discarded(&session);
+    assert_eq!(session.read_frame(0).err(), Some(SessionError::NoRecording));
+    // The registration and the alignpoints are gone too: Limit has nothing to work on.
+    assert!(session.limit(&LimitSettings::BestCount(3)).is_err());
+}

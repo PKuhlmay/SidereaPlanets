@@ -9,7 +9,7 @@ import { showEntries, showItems } from "./logic/menu";
 import { atLeast, frameBarSteps, imageKind, viewSteps, type ViewStep } from "./logic/workflow";
 import { openHelp } from "./helpWindow";
 import { leave } from "./discard";
-import { chooseFiles, clearRecent, recent, showNextFrame } from "./recording";
+import { chooseFiles, clearRecent, newProject, recent, showNextFrame } from "./recording";
 import { openProject, saveImage, saveProject } from "./saving";
 import { openSettings } from "./settingsWindow";
 import { about, session, settings, status } from "./state";
@@ -57,6 +57,9 @@ export function goToStep(step: ViewStep): void {
 export async function runCommand(id: CommandId): Promise<void> {
   if (!commandEnabled(id, commandState.value)) return;
   switch (id) {
+    case "newProject":
+      await newProject();
+      return;
     case "selectRecording":
       return chooseFiles();
     case "openProject":

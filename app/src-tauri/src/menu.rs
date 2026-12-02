@@ -109,6 +109,8 @@ fn build(handle: &AppHandle, language: Language) -> tauri::Result<(Menu<Wry>, Bu
     let show_menu = SubmenuBuilder::new(handle, tr("menu.showImage")).build()?;
     rebuild_show(handle, language, &show_menu, &[])?;
     let file_menu = SubmenuBuilder::new(handle, tr("menu.file"))
+        .item(&item("newProject", &tr("menu.newProject"), Some("Cmd+N"))?)
+        .separator()
         .item(&item(
             "selectRecording",
             &tr("menu.selectRecording"),
@@ -567,6 +569,7 @@ mod tests {
                 "menu.showAll",
                 "menu.quit",
                 "menu.file",
+                "menu.newProject",
                 "menu.selectRecording",
                 "menu.openRecent",
                 "menu.openProject",

@@ -26,7 +26,7 @@ Cliquez sur **Sélectionner un enregistrement** dans l’étape *Ouvrir* (ou dan
 
 Deux images auxiliaires facultatives, un **darkframe** et un **flatfield**, peuvent être chargées dans l’étape *Ouvrir* une fois l’enregistrement ouvert ; voir [Darkframe, flatfield et image de référence](calibration).
 
-Pour ouvrir un autre enregistrement plus tard, cliquez de nouveau sur l’étape *Ouvrir*, ou cliquez sur **Sélectionner un enregistrement** dans la barre d’outils. Un nouvel enregistrement fait repartir le travail de zéro ; si le stack ou l’image accentuée n’a pas été enregistré, la question vous est posée d’abord (voir [Enregistrer et exporter](save-and-export)). **Effacer les récents** sous la liste des *Enregistrements récents* la vide. Quand vous avez fini avec un enregistrement, l’étape *Ouvrir* propose **Sélectionner un autre enregistrement…**.
+Pour ouvrir un autre enregistrement plus tard, cliquez de nouveau sur l’étape *Ouvrir*, ou cliquez sur **Sélectionner un enregistrement** dans la barre d’outils. Un nouvel enregistrement fait repartir le travail de zéro ; si le stack ou l’image accentuée n’a pas été enregistré, la question vous est posée d’abord (voir [Enregistrer et exporter](save-and-export)). **Effacer les récents** sous la liste des *Enregistrements récents* la vide. Quand vous avez fini avec un enregistrement, l’étape *Ouvrir* propose **Sélectionner un autre enregistrement…**. Pour recommencer plutôt avec une fenêtre vide, choisissez **Fichier ▸ Nouveau projet** (**⌘N**, Windows et Linux : **Ctrl+N**) : l’enregistrement et tous les résultats sont fermés, tandis que vos réglages et les *Enregistrements récents* restent. Si le stack ou l’image accentuée n’a pas été enregistré, la question vous est posée d’abord.
 
 ## Séries d’images
 

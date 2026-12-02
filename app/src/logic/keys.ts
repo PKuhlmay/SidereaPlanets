@@ -4,7 +4,7 @@
 //   steps    Windows and Linux: Alt+1 to Alt+7; Mac: ⌥⌘1 to ⌥⌘7 (as the menu Run ▸ Go to Step)
 //   frames   ← →; primary+[ and primary+] (found by position of the key: a German keyboard has no bracket there); Mac: ⌥⌘← and
 //            ⌥⌘→ as in the menu View (⌘[ is ⌥⌘5 on a German keyboard, which the menu would take for the step)
-//   actions  primary+O select, +S save image, +, settings, +. cancel, +P pause or resume, +plus / +minus zoom, +0 fit, +1 actual size
+//   actions  primary+N new project, primary+O select, +S save image, +, settings, +. cancel, +P pause or resume, +plus / +minus zoom, +0 fit, +1 actual size
 //   help     Mac: ⇧⌘H; Windows and Linux: F1. Both sit on a letter or a function key, so a US and a German keyboard have them in the
 //            same place (Shift+Cmd+/ is Shift+Cmd+ß on a German keyboard)
 
@@ -80,6 +80,7 @@ export function keyCommand(press: KeyPress): KeyCommand | null {
   const letter = press.key.toLowerCase();
   if (press.shiftKey) return letter === "+" ? { kind: "action", action: "zoomIn" } : null;
   const actions: Record<string, CommandId> = {
+    n: "newProject",
     o: "selectRecording",
     s: "saveImage",
     ",": "settings",

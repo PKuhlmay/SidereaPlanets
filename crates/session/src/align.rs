@@ -29,6 +29,16 @@ pub(crate) struct AlignState {
 }
 
 impl AlignState {
+    /// Forgets the alignpoints, the region and the registration of every frame.
+    pub(crate) fn clear(&self) -> Result<(), SessionError> {
+        lock(&self.candidates)?.clear();
+        *lock(&self.threshold)? = 0;
+        *lock(&self.keep_inside)? = None;
+        *lock(&self.reference_frame)? = 0;
+        lock(&self.results)?.clear();
+        Ok(())
+    }
+
     /// The registration of all frames from the last *Align*, if it fits a request with
     /// `point_count` alignpoints on a recording of `frame_count` frames. Anything else (no *Align*
     /// yet, points checked or unchecked since) gives `None`, and the caller registers again.

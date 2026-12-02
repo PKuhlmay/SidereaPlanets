@@ -140,6 +140,17 @@ impl Session {
         Ok(info)
     }
 
+    /// Closes the open recording and forgets everything built on it: the alignpoints and the registration, the stack, the
+    /// sharpened image, the colour adjustment, the images *Save image* writes, and the darkframe, flatfield and reference image.
+    /// The session is then as after [`Session::new`], except for the number of CPUs (the window starts a new project).
+    pub fn close_recording(&self) -> Result<(), SessionError> {
+        *crate::error::lock(&self.recording)? = None;
+        self.align.clear()?;
+        self.calibration.clear()?;
+        self.discard_results();
+        Ok(())
+    }
+
     /// One frame of the open recording.
     pub fn read_frame(&self, index: u32) -> Result<RgbaImage, SessionError> {
         Ok(RgbaImage::from_image(&self.read(index)?))

@@ -32,6 +32,8 @@ describe("keyCommand on Windows and Linux", () => {
   it("uses Ctrl, not Cmd, for the shortcuts of the menu bar", () => {
     expect(key("o", { ctrlKey: true })).toEqual({ kind: "action", action: "selectRecording" });
     expect(key("s", { ctrlKey: true })).toEqual({ kind: "action", action: "saveImage" });
+    expect(key("n", { ctrlKey: true })).toEqual({ kind: "action", action: "newProject" });
+    expect(key("n", { metaKey: true })).toBeNull();
     expect(key("o", { metaKey: true })).toBeNull();
     expect(key("o")).toBeNull();
   });
@@ -94,6 +96,8 @@ describe("keyCommand on the Mac", () => {
     expect(mac("o", { metaKey: true })).toEqual({ kind: "action", action: "selectRecording" });
     expect(mac("O", { metaKey: true })).toEqual({ kind: "action", action: "selectRecording" });
     expect(mac("s", { metaKey: true })).toEqual({ kind: "action", action: "saveImage" });
+    expect(mac("n", { metaKey: true })).toEqual({ kind: "action", action: "newProject" });
+    expect(mac("n", { ctrlKey: true })).toBeNull();
     expect(mac(",", { metaKey: true })).toEqual({ kind: "action", action: "settings" });
     expect(mac(".", { metaKey: true })).toEqual({ kind: "action", action: "cancel" });
     expect(mac("o", { ctrlKey: true })).toBeNull();

@@ -26,7 +26,7 @@ Pulsa **Seleccionar grabación** en el paso *Abrir* (o en la barra de herramient
 
 Dos imágenes auxiliares opcionales, un **Darkframe** y un **Flatfield**, se pueden cargar en el paso *Abrir* una vez abierta la grabación; consulta [Darkframe, Flatfield e imagen de referencia](calibration).
 
-Para abrir otra grabación más tarde, haz clic de nuevo en el paso *Abrir*, o pulsa **Seleccionar grabación** en la barra de herramientas. Una grabación nueva empieza el trabajo de cero; si el Stack o la imagen enfocada no se han guardado, se te pregunta antes (consulta [Guardar y exportar](save-and-export)). **Borrar recientes**, bajo la lista de *Grabaciones recientes*, la vacía. Cuando termines con una grabación, el paso *Abrir* ofrece **Seleccionar otra grabación…**.
+Para abrir otra grabación más tarde, haz clic de nuevo en el paso *Abrir*, o pulsa **Seleccionar grabación** en la barra de herramientas. Una grabación nueva empieza el trabajo de cero; si el Stack o la imagen enfocada no se han guardado, se te pregunta antes (consulta [Guardar y exportar](save-and-export)). **Borrar recientes**, bajo la lista de *Grabaciones recientes*, la vacía. Cuando termines con una grabación, el paso *Abrir* ofrece **Seleccionar otra grabación…**. Para empezar de nuevo con una ventana vacía, elige **Archivo ▸ Nuevo proyecto** (**⌘N**, Windows y Linux: **Ctrl+N**): la grabación y todos los resultados se cierran, mientras que tus ajustes y las *Grabaciones recientes* se quedan. Si el Stack o la imagen enfocada no se han guardado, se te pregunta antes.
 
 ## Series de imágenes
 

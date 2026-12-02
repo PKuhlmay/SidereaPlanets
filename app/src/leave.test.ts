@@ -42,7 +42,7 @@ vi.stubGlobal("window", { setInterval, clearInterval, setTimeout, clearTimeout }
 
 import { answerDiscard, confirmDiscard, leave } from "./discard";
 import { runMenuAction, startNativeBridge } from "./nativeBridge";
-import { clearRecent, openRecording, recent, startSession } from "./recording";
+import { clearRecent, newProject, openRecording, recent, startSession } from "./recording";
 import { saveImage } from "./saving";
 import { about, discard, session, status, type RecordingInfo } from "./state";
 
@@ -83,6 +83,7 @@ beforeEach(() => {
     leave_app: () => undefined,
     set_unsaved_results: () => undefined,
     take_opened_files: () => [],
+    close_recording: () => undefined,
     save_image_as: () => "C:/out/JUPITER.tif",
   };
   startSession(info, "JUPITER.AVI");
@@ -219,5 +220,104 @@ describe("Clear Recent", () => {
     clearRecent();
     expect(session.step).toBe("loaded");
     expect(session.fileName).toBe("JUPITER.AVI");
+  });
+});
+
+describe("New Project", () => {
+  /** A window full of work: alignpoints, frames, a stack and a sharpened image. */
+  function fillWindow(): void {
+    const image = new FakeImageData(new Uint8ClampedArray(4), 1, 1) as unknown as ImageData;
+    session.paths = ["/a/JUPITER.AVI"];
+    session.step = "stacked";
+    session.view = "wavelets";
+    session.alignpoints = [{ x: 1, y: 1, checked: true }];
+    session.frameImage = image;
+    session.stackImage = image;
+    session.processedImage = image;
+    session.saved = true;
+    session.stackSaved = true;
+    session.showMask = true;
+    session.before = true;
+    session.calibration = { darkframe: { name: "dark.png", width: 4, height: 3, channels: 1 }, flatfield: null, reference: null };
+    session.referenceImage = image;
+    status.position = "x 1, y 1";
+  }
+
+  it("clears the window back to the start state and closes the recording in the backend", async () => {
+    fillWindow();
+    expect(await newProject()).toBe(true);
+    expect(calls("close_recording")).toHaveLength(1);
+    expect(session.info).toBeNull();
+    expect(session.fileName).toBe("");
+    expect(session.paths).toEqual([]);
+    expect(session.step).toBe("empty");
+    expect(session.view).toBe("open");
+    expect(session.frames).toEqual([]);
+    expect(session.alignpoints).toEqual([]);
+    expect(session.frameImage).toBeNull();
+    expect(session.stackImage).toBeNull();
+    expect(session.processedImage).toBeNull();
+    expect(session.saved).toBe(false);
+    expect(session.stackSaved).toBe(false);
+    expect(session.showMask).toBe(false);
+    expect(session.before).toBe(false);
+    expect(session.calibration).toEqual({ darkframe: null, flatfield: null, reference: null });
+    expect(session.referenceImage).toBeNull();
+    expect(status.position).toBe("");
+    expect(status.result).toBe("");
+  });
+
+  it("keeps the recent recordings", async () => {
+    recent.list = [["/a/MARS.SER"]];
+    await newProject();
+    expect(recent.list).toEqual([["/a/MARS.SER"]]);
+  });
+
+  it("asks first when a result is unsaved, and keeps everything when the user cancels", async () => {
+    stackIt();
+    const starting = newProject();
+    await nextTick();
+    expect(discard.pending).toEqual({ kind: "newProject", sharpened: false });
+    expect(calls("close_recording")).toHaveLength(0);
+    answerDiscard(false);
+    expect(await starting).toBe(false);
+    expect(calls("close_recording")).toHaveLength(0);
+    expect(session.step).toBe("stacked");
+    expect(session.info).not.toBeNull();
+  });
+
+  it("starts over when the user discards the result", async () => {
+    stackIt();
+    const starting = newProject();
+    answerDiscard(true);
+    expect(await starting).toBe(true);
+    expect(calls("close_recording")).toHaveLength(1);
+    expect(session.step).toBe("empty");
+    expect(discard.pending).toBeNull();
+  });
+
+  it("keeps the window as it is and says so when the backend cannot close the recording", async () => {
+    backend.handlers.close_recording = () => {
+      throw new Error("boom");
+    };
+    expect(await newProject()).toBe(false);
+    expect(session.step).toBe("loaded");
+    expect(status.result).not.toBe("");
+  });
+
+  it("does nothing while a calculation runs or nothing is open", async () => {
+    status.busy = { name: "Align", paused: false, cancelled: false };
+    await runMenuAction("newProject");
+    expect(calls("close_recording")).toHaveLength(0);
+    status.busy = null;
+    session.step = "empty";
+    await runMenuAction("newProject");
+    expect(calls("close_recording")).toHaveLength(0);
+  });
+
+  it("runs from the menu item and ends the unsaved state the backend was told about", async () => {
+    await runMenuAction("newProject");
+    expect(calls("close_recording")).toHaveLength(1);
+    expect(session.step).toBe("empty");
   });
 });

@@ -9,6 +9,7 @@ import { t } from "./i18n";
 import { failureText } from "./jobs";
 import { planetFromName } from "./logic/derotation";
 import { pushRecent, fileName, firstFile, recentLabel } from "./logic/recent";
+import { emptyCalibration, pathsStillLoaded } from "./logic/calibration";
 import { recordingFilters } from "./logic/recordingFormats";
 import { session, settings, status, type RecordingInfo } from "./state";
 import { framesText } from "./logic/text";
@@ -125,14 +126,11 @@ function storeRecent(): void {
   }
 }
 
-/** Puts the window into the state "recording loaded". */
-export function startSession(info: RecordingInfo, name: string) {
-  session.info = info;
-  session.fileName = name;
+/** What a recording and its results leave behind in the window: forgotten when another recording opens and on New Project. */
+function forgetWork() {
+  // A frame that is still on its way must not show up after this.
+  latestRequest++;
   session.paths = [];
-  session.step = "loaded";
-  // After Select the next open step is Alignpoints.
-  session.view = "alignpoints";
   session.saved = false;
   session.savedName = "";
   session.stackSaved = false;
@@ -156,14 +154,56 @@ export function startSession(info: RecordingInfo, name: string) {
   session.scanFrame = null;
   session.scanFrameDrawing = false;
   session.derotation = null;
+  settings.align.threshold = 0;
+  status.progress = 0;
+  status.action = "";
+  status.position = "";
+}
+
+/** Puts the window into the state "recording loaded". */
+export function startSession(info: RecordingInfo, name: string) {
+  forgetWork();
+  session.info = info;
+  session.fileName = name;
+  session.step = "loaded";
+  // After Select the next open step is Alignpoints.
+  session.view = "alignpoints";
   // De-rotate images: the start time of this file (or none) and the planet its name gives; the check box stays as it is.
   settings.stack.startTime = info.startTime;
   settings.stack.planet = planetFromName(name) ?? settings.stack.planet;
   session.frames = Array.from({ length: info.frameCount }, (_, index) => ({ index, checked: true, quality: null, difference: null, rotation: null }));
-  settings.align.threshold = 0;
   // No "process in colour?" question: the recording decides (Settings > Autodetect Colour/BW).
   settings.colour = info.color !== "Mono";
-  status.progress = 0;
-  status.action = "";
-  status.position = "";
+}
+
+/**
+ * File > New Project: the window goes back to the start, as after launching the app. The recording and every result are closed in
+ * the backend as well; the settings, the schemes and the list of recent recordings stay. False when nothing was cleared (the user
+ * kept the unsaved result, or the backend could not close the recording).
+ */
+export async function newProject(): Promise<boolean> {
+  if (opening.value) return false;
+  if (!(await confirmDiscard("newProject"))) return false;
+  try {
+    await invoke("close_recording");
+  } catch (e) {
+    status.result = failureText(t("recording.error.newProject"), e);
+    return false;
+  }
+  forgetWork();
+  session.info = null;
+  session.fileName = "";
+  session.step = "empty";
+  session.view = "open";
+  session.frames = [];
+  session.calibration = emptyCalibration();
+  session.referenceImage = null;
+  Object.assign(settings.calibration, pathsStillLoaded(settings.calibration, emptyCalibration()));
+  session.showMask = false;
+  session.before = false;
+  session.compareDivider = 0.5;
+  session.oriented = { shown: null, before: null };
+  settings.stack.startTime = null;
+  status.result = "";
+  return true;
 }

@@ -6,6 +6,7 @@
   "toolbar.noRecent": "Keine letzten Aufnahmen",
   "toolbar.clearRecent": "Liste leeren",
   "toolbar.clearRecentTip": "Alle Aufnahmen aus dieser Liste entfernen; die Dateien bleiben, wo sie sind",
+  "toolbar.newProjectTip": "Das Fenster leeren und ein neues Projekt beginnen ({shortcut})",
   "toolbar.openProject": "Projekt öffnen…",
   "toolbar.openProjectTip": "Projektdatei öffnen: Aufnahme und Einstellungen einer früheren Sitzung",
   "toolbar.saveProject": "Projekt speichern…",

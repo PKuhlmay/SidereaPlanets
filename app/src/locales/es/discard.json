@@ -2,11 +2,14 @@
   "discard.title": "¿Descartar el resultado sin guardar?",
   "discard.body.open.stack": "El Stack no se ha guardado. Al abrir otra grabación se descarta. Usa Guardar imagen para conservarlo.",
   "discard.body.open.sharpened": "La imagen enfocada no se ha guardado. Al abrir otra grabación se descarta. Usa Guardar imagen para conservarla.",
+  "discard.body.newProject.stack": "El Stack no se ha guardado. Al iniciar un proyecto nuevo se descarta. Usa Guardar imagen para conservarlo.",
+  "discard.body.newProject.sharpened": "La imagen enfocada no se ha guardado. Al iniciar un proyecto nuevo se descarta. Usa Guardar imagen para conservarla.",
   "discard.body.close.stack": "El Stack no se ha guardado. Al cerrar la ventana se descarta. Usa Guardar imagen para conservarlo.",
   "discard.body.close.sharpened": "La imagen enfocada no se ha guardado. Al cerrar la ventana se descarta. Usa Guardar imagen para conservarla.",
   "discard.body.quit.stack": "El Stack no se ha guardado. Al salir se descarta. Usa Guardar imagen para conservarlo.",
   "discard.body.quit.sharpened": "La imagen enfocada no se ha guardado. Al salir se descarta. Usa Guardar imagen para conservarla.",
   "discard.confirm.open": "Descartar y abrir",
+  "discard.confirm.newProject": "Descartar y empezar de nuevo",
   "discard.confirm.close": "Descartar y cerrar",
   "discard.confirm.quit": "Descartar y salir"
 }

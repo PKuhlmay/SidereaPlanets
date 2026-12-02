@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { ui } from "../appCommands";
+import { runCommand, ui } from "../appCommands";
 import { cpu } from "../compute";
 import { cancelJob, togglePause } from "../jobs";
 import { language, LANGUAGES, t, type MessageKey } from "../i18n";
@@ -143,6 +143,18 @@ const lockedSettings: MessageKey[] = [
         <div v-for="name in lockedSettings" :key="name" class="mi off" :title="t('common.notAvailableYet')">{{ t(name) }}</div>
       </MenuButton>
 
+      <button
+        type="button"
+        class="btn ghost"
+        :title="t('toolbar.newProjectTip', { shortcut: chord('N', isMac) })"
+        :disabled="!loaded || busy"
+        @click="runCommand('newProject')"
+      >
+        <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M3.5 2.5h6l3 3v8h-9zM9.5 2.5v3h3M8 7.5v4M6 9.5h4" />
+        </svg>
+        {{ t('menu.newProject') }}
+      </button>
       <!-- The project file keeps the recording and the settings of a session (docs/formats.md). -->
       <button
         type="button"

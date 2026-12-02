@@ -6,6 +6,7 @@
   "toolbar.noRecent": "Sin grabaciones recientes",
   "toolbar.clearRecent": "Borrar recientes",
   "toolbar.clearRecentTip": "Quita todas las grabaciones de esta lista; los archivos permanecen donde están",
+  "toolbar.newProjectTip": "Vaciar la ventana y empezar un proyecto nuevo ({shortcut})",
   "toolbar.openProject": "Abrir proyecto…",
   "toolbar.openProjectTip": "Abre un archivo de proyecto: la grabación y los ajustes de una sesión anterior",
   "toolbar.saveProject": "Guardar proyecto…",

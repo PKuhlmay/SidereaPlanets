@@ -98,13 +98,13 @@ damit der Fortschritt auch in der Taskleiste lesbar ist.
 
 Das Fenster ist auf allen Plattformen dasselbe; der Mac bekommt zusätzlich, was dort üblich ist (`app/src/logic/platform.ts`):
 
-- **Menüleiste** (nur Mac, `app/src-tauri/src/menu.rs`): Siderea Planets (About, Settings…), File (Select Recording…, Open Recent mit dem
+- **Menüleiste** (nur Mac, `app/src-tauri/src/menu.rs`): Siderea Planets (About, Settings…), File (New Project mit ⌘N, Select Recording…, Open Recent mit dem
   Ordner hinter dem Dateinamen, weil ein natives Menü keinen Tooltip hat, Open Project…, Save Image…, Save Project…), Edit, View (Zoom In,
   Zoom Out, Zoom to Fit, Actual Size, Previous Frame und Next Frame mit ⌥⌘← und ⌥⌘→, Show Image, Vollbild), Run (Cancel, Pause mit ⌘P, Go to
   Step), Window, Help. Show Image trägt die Häkchen des Menüs Show am Bild für den Schritt, in dem man ist (`showEntries` in
   `app/src/logic/menu.ts`); die Liste wird neu aufgebaut, wenn sie sich ändert. Jeder Eintrag löst dasselbe aus wie die gleichnamige Schaltfläche im Fenster und ist gesperrt, wenn sie es ist; die
   Befehle (`app/src/logic/commands.ts`) sind die einzige Stelle, an der das Fenster Aktionen vergibt. Unter Windows und Linux gibt es keine Menüleiste,
-  die Werkzeugleiste trägt alles.
+  die Werkzeugleiste trägt alles (auch New Project, Strg+N; es steht dort auf jeder Plattform vor Open Project).
 - **Einstellungen**: Auf dem Mac öffnet ⌘, (Siderea Planets ▸ Settings…) ein **eigenes Fenster** (`app/src/SettingsApp.vue`, geöffnet von
   `app/src/settingsWindow.ts`) mit CPUs, Preview Area, Show Advanced Controls, Show CPU and Memory Usage und Check for updates automatically;
   das Menü Settings und das Feld CPUs entfallen dort aus der Werkzeugleiste. Das Fenster hält keinen eigenen Stand: es schickt jede Änderung
