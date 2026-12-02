@@ -7,9 +7,7 @@ stacks them into one clean image and brings out fine detail with wavelet sharpen
 step, from opening a recording to saving the finished picture. One app for macOS, Windows and Linux, free software under the
 GPL-3.0-or-later. It is still young: the user documentation inside the app says plainly what works and what is not available yet.
 
-![Siderea Planets at the Align step](site/assets/screenshot-align.svg)
-
-*Placeholder image. Real screenshots will replace it.*
+![Siderea Planets at the Align step](site/assets/screenshot-align.png)
 
 ## Features
 

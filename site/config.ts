@@ -20,13 +20,13 @@ export interface SiteImage {
 
 export const BEFORE: SiteImage = {
   name: "before",
-  alt: "Jupiter in a single video frame: blurred and noisy",
+  alt: "Saturn in a single video frame: blurred and noisy",
   width: 1200,
   height: 800,
 };
 export const AFTER: SiteImage = {
   name: "after",
-  alt: "Jupiter after stacking and wavelet sharpening: cloud belts and fine detail are visible",
+  alt: "Saturn after stacking and wavelet sharpening: the rings and the cloud bands are visible",
   width: 1200,
   height: 800,
 };
