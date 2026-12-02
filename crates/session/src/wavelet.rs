@@ -279,6 +279,31 @@ mod tests {
         assert_eq!(wire[16..], [10, 20]);
     }
 
+    #[test]
+    fn the_wire_form_of_an_empty_area_is_only_its_header() {
+        for mono in [false, true] {
+            for (width, height) in [(0, 2), (3, 0), (0, 0)] {
+                let region = Region {
+                    x: 3,
+                    y: 5,
+                    width,
+                    height,
+                };
+                let wire = WaveletPreview {
+                    region,
+                    rgba: Vec::new(),
+                    mono,
+                }
+                .wire();
+                let header: Vec<u8> = [3u32, 5, width, height]
+                    .iter()
+                    .flat_map(|v| v.to_le_bytes())
+                    .collect();
+                assert_eq!(wire, header, "mono {mono}, {width} x {height}");
+            }
+        }
+    }
+
     /// A state with a source image and settings that need three layers.
     fn ready() -> (WaveletState, ExportState, WaveletSettings) {
         let state = WaveletState::default();

@@ -65,7 +65,17 @@ function fit() {
 
 // What the canvas shows now. A preview writes into the pixels of the image already on it and says which rectangle it changed
 // (logic/dirty.ts); then only that rectangle is put on the canvas, and the canvas is not cleared and sized again.
+// A lost or restored canvas context empties the canvas, so the next draw has to paint the whole image again.
 let onCanvas: Drawn | null = null;
+
+function forgetCanvas() {
+  onCanvas = null;
+}
+
+function onContextRestored() {
+  forgetCanvas();
+  draw();
+}
 
 function draw() {
   const image = props.image;
@@ -309,7 +319,7 @@ function endDrag() {
     @dblclick="onDoubleClick"
   >
     <div v-if="size" class="stage" :style="stageStyle">
-      <canvas ref="canvas" role="img" :aria-label="t('viewer.image.canvasLabel', { width: size.w, height: size.h })" />
+      <canvas ref="canvas" role="img" @contextlost="forgetCanvas" @contextrestored="onContextRestored" :aria-label="t('viewer.image.canvasLabel', { width: size.w, height: size.h })" />
       <canvas v-if="beforeImage" ref="beforeCanvas" :style="{ clipPath: beforeClip }" />
       <svg class="overlay" :viewBox="`0 0 ${size.w} ${size.h}`" aria-hidden="true">
         <rect x="0.5" y="0.5" :width="size.w - 1" :height="size.h - 1" class="edge" />

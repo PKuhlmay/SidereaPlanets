@@ -61,8 +61,9 @@ ein Lauf, synthetisches Graustufenbild. Je Größe 3 Aufwärm- und 15 Messläufe
 (`crates/core/src/wavelet/preview.rs`, Beschreibung in `docs/wavelets.md`). Die Rechenzeit der echten Vorschau ist gemessen
 (`crates/core/tests/wavelet_preview_timing.rs`, ignoriert, Release; Werte vom 2026-11-11 in `docs/wavelets.md`, Abschnitt
 „Vorschau und Do All“): Ein Reglerschritt im 512-px-Bereich braucht dort unter 5 ms, die Rechnung ist also nicht der Engpass. Die
-Übertragung am laufenden Programm ist **nicht als Messreihe** erfasst: Die Statusleiste zeigt die Zeit jeder Vorschau (Anfrage
-bis Zeichnen, „Preview: n ms“), unter Windows liegt nur ein einzelner Wert vor (79 ms beim Wechsel nach Save). URI-Schema oder `Channel`
+Übertragung am laufenden Programm ist **nicht als Messreihe** erfasst: Die Statusleiste zeigt die Zeit jeder Vorschau („Preview
+calculated in n ms“, Schlüssel `wavelets.status.previewTime`; gemessen von der Anfrage bis die Pixel im Bild stehen, ohne das
+Zeichnen des Viewers), unter Windows liegt nur ein einzelner Wert vor (79 ms beim Wechsel nach Save). URI-Schema oder `Channel`
 sind nicht umgesetzt.
 Messlauf im Fenster (`PLANETS_PREVIEW_BENCH`), Messwerte vom Mac und die Änderungen am Zeichnen und an der Antwort: `docs/wavelets.md`, Abschnitt Vorschau.
 

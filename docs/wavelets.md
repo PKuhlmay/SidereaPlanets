@@ -104,7 +104,7 @@ Maßnahmen aus `docs/gui-toolkit.md` (Spike):
 - **Übertragung**: per `invoke` mit Binärantwort (`tauri::ipc::Response`, kein JSON, kein Base64). Die Antwort hat 16 Byte Kopf
   (x, y, Breite, Höhe als u32 LE), dann RGBA. Ein Bild ohne Farbe (Mono-Aufnahme oder *Color* aus) schickt nur ein Byte je Pixel
   (`WaveletPreview::wire`); die Oberfläche erkennt das an der Länge und schreibt Rot, Grün und Blau gleich und Alpha 255, das Ergebnis
-  ist pixelgleich (Tests `wire_form`, `previewWire.test.ts`). Das spart bei 512 px 786 KB von 1 MB. Eigenes URI-Schema oder
+  ist pixelgleich (Tests `the_wire_form_of_…` in `crates/session/src/wavelet.rs`, `previewWire.test.ts`). Das spart bei 512 px 786 KB von 1 MB. Eigenes URI-Schema oder
   `Channel` sind **nicht umgesetzt**: beide laufen in Tauri über denselben Weg wie `invoke`, ein Gewinn ist nicht zu erwarten.
 - **Zeichnen**: `ImageViewer` setzt bei einer Vorschau nur das geänderte Rechteck per `putImageData` auf die Canvas und
   setzt Größe und Inhalt der Canvas nicht mehr zurück (vorher: `canvas.width = …` und das ganze Bild bei jeder Vorschau, also bei
@@ -117,6 +117,31 @@ Maßnahmen aus `docs/gui-toolkit.md` (Spike):
   öffnet die Aufnahme (Bild 1 dient als Summenbild), rechnet Do All, bewegt den ersten Regler 100-mal nacheinander und 2 s ohne Warten
   auf das Bild, für drei Fälle (Bereich 512, ganzes Bild, *Color* aus), dann 3 s „Ziehen“ alle 8 ms, schreibt die Zeiten
   (`invoke`, Schreiben, Zeichnen, Bilder/s) und beendet sich (`app/src/previewBench.ts`). Gleiches Vorgehen unter Windows und Linux.
+  Start der Release-App je Plattform (`<Aufnahme>` ist der Pfad einer Aufnahme, etwa `JUPITER.AVI`; die Umgebungsvariablen erbt
+  der Prozess, deshalb die Binärdatei direkt starten und nicht über Finder, Startmenü oder Doppelklick):
+
+  ```
+  # macOS (Binärdatei im Bündel; ein lokaler Bau liegt unter target/release/bundle/macos/)
+  PLANETS_PREVIEW_BENCH="<Aufnahme>" PLANETS_PREVIEW_BENCH_OUT="$PWD/bench-mac.json" \
+    "/Applications/Siderea Planets.app/Contents/MacOS/planets-app"
+
+  # Windows, PowerShell (die entpackte portable Exe; im Quellbaum target\release\planets-app.exe)
+  $env:PLANETS_PREVIEW_BENCH = "C:\pfad\JUPITER.AVI"; $env:PLANETS_PREVIEW_BENCH_OUT = "$PWD\bench-windows.json"
+  & ".\Siderea Planets.exe"
+
+  # Windows, Git Bash (gleiche Datei)
+  PLANETS_PREVIEW_BENCH="C:/pfad/JUPITER.AVI" PLANETS_PREVIEW_BENCH_OUT="$PWD/bench-windows.json" "./Siderea Planets.exe"
+
+  # Linux (AppImage; ohne FUSE mit --appimage-extract-and-run)
+  chmod +x Siderea-Planets_*_Linux-x64.AppImage
+  PLANETS_PREVIEW_BENCH="$HOME/JUPITER.AVI" PLANETS_PREVIEW_BENCH_OUT="$PWD/bench-linux.json" ./Siderea-Planets_*_Linux-x64.AppImage
+  ```
+
+  Die App beendet sich nach dem Lauf selbst; die Datei aus `PLANETS_PREVIEW_BENCH_OUT` enthält den Bericht. Ohne diese Variable
+  schreibt sie keine Datei und beendet sich trotzdem.
+- **Messung in der Session** (Rust-Seite eines Reglerschritts, `WaveletPreview::wire` eingerechnet, in Farbe und ohne):
+  `cargo test -p planets-session --release --test preview_timing -- --ignored --nocapture` (`crates/session/tests/preview_timing.rs`,
+  braucht `re-local/testdata/astropix/JUPITER.AVI`, sonst übersprungen; Median gegen 50 ms).
 - **Messung im Kern**: `crates/core/tests/wavelet_preview_timing.rs` (ignoriert, nur im Release-Build sinnvoll) misst einen
   Reglerschritt im 512-px-Bereich bei 1024×680 und 2048×2048 gegen 50 ms (20 Bilder/s). **Gemessen am 2026-11-11** (Release-Build, Tonkennlinie eingerechnet):
   1024×680: erste Vorschau 31,1 ms, Reglerschritt 4,8 ms (Median aus 15); 2048×2048: 27,5 ms und 3,7 ms. Auf dem Mac (M4 Pro)
@@ -153,10 +178,13 @@ Helligkeitssprung zu sehen.
   Gerechnet wird nur im Schritt Wavelets (`previewWanted`), nicht im Schritt Save, und nicht, solange ein Do All für diese
   Werte und dieses Summenbild vorliegt: Sonst würde das Betreten von Save oder Wavelets das Ergebnis von Do All durch
   Summenbild plus Vorschau-Ausschnitt ersetzen und „Do All finished“ in der Statusleiste überschreiben
-  (ein Prüflauf der App: Wechsel nach Save zeigte „Preview: 79 ms“).
+  (ein Prüflauf der App: Wechsel nach Save zeigte einen Vorschauwert von 79 ms statt „Do All finished“).
 - Die Antwort wird in einen Puffer geschrieben, der eine Kopie des Summenbilds ist; `session.processedImage` teilt sich
   diesen Puffer, eine Vorschau kostet also nur den Bereich. Außerhalb der Processing Area bleibt das Summenbild.
-- Die Statusleiste zeigt die Zeit von Anfrage bis Zeichnen (`Preview: n ms`). Das ist die Messung der Übertragung, die
+- Die Statusleiste zeigt nach jeder Vorschau den Text des Schlüssels `wavelets.status.previewTime`: „Preview calculated in n ms“
+  (deutsch „Vorschau in n ms berechnet“). Gemessen wird von der Anfrage (vor `invoke`) bis die Pixel im Bild stehen
+  (`writePreview` und das neue `ImageData`); das Zeichnen des Viewers kommt danach und ist **nicht** enthalten (das misst
+  der Messlauf als `draw`). Das ist die Messung der Übertragung, die
   `docs/gui-toolkit.md` verlangt; Messwerte stehen oben (Mac) beziehungsweise kommen aus dem Messlauf unter Windows.
 - **Process** und **Do All** laufen über `runJob`. Do All ersetzt `session.processedImage` durch das ganze Bild.
 - **Load Scheme / Save Scheme**: Dateidialog (Plugin `dialog`, Filter `.rwv`) in `pickSchemePath`.
