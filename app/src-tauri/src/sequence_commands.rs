@@ -1,13 +1,14 @@
 //! Commands for *Create AVI* in the Stack tab: *Save Aligned* and *Save Integrated*
 //! (`docs/formats.md`, section "Create AVI"). Cancel and Pause use the commands of *Stack*.
 
+use crate::windows::WindowSession;
 use crate::{
-    CommandResult, Events,
+    CommandResult,
     export_commands::{pick_save, shell_text, start_dialog},
 };
-use planets_session::{SavedVideo, SequenceSettings, Session, with_avi_extension};
+use planets_session::{SavedVideo, SequenceSettings, with_avi_extension};
 use std::path::Path;
-use tauri::{AppHandle, State};
+use tauri::AppHandle;
 
 /// Opens the save dialog for a video. `None` if the user cancels. The file dialog comes before the
 /// job so that the time used does not include the time spent choosing a name.
@@ -30,10 +31,9 @@ pub async fn choose_video_path(
 pub async fn save_aligned(
     path: String,
     settings: SequenceSettings,
-    app: AppHandle,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<SavedVideo> {
-    Ok(session.save_aligned(Path::new(&path), &settings, &Events(app))?)
+    Ok(session.save_aligned(Path::new(&path), &settings, &session.events())?)
 }
 
 /// *Save Integrated*: the moving average over *Average of n Frames* aligned frames.
@@ -41,8 +41,7 @@ pub async fn save_aligned(
 pub async fn save_integrated(
     path: String,
     settings: SequenceSettings,
-    app: AppHandle,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<SavedVideo> {
-    Ok(session.save_integrated(Path::new(&path), &settings, &Events(app))?)
+    Ok(session.save_integrated(Path::new(&path), &settings, &session.events())?)
 }

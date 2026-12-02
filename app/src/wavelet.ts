@@ -4,7 +4,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import { open as openDialog, save as saveDialog } from "@tauri-apps/plugin-dialog";
-import { listen } from "@tauri-apps/api/event";
+import { listenHere } from "./windowEvents";
 import { nextTick, shallowRef, watch } from "vue";
 import { t } from "./i18n";
 import { failureText, runJob } from "./jobs";
@@ -125,7 +125,7 @@ export async function runDoAll(): Promise<boolean> {
   await runJob("Do All", async (job) => {
     job.progress(0, 1, t("wavelets.status.applying"));
     // The backend reports each finished layer.
-    const unlisten = await listen<{ done: number; total: number }>("wavelet-progress", ({ payload }) =>
+    const unlisten = await listenHere<{ done: number; total: number }>("wavelet-progress", ({ payload }) =>
       job.progress(payload.done, payload.total),
     );
     let buffer: ArrayBuffer;

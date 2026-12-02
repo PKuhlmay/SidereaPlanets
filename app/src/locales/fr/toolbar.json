@@ -7,6 +7,7 @@
   "toolbar.clearRecent": "Effacer les récents",
   "toolbar.clearRecentTip": "Retirer tous les enregistrements de cette liste ; les fichiers restent où ils sont",
   "toolbar.newProjectTip": "Vider la fenêtre et commencer un nouveau projet ({shortcut})",
+  "toolbar.newWindowTip": "Ouvrir une autre fenêtre avec sa propre vidéo et ses propres résultats ({shortcut})",
   "toolbar.openProject": "Ouvrir un projet…",
   "toolbar.openProjectTip": "Ouvrir un fichier de projet : l’enregistrement et les réglages d’une session précédente",
   "toolbar.saveProject": "Enregistrer le projet…",

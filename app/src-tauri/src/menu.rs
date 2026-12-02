@@ -4,6 +4,10 @@
 //!
 //! The texts come from the language files of the window (`lang.rs`). When the language changes the whole menu is built again
 //! ([`relabel`]) and the last state the frontend reported is applied to it.
+//!
+//! With several work windows (PLANETS-33) there is still one menu bar. It shows the state of the *active* window, the work window that
+//! had the focus last (`windows.rs`): every window reports its state, the backend keeps the last one of each, and applies the one of
+//! the active window whenever it changes hands or that window reports. A click on a menu item goes to the active window only.
 
 use crate::lang::{CurrentLanguage, Language, text};
 use serde::Deserialize;
@@ -12,7 +16,10 @@ use std::sync::Mutex;
 use tauri::menu::{
     CheckMenuItem, Menu, MenuItem, MenuItemKind, PredefinedMenuItem, Submenu, SubmenuBuilder,
 };
-use tauri::{App, AppHandle, Emitter, Manager, Wry};
+use tauri::{App, AppHandle, Emitter, Manager, Window, Wry};
+
+/// New Window: Cmd+Shift+N (Ctrl+Shift+N on Windows and Linux, `app/src/logic/keys.ts`).
+const NEW_WINDOW_ACCELERATOR: &str = "Cmd+Shift+N";
 
 /// The step ids in the order of the step bar (`viewSteps` in `app/src/logic/workflow.ts`); the names are the messages
 /// `steps.label.<id>` of the language files.
@@ -43,14 +50,14 @@ const PREVIOUS_FRAME_ACCELERATOR: &str = "Cmd+Alt+Left";
 const NEXT_FRAME_ACCELERATOR: &str = "Cmd+Alt+Right";
 
 /// The menu bar as it is built now: the items the frontend switches on and off, found by their id, and the lists that are rebuilt as
-/// they are shown now: Open Recent and View > Show Image. `last` is the last state the frontend reported.
+/// they are shown now: Open Recent and View > Show Image. `states` is the last state each work window reported, by window label.
 struct Built {
     items: HashMap<String, MenuItem<Wry>>,
     recent_menu: Submenu<Wry>,
     show_menu: Submenu<Wry>,
     shown_recent: Vec<String>,
     shown_show: Vec<ShowEntry>,
-    last: Option<MenuUpdate>,
+    states: HashMap<String, MenuUpdate>,
 }
 
 /// The menu bar in the state of the app.
@@ -110,6 +117,11 @@ fn build(handle: &AppHandle, language: Language) -> tauri::Result<(Menu<Wry>, Bu
     rebuild_show(handle, language, &show_menu, &[])?;
     let file_menu = SubmenuBuilder::new(handle, tr("menu.file"))
         .item(&item("newProject", &tr("menu.newProject"), Some("Cmd+N"))?)
+        .item(&item(
+            "newWindow",
+            &tr("menu.newWindow"),
+            Some(NEW_WINDOW_ACCELERATOR),
+        )?)
         .separator()
         .item(&item(
             "selectRecording",
@@ -217,7 +229,7 @@ fn build(handle: &AppHandle, language: Language) -> tauri::Result<(Menu<Wry>, Bu
             show_menu,
             shown_recent: Vec::new(),
             shown_show: Vec::new(),
-            last: None,
+            states: HashMap::new(),
         },
     ))
 }
@@ -227,8 +239,11 @@ pub fn install(app: &App, language: Language) -> tauri::Result<()> {
     let handle = app.handle();
     let (menu, built) = build(handle, language)?;
     app.set_menu(menu)?;
+    // A click goes to the active work window, also while the Help or Settings window has the focus.
     app.on_menu_event(|app, event| {
-        let _ = app.emit("menu-action", event.id().as_ref());
+        let target = crate::windows::active_work_window(app)
+            .unwrap_or_else(|| crate::windows::MAIN_WINDOW.to_owned());
+        let _ = app.emit_to(target.as_str(), "menu-action", event.id().as_ref());
     });
     app.manage(NativeMenu(Mutex::new(built)));
     Ok(())
@@ -246,29 +261,65 @@ pub fn relabel(app: &AppHandle, language: Language) -> tauri::Result<()> {
         .0
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    built.last = current.last.clone();
+    built.states = std::mem::take(&mut current.states);
     app.set_menu(new_menu)?;
-    if let Some(update) = built.last.clone() {
+    let update =
+        crate::windows::active_work_window(app).and_then(|label| built.states.get(&label).cloned());
+    if let Some(update) = update {
         apply(app, language, &mut built, &update)?;
     }
     *current = built;
     Ok(())
 }
 
-/// Enables and disables the items, names the pause item and rebuilds the Open Recent list and Show Image when they changed. Does
-/// nothing where there is no menu bar.
+/// A work window reports its state: it is kept, and put on the menu bar when the window is the active one (a window that reports
+/// before any window has the focus becomes the active one). Does nothing where there is no menu bar.
 #[tauri::command]
-pub fn update_menu(app: AppHandle, update: MenuUpdate) -> Result<(), String> {
+pub fn update_menu(app: AppHandle, window: Window, update: MenuUpdate) -> Result<(), String> {
     let Some(menu) = app.try_state::<NativeMenu>() else {
         return Ok(());
     };
+    let label = window.label().to_owned();
+    if app.state::<crate::windows::ActiveWindow>().get().is_none() {
+        app.state::<crate::windows::ActiveWindow>().set(&label);
+    }
     let language = app
         .try_state::<CurrentLanguage>()
         .map_or(Language::En, |l| l.get());
     let mut built = menu.0.lock().map_err(|e| e.to_string())?;
-    apply(&app, language, &mut built, &update).map_err(|e| e.to_string())?;
-    built.last = Some(update);
+    built.states.insert(label.clone(), update.clone());
+    if crate::windows::active_work_window(&app).as_deref() == Some(label.as_str()) {
+        apply(&app, language, &mut built, &update).map_err(|e| e.to_string())?;
+    }
     Ok(())
+}
+
+/// A window became the active one: the menu bar shows the state it reported last (nothing changes until it reports, when it has not).
+pub fn show_state_of(app: &AppHandle, label: &str) {
+    let Some(menu) = app.try_state::<NativeMenu>() else {
+        return;
+    };
+    let language = app
+        .try_state::<CurrentLanguage>()
+        .map_or(Language::En, |l| l.get());
+    let mut built = menu
+        .0
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(update) = built.states.get(label).cloned() {
+        let _ = apply(app, language, &mut built, &update);
+    }
+}
+
+/// A window is gone: its state is not kept.
+pub fn forget_state_of(app: &AppHandle, label: &str) {
+    if let Some(menu) = app.try_state::<NativeMenu>() {
+        menu.0
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .states
+            .remove(label);
+    }
 }
 
 /// Puts a state of the frontend on the menu bar.
@@ -445,8 +496,9 @@ fn rebuild_show(
 #[cfg(test)]
 mod tests {
     use super::{
-        HELP_ACCELERATOR, NEXT_FRAME_ACCELERATOR, PAUSE_ACCELERATOR, PREVIOUS_FRAME_ACCELERATOR,
-        RecentRow, STEPS, ZOOM_IN_ACCELERATOR, recent_enabled, recent_rows,
+        HELP_ACCELERATOR, NEW_WINDOW_ACCELERATOR, NEXT_FRAME_ACCELERATOR, PAUSE_ACCELERATOR,
+        PREVIOUS_FRAME_ACCELERATOR, RecentRow, STEPS, ZOOM_IN_ACCELERATOR, recent_enabled,
+        recent_rows,
     };
     use crate::lang::{Language, text};
     use muda::accelerator::{Accelerator, Code, Modifiers};
@@ -520,6 +572,13 @@ mod tests {
     }
 
     #[test]
+    fn new_window_sits_on_cmd_shift_n() {
+        let accelerator = parse(NEW_WINDOW_ACCELERATOR);
+        assert_eq!(accelerator.key(), Code::KeyN);
+        assert_eq!(accelerator.modifiers(), Modifiers::META | Modifiers::SHIFT);
+    }
+
+    #[test]
     fn the_quit_item_has_cmd_q() {
         assert_eq!(parse("Cmd+Q").key(), Code::KeyQ);
     }
@@ -570,6 +629,7 @@ mod tests {
                 "menu.quit",
                 "menu.file",
                 "menu.newProject",
+                "menu.newWindow",
                 "menu.selectRecording",
                 "menu.openRecent",
                 "menu.openProject",

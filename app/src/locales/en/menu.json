@@ -9,6 +9,7 @@
   "menu.quit": "Quit Siderea Planets",
   "menu.file": "File",
   "menu.newProject": "New Project",
+  "menu.newWindow": "New Window",
   "menu.selectRecording": "Select Recording…",
   "menu.openRecent": "Open Recent",
   "menu.openProject": "Open Project…",

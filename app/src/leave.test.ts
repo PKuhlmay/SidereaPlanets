@@ -81,6 +81,7 @@ beforeEach(() => {
     open_recording: () => info,
     read_frame: () => frame(),
     leave_app: () => undefined,
+    quit_cancelled: () => undefined,
     set_unsaved_results: () => undefined,
     take_opened_files: () => [],
     close_recording: () => undefined,
@@ -177,6 +178,40 @@ describe("Closing the window and quitting with an unsaved result", () => {
     answerDiscard(true);
     await again;
     expect(calls("leave_app")[0]?.args).toEqual({ leave: "quit" });
+  });
+
+  it("tells the backend when the user keeps the result in a quit, so that the quit through the other windows is off", async () => {
+    stackIt();
+    const leaving = leave("quit");
+    await nextTick();
+    answerDiscard(false);
+    await leaving;
+    expect(calls("quit_cancelled")).toHaveLength(1);
+    expect(calls("leave_app")).toHaveLength(0);
+
+    // Keeping the result when closing one window is no quit.
+    const closing = leave("close");
+    await nextTick();
+    answerDiscard(false);
+    await closing;
+    expect(calls("quit_cancelled")).toHaveLength(1);
+  });
+
+  it("answers the question of a quit that comes from the backend, the next window with a result being asked after this one", async () => {
+    (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {};
+    try {
+      await startNativeBridge();
+      stackIt();
+      await nextTick();
+      backend.listeners["leave-requested"]?.({ payload: "quit" });
+      await nextTick();
+      expect(discard.pending?.kind).toBe("quit");
+      answerDiscard(true);
+      await nextTick();
+      expect(calls("leave_app").slice(-1)[0]?.args).toEqual({ leave: "quit" });
+    } finally {
+      delete (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__;
+    }
   });
 
   it("answers the menu item Quit even above another dialog", async () => {

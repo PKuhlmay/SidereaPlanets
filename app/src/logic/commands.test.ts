@@ -23,6 +23,7 @@ describe("parseMenuId", () => {
   it("reads the ids the native menu sends", () => {
     expect(parseMenuId("selectRecording")).toEqual({ kind: "command", id: "selectRecording" });
     expect(parseMenuId("newProject")).toEqual({ kind: "command", id: "newProject" });
+    expect(parseMenuId("newWindow")).toEqual({ kind: "command", id: "newWindow" });
     expect(parseMenuId("togglePause")).toEqual({ kind: "command", id: "togglePause" });
     // "About Siderea Planets" opens the About dialog of the window, not the default macOS about panel.
     expect(parseMenuId("about")).toEqual({ kind: "command", id: "about" });
@@ -63,6 +64,13 @@ describe("commandEnabled", () => {
     expect(commandEnabled("newProject", { ...idle, busy: true })).toBe(false);
     expect(menuUpdate({ ...idle, loaded: false }).enabled["newProject"]).toBe(false);
     expect(menuUpdate(idle).enabled["newProject"]).toBe(true);
+  });
+
+  it("opens a new window at any time: with no recording and during a calculation", () => {
+    expect(commandEnabled("newWindow", idle)).toBe(true);
+    expect(commandEnabled("newWindow", { ...idle, loaded: false })).toBe(true);
+    expect(commandEnabled("newWindow", { ...idle, busy: true })).toBe(true);
+    expect(menuUpdate({ ...idle, busy: true }).enabled["newWindow"]).toBe(true);
   });
 
   it("allows Cancel and Pause only during a calculation", () => {

@@ -1,9 +1,11 @@
-// The CPUs field of the toolbar: the number of threads for all calculations. The backend (src-tauri/src/compute.rs)
-// holds the thread pool; this module reads the number of cores at the start, makes it the default and the upper end
-// of the field, and tells the backend whenever the value changes. The value is not saved in the project file: the
-// number of cores belongs to the computer.
+// The CPUs field of the toolbar: the number of threads for all calculations. The backend (crates/session, compute.rs)
+// holds the thread pool, one for all windows; this module reads the number of cores at the start, makes it the upper end
+// of the field, starts the field at the number the pool uses now (all cores in the first window), and tells the backend whenever
+// the value changes. The other windows are told by the backend and show the new value. The value is not saved in the project file:
+// the number of cores belongs to the computer.
 
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { reactive, watch } from "vue";
 import { clampCpus, coreCount } from "./logic/cpus";
 import { settings } from "./state";
@@ -18,6 +20,7 @@ export const cpu = reactive({ max: 1 });
 export async function initCpus(): Promise<void> {
   if (!inTauri()) return;
   cpu.max = coreCount(await invoke<number>("cpu_count"));
+  const inUse = clampCpus(await invoke<number>("cpus_in_use"), cpu.max);
   watch(
     () => settings.cpus,
     (value) => {
@@ -27,6 +30,10 @@ export async function initCpus(): Promise<void> {
       else void invoke("set_cpus", { count: clamped });
     },
   );
-  // The backend starts with all cores as well, so this call only changes something when the value was not that.
-  settings.cpus = cpu.max;
+  // Another window changed the number: the pool is shared, so this field follows.
+  void listen<unknown>("cpus-changed", ({ payload }) => {
+    if (typeof payload === "number" && Number.isInteger(payload)) settings.cpus = clampCpus(payload, cpu.max);
+  });
+  // The backend starts with all cores; a window that opens later finds the number a window set before.
+  settings.cpus = inUse;
 }

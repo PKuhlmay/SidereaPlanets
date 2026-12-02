@@ -6,7 +6,7 @@ import { reactive } from "vue";
 import { t } from "./i18n";
 import { checkFailureText, checkOutcome, installBlock, shouldCheckAtStart, type CheckMode } from "./logic/updates";
 
-const KEY_AUTO = "sp-update-auto";
+export const KEY_AUTO = "sp-update-auto";
 const KEY_LAST_CHECK = "sp-update-last-check";
 const KEY_SKIPPED = "sp-update-skipped";
 

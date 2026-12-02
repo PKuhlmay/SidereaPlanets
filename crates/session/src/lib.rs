@@ -1,7 +1,8 @@
 //! GUI-free session of SidereaPlanets: the state and the logic behind the workflow steps (Open,
 //! Alignpoints, Align, Limit, Stack, Wavelets, Save, `docs/workflow.md`).
 //!
-//! A user interface owns one [`Session`] and calls its methods. The Tauri shell of the Windows app
+//! A user interface owns one [`Session`] and calls its methods; an app with several windows keeps one per window in [`Sessions`], which
+//! share one thread pool. The Tauri shell of the Windows app
 //! (`app/src-tauri`) is a thin layer over it: it
 //! translate arguments, show images and map [`ProgressSink`] to what their toolkit uses.
 //!
@@ -21,6 +22,7 @@ mod export;
 mod geometry;
 mod image;
 mod progress;
+mod registry;
 mod sequence;
 mod session;
 mod stack;
@@ -47,6 +49,7 @@ pub use planets_core::derotate::DiscShape;
 pub use planets_core::geometry::{Geometry, Orientation, Resampling, Resize, ResizeTarget};
 pub use planets_core::planet::{Planet, PoleGeometry, unix_seconds};
 pub use progress::{NoProgress, Operation, ProgressSink};
+pub use registry::Sessions;
 pub use sequence::{SavedVideo, SequenceSettings, with_avi_extension};
 pub use session::{RecordingInfo, RecordingPart, Session};
 pub use stack::{PointPosition, StackSettings, Stacked};

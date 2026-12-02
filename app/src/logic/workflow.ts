@@ -245,8 +245,10 @@ export function stepResult(id: ViewStep, d: ResultData): string {
 
 export function windowTitle(fileName: string, busy: { name: string; progress: number } | null): string {
   const app = t("common.siderea");
-  if (busy) return `${app} · ${jobLabel(busy.name)} ${Math.round(busy.progress * 100)}%`;
-  return fileName ? `${app} — ${fileName}` : app;
+  // The name stays while a calculation runs: with several windows open it tells them apart.
+  const named = fileName ? `${app} — ${fileName}` : app;
+  if (busy) return `${named} · ${jobLabel(busy.name)} ${Math.round(busy.progress * 100)}%`;
+  return named;
 }
 
 /** "00:01:05" for 65 seconds. */

@@ -1,4 +1,5 @@
 import { theme } from "./state";
+import { onStorageChange } from "./storageSync";
 import { isMac } from "./logic/platform";
 import type { Theme } from "./logic/settings";
 
@@ -26,16 +27,22 @@ function followSystem() {
   dark.addEventListener("change", (event) => show(event.matches ? "dark" : "light"));
 }
 
-export function restoreTheme() {
-  if (isMac) {
-    followSystem();
-    return;
-  }
+function savedTheme(): Theme {
   let saved: string | null = null;
   try {
     saved = localStorage.getItem(KEY);
   } catch {
     // see above
   }
-  applyTheme(saved === "light" ? "light" : "dark");
+  return saved === "light" ? "light" : "dark";
+}
+
+export function restoreTheme() {
+  if (isMac) {
+    followSystem();
+    return;
+  }
+  applyTheme(savedTheme());
+  // The theme is one for all windows: another window switched it.
+  onStorageChange(KEY, () => show(savedTheme()));
 }

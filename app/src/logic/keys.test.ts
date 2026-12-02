@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { helpShortcut, keyCommand, stepShortcut } from "./keys";
+import { helpShortcut, keyCommand, newWindowShortcut, stepShortcut } from "./keys";
 
 const key = (k: string, more: Partial<Parameters<typeof keyCommand>[0]> = {}) =>
   keyCommand({ key: k, code: "", altKey: false, ctrlKey: false, metaKey: false, shiftKey: false, inField: false, mac: false, ...more });
@@ -36,6 +36,15 @@ describe("keyCommand on Windows and Linux", () => {
     expect(key("n", { metaKey: true })).toBeNull();
     expect(key("o", { metaKey: true })).toBeNull();
     expect(key("o")).toBeNull();
+  });
+
+  it("opens a new window with Ctrl+Shift+N and keeps Ctrl+N for the new project", () => {
+    expect(key("N", { ctrlKey: true, shiftKey: true })).toEqual({ kind: "action", action: "newWindow" });
+    expect(key("n", { ctrlKey: true, shiftKey: true })).toEqual({ kind: "action", action: "newWindow" });
+    expect(key("n", { ctrlKey: true })).toEqual({ kind: "action", action: "newProject" });
+    expect(key("N", { metaKey: true, shiftKey: true })).toBeNull();
+    expect(key("N", { shiftKey: true })).toBeNull();
+    expect(key("N", { ctrlKey: true, shiftKey: true, altKey: true })).toBeNull();
   });
 
   it("does not take Alt and Cmd for the steps", () => {
@@ -98,6 +107,8 @@ describe("keyCommand on the Mac", () => {
     expect(mac("s", { metaKey: true })).toEqual({ kind: "action", action: "saveImage" });
     expect(mac("n", { metaKey: true })).toEqual({ kind: "action", action: "newProject" });
     expect(mac("n", { ctrlKey: true })).toBeNull();
+    expect(mac("N", { metaKey: true, shiftKey: true })).toEqual({ kind: "action", action: "newWindow" });
+    expect(mac("N", { ctrlKey: true, shiftKey: true })).toBeNull();
     expect(mac(",", { metaKey: true })).toEqual({ kind: "action", action: "settings" });
     expect(mac(".", { metaKey: true })).toEqual({ kind: "action", action: "cancel" });
     expect(mac("o", { ctrlKey: true })).toBeNull();
@@ -137,6 +148,8 @@ describe("Help shortcut (works on a US and a German keyboard)", () => {
   it("names the shortcut for the tooltip, per platform", () => {
     expect(helpShortcut(true)).toBe("⇧⌘H");
     expect(helpShortcut(false)).toBe("F1");
+    expect(newWindowShortcut(true)).toBe("⇧⌘N");
+    expect(newWindowShortcut(false)).toBe("Ctrl+Shift+N");
   });
 });
 

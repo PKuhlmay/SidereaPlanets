@@ -28,7 +28,8 @@ fn build(threads: usize) -> Result<Arc<ThreadPool>, SessionError> {
         .map_err(SessionError::failed)
 }
 
-/// The pool the calculations run in. A run that is already going keeps the pool it started in.
+/// The pool the calculations run in. A run that is already going keeps the pool it started in. Every [`crate::Session`] of an
+/// app shares one pool (see [`crate::Sessions`]), so the *CPUs* field is one setting for all windows.
 pub(crate) struct ComputeState {
     pool: RwLock<Arc<ThreadPool>>,
 }
@@ -44,9 +45,21 @@ impl ComputeState {
     /// the number that is in use now.
     pub(crate) fn set_threads(&self, requested: u32) -> Result<usize, SessionError> {
         let threads = clamp_cpus(requested, logical_cores());
+        // Several windows share the pool and tell the same value one after the other: nothing to rebuild then.
+        if self.threads() == threads {
+            return Ok(threads);
+        }
         let pool = build(threads)?;
         *self.pool.write().unwrap_or_else(PoisonError::into_inner) = pool;
         Ok(threads)
+    }
+
+    /// The number of threads of the pool now. Does not wait for a running calculation.
+    pub(crate) fn threads(&self) -> usize {
+        self.pool
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .current_num_threads()
     }
 
     /// Runs `op` in the pool and returns its result. Blocks the calling thread until `op` is done, like a
@@ -117,6 +130,14 @@ mod tests {
                 .collect()
         });
         assert!(threads.len() <= 2, "{} threads were used", threads.len());
+    }
+
+    #[test]
+    fn the_size_is_read_without_running_in_the_pool() {
+        let state = ComputeState::with_threads(2).unwrap();
+        assert_eq!(state.threads(), 2);
+        state.set_threads(1).unwrap();
+        assert_eq!(state.threads(), 1);
     }
 
     #[test]

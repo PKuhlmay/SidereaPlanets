@@ -15,7 +15,10 @@ use crate::{
 use planets_core::Image;
 use planets_io::recording::{Recording, RecordingInfo as IoInfo, start_time_from_file_date};
 use serde::Serialize;
-use std::{path::PathBuf, sync::Mutex};
+use std::{
+    path::PathBuf,
+    sync::{Arc, Mutex},
+};
 
 /// Summary of an opened recording, as shown in the UI.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -83,7 +86,7 @@ impl From<IoInfo> for RecordingInfo {
 /// be called while another thread runs an operation.
 pub struct Session {
     pub(crate) recording: Mutex<Option<Recording>>,
-    pub(crate) compute: ComputeState,
+    pub(crate) compute: Arc<ComputeState>,
     pub(crate) align: AlignState,
     pub(crate) calibration: CalibrationState,
     pub(crate) stack: StackState,
@@ -95,16 +98,30 @@ pub struct Session {
 impl Session {
     /// A session without a recording that calculates on all logical cores.
     pub fn new() -> Result<Self, SessionError> {
-        Ok(Self {
+        Ok(Self::with_compute(Arc::new(ComputeState::with_threads(
+            logical_cores(),
+        )?)))
+    }
+
+    /// A session without a recording that calculates in a pool it shares with others (see [`crate::Sessions`]).
+    pub(crate) fn with_compute(compute: Arc<ComputeState>) -> Self {
+        Self {
             recording: Mutex::default(),
-            compute: ComputeState::with_threads(logical_cores())?,
+            compute,
             align: AlignState::default(),
             calibration: CalibrationState::default(),
             stack: StackState::default(),
             wavelet: WaveletState::default(),
             color: ColorState::default(),
             export: ExportState::default(),
-        })
+        }
+    }
+
+    /// Whether a recording is open.
+    pub fn has_recording(&self) -> bool {
+        self.recording
+            .lock()
+            .is_ok_and(|recording| recording.is_some())
     }
 
     /// Opens the files picked in the dialog: one or more videos (several play one after the other), or one or more still
@@ -208,15 +225,22 @@ impl Session {
     /// Stops a running operation; it then returns [`SessionError::Cancelled`]. Without a running operation the
     /// Cancel is forgotten when the next one starts.
     pub fn cancel(&self, operation: Operation) {
-        self.job(operation).cancel();
+        self.job_control(operation).cancel();
+    }
+
+    /// Stops every running operation, for a session that is about to be dropped (its window closed).
+    pub fn cancel_all(&self) {
+        for operation in [Operation::Align, Operation::Stack, Operation::Wavelet] {
+            self.cancel(operation);
+        }
     }
 
     /// Pauses or resumes a running operation (between two frames, for the wavelets between two layers).
     pub fn pause(&self, operation: Operation, paused: bool) {
-        self.job(operation).pause(paused);
+        self.job_control(operation).pause(paused);
     }
 
-    fn job(&self, operation: Operation) -> &crate::progress::JobControl {
+    pub(crate) fn job_control(&self, operation: Operation) -> &crate::progress::JobControl {
         match operation {
             Operation::Align => &self.align.control,
             Operation::Stack | Operation::Sequence => &self.stack.control,
@@ -229,14 +253,14 @@ impl Session {
         logical_cores()
     }
 
-    /// *CPUs*: from now on the calculations use this many threads. Returns the number in use, which differs from
-    /// `count` when that was outside 1 to the number of logical cores.
+    /// *CPUs*: from now on the calculations use this many threads, in every session that shares the pool. Returns the number in use,
+    /// which differs from `count` when that was outside 1 to the number of logical cores.
     pub fn set_cpus(&self, count: u32) -> Result<usize, SessionError> {
         self.compute.set_threads(count)
     }
 
     /// The number of threads the calculations use now.
     pub fn cpus(&self) -> usize {
-        self.compute.install(rayon::current_num_threads)
+        self.compute.threads()
     }
 }

@@ -1,7 +1,8 @@
-// Help opens the documentation in a window of its own, above the main window; the work view is not touched.
+// Help opens the documentation in a window of its own, above the work window it was opened from; the work view is not touched.
 
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { t } from "./i18n";
+import { windowLabel } from "./windowEvents";
 
 /** The query that makes the page show the documentation instead of the work view (see main.ts). */
 export const HELP_QUERY = "view=help";
@@ -29,7 +30,8 @@ export async function openHelp(): Promise<void> {
     minWidth: 640,
     minHeight: 400,
     center: true,
-    parent: "main",
+    // Above the window it was opened from; closing that window closes it too.
+    parent: windowLabel(),
   });
   help.once("tauri://error", (event) => console.error("Help window:", event.payload));
 }

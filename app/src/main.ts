@@ -10,6 +10,7 @@ import { listenForLanguage, startBackendLanguage } from "./i18n/native";
 import { HELP_QUERY } from "./helpWindow";
 import { SETTINGS_QUERY } from "./settingsWindow";
 import { handleContextMenu, handleHelpShortcut } from "./shortcuts";
+import { isFirstWindow } from "./windowEvents";
 import { startPreviewAreaStore } from "./previewArea";
 import { isMac } from "./logic/platform";
 import { restoreTheme } from "./theme";
@@ -45,7 +46,7 @@ if (mainWindow) void initCpus();
 if (mainWindow) startDerotation();
 
 // PLANETS_PREVIEW_BENCH in the environment of the app starts the measurement of the live preview (previewBench.ts).
-if (mainWindow && "__TAURI_INTERNALS__" in window) void import("./previewBench").then((m) => m.runPreviewBench());
+if (mainWindow && "__TAURI_INTERNALS__" in window && isFirstWindow()) void import("./previewBench").then((m) => m.runPreviewBench());
 
 // Dev builds can jump into any state of the window without a recording (see preview.ts); release builds drop this.
 if (import.meta.env.DEV && mainWindow) void import("./preview").then((m) => m.applyPreview(location.search));

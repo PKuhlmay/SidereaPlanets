@@ -2,20 +2,20 @@
 //! `docs/design.md`, section Colour and tone panels). The units are those of the panels, see
 //! `planets_session::ColorSettings`.
 
+use crate::windows::WindowSession;
 use crate::{CommandResult, pack};
 use planets_core::refine::RefineSettings;
 use planets_session::{
-    BalancePercent, ChannelShifts, ColorSettings, HistogramData, HistogramPoints, Session,
-    SourceInfo,
+    BalancePercent, ChannelShifts, ColorSettings, HistogramData, HistogramPoints, SourceInfo,
 };
-use tauri::{State, ipc::Response};
+use tauri::ipc::Response;
 
 /// Takes the image the panels work on from the window: the sharpened image, or the stack before
 /// Wavelet has run. The body is the raw RGBA bytes, the headers `width` and `height` give the size.
 #[tauri::command]
 pub fn set_color_source(
     request: tauri::ipc::Request<'_>,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<SourceInfo> {
     let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
         return Err("expected the RGBA bytes as raw body".to_owned().into());
@@ -37,7 +37,7 @@ pub fn set_color_source(
 #[tauri::command]
 pub async fn estimate_rgb_align(
     max_shift: u32,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<ChannelShifts> {
     Ok(session.estimate_rgb_align(max_shift)?)
 }
@@ -47,7 +47,7 @@ pub async fn estimate_rgb_align(
 #[tauri::command]
 pub async fn auto_rgb_balance(
     settings: ColorSettings,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<BalancePercent> {
     Ok(session.auto_rgb_balance(&settings)?)
 }
@@ -56,7 +56,7 @@ pub async fn auto_rgb_balance(
 #[tauri::command]
 pub async fn apply_colors(
     settings: ColorSettings,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<Response> {
     Ok(pack(session.apply_colors(&settings)?))
 }
@@ -67,7 +67,7 @@ pub async fn apply_colors(
 pub async fn color_histogram(
     settings: ColorSettings,
     after: bool,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<HistogramData> {
     Ok(session.color_histogram(&settings, after)?)
 }
@@ -78,7 +78,7 @@ pub async fn color_histogram(
 pub async fn auto_histogram_points(
     settings: ColorSettings,
     clip: f32,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<HistogramPoints> {
     Ok(session.auto_histogram_points(&settings, clip)?)
 }
@@ -88,7 +88,7 @@ pub async fn auto_histogram_points(
 #[tauri::command]
 pub async fn refine_mask_overlay(
     settings: RefineSettings,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<Response> {
     Ok(pack(session.refine_mask_overlay(&settings)?))
 }

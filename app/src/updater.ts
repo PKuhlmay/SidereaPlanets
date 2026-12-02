@@ -7,7 +7,9 @@ import { relaunch } from "@tauri-apps/plugin-process";
 import { check } from "@tauri-apps/plugin-updater";
 import { watch } from "vue";
 import { about, discard, status } from "./state";
-import { createUpdater, type AvailableUpdate, type KeyValueStore } from "./updateController";
+import { onStorageChange } from "./storageSync";
+import { createUpdater, KEY_AUTO, type AvailableUpdate, type KeyValueStore } from "./updateController";
+import { isFirstWindow } from "./windowEvents";
 
 /** Waits this long after the start before the automatic check, so it does not compete with the window coming up. */
 const START_DELAY_MS = 5000;
@@ -84,6 +86,9 @@ export const updates = createUpdater({
   report: (text) => (status.result = text),
 });
 
+// The setting is one for all windows.
+onStorageChange(KEY_AUTO, () => (updates.state.auto = storage.get(KEY_AUTO) !== "off"));
+
 /** Whether a dialog sits on top of the window (About, the new version or the unsaved result): the keys and the menu bar do not reach what is behind it. */
 export function dialogOpen(): boolean {
   return about.open || updates.state.update !== null || discard.pending !== null;
@@ -95,6 +100,8 @@ const inTauri = (): boolean => "__TAURI_INTERNALS__" in window;
 export function startUpdateCheck(): void {
   // The design preview of dev builds runs in a plain browser; there is no updater there.
   if (!inTauri()) return;
+  // The app starts once, however many windows it opens later: the window it started with does the check.
+  if (!isFirstWindow()) return;
   window.setTimeout(() => void updates.startCheck(), START_DELAY_MS);
 }
 

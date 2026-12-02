@@ -1,4 +1,4 @@
-//! The Tauri shell of the Windows app: thin commands over [`planets_session::Session`], which holds all state
+//! The Tauri shell of the app: thin commands over [`planets_session::Session`] (one per work window, `windows.rs`), which holds all state
 //! and logic. A command translates its arguments, calls the session, packs images into binary
 //! responses and maps progress to events. Command names, argument names, return shapes and event
 //! payloads are the contract with the Vue frontend (`app/src`).
@@ -18,14 +18,15 @@ mod stack_commands;
 mod update_commands;
 mod usage_commands;
 mod wavelet_commands;
+mod windows;
 
 use planets_session::{
-    Operation, ProgressSink, RecordingInfo, RgbaImage, Session, SessionError, logical_cores,
+    Operation, ProgressSink, RecordingInfo, RgbaImage, SessionError, Sessions, logical_cores,
 };
 use serde::{Serialize, Serializer};
 use std::path::PathBuf;
-use std::sync::Mutex;
-use tauri::{AppHandle, Emitter, State, ipc::Response};
+use tauri::{AppHandle, Emitter, Manager, State, ipc::Response};
+use windows::WindowSession;
 
 /// The error of a command: the text the window shows. It reaches the frontend as a plain string.
 pub(crate) struct CommandError(String);
@@ -52,8 +53,17 @@ pub(crate) type CommandResult<T> = Result<T, CommandError>;
 
 /// Progress of the long operations as the events the frontend listens to: `align-progress`,
 /// `stack-progress` and `sequence-progress` carry `{ done, total, elapsedMs }`, `wavelet-progress`
-/// carries `{ done, total }`.
-pub(crate) struct Events(pub(crate) AppHandle);
+/// carries `{ done, total }`. The events go to the window the calculation runs for, not to the others.
+pub(crate) struct Events {
+    app: AppHandle,
+    label: String,
+}
+
+impl Events {
+    pub(crate) fn new(app: AppHandle, label: String) -> Self {
+        Self { app, label }
+    }
+}
 
 #[derive(Serialize, Clone)]
 #[serde(rename_all = "camelCase")]
@@ -76,13 +86,15 @@ impl ProgressSink for Events {
             total,
             elapsed_ms,
         };
+        let window = self.label.as_str();
         let _ = match operation {
-            Operation::Align => self.0.emit("align-progress", timed),
-            Operation::Stack => self.0.emit("stack-progress", timed),
-            Operation::Sequence => self.0.emit("sequence-progress", timed),
-            Operation::Wavelet => self
-                .0
-                .emit("wavelet-progress", LayerProgress { done, total }),
+            Operation::Align => self.app.emit_to(window, "align-progress", timed),
+            Operation::Stack => self.app.emit_to(window, "stack-progress", timed),
+            Operation::Sequence => self.app.emit_to(window, "sequence-progress", timed),
+            Operation::Wavelet => {
+                self.app
+                    .emit_to(window, "wavelet-progress", LayerProgress { done, total })
+            }
         };
     }
 }
@@ -101,7 +113,7 @@ pub(crate) fn pack(image: RgbaImage) -> Response {
 #[tauri::command]
 async fn open_recording(
     paths: Vec<String>,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<RecordingInfo> {
     let paths: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).collect();
     Ok(session.open_recording(&paths)?)
@@ -109,13 +121,13 @@ async fn open_recording(
 
 /// New project: closes the open recording and drops every result, so the next recording starts from nothing.
 #[tauri::command]
-fn close_recording(session: State<'_, Session>) -> CommandResult<()> {
+fn close_recording(session: WindowSession) -> CommandResult<()> {
     Ok(session.close_recording()?)
 }
 
 /// Returns one frame as binary, see [`pack`].
 #[tauri::command]
-async fn read_frame(index: u32, session: State<'_, Session>) -> CommandResult<Response> {
+async fn read_frame(index: u32, session: WindowSession) -> CommandResult<Response> {
     Ok(pack(session.read_frame(index)?))
 }
 
@@ -125,49 +137,34 @@ fn cpu_count() -> usize {
     logical_cores()
 }
 
-/// *CPUs*: from now on the calculations use this many threads. Returns the number in use, which differs from
-/// `count` when that was outside 1 to the number of logical cores.
+/// The number of threads the calculations of all windows use now: a window that opens later starts its *CPUs* field there.
 #[tauri::command]
-fn set_cpus(count: u32, session: State<'_, Session>) -> CommandResult<usize> {
-    Ok(session.set_cpus(count)?)
+fn cpus_in_use(sessions: State<'_, Sessions>) -> usize {
+    sessions.cpus()
 }
 
-/// Files the system asked the app to open (double click or "Open with" in Finder) that the window has not taken yet. The
-/// window may not exist when the request comes (the app was started by it), so it asks for them with
-/// [`take_opened_files`] once it listens, and again whenever the `files-opened` event says there are new ones.
-#[derive(Default)]
-struct OpenedFiles(Mutex<Vec<String>>);
-
-/// The files waiting to be opened, oldest first; the list is empty afterwards.
+/// *CPUs*: from now on the calculations of every window use this many threads (one pool is shared). Returns the number in use,
+/// which differs from `count` when that was outside 1 to the number of logical cores. The other windows are told (`cpus-changed`)
+/// so that their field shows it too.
 #[tauri::command]
-fn take_opened_files(opened: State<'_, OpenedFiles>) -> Vec<String> {
-    opened
-        .0
-        .lock()
-        .map(|mut files| std::mem::take(&mut *files))
-        .unwrap_or_default()
-}
-
-/// Remembers the files of an open request and tells the window.
-fn queue_opened_paths(app: &AppHandle, paths: Vec<String>) {
-    if paths.is_empty() {
-        return;
+fn set_cpus(count: u32, sessions: State<'_, Sessions>, app: AppHandle) -> CommandResult<usize> {
+    let before = sessions.cpus();
+    let now = sessions.set_cpus(count)?;
+    if now != before {
+        let _ = app.emit("cpus-changed", now);
     }
-    if let Ok(mut files) = tauri::Manager::state::<OpenedFiles>(app).0.lock() {
-        files.extend(paths);
-    }
-    let _ = app.emit("files-opened", ());
+    Ok(now)
 }
 
 /// The files of an open request of the Mac (double click in Finder, "Open With", drop on the Dock icon).
 #[cfg(target_os = "macos")]
-fn queue_opened_files(app: &AppHandle, urls: &[tauri::Url]) {
+fn open_requested_files(app: &AppHandle, urls: &[tauri::Url]) {
     let paths: Vec<String> = urls
         .iter()
         .filter_map(|url| url.to_file_path().ok())
         .map(|path| path.to_string_lossy().into_owned())
         .collect();
-    queue_opened_paths(app, paths);
+    windows::deliver_opened_paths(app, paths);
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -179,10 +176,16 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
         let paths =
             launch::paths_from_args(args.into_iter().skip(1), Some(std::path::Path::new(&cwd)));
-        queue_opened_paths(app, paths);
-        if let Some(window) = tauri::Manager::get_webview_window(app, leave::MAIN_WINDOW) {
-            let _ = window.unminimize();
-            let _ = window.set_focus();
+        if paths.is_empty() {
+            // Started again without a file: the app only comes to the front.
+            if let Some(window) = windows::active_work_window(app)
+                .and_then(|label| tauri::Manager::get_webview_window(app, &label))
+            {
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        } else {
+            windows::deliver_opened_paths(app, paths);
         }
     }));
     let builder = builder
@@ -205,35 +208,49 @@ pub fn run() {
             }
             // Windows and Linux start the app with the file to open as an argument (double click on a project).
             #[cfg(not(target_os = "macos"))]
-            queue_opened_paths(
+            windows::deliver_opened_paths(
                 app.handle(),
                 launch::paths_from_args(std::env::args().skip(1), None),
             );
             Ok(())
         })
-        // Closing the main window with results that are not saved asks the window first (leave.rs).
-        .on_window_event(|window, event| {
-            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                let unsaved = tauri::Manager::state::<leave::UnsavedResults>(window).get();
+        .on_window_event(|window, event| match event {
+            // Closing a work window with results that are not saved asks that window first (leave.rs).
+            tauri::WindowEvent::CloseRequested { api, .. } => {
+                let unsaved = window.state::<leave::UnsavedResults>().get(window.label());
                 if leave::holds_close(window.label(), unsaved) {
                     api.prevent_close();
-                    let _ = window.emit("leave-requested", "close");
+                    let _ = window.emit_to(window.label(), "leave-requested", leave::Leave::Close);
                 }
             }
+            // The menu bar and the files to open follow the window that has the focus (windows.rs).
+            tauri::WindowEvent::Focused(true) if windows::is_work_label(window.label()) => {
+                windows::on_focus(window.app_handle(), window.label());
+            }
+            // A closed window takes its session and everything kept for it with it.
+            tauri::WindowEvent::Destroyed => {
+                windows::on_destroyed(window.app_handle(), window.label())
+            }
+            _ => {}
         })
-        .manage(OpenedFiles::default())
+        .manage(windows::OpenedFiles::default())
+        .manage(windows::ActiveWindow::default())
+        .manage(windows::WindowCounter::default())
         .manage(leave::UnsavedResults::default())
-        .manage(Session::new().expect("cannot start the calculation threads"))
+        .manage(Sessions::new().expect("cannot start the calculation threads"))
         .manage(usage_commands::UsageState::default())
         .invoke_handler(tauri::generate_handler![
             open_recording,
             close_recording,
             read_frame,
             cpu_count,
+            cpus_in_use,
             set_cpus,
-            take_opened_files,
+            windows::take_opened_files,
+            windows::new_window,
             leave::set_unsaved_results,
             leave::leave_app,
+            leave::quit_cancelled,
             menu::update_menu,
             lang::set_language,
             update_commands::update_install_supported,
@@ -292,7 +309,7 @@ pub fn run() {
     app.run(|handle, event| {
         #[cfg(target_os = "macos")]
         if let tauri::RunEvent::Opened { urls } = &event {
-            queue_opened_files(handle, urls);
+            open_requested_files(handle, urls);
         }
         #[cfg(not(target_os = "macos"))]
         let _ = (handle, event);

@@ -1,7 +1,7 @@
 // The Stack button: stacks the checked frames in the backend and shows the result in the Stack step.
 
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenHere } from "./windowEvents";
 import { clearCrop } from "./cropTool";
 import { t } from "./i18n";
 import { runJob } from "./jobs";
@@ -35,7 +35,7 @@ export async function stack(): Promise<void> {
   const request = buildStackRequest(session, settings);
   await runJob("Stack", async (job) => {
     job.progress(0, request.frames.length, t("stack.status.stacking", { done: 0 }));
-    const unlisten = await listen<StackProgress>("stack-progress", ({ payload }) =>
+    const unlisten = await listenHere<StackProgress>("stack-progress", ({ payload }) =>
       job.progress(payload.done, payload.total, t("stack.status.stacking", { done: payload.done })),
     );
     let stacked: Stacked;

@@ -2,6 +2,7 @@
 // whether it can run now. The toolbar buttons keep calling their functions directly; these call the same ones.
 
 import { computed, reactive } from "vue";
+import { invoke } from "@tauri-apps/api/core";
 import { cancelJob, togglePause } from "./jobs";
 import { commandEnabled, type CommandId, type CommandState } from "./logic/commands";
 import { isMac } from "./logic/platform";
@@ -60,6 +61,9 @@ export async function runCommand(id: CommandId): Promise<void> {
     case "newProject":
       await newProject();
       return;
+    case "newWindow":
+      // Another work window with its own session; the backend opens it next to this one.
+      return invoke<void>("new_window").catch(() => undefined);
     case "selectRecording":
       return chooseFiles();
     case "openProject":

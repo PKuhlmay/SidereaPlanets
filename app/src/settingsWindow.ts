@@ -1,8 +1,9 @@
 // The Settings window of the Mac (Cmd+, and Siderea Planets > Settings…): CPUs, Preview Area and the check boxes of the former
-// Settings menu, in a window of its own above the main window. Windows and Linux keep the Settings menu of the toolbar.
+// Settings menu, in a window of its own above the work window it was opened from. Windows and Linux keep the Settings menu of the toolbar.
 
 import { WebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { t } from "./i18n";
+import { windowLabel } from "./windowEvents";
 
 /** The query that makes the page show the settings instead of the work view (see main.ts). */
 export const SETTINGS_QUERY = "view=settings";
@@ -31,7 +32,8 @@ export async function openSettings(): Promise<void> {
     minimizable: false,
     maximizable: false,
     center: true,
-    parent: "main",
+    // Above the window it was opened from; closing that window closes it too.
+    parent: windowLabel(),
   });
   settings.once("tauri://error", (event) => console.error("Settings window:", event.payload));
 }

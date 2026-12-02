@@ -2,7 +2,7 @@
 // Save Integrated and the project file. The file dialogs are opened by the backend.
 
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenHere } from "./windowEvents";
 import { reactive } from "vue";
 import { restoreCalibration } from "./calibration";
 import { saveCrop } from "./cropTool";
@@ -104,7 +104,7 @@ async function saveVideo({ job: name, command, suffix }: VideoKind): Promise<voi
     await runJob(name, async (job) => {
       const total = request.stack.frames.length;
       job.progress(0, total, t("save.status.writingFrame", { done: 0 }));
-      const unlisten = await listen<SequenceProgress>("sequence-progress", ({ payload }) =>
+      const unlisten = await listenHere<SequenceProgress>("sequence-progress", ({ payload }) =>
         job.progress(payload.done, payload.total, t("save.status.writingFrame", { done: payload.done })),
       );
       let saved: SavedVideo;

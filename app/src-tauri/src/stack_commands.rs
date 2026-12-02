@@ -1,11 +1,12 @@
 //! Commands for the Stack tab: Stack and fetching the stacked image (`docs/workflow.md`, section 3).
 
-use crate::{CommandResult, Events, pack};
+use crate::windows::WindowSession;
+use crate::{CommandResult, pack};
 use planets_session::{
-    DerotationInfo, DerotationSettings, DiscShape, Operation, Session, StackSettings, Stacked,
+    DerotationInfo, DerotationSettings, DiscShape, Operation, StackSettings, Stacked,
 };
 use serde::Serialize;
-use tauri::{AppHandle, State, ipc::Response};
+use tauri::ipc::Response;
 
 /// The measured disc for the overlay of the Stack step, in image pixels (see [`DiscShape`]).
 #[derive(Debug, Serialize, PartialEq)]
@@ -64,7 +65,7 @@ pub async fn derotation_info(
     settings: DerotationSettings,
     reference_frame: u32,
     frames: Vec<u32>,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<DerotationView> {
     Ok(session
         .derotation_info(&settings, reference_frame, &frames)?
@@ -74,29 +75,25 @@ pub async fn derotation_info(
 /// Registers the selected frames against the reference frame and stacks them. Reports progress
 /// through the `stack-progress` event and stops on [`cancel_stacking`].
 #[tauri::command]
-pub async fn stack(
-    settings: StackSettings,
-    app: AppHandle,
-    session: State<'_, Session>,
-) -> CommandResult<Stacked> {
-    Ok(session.stack(&settings, &Events(app))?)
+pub async fn stack(settings: StackSettings, session: WindowSession) -> CommandResult<Stacked> {
+    Ok(session.stack(&settings, &session.events())?)
 }
 
 /// Returns the stacked image as binary, like `read_frame`.
 #[tauri::command]
-pub fn stacked_image(session: State<'_, Session>) -> CommandResult<Response> {
+pub fn stacked_image(session: WindowSession) -> CommandResult<Response> {
     Ok(pack(session.stacked_image()?))
 }
 
 /// Stops a running *Stack* (and *Save Aligned* / *Save Integrated*, which share its flags).
 #[tauri::command]
-pub fn cancel_stacking(session: State<'_, Session>) {
+pub fn cancel_stacking(session: WindowSession) {
     session.cancel(Operation::Stack);
 }
 
 /// Pauses or resumes a running *Stack*.
 #[tauri::command]
-pub fn pause_stacking(paused: bool, session: State<'_, Session>) {
+pub fn pause_stacking(paused: bool, session: WindowSession) {
     session.pause(Operation::Stack, paused);
 }
 

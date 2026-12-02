@@ -1,10 +1,11 @@
 //! Commands for the darkframe, the flatfield and the reference image (`docs/stacking.md`, "Darkframe und Flatfield" and
 //! "Referenzbild").
 
+use crate::windows::WindowSession;
 use crate::{CommandResult, pack};
-use planets_session::{CalibrationFile, CalibrationInfo, Session};
+use planets_session::{CalibrationFile, CalibrationInfo};
 use std::path::PathBuf;
-use tauri::{State, ipc::Response};
+use tauri::ipc::Response;
 
 fn to_paths(paths: Vec<String>) -> Vec<PathBuf> {
     paths.into_iter().map(PathBuf::from).collect()
@@ -12,7 +13,7 @@ fn to_paths(paths: Vec<String>) -> Vec<PathBuf> {
 
 /// What is loaded now.
 #[tauri::command]
-pub fn calibration_info(session: State<'_, Session>) -> CommandResult<CalibrationInfo> {
+pub fn calibration_info(session: WindowSession) -> CommandResult<CalibrationInfo> {
     Ok(session.calibration_info()?)
 }
 
@@ -20,7 +21,7 @@ pub fn calibration_info(session: State<'_, Session>) -> CommandResult<Calibratio
 #[tauri::command]
 pub async fn load_darkframe(
     paths: Vec<String>,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<CalibrationFile> {
     Ok(session.load_darkframe(&to_paths(paths))?)
 }
@@ -29,7 +30,7 @@ pub async fn load_darkframe(
 #[tauri::command]
 pub async fn load_flatfield(
     paths: Vec<String>,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<CalibrationFile> {
     Ok(session.load_flatfield(&to_paths(paths))?)
 }
@@ -38,28 +39,28 @@ pub async fn load_flatfield(
 #[tauri::command]
 pub async fn load_reference_image(
     path: String,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<CalibrationFile> {
     Ok(session.load_reference_image(&PathBuf::from(path))?)
 }
 
 #[tauri::command]
-pub fn remove_darkframe(session: State<'_, Session>) -> CommandResult<()> {
+pub fn remove_darkframe(session: WindowSession) -> CommandResult<()> {
     Ok(session.remove_darkframe()?)
 }
 
 #[tauri::command]
-pub fn remove_flatfield(session: State<'_, Session>) -> CommandResult<()> {
+pub fn remove_flatfield(session: WindowSession) -> CommandResult<()> {
     Ok(session.remove_flatfield()?)
 }
 
 #[tauri::command]
-pub fn remove_reference_image(session: State<'_, Session>) -> CommandResult<()> {
+pub fn remove_reference_image(session: WindowSession) -> CommandResult<()> {
     Ok(session.remove_reference_image()?)
 }
 
 /// The loaded reference image as binary, like `read_frame`.
 #[tauri::command]
-pub fn reference_image(session: State<'_, Session>) -> CommandResult<Response> {
+pub fn reference_image(session: WindowSession) -> CommandResult<Response> {
     Ok(pack(session.reference_image()?))
 }

@@ -82,7 +82,7 @@ Schaltflächen, 600 für Gruppenüberschriften, die angezeigte Pille der Schritt
 
 | Bereich | Höhe | Inhalt und Regeln |
 |---|---|---|
-| Werkzeugleiste | 44 px | Drei Zonen: links Select Recording…, die Menüs Recent Recordings und Settings (nicht auf dem Mac, dort öffnet ⌘, das Settings-Fenster) und die Projekt-Schaltflächen Open Project… und Save Project…, in der Mitte (im Rest zwischen links und rechts zentriert) Cancel und Pause (Tooltips nennen ⌘. und ⌘P bzw. Strg+. und Strg+P), rechts Help, About und CPUs (nicht auf dem Mac, dort im Settings-Fenster; Tooltip „CPU cores to use for all calculations“; die Zahl der Threads aller Berechnungen: Standard alle logischen Kerne, Bereich 1 bis dahin; das Feld klemmt Eingaben darauf). Help öffnet die Doku in der App, Open Project… und Save Project… öffnen und speichern die Projektdatei (`docs/formats.md`). About öffnet den About-Dialog (Version, Lizenz GPL-3.0-or-later, Link zum Quellcode, Ansicht der Lizenzen der Bestandteile; auf dem Mac öffnet ihn auch der Eintrag About Siderea Planets der Menüleiste) |
+| Werkzeugleiste | 44 px | Drei Zonen: links Select Recording…, die Menüs Recent Recordings und Settings (nicht auf dem Mac, dort öffnet ⌘, das Settings-Fenster) und die Projekt-Schaltflächen New Project, New Window (ein weiteres Arbeitsfenster, Tooltip nennt ⇧⌘N bzw. Strg+Umschalt+N), Open Project… und Save Project…, in der Mitte (im Rest zwischen links und rechts zentriert) Cancel und Pause (Tooltips nennen ⌘. und ⌘P bzw. Strg+. und Strg+P), rechts Help, About und CPUs (nicht auf dem Mac, dort im Settings-Fenster; Tooltip „CPU cores to use for all calculations“; die Zahl der Threads aller Berechnungen: Standard alle logischen Kerne, Bereich 1 bis dahin; das Feld klemmt Eingaben darauf). Help öffnet die Doku in der App, Open Project… und Save Project… öffnen und speichern die Projektdatei (`docs/formats.md`). About öffnet den About-Dialog (Version, Lizenz GPL-3.0-or-later, Link zum Quellcode, Ansicht der Lizenzen der Bestandteile; auf dem Mac öffnet ihn auch der Eintrag About Siderea Planets der Menüleiste) |
 | Schrittleiste | 40 px | Die sieben Schritte als Pillen (siehe [Schrittleiste](#schrittleiste)). Rechts Dateiname, Größe, Frame-Zahl und Codec in `--muted` („1024×680 · 10 frames · DIB“), wird bei Platzmangel mit „…“ gekürzt, die Pillen nie |
 | Arbeitsbereich | Rest | Linkes Panel fest 272 px mit dem offenen Schritt (siehe [Schrittpanel](#schrittpanel)), Bildbereich füllt den Rest, rechtes Panel 248 px nur im Schritt Wavelets. Panels scrollen senkrecht, wenn das Fenster zu niedrig ist; der Fuß des linken Panels mit der Aktion bleibt stehen |
 | Frame-Leiste | 40 px | Nur in den Schritten Alignpoints, Align und Best Frames |
@@ -92,23 +92,61 @@ Startgröße des Fensters auf allen Plattformen 1280×800, Mindestgröße 1120×
 
 Eine eigene Titelleiste gibt es nicht, das Fenster nutzt die des Betriebssystems. Ihr Text nach dem Laden:
 `Siderea Planets — ‹Dateiname›`, während einer Berechnung zusätzlich Schritt und Prozent (`Siderea Planets · Align 40%`),
-damit der Fortschritt auch in der Taskleiste lesbar ist.
+damit der Fortschritt auch in der Taskleiste lesbar ist; der Dateiname bleibt dabei stehen, damit sich mehrere Fenster unterscheiden
+(`windowTitle` in `app/src/logic/workflow.ts`).
+
+## Mehrere Fenster
+
+Jedes Projekt hat ein **Arbeitsfenster** mit eigener Sitzung (PLANETS-33). File ▸ **New Window** (⇧⌘N, Strg+Umschalt+N; in der
+Werkzeugleiste auf jeder Plattform neben New Project, immer möglich, auch während einer Berechnung) öffnet ein weiteres Fenster im leeren
+Startzustand, 28 px versetzt zu dem, aus dem es geöffnet wurde. Das erste Fenster heißt `main`, die weiteren `work-2`, `work-3` … (nie
+wiederverwendet); Help und Settings sind keine Arbeitsfenster (`app/src-tauri/src/windows.rs`).
+
+- **Eine Sitzung je Fenster.** `planets_session::Sessions` (`crates/session/src/registry.rs`) hält die `Session`s nach Fensterlabel; ein Befehl
+  findet seine Sitzung über das Label des aufrufenden Fensters (`WindowSession`, ein eigenes `CommandArg`; es steht in jedem Befehl anstelle
+  von `State<Session>`). Aufnahme, Alignpoints, Ergebnisse, Fortschritt, Cancel und Pause sind je Fenster getrennt; die Fortschrittsereignisse
+  (`align-progress` …) gehen mit `emit_to` nur an das Fenster, das rechnet, und das Fenster hört mit `listenHere` (`app/src/windowEvents.ts`),
+  weil ein Zuhörer ohne Ziel jedes Ereignis bekäme.
+- **Ein Thread-Pool für alle.** Alle Sitzungen rechnen im selben Pool (`ComputeState` in `Arc`), dessen Größe das Feld CPUs bestimmt: die Zahl
+  gilt für alle Fenster, jedes Fenster zeigt sie (`cpus-changed`) und ein neues Fenster startet bei der aktuellen Zahl (`cpus_in_use`).
+  Rechnen zwei Fenster gleichzeitig, teilen sie sich die Threads; es gibt keinen Pool je Fenster.
+- **Schließen gibt frei.** Schließt ein Fenster (`WindowEvent::Destroyed`), bricht die Registry laufende Berechnungen seiner Sitzung ab und
+  wirft sie weg; Aufnahme und Ergebnisse verlassen den Speicher, sobald eine noch laufende Berechnung ihren nächsten Schritt erreicht hat.
+- **Menüleiste und Tastenkürzel gelten für das aktive Arbeitsfenster**, das Fenster, das zuletzt den Fokus hatte (`ActiveWindow`).
+  Jedes Fenster meldet seinen Stand mit `update_menu`; der Rust-Teil behält den letzten je Fenster und legt den des aktiven auf die Menüleiste
+  (gesperrte Einträge, Pause/Resume, Open Recent, Häkchen von Show Image), wenn es den Fokus bekommt oder meldet. Ein Klick auf einen Eintrag
+  geht nur an das aktive Fenster (`menu-action`), auch wenn gerade Help oder Settings den Fokus haben. Das Window-Menü der Mac-Menüleiste
+  zählt die Fenster mit ihren Titeln von selbst auf (`set_as_windows_menu_for_nsapp`).
+- **Rückfrage je Fenster.** `UnsavedResults` hält das Flag je Label; ein Fenster mit ungespeichertem Ergebnis hält sein Schließen zurück und
+  fragt (`leave-requested` an dieses Fenster). **Quit** (⌘Q, Mac) fragt in jedem Fenster mit ungespeichertem Ergebnis nacheinander: das
+  Fenster, in dem Quit ausgelöst wurde, zuerst; stimmt der Nutzer zu, holt `leave_app` das nächste solche Fenster nach vorn und lässt es
+  fragen, danach beendet es die App. *Cancel* in einem Fenster bricht das Beenden ab (`quit_cancelled`); die Fenster, die schon zugestimmt
+  hatten, behalten ihre Ergebnisse und fragen beim nächsten Schließen oder Beenden wieder. Unter Windows und Linux gibt es kein Quit: jedes Fenster
+  wird einzeln geschlossen, das letzte beendet die App.
+- **Dateien öffnen** (Doppelklick, „Öffnen mit“, zweiter Start): Die Datei geht an das aktive Fenster, wenn es noch keine Aufnahme hat, sonst
+  an ein neues Fenster (`deliver_opened_paths`). Mehrere Dateien einer Anforderung gehören zusammen und gehen an dasselbe Fenster. Jedes
+  Fenster holt nur seine eigenen Dateien (`take_opened_files`, ein Eintrag je Label).
+- **Global bleiben**: Liste *Recent Recordings*, Preview Area, Show CPU and Memory Usage, die Update-Einstellung und (Windows, Linux) das Thema
+  liegen in `localStorage`, das alle Fenster teilen; ein anderes Fenster erfährt eine Änderung über das `storage`-Ereignis
+  (`app/src/storageSync.ts`). Die Sprache geht wie bisher mit `language-changed` an alle Fenster, die Settings-Änderungen des Mac-Fensters
+  gelten in jedem Arbeitsfenster. Schemes sind Dateien. Der Update-Check beim Start und die Messung der Vorschau gehören dem ersten Fenster.
+- Help und Settings öffnen sich über dem Fenster, aus dem sie aufgerufen wurden (`parent`), und schließen mit ihm.
 
 ## Plattformen
 
 Das Fenster ist auf allen Plattformen dasselbe; der Mac bekommt zusätzlich, was dort üblich ist (`app/src/logic/platform.ts`):
 
-- **Menüleiste** (nur Mac, `app/src-tauri/src/menu.rs`): Siderea Planets (About, Settings…), File (New Project mit ⌘N, Select Recording…, Open Recent mit dem
+- **Menüleiste** (nur Mac, `app/src-tauri/src/menu.rs`): Siderea Planets (About, Settings…), File (New Project mit ⌘N, New Window mit ⇧⌘N, Select Recording…, Open Recent mit dem
   Ordner hinter dem Dateinamen, weil ein natives Menü keinen Tooltip hat, Open Project…, Save Image…, Save Project…), Edit, View (Zoom In,
   Zoom Out, Zoom to Fit, Actual Size, Previous Frame und Next Frame mit ⌥⌘← und ⌥⌘→, Show Image, Vollbild), Run (Cancel, Pause mit ⌘P, Go to
   Step), Window, Help. Show Image trägt die Häkchen des Menüs Show am Bild für den Schritt, in dem man ist (`showEntries` in
   `app/src/logic/menu.ts`); die Liste wird neu aufgebaut, wenn sie sich ändert. Jeder Eintrag löst dasselbe aus wie die gleichnamige Schaltfläche im Fenster und ist gesperrt, wenn sie es ist; die
   Befehle (`app/src/logic/commands.ts`) sind die einzige Stelle, an der das Fenster Aktionen vergibt. Unter Windows und Linux gibt es keine Menüleiste,
-  die Werkzeugleiste trägt alles (auch New Project, Strg+N; es steht dort auf jeder Plattform vor Open Project).
+  die Werkzeugleiste trägt alles (auch New Project, Strg+N, und New Window, Strg+Umschalt+N; sie stehen dort auf jeder Plattform vor Open Project).
 - **Einstellungen**: Auf dem Mac öffnet ⌘, (Siderea Planets ▸ Settings…) ein **eigenes Fenster** (`app/src/SettingsApp.vue`, geöffnet von
   `app/src/settingsWindow.ts`) mit CPUs, Preview Area, Show Advanced Controls, Show CPU and Memory Usage und Check for updates automatically;
   das Menü Settings und das Feld CPUs entfallen dort aus der Werkzeugleiste. Das Fenster hält keinen eigenen Stand: es schickt jede Änderung
-  als Ereignis an das Hauptfenster, das die Einstellungen besitzt, und bekommt von dort den Stand aller Werte zurück (`settingsBridge.ts`,
+  als Ereignis an die Arbeitsfenster, die die Einstellungen besitzen, und bekommt von dort den Stand aller Werte zurück (`settingsBridge.ts`,
   `logic/settingsSync.ts`). Unter Windows und Linux bleibt das Menü Settings in der Werkzeugleiste (Strg+, öffnet es), samt Feld CPUs.
 - **Dateien öffnen**: Projektdatei, Aufnahmen (SER, AVI, FITS, BMP, JPEG, TIFF, PNG) per Doppelklick, „Öffnen mit“ und Ablegen auf dem
   Dock-Symbol (`bundle.fileAssociations` in `tauri.macos.conf.json`; die Endungen der Aufnahmen stehen in `app/src/logic/recordingFormats.ts`).
@@ -130,8 +168,8 @@ Das Fenster ist auf allen Plattformen dasselbe; der Mac bekommt zusätzlich, was
 - Doppelklick auf eine Projektdatei im Finder und „Öffnen mit“ öffnen das Projekt, ebenso das Ablegen einer Aufnahme oder Projektdatei auf dem Fenster.
   Unter Windows (NSIS, `tauri.windows.conf.json`) und Linux (.desktop und MIME-Typ `application/x-sidereaplanets-project`, `tauri.linux.conf.json`,
   `app/src-tauri/linux/`) trägt der Installer dieselbe Zuordnung ein; die Datei kommt als Kommandozeilenargument (Pfad oder `file://`-Adresse,
-  `app/src-tauri/src/launch.rs`). Läuft die App schon, reicht ein zweiter Start seine Dateien an das laufende Fenster weiter
-  (`tauri-plugin-single-instance`, nur Windows und Linux) und holt es nach vorn.
+  `app/src-tauri/src/launch.rs`). Läuft die App schon, reicht ein zweiter Start seine Dateien an die laufende App weiter
+  (`tauri-plugin-single-instance`, nur Windows und Linux); welches Fenster sie bekommt, steht unter „Mehrere Fenster“.
 - **Quit Siderea Planets (⌘Q)** ist ein eigener Eintrag des Menüs Siderea Planets, nicht der des Systems: macOS beendet die App bei
   `terminate:`, ohne sie zu fragen. Der Dock-Eintrag Beenden fragt deshalb nicht.
 
@@ -332,7 +370,8 @@ das in keiner Datei steht: der Stack, den *Save Image* nicht geschrieben hat, od
 - Solange er offen ist, erreichen weder Tastenkürzel noch Menüleiste das Fenster dahinter; ein zweites Quit stellt die Frage nicht noch einmal.
 - Kein Ergebnis in Gefahr: kein Dialog. Das gilt vor dem Stack, nach dem Speichern des Stacks (solange danach nichts geschärft wurde) und nach
   dem Speichern des geschärften Bildes. Das Fenster meldet dem Rust-Teil, ob es etwas hält (`set_unsaved_results`); der hält das Schließen
-  des Hauptfensters dann zurück (`app/src-tauri/src/leave.rs`) und das Fenster antwortet mit `leave_app`.
+  dieses Arbeitsfensters dann zurück (`app/src-tauri/src/leave.rs`) und das Fenster antwortet mit `leave_app`; beim Beenden fragt jedes Fenster
+  mit Ergebnis nacheinander, siehe „Mehrere Fenster“.
 
 ### Update-Dialog
 
@@ -668,10 +707,10 @@ als Einträge, leer den Text „No recent recordings“ in `--muted`.
 ### Doku
 
 Help in der Werkzeugleiste öffnet die Doku in einem eigenen Fenster (1000 × 720 px, mindestens 640 × 400), zentriert auf
-dem Bildschirm und vor dem Hauptfenster,
+dem Bildschirm und vor dem Arbeitsfenster, aus dem es geöffnet wurde,
 nicht in der App selbst. Ein zweiter Klick holt das offene Fenster nach vorn; Escape oder Schließen beendet es. Die
 Arbeitsansicht bleibt unberührt und benutzbar. Das Help-Fenster zeigt nur die Doku, ohne Werkzeugleiste, Schrittleiste
-und Statusleiste; die Schaltfläche Help bleibt im Hauptfenster ungedrückt wie jede Schaltfläche ohne Zustand.
+und Statusleiste; die Schaltfläche Help bleibt im Arbeitsfenster ungedrückt wie jede Schaltfläche ohne Zustand.
 
 Zwei Spalten: links die Seitenliste (Breite wie das linke Panel, 320 px, `--panel`, Linie rechts), rechts der Text auf
 `--bg`, 720 px breit und waagerecht zentriert, 36 px Abstand oben. In einem schmaleren Fenster schrumpft die Spalte samt
@@ -839,10 +878,10 @@ Die Oberfläche gibt es auf Englisch (Quelle), Deutsch, Französisch, Italienisc
   aufrufen, nur zur Laufzeit. Fehlt ein Eintrag in einer Sprache, gilt der englische; fehlt er überall, steht der Schlüssel da.
 - **Sprachwahl:** erster Start = erste unterstützte Sprache von `navigator.languages`, sonst Englisch. Die Wahl (Einstellungen > Language, Toolbar-Menü
   bei Windows und Linux, Einstellungsfenster am Mac) steht in `localStorage` (`sp-language`), jede Sprache heißt in der Oberfläche in ihrem
-  eigenen Namen (English, Deutsch, Français, Italiano, Español). Die Fenster (Haupt-, Hilfe-, Einstellungsfenster) sind eigene Webviews; das Fenster,
+  eigenen Namen (English, Deutsch, Français, Italiano, Español). Die Fenster (Arbeits-, Hilfe-, Einstellungsfenster) sind eigene Webviews; das Fenster,
   in dem gewählt wird, sendet das Ereignis `language-changed` (`i18n/native.ts`), die anderen übernehmen die Sprache und setzen ihren Fenstertitel neu.
 - **Rust:** der Hauptprozess liest dieselben JSON-Dateien zur Bauzeit (`include_str!` in `app/src-tauri/src/lang.rs`: `menu.json`, `shell.json`
-  und die Schrittnamen `steps.label.<id>` aus `steps.json`), es gibt keine zweite Tabelle. Das Hauptfenster meldet die Sprache mit dem Befehl
+  und die Schrittnamen `steps.label.<id>` aus `steps.json`), es gibt keine zweite Tabelle. Das Arbeitsfenster meldet die Sprache mit dem Befehl
   `set_language`; die Menüleiste (Mac) wird neu aufgebaut, auch die vordefinierten Einträge (Ablage, Bearbeiten, Dienste, …) bekommen ihren Text
   aus der Datei, und die Titel der Dateidialoge folgen. Die Sprache liegt zusätzlich in der Datei `language` im Konfigurationsordner der App, damit
   die Menüleiste beim nächsten Start sofort in der richtigen Sprache steht. Texte aus dem Rechenkern (Fehlerdetails von Dateien) bleiben Englisch

@@ -8,18 +8,19 @@
 use crate::CommandResult;
 use crate::geometry_commands::GeometryArea;
 use crate::lang::{CurrentLanguage, Language, text};
+use crate::windows::WindowSession;
 use planets_io::{
     export::ExportFormat,
     project::{PROJECT_EXTENSION, Project, with_project_extension},
 };
 use planets_session::Geometry;
 use planets_session::{
-    ColorSettings, CropRect, FormatInfo, ImageSource, LoadedProject, Session,
-    project_load as load_project, project_save as write_project,
+    ColorSettings, CropRect, FormatInfo, ImageSource, LoadedProject, project_load as load_project,
+    project_save as write_project,
 };
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder};
 
 /// The file types offered by *Save image* in the given tab, in the order of the save dialog's file type list.
@@ -58,7 +59,7 @@ pub async fn save_image(
     adjustments: Option<ColorSettings>,
     crop: Option<CropArea>,
     geometry: Option<GeometryArea>,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<String> {
     let geometry = geometry.map(Geometry::from);
     Ok(session.save_image(
@@ -86,7 +87,7 @@ pub async fn save_image_as(
     adjustments: Option<ColorSettings>,
     crop: Option<CropArea>,
     geometry: Option<GeometryArea>,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<Option<String>> {
     let geometry = geometry.map(Geometry::from);
     // Fail before the dialog if there is nothing to save.

@@ -7,6 +7,7 @@ import { viewSteps, type ViewStep } from "./workflow";
 
 export type CommandId =
   | "newProject"
+  | "newWindow"
   | "selectRecording"
   | "openProject"
   | "clearRecent"
@@ -28,6 +29,7 @@ export type CommandId =
 
 const commandIds: readonly string[] = [
   "newProject",
+  "newWindow",
   "selectRecording",
   "openProject",
   "clearRecent",
@@ -113,6 +115,7 @@ export function commandEnabled(id: CommandId, state: CommandState): boolean {
     case "prevFrame":
     case "nextFrame":
       return state.frameBar;
+    case "newWindow":
     case "settings":
     case "help":
     case "about":

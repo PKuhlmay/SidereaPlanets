@@ -1,9 +1,10 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "updater",
-  "description": "Check for a new version, download and install it, and relaunch (main window only)",
+  "description": "Check for a new version, download and install it, and relaunch (work windows only)",
   "windows": [
-    "main"
+    "main",
+    "work-*"
   ],
   "platforms": [
     "macOS",

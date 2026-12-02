@@ -6,7 +6,7 @@ import { cancelJob, togglePause } from "../jobs";
 import { language, LANGUAGES, t, type MessageKey } from "../i18n";
 import { chooseLanguage } from "../i18n/native";
 import { PROCESSING_AREAS } from "../logic/settings";
-import { helpShortcut } from "../logic/keys";
+import { helpShortcut, newWindowShortcut } from "../logic/keys";
 import { chord, isMac } from "../logic/platform";
 import { focusAfterRemoval, recentLabel } from "../logic/recent";
 import { applyTheme } from "../theme";
@@ -184,6 +184,19 @@ const lockedSettings: MessageKey[] = [
           <path d="M3.5 2.5h6l3 3v8h-9zM9.5 2.5v3h3M8 7.5v4M6 9.5h4" />
         </svg>
         {{ t('menu.newProject') }}
+      </button>
+      <!-- Another window with its own recording and results; always possible. -->
+      <!-- Icon only: the toolbar is already full at the minimum width; the name is the accessible name and the tooltip says the rest. -->
+      <button
+        type="button"
+        class="btn ghost"
+        :aria-label="t('menu.newWindow')"
+        :title="t('toolbar.newWindowTip', { shortcut: newWindowShortcut(isMac) })"
+        @click="runCommand('newWindow')"
+      >
+        <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M1.5 4.5h10v8h-10zM1.5 6.5h10M13 2.5h2v8M4 2.5h9" />
+        </svg>
       </button>
       <!-- The project file keeps the recording and the settings of a session (docs/formats.md). -->
       <button

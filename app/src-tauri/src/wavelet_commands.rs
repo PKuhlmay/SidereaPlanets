@@ -1,10 +1,11 @@
 //! Commands for the Wavelet tab: preview, Do All and schemes (`docs/wavelets.md`).
 
-use crate::{CommandResult, Events, pack};
+use crate::windows::WindowSession;
+use crate::{CommandResult, pack};
 use planets_core::wavelet::{ColourMode, Region, WaveletSettings};
-use planets_session::{Operation, Session, SourceInfo};
+use planets_session::{Operation, SourceInfo};
 use std::path::Path;
-use tauri::{AppHandle, State, ipc::Response};
+use tauri::ipc::Response;
 
 /// The settings *Reset Wavelets* restores.
 #[tauri::command]
@@ -17,7 +18,7 @@ pub fn wavelet_default_settings() -> WaveletSettings {
 #[tauri::command]
 pub async fn wavelet_set_source_frame(
     index: u32,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<SourceInfo> {
     Ok(session.wavelet_set_source_frame(index)?)
 }
@@ -33,7 +34,7 @@ pub async fn wavelet_preview(
     settings: Option<WaveletSettings>,
     area: Region,
     mode: ColourMode,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<Response> {
     Ok(Response::new(
         session
@@ -50,25 +51,24 @@ pub async fn wavelet_preview(
 pub async fn wavelet_do_all(
     settings: WaveletSettings,
     mode: ColourMode,
-    app: AppHandle,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<Response> {
     Ok(pack(session.wavelet_do_all(
         &settings,
         mode,
-        &Events(app),
+        &session.events(),
     )?))
 }
 
 /// Stops a running *Do All*; it then returns the error `cancelled` and leaves the earlier result untouched.
 #[tauri::command]
-pub fn cancel_wavelet(session: State<'_, Session>) {
+pub fn cancel_wavelet(session: WindowSession) {
     session.cancel(Operation::Wavelet);
 }
 
 /// Pauses or resumes a running *Do All* between two layers.
 #[tauri::command]
-pub fn pause_wavelet(paused: bool, session: State<'_, Session>) {
+pub fn pause_wavelet(paused: bool, session: WindowSession) {
     session.pause(Operation::Wavelet, paused);
 }
 

@@ -2,10 +2,11 @@
 //! that turns a picture for the image area. The geometry types of the core have no serde, so the shell has its own (camelCase, the
 //! shape of `app/src/logic/geometry.ts`).
 
+use crate::windows::WindowSession;
 use crate::{CommandResult, pack};
-use planets_session::{Geometry, Orientation, Resampling, Resize, ResizeTarget, Session};
+use planets_session::{Geometry, Orientation, Resampling, Resize, ResizeTarget};
 use serde::Deserialize;
-use tauri::{State, ipc::Response};
+use tauri::ipc::Response;
 
 /// How pixels between pixels are looked up, as the cards name it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -109,7 +110,7 @@ impl From<GeometryArea> for Geometry {
 #[tauri::command]
 pub fn orient_preview(
     request: tauri::ipc::Request<'_>,
-    session: State<'_, Session>,
+    session: WindowSession,
 ) -> CommandResult<Response> {
     let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
         return Err("expected the RGBA bytes as raw body".to_owned().into());

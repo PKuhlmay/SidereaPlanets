@@ -5,6 +5,7 @@
 //   frames   ← →; primary+[ and primary+] (found by position of the key: a German keyboard has no bracket there); Mac: ⌥⌘← and
 //            ⌥⌘→ as in the menu View (⌘[ is ⌥⌘5 on a German keyboard, which the menu would take for the step)
 //   actions  primary+N new project, primary+O select, +S save image, +, settings, +. cancel, +P pause or resume, +plus / +minus zoom, +0 fit, +1 actual size
+//   windows  primary+Shift+N opens a new window
 //   help     Mac: ⇧⌘H; Windows and Linux: F1. Both sit on a letter or a function key, so a US and a German keyboard have them in the
 //            same place (Shift+Cmd+/ is Shift+Cmd+ß on a German keyboard)
 
@@ -78,7 +79,10 @@ export function keyCommand(press: KeyPress): KeyCommand | null {
     if (press.code === "BracketRight") return { kind: "frame", by: 1 };
   }
   const letter = press.key.toLowerCase();
-  if (press.shiftKey) return letter === "+" ? { kind: "action", action: "zoomIn" } : null;
+  if (press.shiftKey) {
+    if (letter === "n") return { kind: "action", action: "newWindow" };
+    return letter === "+" ? { kind: "action", action: "zoomIn" } : null;
+  }
   const actions: Record<string, CommandId> = {
     n: "newProject",
     o: "selectRecording",
@@ -104,3 +108,6 @@ export const stepShortcut = (id: ViewStep, mac: boolean): string => {
 
 /** The shortcut of Help for its tooltip: "⇧⌘H" on the Mac, "F1" elsewhere. */
 export const helpShortcut = (mac: boolean): string => (mac ? "⇧⌘H" : "F1");
+
+/** The shortcut of New Window for its tooltip: "⇧⌘N" on the Mac, "Ctrl+Shift+N" elsewhere. */
+export const newWindowShortcut = (mac: boolean): string => (mac ? "⇧⌘N" : "Ctrl+Shift+N");

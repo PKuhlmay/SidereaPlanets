@@ -1,8 +1,9 @@
 // What the system sends to the window besides the mouse and the keys: the clicks of the native menu bar (Mac), and files
-// that Finder asks the app to open (double click on a project, Open With). The Rust side is src-tauri/src/menu.rs and lib.rs.
+// that Finder asks the app to open (double click on a project, Open With). The Rust side is src-tauri/src/menu.rs, windows.rs and lib.rs.
+// With several windows the backend sends each of these to one window: the menu clicks to the window that had the focus last, the files
+// to the window they are for, the question before closing to the window that is closing.
 
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
 import { watch } from "vue";
 import { commandState, goToStep, runCommand, toggleShow } from "./appCommands";
 import { leave, unsavedResults } from "./discard";
@@ -13,6 +14,7 @@ import { openRecording, recent } from "./recording";
 import { startSettingsBridge } from "./settingsBridge";
 import { status } from "./state";
 import { dialogOpen } from "./updater";
+import { listenHere } from "./windowEvents";
 
 const inTauri = (): boolean => "__TAURI_INTERNALS__" in window;
 
@@ -42,14 +44,15 @@ async function openRequestedFiles(): Promise<void> {
 /** Starts listening: the menu bar on the Mac and the files to open. Outside the Tauri window (browser preview) it does nothing. */
 export async function startNativeBridge(): Promise<void> {
   if (!inTauri()) return;
-  await listen("files-opened", () => void openRequestedFiles());
-  // The backend holds the close of the window back while a result is unsaved and asks the window to confirm (leave.rs).
-  await listen("leave-requested", () => void leave("close"));
+  await listenHere("files-opened", () => void openRequestedFiles());
+  // The backend holds the close of the window back while a result is unsaved and asks the window to confirm (leave.rs); a quit that
+  // goes through several windows asks each one that holds a result the same way.
+  await listenHere<"close" | "quit">("leave-requested", ({ payload }) => void leave(payload));
   watch(unsavedResults, (unsaved) => void invoke("set_unsaved_results", { unsaved }).catch(() => undefined), { immediate: true });
   await openRequestedFiles();
   startSettingsBridge();
   if (!isMac) return;
-  await listen<string>("menu-action", ({ payload }) => void runMenuAction(payload));
+  await listenHere<string>("menu-action", ({ payload }) => void runMenuAction(payload));
   // The menu bar learns which items work now, and the Open Recent list, whenever either changes.
   watch(
     () => JSON.stringify(menuUpdate(commandState.value)),

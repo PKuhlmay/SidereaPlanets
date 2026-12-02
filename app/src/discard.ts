@@ -39,7 +39,11 @@ export function answerDiscard(discarded: boolean): void {
   resolve?.(discarded);
 }
 
-/** Closes the window or quits the app after asking; the backend does the leaving (`leave_app`). */
+/**
+ * Closes the window or quits the app after asking; the backend does the leaving (`leave_app`). A quit asks in every window that holds
+ * a result: when the user keeps it here, the backend is told so that the quit is off.
+ */
 export async function leave(kind: "close" | "quit"): Promise<void> {
   if (await confirmDiscard(kind)) await invoke("leave_app", { leave: kind });
+  else if (kind === "quit") await invoke("quit_cancelled").catch(() => undefined);
 }

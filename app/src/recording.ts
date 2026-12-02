@@ -12,6 +12,7 @@ import { pushRecent, removeRecent, fileName, firstFile, recentLabel } from "./lo
 import { emptyCalibration, pathsStillLoaded } from "./logic/calibration";
 import { recordingFilters } from "./logic/recordingFormats";
 import { session, settings, status, type RecordingInfo } from "./state";
+import { onStorageChange } from "./storageSync";
 import { framesText } from "./logic/text";
 
 const RECENT_KEY = "sp-recent";
@@ -27,6 +28,8 @@ function loadRecent(): string[][] {
 
 /** The files opened last, newest first (menu Recent Recordings). */
 export const recent = reactive({ list: loadRecent() });
+// The list is one for all windows: another window opened, cleared or removed an entry.
+onStorageChange(RECENT_KEY, () => (recent.list = loadRecent()));
 
 // Where frames come from. The default asks the backend; the design preview in dev builds swaps it for a generated image.
 let readFrameImage = async (index: number): Promise<ImageData> => {

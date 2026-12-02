@@ -5,6 +5,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { reactive, watch } from "vue";
 import { cpuPercent, isMeasuring, type ProcessSample } from "./logic/processUsage";
+import { onStorageChange } from "./storageSync";
 
 const KEY = "sp-resource-usage";
 const INTERVAL_MS = 1000;
@@ -44,6 +45,8 @@ function loadShown(): boolean {
 
 /** Settings > Show CPU and Memory Usage; on by default, remembered where the webview allows it. */
 export const resourceSettings = reactive({ shown: loadShown() });
+// The setting is one for all windows.
+onStorageChange(KEY, () => (resourceSettings.shown = loadShown()));
 
 const backend = createMonitor(async () => {
   const reading = await invoke<{ cpuSeconds: number; memoryBytes: number } | null>("process_usage");

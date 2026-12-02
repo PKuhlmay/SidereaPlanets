@@ -7,6 +7,7 @@
   "toolbar.clearRecent": "Cancella recenti",
   "toolbar.clearRecentTip": "Rimuove tutte le registrazioni da questo elenco; i file restano dove sono",
   "toolbar.newProjectTip": "Svuotare la finestra e iniziare un nuovo progetto ({shortcut})",
+  "toolbar.newWindowTip": "Aprire un'altra finestra con la propria registrazione e i propri risultati ({shortcut})",
   "toolbar.openProject": "Apri progetto…",
   "toolbar.openProjectTip": "Apri un file di progetto: la registrazione e le impostazioni di una sessione precedente",
   "toolbar.saveProject": "Salva progetto…",

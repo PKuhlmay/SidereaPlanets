@@ -4,7 +4,7 @@
 // Not available yet: No Align and Empty List have no handler; the status bar says so.
 
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenHere } from "./windowEvents";
 import { handlers } from "./actionHandlers";
 import { clearCrop } from "./cropTool";
 import { t } from "./i18n";
@@ -108,7 +108,7 @@ async function align() {
   await runJob("Align", async (job) => {
     // The backend drops its results when Align starts, so the window does the same.
     discardResults();
-    const stop = await listen<AlignProgress>("align-progress", (event) =>
+    const stop = await listenHere<AlignProgress>("align-progress", (event) =>
       job.progress(event.payload.done, event.payload.total, t("align.status.aligning", { frame: event.payload.done })),
     );
     let answer: AlignedAnswer;
