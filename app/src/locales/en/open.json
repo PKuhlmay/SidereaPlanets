@@ -6,5 +6,8 @@
   "open.recent.heading": "Recent Recordings",
   "open.recent.none": "No recent recordings",
   "open.recent.clear.label": "Clear Recent",
-  "open.recent.clear.tip": "Remove all recordings from this list; the files stay where they are"
+  "open.recent.clear.tip": "Remove all recordings from this list; the files stay where they are",
+  "open.recent.remove.menu": "Remove from list",
+  "open.recent.remove.tip": "Remove from list; the file stays where it is",
+  "open.recent.remove.label": "Remove {name} from list"
 }

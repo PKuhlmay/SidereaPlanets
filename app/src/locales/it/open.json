@@ -6,5 +6,8 @@
   "open.recent.heading": "Registrazioni recenti",
   "open.recent.none": "Nessuna registrazione recente",
   "open.recent.clear.label": "Cancella recenti",
-  "open.recent.clear.tip": "Rimuove tutte le registrazioni da questo elenco; i file restano dove sono"
+  "open.recent.clear.tip": "Rimuove tutte le registrazioni da questo elenco; i file restano dove sono",
+  "open.recent.remove.menu": "Rimuovi dall’elenco",
+  "open.recent.remove.tip": "Rimuove dall’elenco; il file resta dov’è",
+  "open.recent.remove.label": "Rimuovi {name} dall’elenco"
 }

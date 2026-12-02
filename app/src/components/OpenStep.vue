@@ -1,19 +1,37 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, nextTick, ref } from "vue";
 import { t } from "../i18n";
 import { directoryOf } from "../logic/exporting";
-import { recentLabel } from "../logic/recent";
+import { focusAfterRemoval, recentLabel } from "../logic/recent";
 import { recordingName, recordingRows, rowExplanation } from "../logic/recordingDetails";
 import { framesText } from "../logic/text";
-import { clearRecent, opening, openRecording, recent } from "../recording";
+import { clearRecent, opening, openRecording, recent, removeRecentEntry } from "../recording";
 import { session, status } from "../state";
 import CalibrationRow from "./CalibrationRow.vue";
+import RemoveEntryMenu from "./RemoveEntryMenu.vue";
 import StepPanel from "./StepPanel.vue";
 
 // Step 1 Open: the loaded recording with its file info, the Calibration group (darkframe and flatfield, docs/stacking.md) and the
 // files opened last; a click on one opens it (like Recent Recordings in the toolbar).
 const rows = computed(() => (session.info ? recordingRows(session.info) : []));
 const name = computed(() => recordingName(session.info, session.fileName));
+
+// Right-click on an entry offers Remove from list; the x button at its end does the same. Neither opens or deletes the file.
+const menu = ref<{ paths: string[]; index: number; x: number; y: number } | null>(null);
+const group = ref<HTMLElement | null>(null);
+
+/** Removes the entry at `index` and keeps the focus in the list: on the entry that took its place, else on the group. */
+async function remove(paths: string[], index: number) {
+  removeRecentEntry(paths);
+  await nextTick();
+  const next = focusAfterRemoval(index, recent.list.length);
+  const buttons = group.value?.querySelectorAll<HTMLElement>(".x");
+  (next === null ? group.value : buttons?.[next])?.focus();
+}
+function removeFromMenu() {
+  if (menu.value) void remove(menu.value.paths, menu.value.index);
+  menu.value = null;
+}
 </script>
 
 <template>
@@ -48,21 +66,35 @@ const name = computed(() => recordingName(session.info, session.fileName));
         :help="t('open.flatfield.help')"
       />
     </div>
-    <div class="grp">
+    <div ref="group" class="grp" tabindex="-1">
       <div class="gh">{{ t("open.recent.heading") }}</div>
       <p v-if="recent.list.length === 0" class="none">{{ t("open.recent.none") }}</p>
-      <button
-        v-for="paths in recent.list"
+      <div
+        v-for="(paths, index) in recent.list"
         :key="paths.join('|')"
-        type="button"
-        class="file"
-        :title="paths.join(', ')"
-        :disabled="status.busy !== null || opening"
-        @click="openRecording(paths)"
+        class="row"
+        @contextmenu.prevent="menu = { paths, index, x: $event.clientX, y: $event.clientY }"
       >
-        <span>{{ recentLabel(paths) }}</span>
-        <small>{{ directoryOf(paths[0]) }}</small>
-      </button>
+        <button
+          type="button"
+          class="file"
+          :title="paths.join(', ')"
+          :disabled="status.busy !== null || opening"
+          @click="openRecording(paths)"
+        >
+          <span>{{ recentLabel(paths) }}</span>
+          <small>{{ directoryOf(paths[0]) }}</small>
+        </button>
+        <button
+          type="button"
+          class="x"
+          :title="t('open.recent.remove.tip')"
+          :aria-label="t('open.recent.remove.label', { name: recentLabel(paths) })"
+          @click="remove(paths, index)"
+        >
+          ×
+        </button>
+      </div>
       <button
         v-if="recent.list.length > 0"
         type="button"
@@ -73,6 +105,7 @@ const name = computed(() => recordingName(session.info, session.fileName));
         {{ t("open.recent.clear.label") }}
       </button>
     </div>
+    <RemoveEntryMenu v-if="menu" :x="menu.x" :y="menu.y" @remove="removeFromMenu" @close="menu = null" />
   </StepPanel>
 </template>
 
@@ -124,10 +157,20 @@ const name = computed(() => recordingName(session.info, session.fileName));
 .none {
   margin: 0;
 }
+.row {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  border-radius: var(--r-s);
+}
+.row:hover {
+  background: var(--raised-h);
+}
 .file {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  width: 100%;
+  min-width: 0;
   padding: 5px 6px;
   text-align: left;
   background: none;
@@ -139,8 +182,23 @@ const name = computed(() => recordingName(session.info, session.fileName));
   align-self: flex-start;
   margin-top: 4px;
 }
-.file:hover:not(:disabled) {
-  background: var(--raised-h);
+.x {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: var(--r-s);
+  cursor: pointer;
+}
+.x:hover {
+  color: var(--text);
+  background: var(--line);
 }
 .file:disabled {
   color: var(--off);

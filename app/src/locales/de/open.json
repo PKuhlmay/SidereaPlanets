@@ -6,5 +6,8 @@
   "open.recent.heading": "Letzte Aufnahmen",
   "open.recent.none": "Keine letzten Aufnahmen",
   "open.recent.clear.label": "Liste leeren",
-  "open.recent.clear.tip": "Alle Aufnahmen aus dieser Liste entfernen; die Dateien bleiben, wo sie sind"
+  "open.recent.clear.tip": "Alle Aufnahmen aus dieser Liste entfernen; die Dateien bleiben, wo sie sind",
+  "open.recent.remove.menu": "Aus Liste entfernen",
+  "open.recent.remove.tip": "Aus der Liste entfernen; die Datei bleibt, wo sie ist",
+  "open.recent.remove.label": "{name} aus der Liste entfernen"
 }

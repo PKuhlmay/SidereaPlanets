@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fileName, firstFile, MAX_RECENT, naturalSortPaths, pushRecent, recentLabel, recentMenuLabel } from "./recent";
+import { fileName, firstFile, MAX_RECENT, naturalSortPaths, pushRecent, recentLabel, recentMenuLabel, removeRecent, focusAfterRemoval } from "./recent";
 
 describe("pushRecent", () => {
   it("puts the newest selection first", () => {
@@ -21,6 +21,39 @@ describe("pushRecent", () => {
     expect(next).toHaveLength(MAX_RECENT);
     expect(next[0]).toEqual(["new.ser"]);
     expect(next[next.length - 1]).toEqual([`${MAX_RECENT - 2}.ser`]);
+  });
+});
+
+describe("removeRecent", () => {
+  it("removes only the entry with exactly these paths", () => {
+    expect(removeRecent([["a.ser"], ["b.ser"], ["c.ser"]], ["b.ser"])).toEqual([["a.ser"], ["c.ser"]]);
+  });
+
+  it("matches a still-frame sequence by all its files in order", () => {
+    const list = [["a.png", "b.png"], ["b.png", "a.png"], ["a.png"]];
+    expect(removeRecent(list, ["a.png", "b.png"])).toEqual([["b.png", "a.png"], ["a.png"]]);
+  });
+
+  it("leaves the list as it is when the entry is not in it, and does not change the list it was given", () => {
+    const list = [["a.ser"]];
+    expect(removeRecent(list, ["x.ser"])).toEqual([["a.ser"]]);
+    removeRecent(list, ["a.ser"]);
+    expect(list).toEqual([["a.ser"]]);
+  });
+});
+
+describe("focusAfterRemoval", () => {
+  it("moves the focus to the entry that took the place of the removed one", () => {
+    expect(focusAfterRemoval(0, 3)).toBe(0);
+    expect(focusAfterRemoval(1, 3)).toBe(1);
+  });
+
+  it("falls back to the previous entry when the last one was removed", () => {
+    expect(focusAfterRemoval(2, 2)).toBe(1);
+  });
+
+  it("has no entry left to focus when the list is empty", () => {
+    expect(focusAfterRemoval(0, 0)).toBeNull();
   });
 });
 

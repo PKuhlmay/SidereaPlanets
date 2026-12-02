@@ -9,7 +9,7 @@ Ein Menü schließt sich mit Escape oder einem Klick daneben. Ein Eintrag mit Pf
 
 ## Letzte Aufnahmen
 
-Die zuletzt geöffneten Aufnahmen, die neueste zuerst (bis zu zehn). Ein Klick öffnet die Datei erneut. In der Menüleiste des Mac (**Datei ▸ Zuletzt geöffnet**) nennt jeder Eintrag nach dem Dateinamen den Ordner, zum Beispiel *JUPITER.SER — /Users/me/Astro/2026-11-27*, weil ein natives Menü keinen Tooltip zeigen kann; ein langer Ordnerpfad wird in der Mitte gekürzt. Im Menü der Werkzeugleiste steht der Ordner im Tooltip. Gibt es noch keine, steht im Menü *Keine letzten Aufnahmen*. Die Liste bleibt über einen Neustart hinweg erhalten. **Liste leeren** am Ende des Menüs (und unter der Liste im Schritt *Öffnen*) leert sie; die Dateien selbst bleiben, wo sie sind, und die geöffnete Aufnahme bleibt offen.
+Die zuletzt geöffneten Aufnahmen, die neueste zuerst (bis zu zehn). Ein Klick öffnet die Datei erneut. In der Menüleiste des Mac (**Datei ▸ Zuletzt geöffnet**) nennt jeder Eintrag nach dem Dateinamen den Ordner, zum Beispiel *JUPITER.SER — /Users/me/Astro/2026-11-27*, weil ein natives Menü keinen Tooltip zeigen kann; ein langer Ordnerpfad wird in der Mitte gekürzt. Im Menü der Werkzeugleiste steht der Ordner im Tooltip. Gibt es noch keine, steht im Menü *Keine letzten Aufnahmen*. Die Liste bleibt über einen Neustart hinweg erhalten. **Liste leeren** am Ende des Menüs (und unter der Liste im Schritt *Öffnen*) leert sie; die Dateien selbst bleiben, wo sie sind, und die geöffnete Aufnahme bleibt offen. Um nur einen Eintrag zu entfernen, klick auf das **×** an seinem Ende oder klick ihn mit der rechten Maustaste an und wähl **Aus Liste entfernen**; die Datei bleibt, wo sie ist, und es wird nichts geöffnet.
 
 ## Einstellungen
 

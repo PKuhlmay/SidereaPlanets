@@ -9,7 +9,7 @@ Un menú se cierra con Esc o con un clic fuera de él. Una entrada con una flech
 
 ## Grabaciones recientes
 
-Las grabaciones que abriste por última vez, la más reciente primero (hasta diez). Un clic vuelve a abrir el archivo. En la barra de menús del Mac (**Archivo ▸ Abrir recientes**), cada entrada nombra la carpeta después del nombre del archivo, por ejemplo *JUPITER.SER — /Users/me/Astro/2026-11-27*, porque un menú nativo no puede mostrar un tooltip; una carpeta larga se acorta por el medio. En el menú de la barra de herramientas, la carpeta está en el tooltip. Cuando todavía no hay ninguna, el menú dice *Sin grabaciones recientes*. La lista se conserva entre sesiones. **Borrar recientes** al final del menú (y bajo la lista en el paso *Abrir*) la vacía; los archivos siguen donde están y la grabación que está abierta sigue abierta.
+Las grabaciones que abriste por última vez, la más reciente primero (hasta diez). Un clic vuelve a abrir el archivo. En la barra de menús del Mac (**Archivo ▸ Abrir recientes**), cada entrada nombra la carpeta después del nombre del archivo, por ejemplo *JUPITER.SER — /Users/me/Astro/2026-11-27*, porque un menú nativo no puede mostrar un tooltip; una carpeta larga se acorta por el medio. En el menú de la barra de herramientas, la carpeta está en el tooltip. Cuando todavía no hay ninguna, el menú dice *Sin grabaciones recientes*. La lista se conserva entre sesiones. **Borrar recientes** al final del menú (y bajo la lista en el paso *Abrir*) la vacía; los archivos siguen donde están y la grabación que está abierta sigue abierta. Para quitar una sola entrada, haz clic en la **×** de su extremo o haz clic derecho sobre ella y elige **Quitar de la lista**; el archivo permanece donde está y no se abre nada.
 
 ## Ajustes
 

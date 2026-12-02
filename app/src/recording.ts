@@ -8,7 +8,7 @@ import { confirmDiscard } from "./discard";
 import { t } from "./i18n";
 import { failureText } from "./jobs";
 import { planetFromName } from "./logic/derotation";
-import { pushRecent, fileName, firstFile, recentLabel } from "./logic/recent";
+import { pushRecent, removeRecent, fileName, firstFile, recentLabel } from "./logic/recent";
 import { emptyCalibration, pathsStillLoaded } from "./logic/calibration";
 import { recordingFilters } from "./logic/recordingFormats";
 import { session, settings, status, type RecordingInfo } from "./state";
@@ -115,6 +115,12 @@ export async function openRecording(paths: string[]): Promise<boolean> {
 /** Clear Recent: empties the list of Recent Recordings, in the window and in the menu bar. */
 export function clearRecent(): void {
   recent.list = [];
+  storeRecent();
+}
+
+/** Removes one entry from the list of Recent Recordings, in the window and in the menu bar; the file stays where it is. */
+export function removeRecentEntry(paths: string[]): void {
+  recent.list = removeRecent(recent.list, paths);
   storeRecent();
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openerClass, showEntries, showItems } from "./menu";
+import { openerClass, ownsEscape, showEntries, showItems } from "./menu";
 
 describe("openerClass", () => {
   it("gives every opener of a menu the arrow, whatever kind of button it is", () => {
@@ -56,5 +56,19 @@ describe("showEntries (View > Show Image in the menu bar)", () => {
 
   it("is empty where the image area has no Show menu (no recording, step Open)", () => {
     expect(showEntries("frame", {}, { visible: false, hasRoi: false })).toEqual([]);
+  });
+});
+
+describe("ownsEscape", () => {
+  const inside = { closest: (selector: string) => (selector === "[data-owns-escape]" ? {} : null) };
+  const outside = { closest: () => null };
+
+  it("is true for an element inside a menu that closes itself", () => {
+    expect(ownsEscape(inside)).toBe(true);
+  });
+
+  it("is false elsewhere and without a target", () => {
+    expect(ownsEscape(outside)).toBe(false);
+    expect(ownsEscape(null)).toBe(false);
   });
 });

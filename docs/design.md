@@ -468,7 +468,9 @@ die Einteilung in wichtig und Advanced ist die Vorgabe dieses Dokuments.
 *„Choose a recording: a SER or AVI video or a series of images. You can also drop it onto the window.“*
 
 - Wichtig: **Recent Recordings**, die zuletzt geöffneten Dateien als Zeilen (Name, darunter der Ordner in 12 px `--muted`), ein
-  Klick öffnet die Datei; leer „No recent recordings“ in `--muted`. Darunter **Clear Recent** (kleine Textschaltfläche, nur bei nicht leerer
+  Klick öffnet die Datei; am Zeilenende ein kleines **×** (`--muted`, Tooltip und Screenreader-Name „Remove from list“, per Tastatur erreichbar) und im
+  Kontextmenü (Rechtsklick) **Remove from list** nehmen nur den Eintrag aus der Liste, ohne zu öffnen und ohne die Datei anzufassen (im Menü
+  Recent Recordings der Werkzeugleiste ebenso; das Mac-Menü Open Recent folgt der Liste); leer „No recent recordings“ in `--muted`. Darunter **Clear Recent** (kleine Textschaltfläche, nur bei nicht leerer
   Liste), im Menü Recent Recordings der Werkzeugleiste als letzter Eintrag nach einer Trennlinie, im Mac-Menü Open Recent als **Clear Menu**. Nach dem Laden steht darüber die geladene Datei mit
   Codec, Größe und Frame-Zahl. Mit geöffneter Aufnahme folgt darunter die Gruppe **Calibration** (Überschrift wie die anderen
   Gruppen, Tooltip erklärt Darkframe und Flatfield) mit zwei Zeilen **Darkframe** und **Flatfield**: Name fett, darunter in 12 px

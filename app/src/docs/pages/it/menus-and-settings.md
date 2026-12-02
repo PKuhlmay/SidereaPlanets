@@ -9,7 +9,7 @@ Un menu si chiude con Esc o con un clic all’esterno. Una voce con una freccia 
 
 ## Registrazioni recenti
 
-Le registrazioni aperte per ultime, dalla più recente (fino a dieci). Un clic riapre il file. Nella barra dei menu del Mac (**File ▸ Apri recenti**) ogni voce riporta la cartella dopo il nome del file, per esempio *JUPITER.SER — /Users/me/Astro/2026-11-27*, perché un menu nativo non può mostrare un suggerimento; una cartella lunga viene abbreviata al centro. Nel menu della barra degli strumenti la cartella si trova nel suggerimento. Quando non ce ne sono ancora, il menu dice *Nessuna registrazione recente*. L’elenco viene conservato tra un avvio e l’altro. **Cancella recenti** in fondo al menu (e sotto l’elenco nel passo *Apri*) lo svuota; i file restano dove sono e la registrazione aperta resta aperta.
+Le registrazioni aperte per ultime, dalla più recente (fino a dieci). Un clic riapre il file. Nella barra dei menu del Mac (**File ▸ Apri recenti**) ogni voce riporta la cartella dopo il nome del file, per esempio *JUPITER.SER — /Users/me/Astro/2026-11-27*, perché un menu nativo non può mostrare un suggerimento; una cartella lunga viene abbreviata al centro. Nel menu della barra degli strumenti la cartella si trova nel suggerimento. Quando non ce ne sono ancora, il menu dice *Nessuna registrazione recente*. L’elenco viene conservato tra un avvio e l’altro. **Cancella recenti** in fondo al menu (e sotto l’elenco nel passo *Apri*) lo svuota; i file restano dove sono e la registrazione aperta resta aperta. Per togliere una sola voce, fai clic sulla **×** alla sua fine oppure fai clic destro su di essa e scegli **Rimuovi dall’elenco**; il file resta dov’è e non viene aperto nulla.
 
 ## Impostazioni
 

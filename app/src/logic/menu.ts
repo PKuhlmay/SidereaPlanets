@@ -76,3 +76,11 @@ export function showEntries(
       enabled: item.key !== "showRoi" || context.hasRoi,
     }));
 }
+
+/** Attribute of an element inside a menu that closes itself on Escape, so that the menu around it stays open. */
+export const OWNS_ESCAPE = "data-owns-escape";
+
+/** Whether an Escape that starts at `target` belongs to a menu inside the open one (the context menu of a recent entry). */
+export function ownsEscape(target: { closest(selector: string): unknown } | null): boolean {
+  return target?.closest(`[${OWNS_ESCAPE}]`) != null;
+}

@@ -9,7 +9,7 @@ A menu closes with Escape or a click outside. An entry with an arrow opens a sub
 
 ## Recent Recordings
 
-The recordings you opened last, newest first (up to ten). A click opens the file again. In the menu bar of the Mac (**File ▸ Open Recent**) every entry names the folder after the file name, for example *JUPITER.SER — /Users/me/Astro/2026-11-27*, because a native menu cannot show a tooltip; a long folder is shortened in the middle. In the toolbar menu the folder is in the tooltip. When there are none yet, the menu says *No recent recordings*. The list is kept between runs. **Clear Recent** at the end of the menu (and under the list in the step *Open*) empties it; the files themselves stay where they are, and the recording that is open stays open.
+The recordings you opened last, newest first (up to ten). A click opens the file again. In the menu bar of the Mac (**File ▸ Open Recent**) every entry names the folder after the file name, for example *JUPITER.SER — /Users/me/Astro/2026-11-27*, because a native menu cannot show a tooltip; a long folder is shortened in the middle. In the toolbar menu the folder is in the tooltip. When there are none yet, the menu says *No recent recordings*. The list is kept between runs. **Clear Recent** at the end of the menu (and under the list in the step *Open*) empties it; the files themselves stay where they are, and the recording that is open stays open. To drop a single entry, click the **×** at its end or right-click it and choose **Remove from list**; the file stays where it is and nothing is opened.
 
 ## Settings
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from "vue";
-import { openerClass } from "../logic/menu";
+import { openerClass, ownsEscape } from "../logic/menu";
 
 // A button that opens a menu, with an arrow: borderless in the toolbar, the list opens below it. Escape and a click outside close it.
 // With `plain` the opener is a standard button instead of a borderless one (a button that offers a choice),
@@ -30,7 +30,8 @@ function onDocumentPointer(event: PointerEvent) {
   if (open.value && root.value && !root.value.contains(event.target as Node)) close();
 }
 function onKey(event: KeyboardEvent) {
-  if (event.key === "Escape" && open.value) {
+  // A menu inside this one (the context menu of a recent entry) closes itself on Escape and leaves this one open.
+  if (event.key === "Escape" && open.value && !ownsEscape(event.target instanceof Element ? event.target : null)) {
     event.stopPropagation();
     close();
   }

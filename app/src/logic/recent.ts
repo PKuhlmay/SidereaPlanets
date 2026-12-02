@@ -4,10 +4,22 @@ import { t } from "../i18n";
 
 export const MAX_RECENT = 10;
 
+/** Whether two entries are the same selection: the same files in the same order. */
+const sameEntry = (a: string[], b: string[]) => a.length === b.length && a.every((p, i) => p === b[i]);
+
 /** Moves `paths` to the front; the same selection is not listed twice. */
 export function pushRecent(list: string[][], paths: string[]): string[][] {
-  const same = (a: string[]) => a.length === paths.length && a.every((p, i) => p === paths[i]);
-  return [paths, ...list.filter((entry) => !same(entry))].slice(0, MAX_RECENT);
+  return [paths, ...list.filter((entry) => !sameEntry(entry, paths))].slice(0, MAX_RECENT);
+}
+
+/** The list without the entry that has exactly these paths; the files themselves are not touched. */
+export function removeRecent(list: string[][], paths: string[]): string[][] {
+  return list.filter((entry) => !sameEntry(entry, paths));
+}
+
+/** Which entry takes the focus after the entry at `index` was removed; `length` is the length of the list afterwards. */
+export function focusAfterRemoval(index: number, length: number): number | null {
+  return length === 0 ? null : Math.min(index, length - 1);
 }
 
 export function fileName(path: string): string {

@@ -6,5 +6,8 @@
   "open.recent.heading": "Grabaciones recientes",
   "open.recent.none": "Sin grabaciones recientes",
   "open.recent.clear.label": "Borrar recientes",
-  "open.recent.clear.tip": "Quita todas las grabaciones de esta lista; los archivos permanecen donde están"
+  "open.recent.clear.tip": "Quita todas las grabaciones de esta lista; los archivos permanecen donde están",
+  "open.recent.remove.menu": "Quitar de la lista",
+  "open.recent.remove.tip": "Quita de la lista; el archivo permanece donde está",
+  "open.recent.remove.label": "Quitar {name} de la lista"
 }

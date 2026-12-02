@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { runCommand, ui } from "../appCommands";
 import { cpu } from "../compute";
 import { cancelJob, togglePause } from "../jobs";
@@ -8,9 +8,9 @@ import { chooseLanguage } from "../i18n/native";
 import { PROCESSING_AREAS } from "../logic/settings";
 import { helpShortcut } from "../logic/keys";
 import { chord, isMac } from "../logic/platform";
-import { recentLabel } from "../logic/recent";
+import { focusAfterRemoval, recentLabel } from "../logic/recent";
 import { applyTheme } from "../theme";
-import { chooseFiles, clearRecent, openRecording, recent } from "../recording";
+import { chooseFiles, clearRecent, openRecording, recent, removeRecentEntry } from "../recording";
 import { about, session, settings, status, theme } from "../state";
 import { openHelp } from "../helpWindow";
 import { resourceSettings } from "../resource";
@@ -18,6 +18,7 @@ import { openProject, saveProject } from "../saving";
 import { checkForUpdates, updates } from "../updater";
 import MenuButton from "./MenuButton.vue";
 import NumberField from "./NumberField.vue";
+import RemoveEntryMenu from "./RemoveEntryMenu.vue";
 
 const loaded = computed(() => session.step !== "empty");
 
@@ -28,6 +29,23 @@ function onHelp(event: MouseEvent) {
   void openHelp();
 }
 const busy = computed(() => status.busy !== null);
+
+// Right-click on a recent entry offers Remove from list; the x button at its end does the same. Neither opens or deletes the file.
+const recentMenu = ref<{ paths: string[]; index: number; x: number; y: number } | null>(null);
+const recentList = ref<HTMLElement | null>(null);
+
+/** Removes the entry at `index` and keeps the focus in the menu: on the entry that took its place, else on the list. */
+async function removeRecent(paths: string[], index: number) {
+  removeRecentEntry(paths);
+  await nextTick();
+  const next = focusAfterRemoval(index, recent.list.length);
+  const buttons = recentList.value?.querySelectorAll<HTMLElement>(".x");
+  (next === null ? recentList.value : buttons?.[next])?.focus();
+}
+function removeFromMenu() {
+  if (recentMenu.value) void removeRecent(recentMenu.value.paths, recentMenu.value.index);
+  recentMenu.value = null;
+}
 
 // Ctrl+, opens the Settings menu. The Mac has no such menu in the toolbar: Cmd+, (Settings… in the menu bar) opens a window of its own.
 const settingsMenu = ref<InstanceType<typeof MenuButton> | null>(null);
@@ -62,23 +80,35 @@ const lockedSettings: MessageKey[] = [
       </button>
 
       <MenuButton v-slot="{ close }" :label="t('toolbar.recent')" :title="t('toolbar.recentTip')">
-        <div v-if="recent.list.length === 0" class="empty">{{ t('toolbar.noRecent') }}</div>
-        <button
-          v-for="paths in recent.list"
-          :key="paths.join('|')"
-          type="button"
-          class="mi"
-          :title="paths.join(', ')"
-          @click="close(), openRecording(paths)"
-        >
-          {{ recentLabel(paths) }}
-        </button>
+        <div ref="recentList" tabindex="-1">
+          <div v-if="recent.list.length === 0" class="empty">{{ t('toolbar.noRecent') }}</div>
+          <div
+            v-for="(paths, index) in recent.list"
+            :key="paths.join('|')"
+            class="mrow"
+            @contextmenu.prevent="recentMenu = { paths, index, x: $event.clientX, y: $event.clientY }"
+          >
+            <button type="button" class="mi" :title="paths.join(', ')" @click="close(), openRecording(paths)">
+              {{ recentLabel(paths) }}
+            </button>
+            <button
+              type="button"
+              class="x"
+              :title="t('open.recent.remove.tip')"
+              :aria-label="t('open.recent.remove.label', { name: recentLabel(paths) })"
+              @click="removeRecent(paths, index)"
+            >
+              ×
+            </button>
+          </div>
+        </div>
         <template v-if="recent.list.length > 0">
           <hr />
           <button type="button" class="mi" :title="t('toolbar.clearRecentTip')" @click="close(), clearRecent()">
             {{ t('toolbar.clearRecent') }}
           </button>
         </template>
+        <RemoveEntryMenu v-if="recentMenu" :x="recentMenu.x" :y="recentMenu.y" @remove="removeFromMenu" @close="recentMenu = null" />
       </MenuButton>
 
       <MenuButton v-if="!isMac" ref="settingsMenu" v-slot="{ close }" :label="t('settings.title')" wide :title="t('settings.titleTip', { shortcut: chord(',', isMac) })">
@@ -259,6 +289,39 @@ const lockedSettings: MessageKey[] = [
 .mi:hover:not(:disabled),
 .sw:focus-within > .mi {
   background: var(--accent-soft);
+}
+/* a recent recording: the entry and the x button that removes it from the list */
+.mrow {
+  display: flex;
+  align-items: center;
+  border-radius: var(--r-s);
+}
+.mrow:hover {
+  background: var(--accent-soft);
+}
+.mrow .mi {
+  flex: 1;
+  min-width: 0;
+}
+.mrow .mi:hover {
+  background: none;
+}
+.x {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: var(--r-s);
+  cursor: pointer;
+}
+.x:hover {
+  color: var(--text);
+  background: var(--line);
 }
 .mi:disabled,
 .mi.off,
