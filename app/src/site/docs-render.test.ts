@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DocPage } from "../docs/docs";
+import { renderBody } from "../docs/docs";
 import { docsNav, pager, pickImage, rewritePageLinks } from "../../../site/docs-render.ts";
 
 const page = (slug: string, title: string, group: string, order: number): DocPage => ({ slug, title, group, order, body: "" });
@@ -20,6 +21,10 @@ describe("rewritePageLinks", () => {
   it("rewrites every link of the page, not only the first", () => {
     const html = '<a href="#a" data-page="a">A</a> and <a href="#b-2" data-page="b-2">B</a>';
     expect(rewritePageLinks(html, "../../")).toBe('<a href="../../docs/a/">A</a> and <a href="../../docs/b-2/">B</a>');
+  });
+
+  it("rewrites the page links that renderBody of the app really produces", () => {
+    expect(rewritePageLinks(renderBody("[Welcome](welcome)"), "../../")).toContain('href="../../docs/welcome/"');
   });
 
   it("leaves external links and plain anchors alone", () => {
@@ -72,27 +77,27 @@ describe("pager", () => {
   it("links the previous and the next page, also across a group boundary", () => {
     expect(pager(pages[1], pages, "../../")).toBe(
       '<nav class="pager" aria-label="Previous and next page">' +
-        '<a class="prev" href="../../docs/open/"><span>Previous</span>Open a recording</a>' +
-        '<a class="next" href="../../docs/save/"><span>Next</span>Save the result</a></nav>',
+        '<a class="prev" href="../../docs/open/" title="Open a recording">&lsaquo; Previous<span class="visually-hidden">: Open a recording</span></a>' +
+        '<a class="next" href="../../docs/save/" title="Save the result">Next<span class="visually-hidden">: Save the result</span> &rsaquo;</a></nav>',
     );
   });
 
   it("has only a next link on the first page", () => {
     expect(pager(pages[0], pages, "../../")).toBe(
       '<nav class="pager" aria-label="Previous and next page"><span></span>' +
-        '<a class="next" href="../../docs/align/"><span>Next</span>Align &amp; stack</a></nav>',
+        '<a class="next" href="../../docs/align/" title="Align &amp; stack">Next<span class="visually-hidden">: Align &amp; stack</span> &rsaquo;</a></nav>',
     );
   });
 
   it("has only a previous link on the last page", () => {
     expect(pager(pages[2], pages, "../../")).toBe(
       '<nav class="pager" aria-label="Previous and next page">' +
-        '<a class="prev" href="../../docs/align/"><span>Previous</span>Align &amp; stack</a></nav>',
+        '<a class="prev" href="../../docs/align/" title="Align &amp; stack">&lsaquo; Previous<span class="visually-hidden">: Align &amp; stack</span></a></nav>',
     );
   });
 
   it("follows the order field, not the order of the list", () => {
     const shuffled = [pages[1], pages[2], pages[0]];
-    expect(pager(pages[0], shuffled, "../../")).toContain('href="../../docs/align/"><span>Next</span>');
+    expect(pager(pages[0], shuffled, "../../")).toContain('href="../../docs/align/" title="Align &amp; stack">Next<span class="visually-hidden">');
   });
 });

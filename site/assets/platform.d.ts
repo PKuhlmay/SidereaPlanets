@@ -1,5 +1,5 @@
 // Types of platform.js for the tests; the browser does not load this file.
-export type DownloadKind = "dmg" | "exe" | "appimage" | "deb";
+export type DownloadKind = "dmg" | "exe" | "appimage" | "deb" | "portable";
 export type DetectedPlatform = "mobile" | "mac" | "windows" | "linux" | "unknown";
 
 export interface PlatformEnv {

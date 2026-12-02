@@ -32,13 +32,14 @@ export function docsNav(pages: DocPage[], base: string, activeSlug: string | nul
 }
 
 // Previous and next page in the order of the whole list, across the group boundaries. The first page has no previous link and the
-// last one no next link.
+// last one no next link. Like in the app the links read "‹ Previous" and "Next ›"; the title of the page is in the tooltip and for
+// screen readers.
 export function pager(page: DocPage, pages: DocPage[], base: string): string {
   const ordered = groupPages(pages).flatMap((g) => g.pages);
   const index = ordered.findIndex((p) => p.slug === page.slug);
   const prev = ordered[index - 1];
   const next = ordered[index + 1];
   return `<nav class="pager" aria-label="Previous and next page">${
-    prev ? `<a class="prev" href="${base}docs/${prev.slug}/"><span>Previous</span>${escapeHtml(prev.title)}</a>` : "<span></span>"
-  }${next ? `<a class="next" href="${base}docs/${next.slug}/"><span>Next</span>${escapeHtml(next.title)}</a>` : ""}</nav>`;
+    prev ? `<a class="prev" href="${base}docs/${prev.slug}/" title="${escapeHtml(prev.title)}">&lsaquo; Previous<span class="visually-hidden">: ${escapeHtml(prev.title)}</span></a>` : "<span></span>"
+  }${next ? `<a class="next" href="${base}docs/${next.slug}/" title="${escapeHtml(next.title)}">Next<span class="visually-hidden">: ${escapeHtml(next.title)}</span> &rsaquo;</a>` : ""}</nav>`;
 }

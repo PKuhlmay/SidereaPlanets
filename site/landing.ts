@@ -19,7 +19,7 @@ const steps: [string, string][] = [
 ];
 
 const features: [string, string][] = [
-  ["Made for planets and the Moon", "Alignpoints follow surface detail across the disc, so the whole image stays sharp, not just the centre."],
+  ["Made for planets and the Moon", "Alignpoints follow surface detail across the disk, so the whole image stays sharp, not just the center."],
   ["Rates every frame", "Each frame gets a quality value. Keep the best percentage, a fixed number, or everything above a quality limit."],
   ["Wavelet sharpening", "Layer by layer, with a preview before you apply it. Save your settings as a scheme and reuse them on the next night."],
   ["One step after the other", "A step bar leads from the recording to the saved image. The next button is always the one to press."],
@@ -93,16 +93,18 @@ export function landingBody(src: ImageSrc): string {
       <article class="platform" data-platform="mac">
         <h3>macOS</h3>
         <p class="badge" hidden>Recommended for your system</p>
-        <p>One universal app for Apple silicon and Intel Macs. Signed and notarised by Apple, so it opens without a warning.</p>
+        <p>One universal app for Apple silicon and Intel Macs. Signed and notarized by Apple, so it opens without a warning.</p>
         <div class="buttons" data-kind="dmg"><a class="btn primary" href="${LATEST_RELEASE_URL}">Download the .dmg</a></div>
         <p class="note">Open the disk image and drag Siderea Planets to the Applications folder.</p>
       </article>
       <article class="platform" data-platform="windows">
         <h3>Windows</h3>
         <p class="badge" hidden>Recommended for your system</p>
-        <p>A standard setup installer.</p>
+        <p>A standard setup installer, or a portable ZIP that needs no installation.</p>
         <div class="buttons" data-kind="exe"><a class="btn primary" href="${LATEST_RELEASE_URL}">Download the installer</a></div>
+        <div class="buttons" data-kind="portable"><a class="btn" href="${LATEST_RELEASE_URL}">Download the portable ZIP</a></div>
         <p class="note"><strong>SmartScreen warning:</strong> the installer is not code-signed yet, so Windows may show &ldquo;Windows protected your PC&rdquo;. Choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+        <p class="note">The portable ZIP needs the WebView2 runtime, which Windows 10 and 11 usually have already. Unpack the ZIP and start the app from the folder.</p>
       </article>
       <article class="platform" data-platform="linux">
         <h3>Linux</h3>

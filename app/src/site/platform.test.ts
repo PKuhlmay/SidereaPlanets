@@ -71,6 +71,10 @@ describe("formatSize", () => {
     // 10,200,000 bytes are 9.7 MiB: the limit is mebibytes (1048576 bytes), not megabytes of 1,000,000.
     expect(formatSize(10200000)).toBe("9.7 MB");
     expect(formatSize(10600000)).toBe("10 MB");
+    // 10,433,332 bytes are 9.9500 MiB: one decimal rounds up to 10.0, which is shown as "10 MB", never "10.0 MB".
+    expect(formatSize(10433332)).toBe("10 MB");
+    // Just below that, one decimal still rounds down.
+    expect(formatSize(10433331)).toBe("9.9 MB");
   });
 
   it("is empty without a size", () => {
@@ -150,6 +154,17 @@ describe("downloadEntries", () => {
       expect(downloadEntries(release, "deb")).toEqual([
         { href: "https://example.org/Siderea-Planets_1.1.0_Linux-x64.deb", label: "Download the .deb", file: "Siderea-Planets_1.1.0_Linux-x64.deb" },
       ]);
+    });
+
+    it("gives exactly the portable ZIP for the portable kind", () => {
+      expect(downloadEntries(release, "portable")).toEqual([
+        { href: "https://example.org/Siderea-Planets_1.1.0_Windows-x64-portable.zip", label: "Download the portable ZIP", file: "Siderea-Planets_1.1.0_Windows-x64-portable.zip" },
+      ]);
+    });
+
+    it("does not take any other .zip for the portable kind", () => {
+      const other = [{ name: "source.zip", browser_download_url: "https://example.org/source.zip" }];
+      expect(downloadEntries(other, "portable")).toEqual([]);
     });
 
     it("reads the architecture from the release names", () => {

@@ -47,9 +47,9 @@ function renderDocsIndex(pages: DocPage[]): string {
   const base = "../";
   const groups = groupPages(pages)
     .map(
-      (group) => `<section><h2>${escapeHtml(group.name)}</h2><ul>${group.pages
+      (group) => `<div class="card"><h2>${escapeHtml(group.name)}</h2><ul>${group.pages
         .map((p) => `<li><a href="${p.slug}/">${escapeHtml(p.title)}</a></li>`)
-        .join("")}</ul></section>`,
+        .join("")}</ul></div>`,
     )
     .join("\n");
   const body = `<div class="wrap docs-index">

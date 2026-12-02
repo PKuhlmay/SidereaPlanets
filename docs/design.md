@@ -881,6 +881,27 @@ Alle SVG-Ebenen liegen auf dem 824-Einheiten-Raster des Mac-Icons (`transform="s
 `pnpm tauri icon` den Windows-Satz nach `app/src-tauri/icons/`. Die Größen 16, 24 und 32 px der `icon.ico` (und `32x32.png`)
 kommen aus der vereinfachten `src/AppIcon-small.svg`: nur der vordere Rahmen, dicker Rand, größerer Planet, kräftigere Trennlinie.
 
+## Projektseite
+
+Die Projektseite (`site/`, gebaut mit `node site/build.ts`, veröffentlicht über GitHub Pages) ist eine Webseite und kein App-Fenster. Sie nutzt
+dieselben Tokens wie die App: `site/assets/style.css` bindet `docs/design/tokens.css` ein (beim Bauen kopiert) und setzt nur Maße für das
+Lesen im Browser dazu. Farben, Radien und Schrift kommen aus den Tokens, keine festen Werte.
+
+- **Schrift:** Fließtext 18 px, nichts unter 16 px (auch Hinweise, Beschriftungen, Navigation und Schaltflächen nicht). Hell und dunkel
+  wie die App, mit Umschalter in der Kopfzeile.
+- **Texte:** englisch, US-Schreibweise („disk“, „center“, „notarized“). Schaltflächen schreiben nur das erste Wort groß („Download the installer“).
+- **Aufbau:** Startseite (Held mit Download, Vorher/Nachher-Regler, die sieben Schritte, Funktionen, Screenshots, Downloads) und die Doku
+  (Seitenliste links, Text rechts, Blättern unten) mit denselben Teilen wie die Doku in der App (Tabelle oben, „Doku“): Gruppenüberschrift
+  `--muted` ohne Großschreibung, aktive Seite `--accent-soft` mit `--accent-ink`, Hinweis mit `--r`, Blättern als „‹ Previous“ und „Next ›“ in
+  `--accent-ink`. Der Index der Doku zeigt jede Gruppe als Karte.
+- **Vorher/Nachher-Regler:** zwei Bilder übereinander, das Nachher-Bild ist nur rechts vom Griff zu sehen; Beschriftungen „Before“ und „After“; bedienbar mit Maus, Touch und Tastatur. Ohne JavaScript stehen beide Bilder untereinander.
+- **Download-Karten:** eine Karte je System (macOS, Windows, Linux). Die Karte des erkannten Systems trägt die Marke „Recommended for your
+  system“ und einen Rahmen in `--accent`. Die Hauptschaltfläche ist gefüllt (`--accent`, Text `--on-accent`, Gewicht 600): „Download the .dmg“,
+  „Download the installer“, „Download the AppImage“. Weitere Pakete derselben Karte sind Zweitschaltflächen (`--raised`, nicht gefüllt): die
+  portable ZIP unter Windows („Download the portable ZIP“, mit Hinweis auf die WebView2-Laufzeit) und das .deb unter Linux. Die Links kommen aus
+  dem neuesten Release, ohne Treffer führen die Schaltflächen auf die Release-Seite.
+- **Bilder:** nur eigene Aufnahmen und eigene Bildschirmfotos der App, keine fremden Bilder (siehe „Eigene Implementierung“ in `CLAUDE.md`).
+
 ## Noch nicht festgelegt
 
 Für diese Teile gibt es noch keine Vorgabe. Wer sie braucht, baut sie aus den vorhandenen Komponenten und ergänzt

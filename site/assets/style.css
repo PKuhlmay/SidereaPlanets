@@ -1,4 +1,4 @@
-/* Project site. Colours, radii and the font come from tokens.css (docs/design/tokens.css, copied at build time);
+/* Project site. Colors, radii and the font come from tokens.css (docs/design/tokens.css, copied at build time);
    this file only adds layout and sizes for reading on a web page (18px body text, nothing below 16px). */
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -122,7 +122,7 @@ html:not(.js) .compare img { height: auto; border-radius: var(--r-l); }
 /* Docs */
 .docs { display: grid; gap: 24px; padding-top: 32px; }
 @media (min-width: 900px) { .docs { grid-template-columns: 250px minmax(0, 1fr); gap: 40px; } .docs-nav { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; } }
-.docs-nav h2 { font-size: 1rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 6px; }
+.docs-nav h2 { font-size: 1rem; font-weight: 400; color: var(--muted); margin: 18px 0 6px; padding: 4px 10px; }
 .docs-nav h2:first-child { margin-top: 0; }
 .docs-nav ul { list-style: none; padding: 0; margin: 0; }
 .docs-nav a { display: block; color: var(--text); text-decoration: none; padding: 5px 10px; border-radius: var(--r-s); font-size: 1rem; }
@@ -137,13 +137,13 @@ html:not(.js) .compare img { height: auto; border-radius: var(--r-l); }
 .doc th, .doc td { border: 1px solid var(--line-strong); padding: 6px 12px; text-align: left; vertical-align: top; }
 .doc th { background: var(--panel); }
 .doc tr.off { color: var(--muted); }
-.doc blockquote { margin: 0 0 1em; padding: 4px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 var(--r-s) var(--r-s) 0; }
+.doc blockquote { margin: 0 0 1em; padding: 4px 16px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: var(--r); }
 .doc blockquote p { margin: .5em 0; }
 .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
-.pager a { display: block; text-decoration: none; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 14px; color: var(--text); max-width: 48%; }
-.pager a:hover { background: var(--raised-h); }
-.pager a span { display: block; color: var(--muted); font-size: 1rem; }
-.pager .next { margin-left: auto; text-align: right; }
+.pager a { color: var(--accent-ink); text-decoration: none; }
+.pager a:hover { text-decoration: underline; }
+.pager .next { margin-left: auto; }
 .docs-index { padding-top: 40px; }
 .docs-index .card ul { list-style: none; padding: 0; margin: 0; }
 .docs-index .card li { padding: 3px 0; }
+.docs-index .card h2 { font-size: 1.1rem; margin-bottom: .4em; }

@@ -54,7 +54,7 @@ actionlint                                   # Workflows unter .github/workflows
 ```
 
 **CI** (`.github/workflows/ci.yml`): bei jedem Push und Pull Request Format, Clippy, Tests und ein Tauri-Smoke-Build auf macOS, Windows
-und Linux, dazu `cargo deny` und `pnpm check:licenses` auf Linux. `gen:licenses` braucht `cargo-about` (lokal: `cargo install cargo-about
+und Linux, dazu `cargo deny`, `pnpm check:licenses` und der Bau der Projektseite (`node site/build.ts`) auf Linux. `gen:licenses` braucht `cargo-about` (lokal: `cargo install cargo-about
 --locked --features cli`; die Workflows installieren es selbst).
 
 **Nicht** `target/debug/planets-app.exe` direkt starten: im Debug-Build erwartet die App den Vite-Server

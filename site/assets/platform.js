@@ -27,8 +27,9 @@ export var KIND_PATTERNS = {
   exe: /\.exe$/i,
   appimage: /\.appimage$/i,
   deb: /\.deb$/i,
+  portable: /-portable\.zip$/i,
 };
-export var KIND_LABELS = { dmg: "the .dmg", exe: "the installer", appimage: "the AppImage", deb: "the .deb" };
+export var KIND_LABELS = { dmg: "the .dmg", exe: "the installer", appimage: "the AppImage", deb: "the .deb", portable: "the portable ZIP" };
 
 /** @param {string} name */
 export function archLabel(name) {
@@ -40,14 +41,17 @@ export function archLabel(name) {
 
 /** @param {number} bytes */
 export function formatSize(bytes) {
-  return bytes > 0 ? (bytes / 1048576 >= 10 ? Math.round(bytes / 1048576) : (bytes / 1048576).toFixed(1)) + " MB" : "";
+  if (!(bytes > 0)) return "";
+  // Round to one decimal first: 9.96 MB would print "10.0 MB", so the limit of 10 MB is checked on the rounded value.
+  var mebibytes = Math.round((bytes / 1048576) * 10) / 10;
+  return (mebibytes >= 10 ? Math.round(mebibytes) : mebibytes.toFixed(1)) + " MB";
 }
 
 /**
  * The buttons of one kind of download, one per matching asset of the release. An empty list means there is no such asset, and the
  * fallback link to the releases page stays. The architecture is only named when several assets compete.
  * @param {{ name: string, size?: number, browser_download_url: string }[]} assets
- * @param {"dmg" | "exe" | "appimage" | "deb"} kind
+ * @param {"dmg" | "exe" | "appimage" | "deb" | "portable"} kind
  * @returns {{ href: string, label: string, file: string }[]}
  */
 export function downloadEntries(assets, kind) {
