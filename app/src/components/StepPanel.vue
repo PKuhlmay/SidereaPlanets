@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { runAction } from "../actions";
 import { t } from "../i18n";
 import { chooseFiles } from "../recording";
-import { againDiscards, againLabel, stepAfter, stepBefore, stepInfo, stepNumber, viewSteps, type ViewStep } from "../logic/workflow";
+import { againDiscards, againLabel, stepAfter, stepRunning, stepBefore, stepInfo, stepNumber, viewSteps, type ViewStep } from "../logic/workflow";
 import { session, status } from "../state";
 import { advancedOpen, nextOpen, progress, resultOf, states, toggleAdvanced } from "../steps";
 import SaveImageMenu from "./SaveImageMenu.vue";
@@ -14,6 +14,9 @@ const props = defineProps<{ id: ViewStep; more?: number }>();
 
 const info = computed(() => stepInfo(props.id));
 const busy = computed(() => status.busy !== null);
+// The action whose calculation runs now shows a spinner; every action stays locked until it is done.
+const running = computed(() => stepRunning(props.id, status.busy?.name ?? null));
+const previewRunning = computed(() => status.busy?.name === "Update Preview");
 const done = computed(() => states.value[props.id].status === "done");
 const isNext = computed(() => nextOpen.value === props.id);
 // After Save image everything is done and Save stays open with its result.
@@ -93,13 +96,17 @@ function run(id: ViewStep) {
             v-if="id === 'wavelets'"
             type="button"
             class="btn"
+            :class="{ running: previewRunning }"
+            :aria-busy="previewRunning"
             :disabled="busy"
             :title="t('steps.panel.updatePreviewTip')"
             @click="runAction('process')"
           >
-            {{ t("steps.panel.updatePreview") }}
+            <span v-if="previewRunning" class="spin" aria-hidden="true"></span>{{ t("steps.panel.updatePreview") }}
           </button>
-          <button type="button" class="btn wide" :disabled="busy" :title="info.actionExplanation" @click="run(id)">{{ againLabel(id) }}</button>
+          <button type="button" class="btn wide" :class="{ running }" :aria-busy="running" :disabled="busy" :title="info.actionExplanation" @click="run(id)">
+            <span v-if="running" class="spin" aria-hidden="true"></span>{{ againLabel(id) }}
+          </button>
         </div>
         <p v-if="againDiscards(id, progress)" class="then">{{ t("steps.panel.discardsLater") }}</p>
         <SaveImageMenu v-if="id === 'stack'" source="stack" :disabled="busy" />
@@ -115,14 +122,18 @@ function run(id: ViewStep) {
             v-if="id === 'wavelets'"
             type="button"
             class="btn"
+            :class="{ running: previewRunning }"
+            :aria-busy="previewRunning"
             :disabled="busy"
             :title="t('steps.panel.updatePreviewTip')"
             @click="runAction('process')"
           >
-            {{ t("steps.panel.updatePreview") }}
+            <span v-if="previewRunning" class="spin" aria-hidden="true"></span>{{ t("steps.panel.updatePreview") }}
           </button>
           <SaveImageMenu v-if="id === 'save'" source="wavelet" filled :disabled="busy" />
-          <button v-else type="button" class="btn next wide" :disabled="busy" :title="info.actionExplanation" @click="run(id)">{{ info.action }}</button>
+          <button v-else type="button" class="btn next wide" :class="{ running }" :aria-busy="running" :disabled="busy" :title="info.actionExplanation" @click="run(id)">
+            <span v-if="running" class="spin" aria-hidden="true"></span>{{ info.action }}
+          </button>
         </div>
         <p v-if="after" class="then">{{ t("steps.panel.then", { step: stepInfo(after).label }) }}</p>
       </template>

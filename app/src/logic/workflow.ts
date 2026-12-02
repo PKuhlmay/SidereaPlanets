@@ -261,3 +261,16 @@ export function timeLeft(elapsedSeconds: number, progress: number): number {
   if (progress <= 0) return 0;
   return (elapsedSeconds * (1 - progress)) / progress;
 }
+/** Whether the calculation running now (its `runJob` name, null when idle) is the action of this step's panel. */
+export function stepRunning(id: ViewStep, job: string | null): boolean {
+  return job !== null && STEP_JOBS[id] === job;
+}
+
+/** The `runJob` name of each step's main action (align.ts, stack.ts, wavelet.ts); Open and Save run no job. */
+const STEP_JOBS: Partial<Record<ViewStep, string>> = {
+  alignpoints: "Set Alignpoints",
+  align: "Align",
+  limit: "Keep Best Frames",
+  stack: "Stack",
+  wavelets: "Do All",
+};

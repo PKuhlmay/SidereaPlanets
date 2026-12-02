@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   againDiscards,
   againLabel,
+  stepRunning,
   atLeast,
   formatDuration,
   imageCaption,
@@ -285,5 +286,21 @@ describe("imageCaption", () => {
 
   it("names the frame in Stack before there is a stack", () => {
     expect(imageCaption("stack", "limited", false, { ...data, stackSize: null })).toBe("Frame 4 of 10");
+  });
+});
+
+describe("stepRunning", () => {
+  it("marks the action of the step whose calculation runs", () => {
+    expect(stepRunning("align", "Align")).toBe(true);
+    expect(stepRunning("alignpoints", "Set Alignpoints")).toBe(true);
+    expect(stepRunning("limit", "Keep Best Frames")).toBe(true);
+    expect(stepRunning("stack", "Stack")).toBe(true);
+    expect(stepRunning("wavelets", "Do All")).toBe(true);
+  });
+  it("does not mark another step or an idle panel", () => {
+    expect(stepRunning("stack", "Align")).toBe(false);
+    expect(stepRunning("wavelets", "Update Preview")).toBe(false);
+    expect(stepRunning("align", null)).toBe(false);
+    expect(stepRunning("open", "Align")).toBe(false);
   });
 });

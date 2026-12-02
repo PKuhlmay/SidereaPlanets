@@ -146,7 +146,8 @@ Das Fenster ist auf allen Plattformen dasselbe; der Mac bekommt zusätzlich, was
 | Ohne Rahmen | durchsichtig, Hover `--raised` | Select Recording… in der Werkzeugleiste, Menüs der Werkzeugleiste (mit Pfeil nach unten), Open Project… und Save Project… (mit Icon), Help (mit Icon), About, Show am Bild |
 | Textlink | `--accent-ink`, ohne Fläche | Aktionen in Gruppenköpfen: Keep, Reset |
 | Umschalter | gedrückt: `--accent-soft`, Umriss `--accent`, Text `--accent-ink` | Adjustments-Raster, Adjust ›, Before/After |
-| Gesperrt | Text `--off`, Umriss `--line`, keine Fläche | jede Art |
+| Gesperrt | Text `--off`, Umriss `--line`, keine Fläche | jede Art, auch die gefüllte |
+| Läuft | gesperrt, Text `--text`, Umriss `--accent`, davor ein drehender Kreis (12 px, `--accent`, langsamer bei reduzierter Bewegung) | die Aktion, deren Berechnung gerade läuft (Fuß des Schrittpanels, Update Preview) |
 
 Icons sind Linienbilder auf 16×16 px, Strich 1,5 px mit runden Enden, Farbe `--muted` (Hover `--text`), ohne Füllung.
 Sie stehen links vom Text. Es gibt drei: Help, ein aufgeschlagenes Buch (Doku, nicht Info); Open Project…, eine Mappe; Save Project…, eine
@@ -201,7 +202,7 @@ Das linke Panel zeigt nur den angezeigten Schritt, von oben nach unten:
      Schritt› ›“.
    - noch nicht möglicher Schritt kommt nicht vor, er lässt sich nicht öffnen.
 
-Während einer Berechnung ist die Aktion im Fuß gesperrt; gefüllt ist dann nur Cancel in der Werkzeugleiste.
+Während einer Berechnung ist die Aktion im Fuß gesperrt und zeigt, wenn ihre eigene Berechnung läuft, den Zustand *Läuft*; gefüllt ist dann nur Cancel in der Werkzeugleiste. Ein zweiter Klick startet nichts.
 
 Nach jedem erfolgreichen Lauf öffnet sich der nächste Schritt von selbst (nach Select Recording also Alignpoints, nach Do All
 Save). Nach Save Image bleibt Save offen und zeigt das Ergebnis; „Continue“ entfällt dort, an seiner Stelle steht
