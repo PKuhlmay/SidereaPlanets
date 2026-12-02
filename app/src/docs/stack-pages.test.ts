@@ -74,7 +74,7 @@ describe("the step panel Stack", () => {
     expect(line("derotation.mirrored.label")).toContain(`v-model="stack.mirrored"`);
     // The panel shows these messages; their English text is what the user reads.
     const shown: [MessageKey, string][] = [
-      ["derotation.enable.tip", "Turns every frame back to the middle of the recording by the rotation of the planet, so that details at the edge of the disc stay sharp. Needs the date and time of the recording."],
+      ["derotation.enable.tip", "Turns every frame back to the middle of the recording by the rotation of the planet, so that details at the edge of the disk stay sharp. Needs the date and time of the recording."],
       ["derotation.planet.label", "Planet"],
       ["derotation.planet.tip", "The planet in the recording: it decides how fast it turns and how flattened it is."],
       ["derotation.startTime.label", "Start time"],

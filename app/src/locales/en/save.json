@@ -22,7 +22,7 @@
   "save.image.formatItem": "{label} · .{extension}…",
 
   "save.status.saved": "Saved {name}",
-  "save.status.cancelled": "Save cancelled",
+  "save.status.cancelled": "Save canceled",
   "save.status.writingFrame": "Writing frame: {done}",
   "save.status.projectNoRecording": "Save Project: no recording is open",
   "save.status.opened": "Opened {name}",

@@ -495,7 +495,7 @@ describe("Set Alignpoints, Align, Limit, Stack", () => {
     const cancelling = cancelJob();
     running.reject("cancelled");
     await Promise.all([job, cancelling]);
-    expect(status.result).toBe("Cancelled");
+    expect(status.result).toBe("Canceled");
     expect(status.progress).toBe(0);
   });
 
@@ -524,7 +524,7 @@ describe("Set Alignpoints, Align, Limit, Stack", () => {
     await Promise.all([job, cancelling]);
 
     expect(calls("cancel_processing")).toHaveLength(1);
-    expect(status.result).toBe("Cancelled");
+    expect(status.result).toBe("Canceled");
     expect(session.step).toBe("points");
     expect(status.busy).toBeNull();
   });
@@ -544,7 +544,7 @@ describe("Set Alignpoints, Align, Limit, Stack", () => {
 
     expect(calls("cancel_stacking")).toHaveLength(1);
     expect(calls("cancel_processing")).toHaveLength(0);
-    expect(status.result).toBe("Cancelled");
+    expect(status.result).toBe("Canceled");
     expect(session.step).toBe("limited");
     expect(session.stackImage).toBeNull();
   });
@@ -730,7 +730,7 @@ describe("Align again after Limit, Stack and Wavelet", () => {
     const cancelling = cancelJob();
     running.reject("cancelled");
     await Promise.all([job, cancelling]);
-    expect(status.result).toBe("Cancelled");
+    expect(status.result).toBe("Canceled");
     expect(session.step).toBe("points");
     // Wavelets was open; it is locked now, so the panel moved to the next open step.
     expect(session.view).toBe("align");
@@ -815,7 +815,7 @@ describe("Do All and Process: Cancel and Pause", () => {
     expect(calls("cancel_wavelet")).toHaveLength(1);
     expect(calls("cancel_processing")).toHaveLength(0);
     expect(calls("cancel_stacking")).toHaveLength(0);
-    expect(status.result).toBe("Cancelled");
+    expect(status.result).toBe("Canceled");
     expect(session.processedImage).toBe(earlier);
     expect(status.busy).toBeNull();
   });
@@ -829,7 +829,7 @@ describe("Do All and Process: Cancel and Pause", () => {
     const cancelling = cancelJob();
     running.resolve(imageBuffer());
     await Promise.all([job, cancelling]);
-    expect(status.result).toBe("Cancelled");
+    expect(status.result).toBe("Canceled");
     expect(session.processedImage).toBeNull();
   });
 
@@ -879,7 +879,7 @@ describe("Do All and Process: Cancel and Pause", () => {
     running.resolve(area(0));
     await Promise.all([job, cancelling]);
     expect(calls("cancel_wavelet")).toHaveLength(1);
-    expect(status.result).toBe("Cancelled");
+    expect(status.result).toBe("Canceled");
     expect(session.processedImage).toBeNull();
 
     // Without Cancel the same preview is shown.
@@ -975,7 +975,7 @@ describe("Save image in the Save step", () => {
 
     expect(calls("cancel_wavelet")).toHaveLength(1);
     expect(calls("save_image_as")).toHaveLength(0);
-    expect(status.result).toBe("Cancelled");
+    expect(status.result).toBe("Canceled");
   });
 
   it("saves nothing when Do All fails", async () => {

@@ -17,7 +17,7 @@ Step 5: add up the best frames into one sharper image. The step opens after **Ke
 ## How the stack is made
 
 1. Every frame that is checked in the Frame List is shifted back onto the reference frame, the frame you set the alignpoints on. With **De-rotate images** on, each frame is first turned back by the rotation of the planet (see below).
-2. The shift is not the same everywhere. A planet that wobbles in the seeing is moved a little differently in each part of the picture, so Siderea Planets takes the movement of the alignpoints **nearest** to each pixel and blends it. That straightens the frame locally before it is added. The movements of the points are only followed as far as neighbouring points agree with each other; on soft, blurred frames, where the points scatter, the whole frame moves by one value instead.
+2. The shift is not the same everywhere. A planet that wobbles in the seeing is moved a little differently in each part of the picture, so Siderea Planets takes the movement of the alignpoints **nearest** to each pixel and blends it. That straightens the frame locally before it is added. The movements of the points are only followed as far as neighboring points agree with each other; on soft, blurred frames, where the points scatter, the whole frame moves by one value instead.
 3. The shifted frames are averaged. The brightness stays that of the frames, it is not added up beyond the range.
 
 Only alignpoints with a check mark in the card *Alignpoints Used for Stacking* are used (see *Show Alignpoints*).
@@ -51,7 +51,7 @@ The stretched stack is the image the Wavelets step sharpens and the Stack step s
 
 ## De-rotate images
 
-A planet turns while you record it: Jupiter once in about 9 hours 56 minutes, which is 36° an hour, Saturn once in 10 hours 34 minutes, Mars once in 24 hours 37 minutes. Over a few minutes the details towards the edge of the disc move by several pixels and blur in the stack, and the alignpoints can only follow the small shifts of the whole frame. **De-rotate images** turns every frame back to one moment, the middle of the recording, before it is stacked. Details at the edge of the disc then stay sharp. You do not need data from the telescope.
+A planet turns while you record it: Jupiter once in about 9 hours 56 minutes, which is 36° an hour, Saturn once in 10 hours 34 minutes, Mars once in 24 hours 37 minutes. Over a few minutes the details toward the edge of the disk move by several pixels and blur in the stack, and the alignpoints can only follow the small shifts of the whole frame. **De-rotate images** turns every frame back to one moment, the middle of the recording, before it is stacked. Details at the edge of the disk then stay sharp. You do not need data from the telescope.
 
 It pays off for recordings that last more than a minute or two. When the planet turns by less than 1° in the frames you keep, the panel says *Too short to matter*, and the result hardly changes.
 
@@ -62,7 +62,7 @@ Settings, shown below the check box when it is on:
 | Setting | What it is |
 |---|---|
 | Planet | Jupiter, Saturn or Mars. Siderea Planets suggests the planet when its name is in the file name. It decides how fast the planet turns and how flattened it is |
-| Start time | When the first frame was taken. Fill in every part of the field, the date and the time; the value counts once it is complete. If it is missing, Stack stops and tells you to enter it here. It is only asked for when the file has no time for each frame (most AVI videos; SER files from most capture programs do have the times and the field stays away). The field shows the time of your computer; below it you see the same time in UTC. The suggestion is the time the file was last saved minus the length of the recording, and the line says so: check it. Only the date and the time of day to within a few minutes matter, because they decide how the axis of the planet is tilted towards the Earth |
+| Start time | When the first frame was taken. Fill in every part of the field, the date and the time; the value counts once it is complete. If it is missing, Stack stops and tells you to enter it here. It is only asked for when the file has no time for each frame (most AVI videos; SER files from most capture programs do have the times and the field stays away). The field shows the time of your computer; below it you see the same time in UTC. The suggestion is the time the file was last saved minus the length of the recording, and the line says so: check it. Only the date and the time of day to within a few minutes matter, because they decide how the axis of the planet is tilted toward the Earth |
 | Camera angle (°) | 0 when celestial north is up in your picture (east is then on the left). If you turned the camera, enter how far, in degrees counter-clockwise on the screen |
 | Mirrored image | On when your picture is a mirror image, as a single mirror in the light path makes it: east is on the right when north is up. Wrong settings turn the planet the wrong way and make the stack worse, so check the outline (below) |
 
@@ -70,11 +70,11 @@ Below the settings a line tells *Span 3 min 12 s · rotation 5.8°*: the time fr
 
 In the Stack step the picture shows the reference frame with an orange outline: the planet as Siderea Planets measured it, a dashed outline for the outer edge of Saturn's rings, and an **N** where the north pole of the planet points. If the outline does not sit on the planet, or **N** points the wrong way, correct the planet, the camera angle or the mirror setting.
 
-How it works: the planet is measured in the reference frame (its center and its radius, from the edge of the disc; a Mars that is not full or the rings of Saturn do not matter). The tilt and the direction of its axis in the sky are worked out from the date and time, to about one degree. Every pixel of the disc is traced to the surface of the flattened sphere, turned by the rotation between the time of the frame and the middle of the recording, and read from the frame there. Pixels off the disc stay as they are. The rings of Saturn do not change when the planet turns, so where they pass in front of the globe nothing is moved.
+How it works: the planet is measured in the reference frame (its center and its radius, from the edge of the disk; a Mars that is not full or the rings of Saturn do not matter). The tilt and the direction of its axis in the sky are worked out from the date and time, to about one degree. Every pixel of the disk is traced to the surface of the flattened sphere, turned by the rotation between the time of the frame and the middle of the recording, and read from the frame there. Pixels off the disk stay as they are. The rings of Saturn do not change when the planet turns, so where they pass in front of the globe nothing is moved.
 
 Good to know:
 
-- The first and the last frame of a long recording are turned the most. A feature that has just turned round the edge of the disc has nothing to be read from, the pixels at the edge stay as they are.
+- The first and the last frame of a long recording are turned the most. A feature that has just turned round the edge of the disk has nothing to be read from, the pixels at the edge stay as they are.
 - Clouds that drift against the surface (wind) and the shadows of the rings are not taken into account.
 - The measured planet needs to lie fully inside the picture in the reference frame. Use the sharpest frame as the reference (*Go to Best Frame*).
 - **Save Aligned Video…** and **Save Averaged Video…** do not de-rotate.

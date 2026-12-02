@@ -7,7 +7,7 @@
   "jobs.name.updatePreview": "Update Preview",
   "jobs.name.saveAligned": "Save Aligned Video",
   "jobs.name.saveIntegrated": "Save Averaged Video",
-  "jobs.cancelled": "Cancelled",
+  "jobs.cancelled": "Canceled",
   "jobs.action.setAlignpoints": "Set Alignpoints",
   "jobs.action.align": "Align",
   "jobs.action.limit": "Keep Best Frames",

@@ -38,7 +38,7 @@ After stacking, the Wavelets step has a set of tools to fix the color and the br
 Sharpening with wavelets brings out detail, but it also makes noise stronger and can leave a dark ring in the sky next to the bright edge of a planet. This card cleans up both. It needs a stack, because it compares the sharpened image with the stack it was made from.
 
 - **Denoise (%)** smooths noise without blurring edges. Each pixel is averaged with its neighbors, but only with those that have nearly the same color, so the edge of the planet and fine bands keep their sharpness. 0 is off; higher values treat more of the difference between neighbors as noise. Start around 20 to 40.
-- **Deringing (%)** looks for pixels that sharpening has pushed darker than anything the unsharpened stack had nearby, and lifts them back towards that level. It only acts next to strong edges, so detail on the planet, such as belts, stays as sharp as you made it. 100 puts the ring fully back to the level of the stack; 0 is off.
+- **Deringing (%)** looks for pixels that sharpening has pushed darker than anything the unsharpened stack had nearby, and lifts them back toward that level. It only acts next to strong edges, so detail on the planet, such as belts, stays as sharp as you made it. 100 puts the ring fully back to the level of the stack; 0 is off.
 - **Radius (px)** (1 to 10, default 4) is how far from an edge the ring is searched for. Use about the width of the ring you see.
 - **Reset** sets everything back to off.
 
@@ -128,7 +128,7 @@ One slider and one field, default 1.00, from 0.10 to 5.00. A value above 1 brigh
 
 ## Contrast/Brightness
 
-- **Contrast** 100 is unchanged. Higher values move the tones away from mid gray, lower values towards it.
+- **Contrast** 100 is unchanged. Higher values move the tones away from mid gray, lower values toward it.
 - **Brightness** 0 is unchanged. The slider runs from −512 to 512, which is the whole range from black to white.
 - The Contrast field shows the slider position divided by 2.5 (250 gives 100).
 - **Keep** is dimmed: **Not available yet**.

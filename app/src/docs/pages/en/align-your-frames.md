@@ -12,7 +12,7 @@ A planet wobbles from frame to frame: the air makes it dance, the mount drifts. 
 1. [Select a recording](select-a-recording). The first frame shows in the image area and the step *Alignpoints* opens.
 2. Move to a frame that is sharp and shows the planet well, with **Go to frame** or the slider at the bottom. This frame is the reference for all others. After a first Align, **Go to Best Frame** takes you to the sharpest one, see [Frame quality and Best Frames](frame-quality-and-limit). Instead of a frame you can load a **reference image**, see [Darkframe, flatfield and reference image](calibration).
 3. Press **Set Alignpoints**. Red points appear on the planet, and the label of the Threshold slider reads *Threshold · 82 points* or similar. The step *Align* opens.
-4. Optional: open the step *Alignpoints* again and move the **Threshold** slider towards *fewer points* to keep fewer, steadier points, or towards *more points* to keep more. More on this under *Alignpoints* below.
+4. Optional: open the step *Alignpoints* again and move the **Threshold** slider toward *fewer points* to keep fewer, steadier points, or toward *more points* to keep more. More on this under *Alignpoints* below.
 5. Optional: before **Set Alignpoints**, press **Draw Region** in the step *Alignpoints* and drag a rectangle over the image, to align on one area only. The points then land inside the rectangle. More on this under *Region of interest* below.
 6. Optional: under **Advanced** in the step *Align*, press **Scan Frames** and drag a rectangle around the planet, if a moon, a bright star or the edge of the frame pulls the search off. See *Scan Frames* below. Turn on **Estimate rotation** if the frames turn slowly during the recording, see *Estimate rotation* below.
 7. Press **Align**. The status bar shows *Aligning frame: n* and the progress, the window title shows it as well (`Siderea Planets · Align 40%`). **Cancel** stops, **Pause** holds and becomes **Resume**.
@@ -56,14 +56,14 @@ Set Alignpoints reads these settings when you press it, and Align reads *Box siz
 
 ## Align by center of gravity
 
-If the planet jumps further than about 64 pixels between frames (strong seeing, a mount that does not track well), the search above loses it. **Align by center of gravity** under **Advanced** in the step *Align* finds the drift another way: from the centre of the planet's brightness, like the middle of a bright coin on a dark table. That works however far the planet moves, as long as it stays whole in the frame. The points then look within *Max. point shift* of that centre as before.
+If the planet jumps further than about 64 pixels between frames (strong seeing, a mount that does not track well), the search above loses it. **Align by center of gravity** under **Advanced** in the step *Align* finds the drift another way: from the center of the planet's brightness, like the middle of a bright coin on a dark table. That works however far the planet moves, as long as it stays whole in the frame. The points then look within *Max. point shift* of that center as before.
 
 1. In the step *Align*, open **Advanced** and turn on **Align by center of gravity**.
-2. **Brightness threshold** (0–255, 20 to start with): pixels up to this brightness do not count, so the dark sky and its noise do not pull the centre towards the middle of the frame. Raise it if a moon or a bright edge pulls the planet off; keep it below the faint edge of the planet.
+2. **Brightness threshold** (0–255, 20 to start with): pixels up to this brightness do not count, so the dark sky and its noise do not pull the center toward the middle of the frame. Raise it if a moon or a bright edge pulls the planet off; keep it below the faint edge of the planet.
 3. Press **Align** (or **Align Again**). Stack uses the same setting when it lines up the frames.
 
-- Use it for a whole planet against a dark sky. For the Moon, or the Sun in close-up where the surface fills the frame, leave it off: there is no centre to follow, and the search finds the drift from the details.
-- The centre is measured in the whole frame, also when a region is drawn: the region stays where it is, while the planet may jump out of it.
+- Use it for a whole planet against a dark sky. For the Moon, or the Sun in close-up where the surface fills the frame, leave it off: there is no center to follow, and the search finds the drift from the details.
+- The center is measured in the whole frame, also when a region is drawn: the region stays where it is, while the planet may jump out of it.
 - If no pixel is brighter than the threshold, Siderea Planets falls back to the search on the reduced picture.
 
 ## Region of interest
@@ -93,7 +93,7 @@ Before it looks for the alignpoints, Align finds out how far the whole frame has
 
 - Only the search for the drift of the whole frame looks inside the scan frame. The alignpoints may lie anywhere; they are looked for around the place the drift gives.
 - With a scan frame the *region of interest* no longer decides where the drift is looked for. The region still decides where **Set Alignpoints** places the points.
-- With **Align by center of gravity** only the pixels inside the scan frame count towards the centre.
+- With **Align by center of gravity** only the pixels inside the scan frame count toward the center.
 - The scan frame can only be changed before **Align**, like the region. It is not stored in the project file.
 
 **Keep points inside the scan frame** is in the step *Alignpoints*, under **Advanced**, in the group *Point Placement*. When it is on, only the alignpoints inside the scan frame stay in use; the others are dropped, as if the **Threshold** slider had taken them away. It takes effect at once, while the step *Alignpoints* is the last one that ran: when you draw or remove the scan frame, and when you turn the check box on or off. After **Align** the points are fixed. If no point is left inside, the status bar says so. Without a scan frame the check box changes nothing.
