@@ -119,9 +119,10 @@ auf den Pixeln des Objekts gemessen (Entwurfsentscheidung):
 1. Helligkeit eines Pixels = Mittel seiner Kanäle im Bild, aus dem die Ebenen gebaut werden (also Luminanz bei LRGB und Gray).
 2. Himmel = Median der Helligkeit, hell = 99,9. Perzentil (einzelne heiße Pixel setzen den Maßstab nicht); beide aus höchstens 65 536 gleichmäßig gewählten Pixeln.
 3. Objekt = alle Pixel, deren Helligkeit mehr als 10 % des Wegs vom Himmel zum hellen Wert über dem Himmel liegt.
-4. Ist der Unterschied zwischen Himmel und hellem Wert kleiner als 1e-5 (ebenes Bild) oder nicht größer als das Fünffache des Himmelsrauschens, oder das Objekt kleiner als
-   256 Pixel, gilt das ganze Bild. Das Himmelsrauschen ist 1,4826 · (Himmel − unteres Quartil der Helligkeit), also aus der dunkleren Hälfte der Pixel, die ein Objekt nicht
-   verändert; Gauß-Rauschen allein erreicht am 99,9. Perzentil nur etwa das Dreifache seiner Breite, fünf Breiten brauchen also ein echtes Objekt.
+4. Ist der Unterschied zwischen Himmel und hellem Wert kleiner als 1e-5 (ebenes Bild), liegt er zwischen dem Zweifachen und dem Fünffachen des Himmelsrauschens, oder ist das
+   Objekt kleiner als 256 Pixel, gilt das ganze Bild. Das Himmelsrauschen ist 1,4826 · (Himmel − unteres Quartil der Helligkeit); solange das Objekt weniger als die Hälfte des
+   Bildes bedeckt, kommt es aus der dunkleren Hälfte der Pixel, die ein Objekt nicht verändert. Gauß-Rauschen allein erreicht am 99,9. Perzentil etwa das Dreifache seiner Breite,
+   fünf Breiten brauchen also ein echtes Objekt (Obergrenze), und weniger als zwei Breiten gibt es mit einem Himmel nicht (Untergrenze, siehe Grenzfall „Objekt über der Hälfte“).
 5. σ jeder Ebene folgt aus höchstens 65 536 gleichmäßig aus dem Objekt gewählten Pixeln (immer dieselben für alle Ebenen).
 
 Grenzfall (Entwurfsentscheidung): Das Objekt muss mehr als 0,1 % des Bildes bedecken, sonst liegt das 99,9. Perzentil im Himmel. Auf rauschfreiem Himmel gilt dann das ganze
@@ -129,6 +130,15 @@ Bild (Schritt 4, Unterschied unter 1e-5); auf verrauschtem Himmel verhindert die
 auf Himmelspixeln gemessen wird. Ein kleiner Mars oder Uranus auf großem Ausschnitt wird so wie ein Bild ohne Objekt behandelt, σ gilt dort für das ganze Bild und ist
 vom Himmel bestimmt; ab einer Fläche von etwa 0,1 % des Bildes (ein Planet von 40 px Durchmesser auf 1280 × 960) trägt das Maß. Tests: `a_tiny_disc_on_a_noisy_sky_does_not_pick_the_upper_flank_of_the_sky_noise`,
 `an_image_of_sky_noise_alone_is_measured_everywhere`, `a_disc_on_a_noisy_sky_is_still_found`.
+
+Grenzfall „Objekt über der Hälfte“ (Entwurfsentscheidung): Bedeckt das Objekt mehr als die Hälfte des Bildes, liegt der Median auf dem Objekt, und das Himmelsrauschen ist dessen
+Helligkeitsstreuung (oder die Stufe Himmel → Objekt), nicht Himmelsrauschen. Die Schwelle von fünf Breiten wäre dann fast immer unterschritten und würde das ganze Bild wählen.
+Sie greift deshalb nur im Bereich, den Rauschen allein erreichen kann: der helle Wert liegt mindestens zwei Himmelsrauschen über dem Himmel (Gauß-Rauschen am 99,9. Perzentil
+etwa 3,1; ein Verlauf oder eine Scheibe mit Limbverdunklung kommt auf unter 1,5). Ein Mond, der das Bild füllt, wird so wie vor der Schwelle gemessen: auf den Pixeln über
+Median + 10 % des Wegs zum hellen Wert, also im Wesentlichen auf der helleren Hälfte des Objekts. Ein völlig ebenes Objekt über der Hälfte hat nichts über dem Median und gilt
+als ganzes Bild. Grenze: ein Bild, dessen Helligkeit nur breit und nach oben begrenzt verteilt ist (gleichverteiltes Rauschen statt Gauß), ist von einem bildfüllenden Verlauf nicht
+zu unterscheiden und wird wie dieser auf seiner helleren Hälfte gemessen. Tests: `a_disc_covering_two_thirds_of_the_image_is_measured_on_its_bright_part`,
+`an_image_filled_by_a_brightness_gradient_is_measured_on_its_brighter_half`.
 
 Die Wahl ist ein Maß, kein Segmentieren: der Schwellenwert 10 % lässt das Objekt samt Rand und dunklem Limb drin und den Himmel draußen; fehlt ein klarer Himmel (Mond füllt
 das Bild), ist es die hellere Hälfte. Kanten sind in der Ebene stark, ändern den Median aber kaum.

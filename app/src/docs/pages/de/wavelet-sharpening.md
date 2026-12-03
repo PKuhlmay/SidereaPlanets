@@ -35,7 +35,7 @@ Die Layer stehen oben im Schritt. Die Gruppe *Wavelet-Einstellungen* mit **Layer
 |---|---|---|
 | Checkbox eines Layers | Aus lässt den Layer unberührt, egal was sein Schieber sagt | An |
 | Schieber | Stärke des Layers. Sein Wert steht als Text rechts neben dem Schieber. Der Button **Vorschau** des Layers (ein Auge) ist **Noch nicht verfügbar** | 1,0 |
-| **Entrauschen** | Entfernt schwache Details des Layers, bevor er verstärkt wird. Was als schwach gilt, wird am Rauschen auf dem Planeten selbst beurteilt, nicht am dunklen Himmel drumherum, deshalb wirkt derselbe Wert auf einem großen und auf einem kleinen Planeten gleich. 0 ist aus | 0,00 |
+| **Entrauschen** | Entfernt schwache Details des Layers, bevor er verstärkt wird. Was als schwach gilt, wird am Rauschen auf dem Planeten selbst beurteilt, nicht am dunklen Himmel drumherum, deshalb wirkt derselbe Wert auf einem großen und auf einem kleinen Planeten gleich (ein winziger Planet unter etwa 0,1 % des Bildes wird am ganzen Bild beurteilt). 0 ist aus | 0,00 |
 | **Schärfen** | Breite der Glättung, die diesen Layer aus dem Bild herausschneidet. Größer fängt mehr von der feinsten Struktur und vom Rauschen in diesem Layer. 0 glättet nichts: Der Layer ist leer und sein Schieber tut nichts. Das Feld hält bei 0,5 mit dem Gauß-Filter und bei 0,16 mit Standard an; ein größerer Wert änderte nichts mehr. Die Stärke legt allein der Schieber fest | 0,100 |
 | **Layer-Abstufung** | Wie die Layer in der Größe wachsen: Linear (gleichmäßig) oder Dyadisch (2^n: Verdopplung von Layer zu Layer) | Linear |
 | **Wavelet-Filter** | Die Glättung, aus der die Layer gebildet werden: Standard (B3-Spline) oder Gauß | Gauß |

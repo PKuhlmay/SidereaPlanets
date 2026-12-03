@@ -35,7 +35,7 @@ Les couches se trouvent en haut de l’étape. Le groupe *Réglages Wavelets* av
 |---|---|---|
 | Case d’une couche | Désactivée, la couche reste intacte, quoi que dise son curseur | Activée |
 | Curseur | Intensité de la couche. Sa valeur s’affiche sous forme de texte à droite du curseur. Le bouton **Aperçu** de la couche (un œil) est **Pas encore disponible** | 1,0 |
-| **Débruitage** | Supprime le détail faible de la couche avant de la renforcer. Ce qui compte comme faible est jugé d’après le bruit sur la planète elle-même, et non d’après le ciel sombre autour, si bien que la même valeur agit de la même façon sur une grande et sur une petite planète. 0 est désactivé | 0,00 |
+| **Débruitage** | Supprime le détail faible de la couche avant de la renforcer. Ce qui compte comme faible est jugé d’après le bruit sur la planète elle-même, et non d’après le ciel sombre autour, si bien que la même valeur agit de la même façon sur une grande et sur une petite planète (une planète minuscule, sous environ 0,1 % de l’image, est jugée d’après l’image entière). 0 est désactivé | 0,00 |
 | **Accentuation** | Largeur du lissage qui découpe cette couche dans l’image. Plus elle est grande, plus la couche capte de structure très fine, et de bruit. 0 ne lisse rien : la couche est vide et son curseur ne fait rien. Le champ s’arrête à 0,5 avec le filtre Gaussien et à 0,16 avec Par défaut ; une valeur plus grande ne changerait plus rien. Seul le curseur règle l’intensité | 0,100 |
 | **Espacement des couches** | Comment les couches grandissent en taille : Linéaire (régulièrement) ou Dyadique (2^n : doublement d’une couche à l’autre) | Linéaire |
 | **Filtre Wavelet** | Le lissage à partir duquel les couches sont construites : Par défaut (spline B3) ou Gaussien | Gaussien |

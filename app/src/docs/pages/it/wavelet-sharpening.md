@@ -35,7 +35,7 @@ I livelli sono in alto nel passo. Il gruppo *Impostazioni Wavelet* con **Spaziat
 |---|---|---|
 | Casella di un livello | Disattivata lascia il livello intatto, qualunque cosa dica il suo cursore | Attiva |
 | Cursore | Intensità del livello. Il suo valore appare come testo a destra del cursore. Il pulsante **Anteprima** del livello (un occhio) è **Non ancora disponibile** | 1,0 |
-| **Rumore** | Rimuove i dettagli deboli del livello prima che venga rafforzato. Ciò che conta come debole viene giudicato dal rumore sul pianeta stesso, non dal cielo scuro intorno, per cui lo stesso valore agisce allo stesso modo su un pianeta grande e su uno piccolo. 0 è disattivato | 0,00 |
+| **Rumore** | Rimuove i dettagli deboli del livello prima che venga rafforzato. Ciò che conta come debole viene giudicato dal rumore sul pianeta stesso, non dal cielo scuro intorno, per cui lo stesso valore agisce allo stesso modo su un pianeta grande e su uno piccolo (un pianeta minuscolo, sotto circa lo 0,1 % dell’immagine, viene giudicato dall’intera immagine). 0 è disattivato | 0,00 |
 | **Nitidezza** | Larghezza dell’attenuazione che ritaglia questo livello dall’immagine. Più è grande, più struttura finissima, e rumore, viene catturata in questo livello. 0 non attenua nulla: il livello è vuoto e il suo cursore non fa nulla. Il campo si ferma a 0,5 con il filtro Gaussiano e a 0,16 con Predefinito; un valore più grande non cambierebbe più nulla. L’intensità la imposta solo il cursore | 0,100 |
 | **Spaziatura dei livelli** | Come crescono i livelli in dimensione: Lineare (in modo uniforme) o Diadica (2^n: raddoppiano da un livello al successivo) | Lineare |
 | **Filtro Wavelet** | L’attenuazione da cui sono costruiti i livelli: Predefinito (spline B3) o Gaussiano | Gaussiano |

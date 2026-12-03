@@ -35,7 +35,7 @@ The layers are at the top of the step. The group *Wavelet Settings* with **Layer
 |---|---|---|
 | Checkbox of a layer | Off leaves the layer untouched, whatever its slider says | On |
 | Slider | Strength of the layer. Its value stands as text to the right of the slider. The **Preview** button of the layer (an eye) is **Not available yet** | 1.0 |
-| **Denoise** | Removes weak detail of the layer before it is strengthened. What counts as weak is judged from the noise on the planet itself, not from the dark sky around it, so the same value acts the same on a large and on a small planet. 0 is off | 0.00 |
+| **Denoise** | Removes weak detail of the layer before it is strengthened. What counts as weak is judged from the noise on the planet itself, not from the dark sky around it, so the same value acts the same on a large and on a small planet (a tiny planet below about 0.1 % of the image is judged from the whole image). 0 is off | 0.00 |
 | **Sharpen** | Width of the smoothing that cuts this layer out of the image. Larger catches more of the finest structure, and of the noise, in this layer. 0 smooths nothing: the layer is empty and its slider does nothing. The field stops at 0.5 with the Gaussian filter and at 0.16 with Default; a larger value would change nothing more. The slider alone sets the strength | 0.100 |
 | **Layer spacing** | How the layers grow in size: Linear (evenly) or Dyadic (2^n: doubling from layer to layer) | Linear |
 | **Wavelet filter** | The smoothing the layers are built from: Default (B3 spline) or Gaussian | Gaussian |

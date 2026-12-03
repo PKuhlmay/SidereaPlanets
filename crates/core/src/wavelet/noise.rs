@@ -23,6 +23,10 @@ const MIN_CONTRAST: f32 = 1e-5;
 /// Normally distributed noise alone reaches about 3.1 times its spread at the peak percentile; without an object
 /// (or with one too small to reach the percentile) the peak is only the top of that noise.
 const MIN_CONTRAST_IN_SKY_NOISES: f32 = 5.0;
+/// The guard above only applies where the peak is at least this many sky noises above the sky, the least that noise
+/// alone reaches at the peak percentile. A peak closer to the median than that is no noise: the median lies on an object
+/// that fills more than half of the image, so there is no sky and the "noise of the sky" is the spread of the object.
+const MIN_NOISE_PEAK_IN_SKY_NOISES: f32 = 2.0;
 
 /// The pixels a layer's noise is measured on, a fixed selection of at most [`NOISE_SAMPLES`] of them.
 pub struct Probe {
@@ -35,7 +39,8 @@ impl Probe {
     ///
     /// The object is every pixel whose brightness (mean of the channels) lies more than [`OBJECT_LEVEL`] of the way from
     /// the sky (median brightness) to the brightest pixels (99.9th percentile). The brightest pixels must lie well above
-    /// the noise of the sky, or there is no object to speak of.
+    /// the noise of the sky, or there is no object to speak of. That guard needs a real sky: an object that fills more
+    /// than half of the image (a moon) puts the median on itself, and is then measured on its brighter half.
     pub fn new(image: &Image) -> Self {
         let channels = usize::from(image.channels).max(1);
         let pixels = image.width as usize * image.height as usize;
@@ -61,10 +66,17 @@ impl Probe {
         samples.sort_unstable_by(f32::total_cmp);
         let sky = samples[samples.len() / 2];
         let peak = samples[((samples.len() - 1) as f32 * PEAK_PERCENTILE) as usize];
-        // Noise of the sky, from the darker half of the pixels (an object only adds to the brighter half): the median
-        // distance below the sky is the lower quartile's, and 1.4826 times it is the spread of normal noise.
+        // Noise of the sky, from the darker half of the pixels (an object smaller than half of the image only adds to
+        // the brighter half): the median distance below the sky is the lower quartile's, and 1.4826 times it is the
+        // spread of normal noise. With a larger object the median lies on the object and this is its brightness spread.
         let sky_noise = MAD_TO_SIGMA * (sky - samples[samples.len() / 4]);
-        if peak - sky <= MIN_CONTRAST || peak - sky <= MIN_CONTRAST_IN_SKY_NOISES * sky_noise {
+        let contrast = peak - sky;
+        // The peak is only the top of the sky noise when it lies within the range that noise reaches. Below it there is
+        // no sky (see MIN_NOISE_PEAK_IN_SKY_NOISES), above it an object.
+        let only_noise = (MIN_NOISE_PEAK_IN_SKY_NOISES * sky_noise
+            ..=MIN_CONTRAST_IN_SKY_NOISES * sky_noise)
+            .contains(&contrast);
+        if contrast <= MIN_CONTRAST || only_noise {
             return whole();
         }
 
@@ -261,6 +273,51 @@ mod tests {
             );
             dx * dx + dy * dy <= 400.0
         }));
+    }
+
+    #[test]
+    fn a_disc_covering_two_thirds_of_the_image_is_measured_on_its_bright_part() {
+        // 100 x 100 pixels, a limb darkened disc of radius 45.5 (6500 pixels, 65 %) from 0.8 in the centre to 0.4 at the
+        // rim on a sky of 0.05. The median lies on the disc, so its brightness spread is no sky noise and the guard against
+        // tiny objects must not apply: the brighter part of the disc is measured, not the whole image.
+        let on_disc = |x: usize, y: usize| {
+            let (dx, dy) = (x as f32 - 49.5, y as f32 - 49.5);
+            dx * dx + dy * dy <= 45.5 * 45.5
+        };
+        let img = mono(100, 100, |x, y| {
+            let (dx, dy) = (x as f32 - 49.5, y as f32 - 49.5);
+            if on_disc(x, y) {
+                0.8 - 0.4 * (dx * dx + dy * dy) / (45.5 * 45.5)
+            } else {
+                0.05
+            }
+        });
+        let disc = (0..100 * 100)
+            .filter(|&i| on_disc(i % 100, i / 100))
+            .count();
+        assert!((6400..6600).contains(&disc));
+        let probe = Probe::new(&img);
+        // Every pixel lies on the disc, and the selection is its inner part (about 70 % of it), not the whole image.
+        assert!(
+            probe
+                .pixels
+                .iter()
+                .all(|&i| on_disc(i as usize % 100, i as usize / 100))
+        );
+        assert!((disc / 2..disc * 9 / 10).contains(&probe.len()));
+    }
+
+    #[test]
+    fn an_image_filled_by_a_brightness_gradient_is_measured_on_its_brighter_half() {
+        // 100 x 100 pixels from 0.3 on the left to 0.8 on the right with a noise of 0.01: no sky at all, as with a moon
+        // that fills the frame. The brighter half is measured, as the documentation says, not the whole image.
+        let img = mono(100, 100, |x, y| {
+            0.3 + 0.5 * x as f32 / 99.0 + gaussian(y * 100 + x, 0.01)
+        });
+        let probe = Probe::new(&img);
+        assert!(probe.len() < 5000);
+        assert!(probe.len() > 3500);
+        assert!(probe.pixels.iter().all(|&i| i as usize % 100 >= 50));
     }
 
     #[test]

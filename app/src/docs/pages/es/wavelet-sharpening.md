@@ -35,7 +35,7 @@ Las capas están en la parte superior del paso. El grupo *Ajustes de Wavelets* c
 |---|---|---|
 | Casilla de una capa | Desactivada deja la capa intacta, diga lo que diga su control deslizante | Activada |
 | Control deslizante | Intensidad de la capa. Su valor aparece como texto a la derecha del control deslizante. El botón **Vista previa** de la capa (un ojo) está **Aún no disponible** | 1,0 |
-| **Reducir ruido** | Elimina el detalle débil de la capa antes de reforzarla. Lo que cuenta como débil se juzga por el ruido del propio planeta, no por el cielo oscuro que lo rodea, así que el mismo valor actúa igual en un planeta grande y en uno pequeño. 0 es desactivado | 0,00 |
+| **Reducir ruido** | Elimina el detalle débil de la capa antes de reforzarla. Lo que cuenta como débil se juzga por el ruido del propio planeta, no por el cielo oscuro que lo rodea, así que el mismo valor actúa igual en un planeta grande y en uno pequeño (un planeta diminuto, por debajo de cerca del 0,1 % de la imagen, se juzga por la imagen entera). 0 es desactivado | 0,00 |
 | **Enfocar** | Anchura del suavizado que recorta esta capa de la imagen. Cuanto mayor, más estructura finísima, y ruido, queda en esta capa. 0 no suaviza nada: la capa está vacía y su control deslizante no hace nada. El campo se detiene en 0,5 con el filtro Gaussiano y en 0,16 con Predeterminado; un valor mayor ya no cambiaría nada. La intensidad la fija solo el control deslizante | 0,100 |
 | **Espaciado de capas** | Cómo crecen las capas en tamaño: Lineal (de manera uniforme) o Diádico (2^n: se duplica de una capa a otra) | Lineal |
 | **Filtro Wavelet** | El suavizado con el que se construyen las capas: Predeterminado (spline B3) o Gaussiano | Gaussiano |
