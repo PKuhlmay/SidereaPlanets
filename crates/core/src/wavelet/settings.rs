@@ -5,8 +5,18 @@ use serde::{Deserialize, Serialize};
 /// Number of wavelet layers.
 pub const LAYERS: usize = 6;
 
-/// Reference value of *Sharpen*: with it a layer acts exactly as its slider says (`docs/wavelets.md`).
+/// Start value of *Sharpen*, the width of the smoothing kernel of a layer (`docs/wavelets.md`). At this value the
+/// kernel of the Gaussian filter is `0.05 · 0.90 · 0.05`.
 pub const DEFAULT_SHARPEN: f32 = 0.1;
+
+/// Widest kernel *Sharpen* can ask for: `0.25 · 0.50 · 0.25`. Beyond it the kernel would stop being a smoothing.
+pub const MAX_KERNEL_WIDTH: f32 = 0.5;
+
+/// Widest the blend of the *Default* filter can get, in multiples of its start width: the centre tap reaches 0 there.
+const MAX_SPLINE_BLEND: f32 = 1.6;
+
+/// B3 spline `1 4 6 4 1 / 16`, the kernel of the filter *Default* and the first smoothing of the layers behind layer 1.
+pub(crate) const SPLINE: [f32; 5] = [1.0 / 16.0, 4.0 / 16.0, 6.0 / 16.0, 4.0 / 16.0, 1.0 / 16.0];
 
 /// How the width of the layers grows (*Waveletscheme*).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -37,7 +47,7 @@ pub struct LayerSettings {
     pub gain: f32,
     /// Field *Denoise*, `0.0` = off.
     pub denoise: f32,
-    /// Field *Sharpen*, `0.1` = reference value.
+    /// Field *Sharpen*, the width of the smoothing kernel of the layer, `0.1` = start value.
     pub sharpen: f32,
 }
 
@@ -59,11 +69,6 @@ impl LayerSettings {
     /// Whether the layer is left as it is, so that it costs nothing.
     pub fn is_neutral(&self) -> bool {
         !self.enabled || (self.gain == 1.0 && self.denoise <= 0.0)
-    }
-
-    /// How much of the layer's deviation from 1.0 is applied: the slider, scaled by *Sharpen*.
-    pub fn effective_gain(&self) -> f32 {
-        1.0 + (self.gain - 1.0) * (self.sharpen / DEFAULT_SHARPEN)
     }
 }
 
@@ -91,18 +96,44 @@ impl Structure {
         }
     }
 
-    /// Taps of the one-dimensional smoothing kernel, symmetric, summing to 1.
-    pub fn taps(&self) -> &'static [f32] {
+    /// Taps of the one-dimensional smoothing kernel of a layer whose *Sharpen* is `sharpen`: symmetric, summing to 1.
+    /// *Sharpen* is the width: 0 leaves the image as it is (the layer is empty), more takes in more of the neighbours.
+    ///
+    /// - Gaussian: `s/2 · (1 − s) · s/2`, with `s` held to `0..=MAX_KERNEL_WIDTH`.
+    /// - Default: the identity blended with the B3 spline, `t` times the spline with `t = sharpen / DEFAULT_SHARPEN`,
+    ///   held to `0..=1.6`. At the start value that is the spline itself.
+    pub fn taps(&self, sharpen: f32) -> Vec<f32> {
         match self.filter {
-            Filter::Gaussian => &[0.05, 0.9, 0.05],
-            Filter::Default => &[1.0 / 16.0, 4.0 / 16.0, 6.0 / 16.0, 4.0 / 16.0, 1.0 / 16.0],
+            Filter::Gaussian => {
+                let s = sharpen.clamp(0.0, MAX_KERNEL_WIDTH);
+                vec![s / 2.0, 1.0 - s, s / 2.0]
+            }
+            Filter::Default => {
+                let t = (sharpen / DEFAULT_SHARPEN).clamp(0.0, MAX_SPLINE_BLEND);
+                let [a, b, ..] = SPLINE;
+                vec![t * a, t * b, 1.0 - t * (a + b) * 2.0, t * b, t * a]
+            }
         }
     }
 
-    /// How far (in pixels) a result pixel depends on pixels around it, through the first `layers` layers.
+    /// Taps on each side of the centre of the kernel of the filter.
+    pub fn reach(&self) -> usize {
+        match self.filter {
+            Filter::Gaussian => 1,
+            Filter::Default => 2,
+        }
+    }
+
+    /// How far (in pixels) a result pixel depends on pixels around it, through the first `layers` layers. With the
+    /// Gaussian filter the layers behind the first start from the image smoothed with the B3 spline, which reaches two
+    /// pixels further.
     pub fn margin(&self, layers: usize) -> usize {
-        let reach = self.taps().len() / 2;
-        (0..layers).map(|l| self.spacing(l) * reach).sum()
+        let layers_reach: usize = (0..layers).map(|l| self.spacing(l) * self.reach()).sum();
+        if self.filter == Filter::Gaussian && layers > 1 {
+            layers_reach + SPLINE.len() / 2
+        } else {
+            layers_reach
+        }
     }
 }
 
@@ -134,6 +165,11 @@ impl WaveletSettings {
     /// *Reset Wavelets*.
     pub fn reset(&mut self) {
         *self = Self::default();
+    }
+
+    /// The *Sharpen* of every layer, held to the range the program supports.
+    pub fn sharpen(&self) -> [f32; LAYERS] {
+        self.layers.map(|l| l.sharpen)
     }
 
     /// Whether the settings leave the image unchanged.
@@ -228,7 +264,9 @@ mod tests {
     #[test]
     fn margin_adds_up_the_reach_of_all_layers() {
         let s = WaveletSettings::default().structure;
-        assert_eq!(s.margin(3), 1 + 2 + 3);
+        // One layer needs only its own smoothing; later layers start from the image smoothed with the B3 spline (two more).
+        assert_eq!(s.margin(1), 1);
+        assert_eq!(s.margin(3), 1 + 2 + 3 + 2);
         let b3 = Structure {
             filter: Filter::Default,
             ..s
@@ -237,29 +275,44 @@ mod tests {
     }
 
     #[test]
-    fn kernels_sum_to_one() {
+    fn kernels_sum_to_one_whatever_the_width() {
         for filter in [Filter::Default, Filter::Gaussian] {
             let s = Structure {
                 filter,
                 ..WaveletSettings::default().structure
             };
-            assert!((s.taps().iter().sum::<f32>() - 1.0).abs() < 1e-6);
+            for sharpen in [0.0, 0.05, 0.1, 0.15, 0.2, 0.5, 3.0] {
+                assert!((s.taps(sharpen).iter().sum::<f32>() - 1.0).abs() < 1e-6);
+            }
         }
     }
 
     #[test]
-    fn sharpen_scales_the_slider_deviation() {
-        let layer = LayerSettings {
-            gain: 3.0,
-            sharpen: 0.2,
-            ..LayerSettings::default()
+    fn the_start_width_gives_the_kernels_of_before() {
+        let gaussian = WaveletSettings::default().structure;
+        assert_eq!(gaussian.taps(DEFAULT_SHARPEN), [0.05, 0.9, 0.05]);
+        let b3 = Structure {
+            filter: Filter::Default,
+            ..gaussian
         };
-        assert!((layer.effective_gain() - 5.0).abs() < 1e-5);
-        let reference = LayerSettings {
-            gain: 3.0,
-            ..LayerSettings::default()
+        assert_eq!(b3.taps(DEFAULT_SHARPEN), SPLINE);
+    }
+
+    #[test]
+    fn sharpen_sets_the_width_of_the_kernel() {
+        let gaussian = WaveletSettings::default().structure;
+        // Wider means a smaller centre; zero is the identity, and the width stops at the binomial kernel.
+        assert_eq!(gaussian.taps(0.0), [0.0, 1.0, 0.0]);
+        assert_eq!(gaussian.taps(0.2), [0.1, 0.8, 0.1]);
+        assert_eq!(gaussian.taps(0.5), [0.25, 0.5, 0.25]);
+        assert_eq!(gaussian.taps(40.0), [0.25, 0.5, 0.25]);
+        let b3 = Structure {
+            filter: Filter::Default,
+            ..gaussian
         };
-        assert!((reference.effective_gain() - 3.0).abs() < 1e-5);
+        assert_eq!(b3.taps(0.0), [0.0, 0.0, 1.0, 0.0, 0.0]);
+        assert!(b3.taps(0.15)[2] < b3.taps(0.1)[2]);
+        assert!(b3.taps(40.0)[2] >= 0.0);
     }
 
     #[test]

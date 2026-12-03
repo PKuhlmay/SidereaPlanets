@@ -2,19 +2,23 @@
 //!
 //! The image is split into six detail layers and a remainder. Layer `n` is the difference between the
 //! image smoothed `n - 1` times and `n` times, so a layer holds the structures of one scale. Each layer
-//! gets a gain (slider), optional denoising and sharpening, and everything is added up again. With
-//! all gains at 1.0 the sum is the input image.
+//! gets a gain (slider) and optional denoising, its *Sharpen* sets the width of its smoothing kernel,
+//! and everything is added up again. With all gains at 1.0 the sum is the input image. With the
+//! Gaussian filter the layers behind the first start from the image smoothed with a B3 spline, so the finest
+//! pixel noise belongs to layer 1 alone (`docs/wavelets.md`, section "Smoothing").
 //!
 //! Two ways to get there:
 //! - [`process`] for *Do All*: streams through the layers and only needs three buffers.
 //! - [`Decomposition`] for the live preview: keeps the layers of the visible area, so moving a slider
 //!   only recombines them (see [`preview::Previewer`]).
 
+pub mod noise;
 pub mod output;
 pub mod preview;
 pub mod scheme;
 pub mod settings;
 
+pub use noise::{NoiseLevels, Probe};
 pub use output::{ColourMode, apply_output_curve, finish, output_curve, uses_luma, working_image};
 pub use preview::{Preview, Previewer, Region, rgba_region};
 pub use settings::{
@@ -23,17 +27,14 @@ pub use settings::{
 
 use crate::{Image, align::Control};
 use rayon::prelude::*;
+pub(crate) use settings::SPLINE;
 
 /// Pixels per parallel work item when walking over samples.
 const CHUNK_PIXELS: usize = 4096;
-/// Largest number of samples per channel used to estimate the noise of a layer.
-const NOISE_SAMPLES: usize = 65_536;
-/// Converts the median absolute deviation of normally distributed values to their standard deviation.
-const MAD_TO_SIGMA: f32 = 1.4826;
 
 /// Smooths `src` with a separable kernel whose taps are `spacing` pixels apart. Edges are replicated.
 /// `tmp` is scratch space of the same size.
-fn smooth(
+pub(crate) fn smooth(
     src: &[f32],
     out: &mut [f32],
     tmp: &mut [f32],
@@ -79,14 +80,16 @@ fn smooth(
         });
 }
 
-/// Builds the first `count` layers of `image` and hands each to `visit` (index, samples).
+/// Builds the first `count` layers of `image` and hands each to `visit` (index, samples). `sharpen` holds the
+/// *Sharpen* of every layer, which sets the width of the kernel its layer is smoothed with.
 fn for_each_layer(
     image: &Image,
     structure: &Structure,
+    sharpen: &[f32; LAYERS],
     count: usize,
     mut visit: impl FnMut(usize, &[f32]),
 ) {
-    for_each_layer_until(image, structure, count, |k, layer| {
+    for_each_layer_until(image, structure, sharpen, count, |k, layer| {
         visit(k, layer);
         Control::Continue
     });
@@ -94,9 +97,15 @@ fn for_each_layer(
 
 /// Like [`for_each_layer`], but stops as soon as `visit` answers [`Control::Cancel`] and tells whether all layers
 /// were built.
+///
+/// Layer `k` is `base - smoothed(base)`. The base of the first layer is the image. The base of the second is the image
+/// itself smoothed once more with the B3 spline when the filter is Gaussian (its kernel is too narrow to take the
+/// finest noise out of the next layers) and the smoothed image of the first layer otherwise; each further layer goes on
+/// from the smoothed image of the one before.
 fn for_each_layer_until(
     image: &Image,
     structure: &Structure,
+    sharpen: &[f32; LAYERS],
     count: usize,
     mut visit: impl FnMut(usize, &[f32]) -> Control,
 ) -> bool {
@@ -111,13 +120,13 @@ fn for_each_layer_until(
     let mut current = image.data.clone();
     let mut next = vec![0.0; current.len()];
     let mut scratch = vec![0.0; current.len()];
-    for k in 0..count {
+    for (k, &width) in sharpen.iter().enumerate().take(count) {
         smooth(
             &current,
             &mut next,
             &mut scratch,
             dims,
-            structure.taps(),
+            &structure.taps(width),
             structure.spacing(k),
         );
         scratch
@@ -135,30 +144,30 @@ fn for_each_layer_until(
         if visit(k, &scratch) == Control::Cancel {
             return false;
         }
-        std::mem::swap(&mut current, &mut next);
+        if k == 0 && count > 1 && structure.filter == Filter::Gaussian {
+            smooth(&image.data, &mut current, &mut scratch, dims, &SPLINE, 1);
+        } else {
+            std::mem::swap(&mut current, &mut next);
+        }
     }
     true
 }
 
-/// Noise level of a layer per channel: the robust standard deviation (median absolute deviation) of its samples.
-fn noise_sigma(layer: &[f32], channels: usize) -> Vec<f32> {
-    let pixels = layer.len() / channels;
-    // An odd stride avoids always hitting the same column of the image.
-    let stride = (pixels / NOISE_SAMPLES).max(1) | 1;
-    (0..channels)
-        .map(|c| {
-            let mut samples: Vec<f32> = (0..pixels)
-                .step_by(stride)
-                .map(|i| layer[i * channels + c].abs())
-                .collect();
-            if samples.is_empty() {
-                return 0.0;
-            }
-            let mid = samples.len() / 2;
-            let (_, median, _) = samples.select_nth_unstable_by(mid, f32::total_cmp);
-            *median * MAD_TO_SIGMA
-        })
-        .collect()
+/// The noise level of the first `layers` layers of `image`, measured on its object ([`Probe`]). *Do All* measures the
+/// same values layer by layer while it runs, so a preview that is given these levels agrees with it.
+pub fn noise_levels(
+    image: &Image,
+    structure: &Structure,
+    sharpen: &[f32; LAYERS],
+    layers: usize,
+) -> NoiseLevels {
+    let channels = usize::from(image.channels).max(1);
+    let probe = Probe::new(image);
+    let mut sigma = Vec::with_capacity(layers);
+    for_each_layer(image, structure, sharpen, layers, |_, layer| {
+        sigma.push(probe.sigma(layer, channels));
+    });
+    NoiseLevels::new(sigma)
 }
 
 /// Adds the change one layer makes to `out`: `gain * denoised(layer) - layer`. Starting from the
@@ -170,7 +179,7 @@ fn add_delta(
     settings: &LayerSettings,
     noise: &[f32],
 ) {
-    let gain = settings.effective_gain();
+    let gain = settings.gain;
     let thresholds: Vec<f32> = noise
         .iter()
         .map(|s| s * settings.denoise.max(0.0))
@@ -211,18 +220,29 @@ fn process_until(
     if checkpoint(0, total as u32) == Control::Cancel {
         return None;
     }
-    let finished = for_each_layer_until(image, &settings.structure, total, |k, layer| {
-        let layer_settings = &settings.layers[k];
-        if !layer_settings.is_neutral() {
-            let noise = if layer_settings.denoise > 0.0 {
-                noise_sigma(layer, channels)
-            } else {
-                vec![0.0; channels]
-            };
-            add_delta(&mut result.data, layer, channels, layer_settings, &noise);
-        }
-        checkpoint(k as u32 + 1, total as u32)
-    });
+    // The noise is measured once on the object of the whole image, like the preview does.
+    let probe = settings
+        .layers
+        .iter()
+        .any(|l| !l.is_neutral() && l.denoise > 0.0)
+        .then(|| Probe::new(image));
+    let finished = for_each_layer_until(
+        image,
+        &settings.structure,
+        &settings.sharpen(),
+        total,
+        |k, layer| {
+            let layer_settings = &settings.layers[k];
+            if !layer_settings.is_neutral() {
+                let noise = match &probe {
+                    Some(probe) if layer_settings.denoise > 0.0 => probe.sigma(layer, channels),
+                    _ => vec![0.0; channels],
+                };
+                add_delta(&mut result.data, layer, channels, layer_settings, &noise);
+            }
+            checkpoint(k as u32 + 1, total as u32)
+        },
+    );
     finished.then_some(result)
 }
 
@@ -248,29 +268,26 @@ pub fn do_all_until(
     Some(finish(image, worked, mode))
 }
 
-/// The layers of an image, kept so that a change of gain, *Denoise* or *Sharpen* only recombines them.
+/// The layers of an image, kept so that a change of gain or *Denoise* only recombines them.
 pub struct Decomposition {
     structure: Structure,
+    sharpen: [f32; LAYERS],
     base: Image,
     layers: Vec<Vec<f32>>,
-    noise: Vec<Vec<f32>>,
 }
 
 impl Decomposition {
-    /// Builds all [`LAYERS`] layers of `image` for the given structure.
-    pub fn new(image: &Image, structure: Structure) -> Self {
-        let channels = usize::from(image.channels).max(1);
+    /// Builds all [`LAYERS`] layers of `image` for the given structure and *Sharpen* values.
+    pub fn new(image: &Image, structure: Structure, sharpen: [f32; LAYERS]) -> Self {
         let mut layers = Vec::with_capacity(LAYERS);
-        let mut noise = Vec::with_capacity(LAYERS);
-        for_each_layer(image, &structure, LAYERS, |_, layer| {
-            noise.push(noise_sigma(layer, channels));
+        for_each_layer(image, &structure, &sharpen, LAYERS, |_, layer| {
             layers.push(layer.to_vec());
         });
         Self {
             structure,
+            sharpen,
             base: image.clone(),
             layers,
-            noise,
         }
     }
 
@@ -279,21 +296,24 @@ impl Decomposition {
         &self.structure
     }
 
-    /// Recombines the layers with the given gains. Equal to [`process`] on the image the layers came from.
-    pub fn compose(&self, settings: &WaveletSettings) -> Image {
+    /// The *Sharpen* values the layers were built with. Other values need a new decomposition.
+    pub fn sharpen(&self) -> &[f32; LAYERS] {
+        &self.sharpen
+    }
+
+    /// Recombines the layers with the given gains. `noise` holds the levels *Denoise* works against (see
+    /// [`noise_levels`]); a layer without one is not denoised. Equal to [`process`] on the image the layers came from
+    /// when `noise` was measured on the whole of it.
+    pub fn compose(&self, settings: &WaveletSettings, noise: &NoiseLevels) -> Image {
         let settings = settings.clone().clamped();
         let channels = usize::from(self.base.channels).max(1);
         let mut result = self.base.clone();
         for (k, layer) in self.layers.iter().enumerate() {
             let layer_settings = &settings.layers[k];
             if !layer_settings.is_neutral() {
-                add_delta(
-                    &mut result.data,
-                    layer,
-                    channels,
-                    layer_settings,
-                    &self.noise[k],
-                );
+                let none = vec![0.0; channels];
+                let level = noise.of(k).unwrap_or(&none);
+                add_delta(&mut result.data, layer, channels, layer_settings, level);
             }
         }
         result
@@ -321,6 +341,16 @@ mod tests {
         img
     }
 
+    fn default_sharpen() -> [f32; LAYERS] {
+        WaveletSettings::default().sharpen()
+    }
+
+    /// Compose with the noise of the whole image, as the preview does.
+    fn compose(decomposition: &Decomposition, image: &Image, s: &WaveletSettings) -> Image {
+        let noise = noise_levels(image, &s.structure, &s.sharpen(), LAYERS);
+        decomposition.compose(s, &noise)
+    }
+
     fn max_diff(a: &Image, b: &Image) -> f32 {
         a.data
             .iter()
@@ -346,7 +376,7 @@ mod tests {
         let mut flat = Image::new(20, 20, 1);
         flat.data.fill(0.4);
         let structure = WaveletSettings::default().structure;
-        for_each_layer(&flat, &structure, LAYERS, |_, layer| {
+        for_each_layer(&flat, &structure, &default_sharpen(), LAYERS, |_, layer| {
             assert!(layer.iter().all(|v| v.abs() < 1e-6));
         });
         let out = process(&flat, &boost(0, 50.0));
@@ -360,7 +390,9 @@ mod tests {
         // The first layer is img - smooth(img); the result must be img + 4 * that layer.
         let structure = WaveletSettings::default().structure;
         let mut layer = Vec::new();
-        for_each_layer(&img, &structure, 1, |_, l| layer = l.to_vec());
+        for_each_layer(&img, &structure, &default_sharpen(), 1, |_, l| {
+            layer = l.to_vec()
+        });
         for ((o, i), l) in out.data.iter().zip(&img.data).zip(&layer) {
             assert!((o - (i + 4.0 * l)).abs() < 1e-5);
         }
@@ -373,7 +405,9 @@ mod tests {
         let out = process(&img, &boost(0, 0.0));
         let structure = WaveletSettings::default().structure;
         let mut layer = Vec::new();
-        for_each_layer(&img, &structure, 1, |_, l| layer = l.to_vec());
+        for_each_layer(&img, &structure, &default_sharpen(), 1, |_, l| {
+            layer = l.to_vec()
+        });
         for ((o, i), l) in out.data.iter().zip(&img.data).zip(&layer) {
             assert!((o - (i - l)).abs() < 1e-5);
         }
@@ -425,8 +459,8 @@ mod tests {
         s.layers[3].gain = 2.0;
         s.layers[5].sharpen = 0.2;
         s.layers[5].gain = 3.0;
-        let decomposition = Decomposition::new(&img, s.structure);
-        assert!(max_diff(&decomposition.compose(&s), &process(&img, &s)) < 1e-5);
+        let decomposition = Decomposition::new(&img, s.structure, s.sharpen());
+        assert!(max_diff(&compose(&decomposition, &img, &s), &process(&img, &s)) < 1e-5);
     }
 
     #[test]
@@ -435,8 +469,8 @@ mod tests {
         let mut s = boost(2, 4.0);
         s.structure.scheme = Scheme::Dyadic;
         s.structure.filter = Filter::Default;
-        let decomposition = Decomposition::new(&img, s.structure);
-        assert!(max_diff(&decomposition.compose(&s), &process(&img, &s)) < 1e-5);
+        let decomposition = Decomposition::new(&img, s.structure, s.sharpen());
+        assert!(max_diff(&compose(&decomposition, &img, &s), &process(&img, &s)) < 1e-5);
         assert_ne!(process(&img, &s), img);
     }
 
@@ -459,14 +493,245 @@ mod tests {
         }
     }
 
+    /// White-ish noise that depends only on the position, so two images share the noise on the same pixels.
+    fn grain(x: usize, y: usize) -> f32 {
+        let mut h = (x as u32).wrapping_mul(0x9E37_79B1) ^ (y as u32).wrapping_mul(0x85EB_CA6B);
+        let mut sum = 0.0;
+        for _ in 0..4 {
+            h ^= h << 13;
+            h ^= h >> 17;
+            h ^= h << 5;
+            sum += h as f32 / u32::MAX as f32 - 0.5;
+        }
+        sum * 0.06
+    }
+
+    /// A noisy disc on a sky without noise that covers `percent` percent of a 256 x 256 image.
+    fn noisy_disc(percent: f32) -> Image {
+        let size = 256usize;
+        let radius = (percent / 100.0 * (size * size) as f32 / std::f32::consts::PI).sqrt();
+        let mut img = Image::new(size as u32, size as u32, 1);
+        for y in 0..size {
+            for x in 0..size {
+                let (dx, dy) = (x as f32 - 127.5, y as f32 - 127.5);
+                if (dx * dx + dy * dy).sqrt() < radius {
+                    img.data[y * size + x] = 0.6 + grain(x, y);
+                } else {
+                    img.data[y * size + x] = 0.05;
+                }
+            }
+        }
+        img
+    }
+
+    /// How much of the finest layer `Denoise 1.0` takes away inside the disc (edge ring left out): 0 = nothing, 1 = all.
+    fn share_of_layer_one_removed(percent: f32) -> f32 {
+        let img = noisy_disc(percent);
+        let size = 256usize;
+        let radius = (percent / 100.0 * (size * size) as f32 / std::f32::consts::PI).sqrt() - 6.0;
+        let mut s = WaveletSettings::default();
+        s.layers[0].denoise = 1.0;
+        let out = process(&img, &s);
+        let mut before = 0.0f64;
+        let mut after = 0.0f64;
+        let structure = s.structure;
+        for_each_layer(&img, &structure, &default_sharpen(), 1, |_, layer| {
+            for y in 0..size {
+                for x in 0..size {
+                    let (dx, dy) = (x as f32 - 127.5, y as f32 - 127.5);
+                    if (dx * dx + dy * dy).sqrt() < radius {
+                        let i = y * size + x;
+                        // The result is image - layer + shrunk layer, so shrunk = result - (image - layer).
+                        let shrunk = out.data[i] - (img.data[i] - layer[i]);
+                        before += f64::from(layer[i].abs());
+                        after += f64::from(shrunk.abs());
+                    }
+                }
+            }
+        });
+        (1.0 - after / before) as f32
+    }
+
     #[test]
-    fn noise_estimate_matches_the_spread_of_the_samples() {
-        // Alternating +-0.5 has a median absolute value of 0.5.
-        let layer: Vec<f32> = (0..1000)
-            .map(|i| if i % 2 == 0 { 0.5 } else { -0.5 })
-            .collect();
-        let sigma = noise_sigma(&layer, 1);
-        assert!((sigma[0] - 0.5 * MAD_TO_SIGMA).abs() < 1e-6);
+    fn denoise_removes_the_same_share_whatever_part_of_the_image_the_object_covers() {
+        let small = share_of_layer_one_removed(2.0);
+        let large = share_of_layer_one_removed(30.0);
+        // The noise sits on the object: it is judged from there, not from the empty sky around it.
+        assert!(small > 0.5, "{small} removed from the small disc");
+        assert!(large > 0.5, "{large} removed from the large disc");
+        assert!(
+            (small - large).abs() <= 0.1 * small.max(large),
+            "{small} against {large}"
+        );
+    }
+
+    /// Uniform white noise in `-0.5..0.5`, the same on every call.
+    fn white_noise(width: u32, height: u32) -> Image {
+        let mut state = 0x2545_F491_4F6C_DD1D_u64;
+        let mut img = Image::new(width, height, 1);
+        for v in &mut img.data {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            *v = (state >> 40) as f32 / (1u64 << 24) as f32 - 0.5;
+        }
+        img
+    }
+
+    fn rms(values: &[f32]) -> f32 {
+        (values.iter().map(|v| v * v).sum::<f32>() / values.len() as f32).sqrt()
+    }
+
+    /// The first layer of `img` for the given *Sharpen* of layer 1.
+    fn layer_one(img: &Image, sharpen: f32) -> Vec<f32> {
+        let mut s = WaveletSettings::default();
+        s.layers[0].sharpen = sharpen;
+        let mut out = Vec::new();
+        for_each_layer(img, &s.structure, &s.sharpen(), 1, |_, l| out = l.to_vec());
+        out
+    }
+
+    #[test]
+    fn a_wider_kernel_catches_more_noise_in_layer_one() {
+        let img = white_noise(96, 96);
+        let widths = [0.05, 0.1, 0.15, 0.2, 0.3];
+        let caught: Vec<f32> = widths.iter().map(|&s| rms(&layer_one(&img, s))).collect();
+        for pair in caught.windows(2) {
+            assert!(pair[0] < pair[1], "{caught:?}");
+        }
+        // Sharpen 0 smooths nothing, so the layer is empty.
+        assert!(layer_one(&img, 0.0).iter().all(|v| *v == 0.0));
+    }
+
+    #[test]
+    fn switching_layer_one_off_takes_out_more_noise_the_wider_its_kernel_is() {
+        let img = white_noise(96, 96);
+        let left = |sharpen: f32| {
+            let mut s = boost(0, 0.0);
+            s.layers[0].sharpen = sharpen;
+            rms(&process(&img, &s).data)
+        };
+        let (start, wider, widest) = (left(DEFAULT_SHARPEN), left(0.15), left(0.2));
+        assert!(start < rms(&img.data), "{start}");
+        assert!(wider < start && widest < wider, "{start} {wider} {widest}");
+    }
+
+    #[test]
+    fn sharpen_does_not_change_how_strongly_the_slider_acts() {
+        // The slider is the factor of the layer, whatever its width: gain 3 adds twice the layer to the image.
+        let img = white_noise(64, 64);
+        for sharpen in [0.1, 0.2] {
+            let mut s = boost(0, 3.0);
+            s.layers[0].sharpen = sharpen;
+            let out = process(&img, &s);
+            let layer = layer_one(&img, sharpen);
+            for ((o, i), l) in out.data.iter().zip(&img.data).zip(&layer) {
+                assert!((o - (i + 2.0 * l)).abs() < 1e-5);
+            }
+        }
+    }
+
+    /// Share of the power of a 128 x 128 piece of the image that lies at periods of 2 to 4 pixels (radial frequency
+    /// 0.25 to 0.5 per pixel), after a Hann window.
+    fn finest_share(layer: &[f32], width: usize, left: usize, top: usize) -> f64 {
+        const N: usize = 128;
+        let window = |i: usize| 0.5 - 0.5 * (std::f64::consts::TAU * i as f64 / N as f64).cos();
+        let mut re = vec![0.0f64; N * N];
+        for y in 0..N {
+            for x in 0..N {
+                re[y * N + x] =
+                    f64::from(layer[(top + y) * width + left + x]) * window(x) * window(y);
+            }
+        }
+        let mut im = vec![0.0f64; N * N];
+        fft_2d(&mut re, &mut im, N);
+        let (mut fine, mut all) = (0.0, 0.0);
+        for v in 0..N {
+            for u in 0..N {
+                let freq = |k: usize| (if k <= N / 2 { k } else { N - k }) as f64 / N as f64;
+                let power = re[v * N + u].powi(2) + im[v * N + u].powi(2);
+                all += power;
+                if freq(u).hypot(freq(v)) >= 0.25 {
+                    fine += power;
+                }
+            }
+        }
+        fine / all
+    }
+
+    /// In-place radix-2 FFT of `n` values at `offset` with the given `stride`.
+    fn fft_1d(re: &mut [f64], im: &mut [f64], offset: usize, stride: usize, n: usize) {
+        let at = |i: usize| offset + i * stride;
+        let mut j = 0;
+        for i in 1..n {
+            let mut bit = n >> 1;
+            while j & bit != 0 {
+                j ^= bit;
+                bit >>= 1;
+            }
+            j |= bit;
+            if i < j {
+                re.swap(at(i), at(j));
+                im.swap(at(i), at(j));
+            }
+        }
+        let mut len = 2;
+        while len <= n {
+            let angle = -std::f64::consts::TAU / len as f64;
+            for start in (0..n).step_by(len) {
+                for k in 0..len / 2 {
+                    let (wr, wi) = ((angle * k as f64).cos(), (angle * k as f64).sin());
+                    let (a, b) = (at(start + k), at(start + k + len / 2));
+                    let tr = re[b] * wr - im[b] * wi;
+                    let ti = re[b] * wi + im[b] * wr;
+                    re[b] = re[a] - tr;
+                    im[b] = im[a] - ti;
+                    re[a] += tr;
+                    im[a] += ti;
+                }
+            }
+            len <<= 1;
+        }
+    }
+
+    fn fft_2d(re: &mut [f64], im: &mut [f64], n: usize) {
+        for y in 0..n {
+            fft_1d(re, im, y * n, 1, n);
+        }
+        for x in 0..n {
+            fft_1d(re, im, x, n, n);
+        }
+    }
+
+    #[test]
+    fn the_finest_noise_stays_in_layer_one_with_the_default_settings() {
+        // The pieces are cut well inside the image, further from the edge than the layers reach.
+        let img = white_noise(192, 192);
+        let s = WaveletSettings::default();
+        let mut shares = Vec::new();
+        for_each_layer(&img, &s.structure, &s.sharpen(), LAYERS, |_, layer| {
+            shares.push(finest_share(layer, 192, 32, 32));
+        });
+        assert!(shares[0] > 0.4, "layer 1 {shares:?}");
+        assert!(shares[1] <= 0.30, "layer 2 {shares:?}");
+        for (k, share) in shares.iter().enumerate().skip(2) {
+            assert!(*share <= 0.10, "layer {} {shares:?}", k + 1);
+        }
+    }
+
+    #[test]
+    fn the_finest_noise_stays_out_of_the_coarse_layers_in_the_dyadic_scheme_too() {
+        let img = white_noise(256, 256);
+        let mut s = WaveletSettings::default();
+        s.structure.scheme = Scheme::Dyadic;
+        let mut shares = Vec::new();
+        for_each_layer(&img, &s.structure, &s.sharpen(), LAYERS, |_, layer| {
+            shares.push(finest_share(layer, 256, 64, 64));
+        });
+        assert!(shares[1] <= 0.30, "{shares:?}");
+        for share in &shares[2..] {
+            assert!(*share <= 0.10, "{shares:?}");
+        }
     }
 
     #[test]

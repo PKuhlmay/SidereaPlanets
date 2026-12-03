@@ -23,6 +23,8 @@ Cada capa tiene un control deslizante de -5,0 a 100,0. El valor del control desl
 
 Empieza con las capas 1 a 3 y súbelas poco a poco. Demasiado en la capa 1 hace que el ruido de la imagen crezca junto con el detalle.
 
+Con el filtro gaussiano (predeterminado), la capa 1 contiene las estructuras más finas y el ruido más fino. Cada una de las capas 2 a 6 contiene solo estructuras de su propio tamaño, sin el ruido de píxel más fino. Así puedes subir las capas 2 y 3 para estructuras medianas, como las bandas de nubes, sin mucho ruido añadido.
+
 ## Qué puedes ajustar
 
 Las capas están en la parte superior del paso. El grupo *Ajustes de Wavelets* con **Espaciado de capas**, **Filtro Wavelet**, **Tamaño de la primera capa**, **Incremento de tamaño**, **Ejecutar Aplicar todo automáticamente**, **Conservar valores de capa en un Stack nuevo** y **Mover todos los controles juntos** está en **Avanzado**.
@@ -31,14 +33,18 @@ Las capas están en la parte superior del paso. El grupo *Ajustes de Wavelets* c
 |---|---|---|
 | Casilla de una capa | Desactivada deja la capa intacta, diga lo que diga su control deslizante | Activada |
 | Control deslizante | Intensidad de la capa. Su valor aparece como texto a la derecha del control deslizante. El botón **Vista previa** de la capa (un ojo) está **Aún no disponible** | 1,0 |
-| **Reducir ruido** | Elimina el detalle débil de la capa, que es sobre todo ruido, antes de reforzarla. 0 es desactivado | 0,00 |
-| **Enfocar** | Ajuste fino de la capa: escala con qué intensidad actúa el control deslizante. Con 0,100 el control deslizante actúa exactamente como se muestra | 0,100 |
+| **Reducir ruido** | Elimina el detalle débil de la capa antes de reforzarla. Lo que cuenta como débil se juzga por el ruido del propio planeta, no por el cielo oscuro que lo rodea, así que el mismo valor actúa igual en un planeta grande y en uno pequeño. 0 es desactivado | 0,00 |
+| **Enfocar** | Anchura del suavizado que recorta esta capa de la imagen. Cuanto mayor, más estructura finísima, y ruido, queda en esta capa. 0 no suaviza nada: la capa está vacía y su control deslizante no hace nada. Los valores por encima de 0,5 actúan como 0,5. La intensidad la fija solo el control deslizante | 0,100 |
 | **Espaciado de capas** | Cómo crecen las capas en tamaño: Lineal (de manera uniforme) o Diádico (2^n: se duplica de una capa a otra) | Lineal |
-| **Filtro Wavelet** | El suavizado con el que se construyen las capas: Predeterminado o Gaussiano (más suave) | Gaussiano |
+| **Filtro Wavelet** | El suavizado con el que se construyen las capas: Predeterminado (spline B3) o Gaussiano | Gaussiano |
 | **Tamaño de la primera capa**, **Incremento de tamaño** | Tamaño de la capa más fina y cuánto crece cada capa siguiente | 1 y 0 |
 | **Restablecer Wavelets** | Un enlace junto al encabezado de las capas. Devuelve todo a los valores iniciales | |
 
 Los valores fuera del rango de los controles deslizantes se recortan a ese rango. Reducir ruido y Enfocar admiten de 0 a 100.
+
+## Quitar el ruido con la capa 1
+
+El ruido más fino está sobre todo en la capa 1. Para quitar más, sube **Enfocar** de la capa 1 de 0,10 a 0,15 y luego a 0,20, y baja el control deslizante de la capa 1; en 0 la capa se elimina por completo. Cuanto mayor es Enfocar, más ruido queda en la capa 1 y se va con ella, pero también más detalle finísimo. Comprueba el resultado en la vista previa.
 
 ## Una imagen algo más oscura
 
@@ -62,7 +68,7 @@ Al mover un control deslizante, la vista previa se actualiza al instante. Solo s
 
 **Actualizar vista previa** calcula el Preview Area una vez más con los ajustes actuales. **Aplicar todo**, el botón de la parte inferior del paso, aplica los ajustes a toda la imagen y abre el paso Guardar (puedes cancelarlo o pausarlo, consulta [Progreso, Cancelar y Pausar](progress-cancel-pause)); después, al mover un control deslizante se vuelve a mostrar la vista previa del área sobre la imagen apilada. **Antes** en el interruptor **Antes/Después** muestra la imagen apilada sin ningún cambio, para comparar.
 
-> Con Reducir ruido, la vista previa juzga la cantidad de ruido a partir del Preview Area y **Aplicar todo** a partir de la imagen completa. Las dos pueden diferir ligeramente.
+> Con Reducir ruido, la vista previa y **Aplicar todo** usan el mismo valor de ruido, así que la vista previa muestra lo que da **Aplicar todo**.
 
 ## Ejecutar Aplicar todo automáticamente, Conservar valores de capa y Mover todos los controles juntos
 

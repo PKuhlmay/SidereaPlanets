@@ -23,6 +23,8 @@ Each layer has a slider from -5.0 to 100.0. The slider value is a factor for tha
 
 Start with layers 1 to 3 and raise them a little at a time. Too much on layer 1 makes the noise of the image grow along with the detail.
 
+With the Gaussian filter (the default), layer 1 holds the finest structures and the finest noise. Each of layers 2 to 6 holds only structures of its own size, without the finest pixel noise. So you can raise layers 2 and 3 for medium structures such as cloud bands without much extra noise.
+
 ## What you can set
 
 The layers are at the top of the step. The group *Wavelet Settings* with **Layer spacing**, **Wavelet filter**, **First layer size**, **Size step**, **Run Do All automatically**, **Keep layer values for a new stack** and **Move all sliders together** is under **Advanced**.
@@ -31,14 +33,18 @@ The layers are at the top of the step. The group *Wavelet Settings* with **Layer
 |---|---|---|
 | Checkbox of a layer | Off leaves the layer untouched, whatever its slider says | On |
 | Slider | Strength of the layer. Its value stands as text to the right of the slider. The **Preview** button of the layer (an eye) is **Not available yet** | 1.0 |
-| **Denoise** | Removes weak detail of the layer, which is mostly noise, before it is strengthened. 0 is off | 0.00 |
-| **Sharpen** | Fine adjustment of the layer: scales how strongly the slider acts. At 0.100 the slider acts exactly as shown | 0.100 |
+| **Denoise** | Removes weak detail of the layer before it is strengthened. What counts as weak is judged from the noise on the planet itself, not from the dark sky around it, so the same value acts the same on a large and on a small planet. 0 is off | 0.00 |
+| **Sharpen** | Width of the smoothing that cuts this layer out of the image. Larger catches more of the finest structure, and of the noise, in this layer. 0 smooths nothing: the layer is empty and its slider does nothing. Values above 0.5 act like 0.5. The slider alone sets the strength | 0.100 |
 | **Layer spacing** | How the layers grow in size: Linear (evenly) or Dyadic (2^n: doubling from layer to layer) | Linear |
-| **Wavelet filter** | The smoothing the layers are built from: Default or Gaussian (smoother) | Gaussian |
+| **Wavelet filter** | The smoothing the layers are built from: Default (B3 spline) or Gaussian | Gaussian |
 | **First layer size**, **Size step** | Size of the finest layer and how much each further layer grows | 1 and 0 |
 | **Reset Wavelets** | A link next to the heading of the layers. Puts everything back to the start values | |
 
 Values outside the sliders' range are cut back to it. Denoise and Sharpen accept 0 to 100.
+
+## Take noise out with layer 1
+
+The finest noise sits mostly in layer 1. To take more of it out, raise **Sharpen** of layer 1 from 0.10 to 0.15 and then to 0.20, and pull the slider of layer 1 down; at 0 the layer is removed entirely. The larger Sharpen is, the more noise is caught in layer 1 and leaves with it, but also more of the finest detail. Check the result in the preview.
 
 ## A slightly darker image
 
@@ -62,7 +68,7 @@ Moving a slider updates the preview at once. Only the *preview area* is calculat
 
 **Update Preview** calculates the preview area once more with the current settings. **Do All**, the button at the bottom of the step, applies the settings to the whole image and opens the Save step (you can cancel or pause it, see [Progress, Cancel and Pause](progress-cancel-pause)); after it, moving a slider shows the preview of the area on the stacked image again. **Before** in the **Before/After** switch shows the stacked image without any change, to compare.
 
-> With Denoise, the preview judges the amount of noise from the preview area, **Do All** from the whole image. The two can differ slightly.
+> With Denoise, the preview and **Do All** use the same noise value, so the preview shows what **Do All** gives.
 
 ## Run Do All automatically, Keep layer values and Move all sliders together
 

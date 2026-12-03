@@ -23,6 +23,8 @@ Jeder Layer hat einen Schieber von −5,0 bis 100,0. Der Wert des Schiebers ist 
 
 Fang mit den Layern 1 bis 3 an und zieh sie in kleinen Schritten hoch. Zu viel auf Layer 1 lässt mit den Details auch das Rauschen des Bildes wachsen.
 
+Mit dem Gauß-Filter (Standard) enthält Layer 1 die feinsten Strukturen und das feinste Rauschen. Jeder der Layer 2 bis 6 enthält nur Strukturen seiner eigenen Größe, ohne das feinste Pixelrauschen. Du kannst Layer 2 und 3 also für mittlere Strukturen wie Wolkenbänder anheben, ohne dass viel Rauschen dazukommt.
+
 ## Was du einstellen kannst
 
 Die Layer stehen oben im Schritt. Die Gruppe *Wavelet-Einstellungen* mit **Layer-Abstufung**, **Wavelet-Filter**, **Größe des ersten Layers**, **Größenschritt**, **Automatisch alles anwenden**, **Layer-Werte für neuen Stack behalten** und **Alle Schieber gemeinsam bewegen** steht unter **Erweitert**.
@@ -31,14 +33,18 @@ Die Layer stehen oben im Schritt. Die Gruppe *Wavelet-Einstellungen* mit **Layer
 |---|---|---|
 | Checkbox eines Layers | Aus lässt den Layer unberührt, egal was sein Schieber sagt | An |
 | Schieber | Stärke des Layers. Sein Wert steht als Text rechts neben dem Schieber. Der Button **Vorschau** des Layers (ein Auge) ist **Noch nicht verfügbar** | 1,0 |
-| **Entrauschen** | Entfernt schwache Details des Layers, die meist Rauschen sind, bevor er verstärkt wird. 0 ist aus | 0,00 |
-| **Schärfen** | Feineinstellung des Layers: skaliert, wie stark der Schieber wirkt. Bei 0,100 wirkt der Schieber genau wie angezeigt | 0,100 |
+| **Entrauschen** | Entfernt schwache Details des Layers, bevor er verstärkt wird. Was als schwach gilt, wird am Rauschen auf dem Planeten selbst beurteilt, nicht am dunklen Himmel drumherum, deshalb wirkt derselbe Wert auf einem großen und auf einem kleinen Planeten gleich. 0 ist aus | 0,00 |
+| **Schärfen** | Breite der Glättung, die diesen Layer aus dem Bild herausschneidet. Größer fängt mehr von der feinsten Struktur und vom Rauschen in diesem Layer. 0 glättet nichts: Der Layer ist leer und sein Schieber tut nichts. Werte über 0,5 wirken wie 0,5. Die Stärke legt allein der Schieber fest | 0,100 |
 | **Layer-Abstufung** | Wie die Layer in der Größe wachsen: Linear (gleichmäßig) oder Dyadisch (2^n: Verdopplung von Layer zu Layer) | Linear |
-| **Wavelet-Filter** | Die Glättung, aus der die Layer gebildet werden: Standard oder Gauß (weicher) | Gauß |
+| **Wavelet-Filter** | Die Glättung, aus der die Layer gebildet werden: Standard (B3-Spline) oder Gauß | Gauß |
 | **Größe des ersten Layers**, **Größenschritt** | Größe des feinsten Layers und wie stark jeder weitere Layer wächst | 1 und 0 |
 | **Wavelets zurücksetzen** | Ein Link neben der Überschrift der Layer. Setzt alles auf die Startwerte zurück | |
 
 Werte außerhalb des Bereichs der Schieber werden auf diesen Bereich zurückgesetzt. Entrauschen und Schärfen nehmen 0 bis 100.
+
+## Rauschen mit Layer 1 herausnehmen
+
+Das feinste Rauschen steckt vor allem in Layer 1. Um mehr davon herauszunehmen, hebe **Schärfen** von Layer 1 von 0,10 auf 0,15 und dann auf 0,20 an und zieh den Schieber von Layer 1 nach unten; bei 0 wird der Layer ganz entfernt. Je größer Schärfen ist, desto mehr Rauschen landet in Layer 1 und geht mit ihm, aber auch desto mehr vom feinsten Detail. Prüf das Ergebnis in der Vorschau.
 
 ## Ein etwas dunkleres Bild
 
@@ -62,7 +68,7 @@ Ein bewegter Schieber aktualisiert die Vorschau sofort. Berechnet wird nur die *
 
 **Vorschau aktualisieren** berechnet die Preview Area mit den aktuellen Einstellungen noch einmal. **Alles anwenden**, der Button unten im Schritt, wendet die Einstellungen auf das ganze Bild an und öffnet den Schritt Speichern (du kannst den Lauf abbrechen oder anhalten, siehe [Fortschritt, Abbrechen und Pause](progress-cancel-pause)); danach zeigt ein bewegter Schieber wieder die Vorschau der Fläche auf dem gestackten Bild. **Vorher** im Schalter **Vorher/Nachher** zeigt zum Vergleich das gestackte Bild ganz ohne Änderung.
 
-> Mit Entrauschen schätzt die Vorschau die Stärke des Rauschens aus der Preview Area, **Alles anwenden** aus dem ganzen Bild. Die beiden können leicht voneinander abweichen.
+> Mit Entrauschen verwenden die Vorschau und **Alles anwenden** denselben Rauschwert, die Vorschau zeigt also, was **Alles anwenden** ergibt.
 
 ## Automatisch alles anwenden, Layer-Werte behalten und Schieber gemeinsam bewegen
 

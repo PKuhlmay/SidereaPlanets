@@ -23,6 +23,8 @@ Ogni livello ha un cursore da -5,0 a 100,0. Il valore del cursore è un fattore 
 
 Inizia con i livelli da 1 a 3 e alzali un poco alla volta. Troppo sul livello 1 fa crescere il rumore dell’immagine insieme al dettaglio.
 
+Con il filtro gaussiano (predefinito), il livello 1 contiene le strutture più fini e il rumore più fine. Ciascuno dei livelli da 2 a 6 contiene solo strutture della propria dimensione, senza il rumore di pixel più fine. Puoi quindi alzare i livelli 2 e 3 per le strutture medie, come le bande nuvolose, senza molto rumore in più.
+
 ## Che cosa puoi impostare
 
 I livelli sono in alto nel passo. Il gruppo *Impostazioni Wavelet* con **Spaziatura dei livelli**, **Filtro Wavelet**, **Dimensione del primo livello**, **Passo di dimensione**, **Esegui Applica tutto automaticamente**, **Mantieni i valori dei livelli per un nuovo stack** e **Muovi insieme tutti i cursori** è sotto **Avanzate**.
@@ -31,14 +33,18 @@ I livelli sono in alto nel passo. Il gruppo *Impostazioni Wavelet* con **Spaziat
 |---|---|---|
 | Casella di un livello | Disattivata lascia il livello intatto, qualunque cosa dica il suo cursore | Attiva |
 | Cursore | Intensità del livello. Il suo valore appare come testo a destra del cursore. Il pulsante **Anteprima** del livello (un occhio) è **Non ancora disponibile** | 1,0 |
-| **Rumore** | Rimuove i dettagli deboli del livello, che sono per lo più rumore, prima che venga rafforzato. 0 è disattivato | 0,00 |
-| **Nitidezza** | Regolazione fine del livello: scala quanto intensamente agisce il cursore. A 0,100 il cursore agisce esattamente come indicato | 0,100 |
+| **Rumore** | Rimuove i dettagli deboli del livello prima che venga rafforzato. Ciò che conta come debole viene giudicato dal rumore sul pianeta stesso, non dal cielo scuro intorno, per cui lo stesso valore agisce allo stesso modo su un pianeta grande e su uno piccolo. 0 è disattivato | 0,00 |
+| **Nitidezza** | Larghezza dell’attenuazione che ritaglia questo livello dall’immagine. Più è grande, più struttura finissima, e rumore, viene catturata in questo livello. 0 non attenua nulla: il livello è vuoto e il suo cursore non fa nulla. I valori sopra 0,5 agiscono come 0,5. L’intensità la imposta solo il cursore | 0,100 |
 | **Spaziatura dei livelli** | Come crescono i livelli in dimensione: Lineare (in modo uniforme) o Diadica (2^n: raddoppiano da un livello al successivo) | Lineare |
-| **Filtro Wavelet** | L’attenuazione da cui sono costruiti i livelli: Predefinito o Gaussiano (più morbido) | Gaussiano |
+| **Filtro Wavelet** | L’attenuazione da cui sono costruiti i livelli: Predefinito (spline B3) o Gaussiano | Gaussiano |
 | **Dimensione del primo livello**, **Passo di dimensione** | Dimensione del livello più fine e di quanto cresce ogni livello successivo | 1 e 0 |
 | **Reimposta Wavelets** | Un link accanto al titolo dei livelli. Riporta tutto ai valori iniziali | |
 
 I valori fuori dall’intervallo dei cursori vengono riportati al limite. Rumore e Nitidezza accettano da 0 a 100.
+
+## Togliere il rumore con il livello 1
+
+Il rumore più fine si trova soprattutto nel livello 1. Per toglierne di più, alza **Nitidezza** del livello 1 da 0,10 a 0,15 e poi a 0,20, e abbassa il cursore del livello 1; a 0 il livello viene rimosso del tutto. Più è grande Nitidezza, più rumore viene catturato nel livello 1 e se ne va con esso, ma anche più dettaglio finissimo. Controlla il risultato nell’anteprima.
 
 ## Un’immagine leggermente più scura
 
@@ -62,7 +68,7 @@ Muovere un cursore aggiorna subito l’anteprima. Viene calcolata solo la *Previ
 
 **Aggiorna anteprima** calcola ancora una volta la Preview Area con le impostazioni attuali. **Applica tutto**, il pulsante in fondo al passo, applica le impostazioni all’intera immagine e apre il passo Salva (puoi annullarlo o metterlo in pausa, vedi [Avanzamento, Annulla e Pausa](progress-cancel-pause)); dopo, muovere un cursore mostra di nuovo l’anteprima dell’area sull’immagine dello stack. **Prima** nell’interruttore **Prima/Dopo** mostra l’immagine dello stack senza alcuna modifica, per confrontare.
 
-> Con Rumore, l’anteprima valuta la quantità di rumore dalla Preview Area, **Applica tutto** dall’intera immagine. I due valori possono differire leggermente.
+> Con Rumore, l’anteprima e **Applica tutto** usano lo stesso valore di rumore, quindi l’anteprima mostra ciò che dà **Applica tutto**.
 
 ## Esegui Applica tutto automaticamente, Mantieni i valori dei livelli e Muovi insieme tutti i cursori
 

@@ -6,15 +6,18 @@ und was nicht, steht im letzten Abschnitt „Regressionsprüfung und PSNR-Schwel
 
 ## Modell
 
-Das Bild wird in sechs Detailebenen und einen Rest zerlegt. Ebene `n` ist die Differenz zwischen dem
-`n−1`-mal und dem `n`-mal geglätteten Bild, enthält also die Strukturen einer Größenordnung (Ebene 1 die
+Das Bild wird in sechs Detailebenen und einen Rest zerlegt. Jede Ebene enthält die Strukturen einer Größenordnung (Ebene 1 die
 feinsten). Jede Ebene bekommt Verstärkung, optional Entrauschen, dann wird alles wieder addiert:
 
 ```
-G0 = Bild,  G(n) = Glätten(G(n−1), Abstand_n)
-Ebene_n    = G(n−1) − G(n)
-Ergebnis   = Bild + Σ_n ( Gain_n · Denoise(Ebene_n) − Ebene_n )      // Rest = G6, bleibt unverändert
+Ebene_n    = Basis_n − Glätten(Basis_n, Abstand_n, Sharpen_n)
+Ergebnis   = Bild + Σ_n ( Gain_n · Denoise(Ebene_n) − Ebene_n )      // der Rest bleibt unverändert
 ```
+
+`Basis_1` ist das Bild. Jede weitere Basis ist das geglättete Bild der Ebene davor; nur beim Filter Gaussian beginnt Ebene 2 beim mit
+B3-Spline geglätteten Bild (Abschnitt Glätten). Ebene 1 enthält so bei Gaussian das ganze feinste Pixelrauschen, das ihr schmaler Kern erreicht, die
+Ebenen 2 bis 6 enthalten nur Strukturen ihrer Größe. Die Ebenen ergänzen sich daher nicht mehr zu „Bild − Rest“, solange der Filter Gaussian ist; das
+macht nichts, denn die Summe über `Gain · … − Ebene` ändert das Bild nur, wo ein Regler abweicht.
 
 Bei neutralen Einstellungen (alle Regler 1.0, Denoise 0) liefern die Ebenen **bitgleich** das Eingabebild (`wavelet::process`).
 Danach folgt die Tonkennlinie (nächster Abschnitt); erst sie macht *Do All* und die Vorschau zum fertigen Ergebnis.
@@ -24,20 +27,33 @@ veränderten Ebene wird nicht weiter zerlegt.
 ### Glätten
 
 Getrennter 3- bzw. 5-Tap-Kern (erst waagerecht, dann senkrecht), Taps `Abstand_n` Pixel auseinander
-(à trous), Bildränder durch Wiederholen der Randpixel.
+(à trous), Bildränder durch Wiederholen der Randpixel. *Sharpen* einer Ebene bestimmt die Breite ihres Kerns (`Structure::taps`); je größer, desto
+mehr zieht die Glättung von den Nachbarn heran und desto mehr vom Feinen bleibt in der Ebene hängen. Der Regler bestimmt allein die Verstärkung.
 
-| Wavelet filter | Kern (eindimensional) | Hinweis |
+| Wavelet filter | Kern (eindimensional), `s` = Sharpen | Hinweis |
 |---|---|---|
-| Gaussian (Standard) | `0.05 · 0.90 · 0.05` | fest, Sharpen ändert die Kernbreite nicht; durch den Regressionstest für Ebene 1 gedeckt |
-| Default | B3-Spline `1 4 6 4 1 / 16` | Entwurfsentscheidung (übliche Wahl bei à-trous-Wavelets), nicht gegen eine Referenz geprüft |
+| Gaussian (Standard) | `s/2 · (1 − s) · s/2`, `s` auf 0 … 0,5 begrenzt; Standard 0,1 = `0.05 · 0.90 · 0.05` | Standardwert durch den Regressionstest für Ebene 1 gedeckt; `s = 0` glättet nichts (Ebene leer), `s = 0,5` ist der Binomialkern `1 2 1 / 4`, darüber würde der Kern kein Tiefpass mehr |
+| Default | `t` mal B3-Spline `1 4 6 4 1 / 16` plus `(1 − t)` mal Identität, `t = s / 0,1` auf 0 … 1,6 begrenzt; Standard = B3-Spline | Entwurfsentscheidung; bei `t = 1,6` ist der mittlere Tap 0 |
 
 | Waveletscheme | Abstand der Taps in Ebene `n` (n ab 0) | Hinweis |
 |---|---|---|
 | Linear (Standard) | `Initial + n · (1 + Step)`, mit Standardwerten 1, 2, 3, 4, 5, 6 | Ebene 1 durch den Regressionstest gedeckt, die übrigen Ebenen nicht |
 | Dyadic (2^n) | `Initial · 2^n`: 1, 2, 4, 8, 16, 32 | Entwurfsentscheidung, nicht gegen eine Referenz geprüft |
 
-Wegen des Taps-Abstands hängt ein Pixel des Ergebnisses von Pixeln bis zu `Σ Abstand · Reichweite` entfernt ab
-(Standard 21 px, Dyadic mit Gaussian 63 px). Diesen Rand (`Structure::margin`) rechnet die Vorschau mit.
+**Warum Ebene 2 bei B3 beginnt (Gaussian).** Der Standardkern `0.05 · 0.90 · 0.05` zieht nur 10 % von den Nachbarn heran; auch mit größerem Abstand
+bleibt jedes Pixelrauschen im geglätteten Bild fast erhalten und gelangt in jede Ebene. Gemessen an weißem Rauschen (512 × 512) lagen so 96 / 69 / 61 / 71 / 75 / 69 %
+der Leistung von Ebene 1–6 bei Perioden von 2 bis 4 Pixeln: wer Ebene 2 oder 3 verstärkte, verstärkte das feinste Rauschen mit, und Denoise auf Ebene 1
+erreichte es nicht. Ebene 1 selbst muss mit dem Standardwert bitgleich bleiben (der Wert ist durch den Regressionstest gedeckt und die Einstellungen aus
+der Praxis bauen darauf auf), setzt man aber bei Ebene 2 mit dem davon geglätteten Bild fort, enthält das noch die Hälfte des feinsten Rauschens
+(gemessen 76–92 % in Ebene 2). Deshalb beginnen die Ebenen ab 2 beim Bild, das einmal mit dem B3-Spline (Abstand 1) geglättet ist: das feinste Rauschen
+kommt dort nicht mehr vor. Ebene 2 liegt damit bei etwa 21 %, Ebene 3 bis 6 bei höchstens 6 % ihrer Leistung bei 2 bis 4 Pixeln (Tests
+`the_finest_noise_stays_in_layer_one_with_the_default_settings` und `…_in_the_dyadic_scheme_too`; Schwellen 30 % und 10 %). Der Preis: der Anteil
+des feinsten Rauschens, den Ebene 1 mit ihrem schmalen Kern nicht erreicht, gehört zu keiner Ebene, bleibt also vom Regler unberührt (wie
+zuvor, nur dass er jetzt auch nicht mehr in den Ebenen 2 bis 6 steckt). Der Filter Default (B3) braucht das nicht: sein Kern entfernt das feinste Rauschen
+schon in Ebene 1, die Ebenen bleiben eine lückenlose Folge geglätteter Bilder.
+
+Wegen des Taps-Abstands hängt ein Pixel des Ergebnisses von Pixeln bis zu `Σ Abstand · Reichweite` entfernt ab, bei Gaussian ab Ebene 2 dazu zwei Pixel für
+den B3-Spline (Standard 23 px, Dyadic mit Gaussian 65 px). Diesen Rand (`Structure::margin`) rechnet die Vorschau mit.
 
 ### Tonkennlinie
 
@@ -78,13 +94,34 @@ Namen der Häkchen (Entwurfsentscheidung).
 | Feld | Wirkung | Hinweis |
 |---|---|---|
 | Regler (Gain, −5.0 … 100.0, Reglerposition ÷ 10) | Faktor der Ebene, 1.0 = unverändert, 0 = Ebene entfernt, negativ kehrt sie um | Ebene 1 mit 10.0 durch den Regressionstest gedeckt |
-| Sharpen (Standard 0.100) | skaliert die Abweichung des Reglers von 1.0: `1 + (Gain − 1) · Sharpen / 0.1`. Bei 0.100 wirkt der Regler genau wie angezeigt | Entwurfsentscheidung; nur der Wert 0.100 ist durch den Regressionstest gedeckt |
-| Denoise (Standard 0.00) | Soft-Threshold der Ebene vor der Verstärkung: Schwelle = `Denoise · σ`, σ = 1,4826 · Median der Beträge der Ebene (je Kanal). 0 = aus | Entwurfsentscheidung |
+| Sharpen (Standard 0.100) | Breite des Glättungskerns der Ebene (Abschnitt Glätten); der Regler wird nicht mehr davon skaliert | Entwurfsentscheidung; nur der Wert 0.100 ist durch den Regressionstest gedeckt |
+| Denoise (Standard 0.00) | Soft-Threshold der Ebene vor der Verstärkung: Schwelle = `Denoise · σ`, σ nach dem Abschnitt Rauschmaß (je Kanal). 0 = aus | Entwurfsentscheidung |
 | Häkchen | aus = Ebene bleibt unverändert (Gain 1, kein Denoise) | Entwurfsentscheidung |
 
 Grenzen: Gain wird auf −5 … 100 begrenzt, Denoise und Sharpen auf 0 … 100,
 Initial Layer auf 1 … 64, Step Increment auf 0 … 64 (`WaveletSettings::clamped`); beim Tippen werden also beliebige Werte angenommen und
 auf diese Grenzen gekürzt.
+
+### Rauschmaß
+
+σ ist die robuste Standardabweichung der Ebene: 1,4826 · Median der Beträge (`noise::Probe::sigma`), je Kanal. Ein Planetenbild ist meist fast
+rauschfreier Himmel, auf dem Planeten ist das Rauschen viel stärker; über das ganze Bild gemessen war σ beim Jupiter-Stack (Planet 22 % des Bildes) 2- bis 5-mal,
+beim Saturn vom 2022-09-22 (Planet 1 %) 7- bis 720-mal zu klein, und derselbe Denoise-Wert wirkte je nach Planetengröße völlig verschieden. σ wird deshalb nur
+auf den Pixeln des Objekts gemessen (Entwurfsentscheidung):
+
+1. Helligkeit eines Pixels = Mittel seiner Kanäle im Bild, aus dem die Ebenen gebaut werden (also Luminanz bei LRGB und Gray).
+2. Himmel = Median der Helligkeit, hell = 99,9. Perzentil (einzelne heiße Pixel setzen den Maßstab nicht); beide aus höchstens 65 536 gleichmäßig gewählten Pixeln.
+3. Objekt = alle Pixel, deren Helligkeit mehr als 10 % des Wegs vom Himmel zum hellen Wert über dem Himmel liegt.
+4. Ist der Unterschied zwischen Himmel und hellem Wert kleiner als 1e-5 (ebenes Bild) oder das Objekt kleiner als 256 Pixel, gilt das ganze Bild.
+5. σ jeder Ebene folgt aus höchstens 65 536 gleichmäßig aus dem Objekt gewählten Pixeln (immer dieselben für alle Ebenen).
+
+Die Wahl ist ein Maß, kein Segmentieren: der Schwellenwert 10 % lässt das Objekt samt Rand und dunklem Limb drin und den Himmel draußen; fehlt ein klarer Himmel (Mond füllt
+das Bild), ist es die hellere Hälfte. Kanten sind in der Ebene stark, ändern den Median aber kaum.
+
+**Vorschau gleich *Do All*.** *Do All* misst σ der Ebenen beim Durchlauf am ganzen Bild. Die Vorschau bekommt dieselben Werte: `Previewer` zerlegt einmal
+das ganze Arbeitsbild (`noise_levels`, bis zur letzten Ebene mit Denoise) und behält die Werte, bis sich Waveletscheme, Filter, Initial Layer,
+Step Increment, Sharpen, der Farbmodus oder die Zahl der entrauschten Ebenen ändern. Das kostet beim ersten Denoise ein Mal die Zerlegung des ganzen Bildes
+(2048 × 2048: 170 statt 30 ms, dann wieder 4 ms je Reglerschritt); Regler und Denoise-Wert ändern σ nicht.
 
 *Automatic*, *Hold Wavelet Setting*, *Use Linked Wavelets* und die Schaltfläche *Preview* je Ebene betreffen nur
 die Bedienung und liegen nicht im Rechenkern.
@@ -95,11 +132,10 @@ Maßnahmen aus `docs/gui-toolkit.md` (Spike):
 
 - **Ausschnitt statt Gesamtbild**: `Previewer::render` verarbeitet nur den Bereich (*Processing Area*, Standard
   512 px, `Region::centered`) plus den Rand, den die Ebenen brauchen. Das Ergebnis ist pixelgleich zum
-  entsprechenden Ausschnitt von `process`. Einziger Unterschied: das Rauschmaß für *Denoise* wird aus dem
-  verarbeiteten Bereich geschätzt, nicht aus dem ganzen Bild.
+  entsprechenden Ausschnitt von `process`, auch mit *Denoise*: das Rauschmaß ist das des ganzen Bildes (Abschnitt Rauschmaß).
 - **Ebenen bleiben erhalten**: Die Zerlegung (sechs Ebenen des Bereichs) wird nur neu gebaut, wenn sich Waveletscheme,
-  Filter, Initial Layer oder Step Increment ändern oder der Bereich den gespeicherten verlässt. Ein Regler, Denoise
-  oder Sharpen ändern nur die Summe; Ebenen, die nichts ändern, entfallen dabei ganz.
+  Filter, Initial Layer, Step Increment oder Sharpen ändern oder der Bereich den gespeicherten verlässt. Ein Regler oder Denoise
+  ändern nur die Summe; Ebenen, die nichts ändern, entfallen dabei ganz. Sharpen ist ein Feld, kein Regler: es baut die Zerlegung neu.
 - **RGBA mit `rayon`**: `rgba_region` wandelt zeilenweise parallel um und schneidet dabei den Bereich aus.
 - **Übertragung**: per `invoke` mit Binärantwort (`tauri::ipc::Response`, kein JSON, kein Base64). Die Antwort hat 16 Byte Kopf
   (x, y, Breite, Höhe als u32 LE), dann RGBA. Ein Bild ohne Farbe (Mono-Aufnahme oder *Color* aus) schickt nur ein Byte je Pixel
@@ -254,15 +290,31 @@ bleibt in der Mitte stehen; dann hilft ein größerer Radius.
 
 ### Denoise
 
-Kantenerhaltende Glättung, ein **bilateraler Filter** über ein 5 × 5-Fenster, vom Ergebnis mit dem ungefilterten Bild mit der Stärke gemischt:
+Kantenerhaltendes Entrauschen durch **Wavelet-Schrumpfung** über drei Größen (`refine::denoise`). Entwurfsentscheidung statt eines festen
+bilateralen Filters (so bis 1.4.0: 5 × 5-Fenster, feste Helligkeitsgrenze σr 0,01 bis 0,15): ein bilateraler Filter kennt das Rauschen des Bildes nicht,
+sein Fenster erreicht keine Rauschflecken von mehreren Pixeln, und bei starkem Rauschen bestimmt der verrauschte Mittelpixel die Gewichte (Huang/Fuh;
+Prasa/Nicolls). Gemessen an Jupiter und Saturn (Abschnitt Gemessene Werte unten) lag das Rauschen nach dem alten Filter bei 91/82/65 % (Jupiter) und 99/98/96 % (Saturn)
+bei 20/40/80 %; Kontrast und Wolkenbänder litten dabei nicht, die Einschätzung „Bänder werden wie Rauschen gemittelt“ stimmte also **nicht**, die Schwäche
+und die feste Grenze stimmten.
 
-- Gewicht eines Nachbarn: `exp(−d² / 2σs²) · exp(−e² / 2σr²)`, `d` Abstand in Pixeln (σs = 1,2), `e` die Wurzel des mittleren Quadrats der
-  Kanaldifferenzen zum mittleren Pixel (alle Kanäle zugleich, damit auch Farbkanten bleiben).
-- `σr` wächst mit der Stärke *s* (0 bis 1) von 0,01 auf 0,15: `σr = 0,01 + 0,14 · s`.
-- `S' = S + s · (Mittel − S)`; Nachbarn außerhalb des Bildes zählen nicht.
+1. Je Kanal wird das Bild mit dem B3-Spline (`1 4 6 4 1 / 16`, Tap-Abstand 1, 2 und 4) in drei Detailstufen und einen Rest zerlegt (wie die Ebenen,
+   aber unabhängig von den Wavelet-Einstellungen). Stufe 3 reicht bis zu Flecken von etwa 8 Pixeln.
+2. Das Rauschmaß σ der feinsten Stufe wird auf dem Objekt gemessen, genau wie bei *Denoise* der Ebenen (`wavelet::Probe`, Abschnitt Rauschmaß, aus dem Bild,
+   das gerade entrauscht wird); σ der beiden gröberen Stufen folgt daraus mit den Verhältnissen für weißes Rauschen: `0,2254` und `0,0964`
+   (gemessen an dieser Zerlegung; Starck und Murtagh geben dieselben Verhältnisse für den zweidimensionalen B3-Spline an).
+3. Schwelle einer Stufe `t = 3 · s · σ_Stufe` (Stärke *s* von 0 bis 1). Ein Detailwert `d` wird zu `d · (1 − (t / d)²)` für `|d| > t`, sonst 0 (nicht-negative
+   Garrote: stetig wie die weiche Schwelle, aber starke Details wie Planetenrand und schwache Bänder verlieren fast nichts; die weiche Schwelle nahm den Teststreifen bei 40 %
+   11 statt 6 % Kontrast).
+4. Ergebnis = Rest + geschrumpfte Details. Stärke 0 gibt das Bild bitgleich zurück (kein Durchlauf).
+
+Das Maß der feinsten Stufe wird aus ihrem Median gewonnen und verfehlt bei **korreliertem** Rauschen (Flecken durch verstärkte Ebenen 2 und 3) den
+Anteil, der in den gröberen Stufen steckt: solche Flecken gehen weniger weit zurück als weißes Rauschen (Test: 62 % des Fleckenrauschens bleiben bei 40 % übrig, der alte Filter ließ 83 %; weißes Rauschen: 26 %). Die Hilfe empfiehlt als Startwert 40 %.
 
 Eigenschaften (Tests): Stärke 0 bitgleich; ein ebenes Bild bleibt eben; das Rauschen eines ebenen Feldes nimmt mit der Stärke ab; eine Kante mit
-Kontrast 0,75 ändert sich um weniger als 0,01.
+Kontrast 0,75 bleibt; Streifen mit Kontrast 0,05 und Rauschen 0,02 (16 Pixel breit): bei 40 % bleibt höchstens die Hälfte des Rauschens und mindestens 90 % des
+Kontrasts (`denoise_removes_half_the_noise_of_a_weak_pattern_and_keeps_its_contrast`); dasselbe Verhältnis für schwaches und starkes Rauschen
+(`denoise_acts_the_same_on_weak_and_strong_noise`); Flecken von einigen Pixeln gehen zurück (`denoise_reaches_noise_that_is_several_pixels_wide`); das Rauschmaß kommt
+von der Scheibe, nicht vom rauschfreien Himmel (`denoise_measures_the_noise_on_the_planet_not_on_the_sky`).
 
 ### Maske
 
@@ -351,4 +403,35 @@ Regressionstests schützen sie nur noch gegen Änderungen, nicht gegen das fremd
 
 Für die Ebenen 2 bis 6, Dyadic, den Filter Default, Denoise, Sharpen ungleich 0.100, Initial Layer und Step Increment ungleich 1 und 0
 sowie abgeschaltete Häkchen gibt es kein gespeichertes Ergebnis; dort prüfen nur Unit-Tests die Eigenschaften (Bitgleichheit bei neutralen
-Reglern, Vorschau gleich *Do All*, Skalierung durch Sharpen).
+Reglern, Vorschau gleich *Do All*, Breite des Kerns durch Sharpen, Rauschanteil der Ebenen, Rauschmaß auf dem Objekt).
+
+Die Referenzen mussten für die Änderungen an Sharpen, den Ebenen 2 bis 6 und Denoise (PLANETS-37 bis 39) **nicht** neu erzeugt werden: sie nutzen Ebene 1 bei
+Sharpen 0.100 ohne Denoise, und der Kern dieser Ebene ist bitgleich geblieben (Test `the_start_width_gives_the_kernels_of_before`).
+
+### Gemessene Werte
+
+Gemessen mit `crates/io/tests/denoise_measure.rs` (`--ignored`, Release), am Jupiter-Stack (`re-local/reference-own/jupiter-stack.tif`, Planet 21,7 % des Bildes) und am
+Saturn vom 2022-09-22 (Planet 0,7 %). „Rest“ = Anteil von Ebene 1 auf dem Inneren des Planeten (8 Pixel vom Rand entfernt) nach *Denoise* der Ebene 1:
+
+| Denoise der Ebene 1 | Jupiter vorher | Jupiter nachher | Saturn vorher | Saturn nachher |
+|---|---|---|---|---|
+| 0,25 | 86 % | 73 % | 95 % | 72 % |
+| 1,0 | 51 % | 23 % | 81 % | 22 % |
+| 3,0 | 9 % | 0 % | 54 % | 0 % |
+
+Karte *Denoise* (Prozent) nach typischer Schärfung (Ebene 1 = 6, Ebene 2 = 3, Ebene 3 = 2; Rauschen = Leistung der Größen von 0,8 bis 2 Pixel auf dem Planeten, Bandkontrast = Größen von 3 bis 15 Pixel,
+beide bezogen auf den Wert bei 0 %):
+
+| Denoise | Jupiter, Rauschen alt → neu | Jupiter, Bandkontrast neu | Saturn, Rauschen alt → neu | Saturn, Bandkontrast neu |
+|---|---|---|---|---|
+| 20 % | 91 → 89 % | 100 % | 99 → 99 % | 100 % |
+| 40 % | 82 → 73 % | 99 % | 98 → 97 % | 99 % |
+| 80 % | 65 → 53 % | 99 % | 96 → 95 % | 99 % |
+
+Der Planet im Saturn-Bild ist kaum verrauscht: dort bleibt die Karte, jetzt am gemessenen Rauschen ausgerichtet, schwach, weil es wenig zu entfernen gibt.
+
+| Messung | Wert | Test |
+|---|---|---|
+| Anteil der Leistung bei Perioden von 2–4 px je Ebene 1–6, weißes Rauschen, Standard (Linear) | 52 / 21 / 6 / 3 / 5 / 6 % | `the_finest_noise_stays_in_layer_one_with_the_default_settings` (Ebene 2 ≤ 30 %, ab 3 ≤ 10 %) |
+| Zeit eines Reglerschritts mit und ohne Denoise (Release, 512 px) | 1,7 bis 4,3 ms (Budget 50 ms) | `wavelet_preview_timing` |
+| *Do All*, sechs Ebenen, 2048 × 2048 | 54 ms vorher, 63 ms nachher (ein weiterer Glättungsschritt für den B3-Anker) | `wavelet_preview_timing`, `do_all_time_of_the_whole_image` |

@@ -23,6 +23,8 @@ Chaque couche a un curseur de -5,0 à 100,0. La valeur du curseur est un facteur
 
 Commencez par les couches 1 à 3 et augmentez-les un peu à la fois. Trop sur la couche 1 fait croître le bruit de l’image avec le détail.
 
+Avec le filtre gaussien (par défaut), la couche 1 contient les structures les plus fines et le bruit le plus fin. Chacune des couches 2 à 6 ne contient que des structures de sa propre taille, sans le bruit de pixel le plus fin. Vous pouvez donc augmenter les couches 2 et 3 pour les structures moyennes, comme les bandes nuageuses, sans beaucoup de bruit en plus.
+
 ## Ce que vous pouvez régler
 
 Les couches se trouvent en haut de l’étape. Le groupe *Réglages Wavelets* avec **Espacement des couches**, **Filtre Wavelet**, **Taille de la première couche**, **Pas de taille**, **Lancer Tout appliquer automatiquement**, **Garder les valeurs des couches pour un nouveau stack** et **Déplacer tous les curseurs ensemble** est sous **Avancé**.
@@ -31,14 +33,18 @@ Les couches se trouvent en haut de l’étape. Le groupe *Réglages Wavelets* av
 |---|---|---|
 | Case d’une couche | Désactivée, la couche reste intacte, quoi que dise son curseur | Activée |
 | Curseur | Intensité de la couche. Sa valeur s’affiche sous forme de texte à droite du curseur. Le bouton **Aperçu** de la couche (un œil) est **Pas encore disponible** | 1,0 |
-| **Débruitage** | Supprime le détail faible de la couche, qui est surtout du bruit, avant de la renforcer. 0 est désactivé | 0,00 |
-| **Accentuation** | Réglage fin de la couche : met à l’échelle l’action du curseur. À 0,100, le curseur agit exactement comme indiqué | 0,100 |
+| **Débruitage** | Supprime le détail faible de la couche avant de la renforcer. Ce qui compte comme faible est jugé d’après le bruit sur la planète elle-même, et non d’après le ciel sombre autour, si bien que la même valeur agit de la même façon sur une grande et sur une petite planète. 0 est désactivé | 0,00 |
+| **Accentuation** | Largeur du lissage qui découpe cette couche dans l’image. Plus elle est grande, plus la couche capte de structure très fine, et de bruit. 0 ne lisse rien : la couche est vide et son curseur ne fait rien. Les valeurs au-dessus de 0,5 agissent comme 0,5. Seul le curseur règle l’intensité | 0,100 |
 | **Espacement des couches** | Comment les couches grandissent en taille : Linéaire (régulièrement) ou Dyadique (2^n : doublement d’une couche à l’autre) | Linéaire |
-| **Filtre Wavelet** | Le lissage à partir duquel les couches sont construites : Par défaut ou Gaussien (plus lisse) | Gaussien |
+| **Filtre Wavelet** | Le lissage à partir duquel les couches sont construites : Par défaut (spline B3) ou Gaussien | Gaussien |
 | **Taille de la première couche**, **Pas de taille** | Taille de la couche la plus fine et de combien chaque couche suivante grandit | 1 et 0 |
 | **Réinitialiser les Wavelets** | Un lien à côté du titre des couches. Remet tout aux valeurs de départ | |
 
 Les valeurs hors de la plage des curseurs sont ramenées à ses limites. Débruitage et Accentuation acceptent de 0 à 100.
+
+## Retirer le bruit avec la couche 1
+
+Le bruit le plus fin se trouve surtout dans la couche 1. Pour en retirer davantage, faites passer **Accentuation** de la couche 1 de 0,10 à 0,15, puis à 0,20, et baissez le curseur de la couche 1 ; à 0, la couche est entièrement supprimée. Plus Accentuation est grande, plus de bruit est capté dans la couche 1 et part avec elle, mais aussi plus de détail très fin. Vérifiez le résultat dans l’aperçu.
 
 ## Une image un peu plus sombre
 
@@ -62,7 +68,7 @@ Déplacer un curseur actualise l’aperçu aussitôt. Seule la *Preview Area* es
 
 **Actualiser l’aperçu** calcule de nouveau la Preview Area avec les réglages actuels. **Tout appliquer**, le bouton en bas de l’étape, applique les réglages à toute l’image et ouvre l’étape Enregistrer (vous pouvez l’annuler ou le mettre en pause, voir [Progression, annulation et pause](progress-cancel-pause)) ; ensuite, déplacer un curseur montre de nouveau l’aperçu de la zone sur l’image empilée. **Avant** dans l’interrupteur **Avant/Après** montre l’image empilée sans aucune modification, pour comparer.
 
-> Avec Débruitage, l’aperçu juge la quantité de bruit à partir de la Preview Area, **Tout appliquer** à partir de l’image entière. Les deux peuvent différer légèrement.
+> Avec Débruitage, l’aperçu et **Tout appliquer** utilisent la même valeur de bruit : l’aperçu montre donc ce que donne **Tout appliquer**.
 
 ## Lancer Tout appliquer automatiquement, Garder les valeurs des couches et Déplacer tous les curseurs ensemble
 

@@ -1,7 +1,10 @@
 //! Live preview of the Wavelet tab: only the visible area is processed and converted to RGBA
 //! (measures from `docs/gui-toolkit.md`, section *Maßnahmen für die Live-Vorschau*).
 
-use super::{ColourMode, Decomposition, LAYERS, WaveletSettings, finish, uses_luma};
+use super::{
+    ColourMode, Decomposition, LAYERS, NoiseLevels, Structure, WaveletSettings, finish,
+    noise_levels, uses_luma,
+};
 use crate::Image;
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -139,13 +142,35 @@ struct Cached {
     decomposition: Decomposition,
 }
 
+/// The noise levels *Denoise* works against, measured on the whole image (not on the area), and what they were
+/// measured for. *Do All* measures the same values, so the preview agrees with it.
+struct CachedNoise {
+    luma: bool,
+    structure: Structure,
+    sharpen: [f32; LAYERS],
+    levels: NoiseLevels,
+}
+
+impl CachedNoise {
+    /// Whether the levels of the first `layers` layers are the ones these settings need.
+    fn serves(&self, luma: bool, settings: &WaveletSettings, layers: usize) -> bool {
+        let sharpen = settings.sharpen();
+        self.luma == luma
+            && self.structure == settings.structure
+            && self.levels.layers() >= layers
+            && self.sharpen[..self.levels.layers()] == sharpen[..self.levels.layers()]
+    }
+}
+
 /// Renders previews of one source image. The layers of the area are kept between calls, so moving a
-/// slider recombines them instead of decomposing again.
+/// slider recombines them instead of decomposing again. The noise level that *Denoise* needs is kept as well, and
+/// measured again only when the layers it comes from change.
 pub struct Previewer {
     source: Arc<Image>,
     /// The luminance of the source, made when [`ColourMode::Lrgb`] or [`ColourMode::Gray`] first needs it.
     luma: Option<Arc<Image>>,
     cache: Option<Cached>,
+    noise: Option<CachedNoise>,
 }
 
 impl Previewer {
@@ -154,6 +179,7 @@ impl Previewer {
             source,
             luma: None,
             cache: None,
+            noise: None,
         }
     }
 
@@ -176,8 +202,8 @@ impl Previewer {
     /// returned [`Preview::region`] says what was rendered.
     ///
     /// The area around the region is processed too, as far as the layers reach, so that the result is
-    /// the same as cutting the region out of [`super::do_all`]. Only the noise level that *Denoise*
-    /// relies on is estimated from the processed area instead of from the whole image.
+    /// the same as cutting the region out of [`super::do_all`]. The noise level that *Denoise* relies on
+    /// is the one of the whole image, as in *Do All*.
     pub fn render(
         &mut self,
         settings: &WaveletSettings,
@@ -200,22 +226,53 @@ impl Previewer {
         let worked = if settings.is_neutral() {
             crop(&working, region)
         } else {
+            // Denoise needs the noise level of every layer up to the last one it is on for.
+            let denoised = settings
+                .layers
+                .iter()
+                .rposition(|l| !l.is_neutral() && l.denoise > 0.0)
+                .map_or(0, |i| i + 1);
+            if denoised > 0
+                && !self
+                    .noise
+                    .as_ref()
+                    .is_some_and(|n| n.serves(luma, &settings, denoised))
+            {
+                self.noise = Some(CachedNoise {
+                    luma,
+                    structure: settings.structure,
+                    sharpen: settings.sharpen(),
+                    levels: noise_levels(
+                        &working,
+                        &settings.structure,
+                        &settings.sharpen(),
+                        denoised,
+                    ),
+                });
+            }
             let margin = settings.structure.margin(LAYERS) as u32;
             let wanted = region.expanded(margin, width, height);
             let reusable = self.cache.as_ref().is_some_and(|c| {
                 c.luma == luma
                     && c.decomposition.structure() == &settings.structure
+                    && c.decomposition.sharpen() == &settings.sharpen()
                     && c.outer.contains(&wanted)
             });
             if !reusable {
                 self.cache = Some(Cached {
                     outer: wanted,
                     luma,
-                    decomposition: Decomposition::new(&crop(&working, wanted), settings.structure),
+                    decomposition: Decomposition::new(
+                        &crop(&working, wanted),
+                        settings.structure,
+                        settings.sharpen(),
+                    ),
                 });
             }
             let cached = self.cache.as_ref().expect("cache was filled above");
-            let composed = cached.decomposition.compose(&settings);
+            let no_noise = NoiseLevels::default();
+            let levels = self.noise.as_ref().map_or(&no_noise, |n| &n.levels);
+            let composed = cached.decomposition.compose(&settings, levels);
             let inner = Region {
                 x: region.x - cached.outer.x,
                 y: region.y - cached.outer.y,
@@ -441,6 +498,63 @@ mod tests {
     }
 
     #[test]
+    fn another_sharpen_builds_the_layers_again() {
+        // Sharpen sets the kernel a layer is smoothed with, so the kept layers no longer fit.
+        let img = test_image(100, 80);
+        let region = Region {
+            x: 20,
+            y: 20,
+            width: 40,
+            height: 30,
+        };
+        let mut previewer = Previewer::new(img.clone());
+        let mut settings = boosted();
+        previewer.render(&settings, ColourMode::Colour, region);
+        settings.layers[0].sharpen = 0.25;
+        settings.layers[2].sharpen = 0.2;
+        let preview = previewer.render(&settings, ColourMode::Colour, region);
+        let expected = Previewer::new(img.clone()).render(&settings, ColourMode::Colour, region);
+        assert_eq!(preview.rgba, expected.rgba);
+        let full = rgba_region(
+            &do_all(&img, &settings, ColourMode::Colour),
+            Region::full(100, 80),
+        );
+        for row in 0..region.height as usize {
+            let from = ((region.y as usize + row) * 100 + region.x as usize) * 4;
+            let len = region.width as usize * 4;
+            assert_eq!(
+                preview.rgba[row * len..(row + 1) * len],
+                full[from..from + len]
+            );
+        }
+    }
+
+    #[test]
+    fn the_noise_level_is_kept_while_only_the_sliders_move_and_measured_again_when_the_layers_change()
+     {
+        let img = test_image(100, 80);
+        let region = Region {
+            x: 20,
+            y: 20,
+            width: 40,
+            height: 30,
+        };
+        let mut previewer = Previewer::new(img);
+        let mut settings = boosted();
+        settings.layers[0].denoise = 1.0;
+        previewer.render(&settings, ColourMode::Colour, region);
+        let noise = |p: &Previewer| p.noise.as_ref().map(|n| n.levels.clone());
+        let first = noise(&previewer).expect("Denoise needs a noise level");
+        settings.layers[0].gain = 7.0;
+        settings.layers[0].denoise = 2.0;
+        previewer.render(&settings, ColourMode::Colour, region);
+        assert_eq!(noise(&previewer), Some(first.clone()));
+        settings.layers[0].sharpen = 0.2;
+        previewer.render(&settings, ColourMode::Colour, region);
+        assert_ne!(noise(&previewer), Some(first));
+    }
+
+    #[test]
     fn another_structure_or_a_region_outside_the_cache_rebuilds_it() {
         let img = test_image(400, 300);
         let region = Region {
@@ -511,7 +625,10 @@ mod tests {
             width: 40,
             height: 30,
         };
-        for settings in [boosted(), WaveletSettings::default()] {
+        let mut denoised = boosted();
+        denoised.layers[0].denoise = 1.5;
+        denoised.layers[1].denoise = 0.8;
+        for settings in [boosted(), denoised, WaveletSettings::default()] {
             let mut previewer = Previewer::new(img.clone());
             // Switching between the modes on one previewer must not serve layers of the wrong kind.
             for mode in [
