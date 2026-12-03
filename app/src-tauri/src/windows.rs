@@ -71,6 +71,14 @@ impl ActiveWindow {
         *self.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(label.to_owned());
     }
 
+    /// The first window to report becomes the active one when none is.
+    pub fn claim_if_none(&self, label: &str) {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get_or_insert_with(|| label.to_owned());
+    }
+
     /// Forgets the window when it is the active one.
     fn clear_if(&self, label: &str) {
         let mut active = self.0.lock().unwrap_or_else(PoisonError::into_inner);
@@ -80,6 +88,12 @@ impl ActiveWindow {
     }
 }
 
+/// The work-window labels in the order they were opened: `main`, then `work-2`, `work-3` … by number (a plain string sort would put
+/// `work-10` before `work-2`). The order decides whose confirmation a quit asks for first.
+fn sort_work_labels(labels: &mut [String]) {
+    labels.sort_by_key(|label| (label.len(), label.clone()));
+}
+
 /// The labels of the open work windows, the first one first.
 pub fn work_windows(app: &AppHandle) -> Vec<String> {
     let mut labels: Vec<String> = app
@@ -87,17 +101,48 @@ pub fn work_windows(app: &AppHandle) -> Vec<String> {
         .into_keys()
         .filter(|label| is_work_label(label))
         .collect();
-    labels.sort_by_key(|label| (label.len(), label.clone()));
+    sort_work_labels(&mut labels);
     labels
+}
+
+/// The work window that menu clicks and open requests go to: `active` while it is still open, else the first window that is open.
+pub fn pick_active(active: Option<&str>, open: &[String]) -> Option<String> {
+    active
+        .filter(|label| open.iter().any(|o| o == label))
+        .or_else(|| open.first().map(String::as_str))
+        .map(str::to_owned)
 }
 
 /// The work window that menu clicks and open requests go to: the one that had the focus last, else the first one that is open.
 pub fn active_work_window(app: &AppHandle) -> Option<String> {
-    let open = work_windows(app);
-    app.state::<ActiveWindow>()
-        .get()
-        .filter(|label| open.contains(label))
-        .or_else(|| open.into_iter().next())
+    pick_active(
+        app.state::<ActiveWindow>().get().as_deref(),
+        &work_windows(app),
+    )
+}
+
+/// Where the files of an open request go.
+#[derive(Debug, PartialEq, Eq)]
+enum Target {
+    /// The window with this label takes them.
+    Existing(String),
+    /// A new window takes them; it opens next to `anchor`.
+    NewWindow { anchor: String },
+}
+
+/// Chooses the window for the files of an open request: the active window when it has no recording yet, else a new window. With no
+/// window open the files wait for `main`, which the app is about to create.
+fn target_for(
+    active: Option<&str>,
+    open: &[String],
+    active_has_recording: impl Fn(&str) -> bool,
+) -> Target {
+    let target = pick_active(active, open).unwrap_or_else(|| MAIN_WINDOW.to_owned());
+    if active_has_recording(&target) {
+        Target::NewWindow { anchor: target }
+    } else {
+        Target::Existing(target)
+    }
 }
 
 /// The session of the window a command came from. Dereferences to the [`Session`]; a window that has none yet gets an empty one.
@@ -229,18 +274,25 @@ pub fn deliver_opened_paths(app: &AppHandle, paths: Vec<String>) {
     if paths.is_empty() {
         return;
     }
-    let target = active_work_window(app).unwrap_or_else(|| MAIN_WINDOW.to_owned());
-    let empty = app
-        .state::<Sessions>()
-        .get(&target)
-        .is_none_or(|session| !session.has_recording());
+    let target = target_for(
+        app.state::<ActiveWindow>().get().as_deref(),
+        &work_windows(app),
+        |label| {
+            app.state::<Sessions>()
+                .get(label)
+                .is_some_and(|session| session.has_recording())
+        },
+    );
     let opened = app.state::<OpenedFiles>();
-    if empty {
-        opened.push(&target, paths);
-        let _ = app.emit_to(target.as_str(), "files-opened", ());
-        raise(app, &target);
-        return;
-    }
+    let target = match target {
+        Target::Existing(label) => {
+            opened.push(&label, paths);
+            let _ = app.emit_to(label.as_str(), "files-opened", ());
+            raise(app, &label);
+            return;
+        }
+        Target::NewWindow { anchor } => anchor,
+    };
     let label = work_label(app.state::<WindowCounter>().next());
     // The files are queued first: the window asks for them as soon as it is up.
     opened.push(&label, paths);
@@ -309,6 +361,86 @@ mod tests {
         assert!(opened.take("main").is_empty());
         assert_eq!(opened.take("work-2"), ["b.ser", "c.ser"]);
         assert!(opened.take("work-3").is_empty());
+    }
+
+    fn labels(names: &[&str]) -> Vec<String> {
+        names.iter().map(|n| (*n).to_owned()).collect()
+    }
+
+    #[test]
+    fn work_windows_are_ordered_by_number_not_by_text() {
+        let mut found = labels(&["work-10", "work-2", "main", "work-9"]);
+        sort_work_labels(&mut found);
+        assert_eq!(found, ["main", "work-2", "work-9", "work-10"]);
+    }
+
+    #[test]
+    fn the_active_window_is_used_while_it_is_open_else_the_first_one() {
+        let open = labels(&["main", "work-2", "work-3"]);
+        assert_eq!(
+            pick_active(Some("work-3"), &open).as_deref(),
+            Some("work-3")
+        );
+        // The active window was closed: the first open window takes over.
+        assert_eq!(pick_active(Some("work-7"), &open).as_deref(), Some("main"));
+        assert_eq!(pick_active(None, &open).as_deref(), Some("main"));
+        assert_eq!(pick_active(Some("work-2"), &[]), None);
+    }
+
+    #[test]
+    fn files_go_to_an_active_window_without_recording() {
+        let open = labels(&["main", "work-2"]);
+        assert_eq!(
+            target_for(Some("work-2"), &open, |_| false),
+            Target::Existing("work-2".to_owned())
+        );
+    }
+
+    #[test]
+    fn files_go_to_a_new_window_next_to_an_active_window_with_a_recording() {
+        let open = labels(&["main", "work-2"]);
+        assert_eq!(
+            target_for(Some("work-2"), &open, |label| label == "work-2"),
+            Target::NewWindow {
+                anchor: "work-2".to_owned()
+            }
+        );
+        // Only the active window counts, not the others.
+        assert_eq!(
+            target_for(Some("work-2"), &open, |label| label == "main"),
+            Target::Existing("work-2".to_owned())
+        );
+    }
+
+    #[test]
+    fn files_wait_for_main_before_any_window_is_open() {
+        assert_eq!(
+            target_for(None, &[], |_| false),
+            Target::Existing("main".to_owned())
+        );
+    }
+
+    #[test]
+    fn files_go_to_the_first_window_when_the_active_one_is_closed() {
+        let open = labels(&["main", "work-3"]);
+        assert_eq!(
+            target_for(Some("work-2"), &open, |_| false),
+            Target::Existing("main".to_owned())
+        );
+        assert_eq!(
+            target_for(Some("work-2"), &open, |label| label == "main"),
+            Target::NewWindow {
+                anchor: "main".to_owned()
+            }
+        );
+    }
+
+    #[test]
+    fn the_first_window_to_report_becomes_the_active_one_only_while_there_is_none() {
+        let active = ActiveWindow::default();
+        active.claim_if_none("work-2");
+        active.claim_if_none("main");
+        assert_eq!(active.get().as_deref(), Some("work-2"));
     }
 
     #[test]

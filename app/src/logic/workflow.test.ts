@@ -223,11 +223,11 @@ describe("windowTitle", () => {
     expect(windowTitle("", null)).toBe("Siderea Planets");
   });
 
-  it("shows step and percent during a calculation", () => {
+  it("keeps the name of the recording during a calculation so that several windows can be told apart", () => {
     expect(windowTitle("JUPITER.AVI", { name: "Align", progress: 0.4 })).toBe("Siderea Planets — JUPITER.AVI · Align 40%");
   });
 
-  it("keeps the name of the recording during a calculation so that several windows can be told apart", () => {
+  it("shows step and percent without a file name while no recording is open", () => {
     expect(windowTitle("", { name: "Align", progress: 0.4 })).toBe("Siderea Planets · Align 40%");
   });
 });

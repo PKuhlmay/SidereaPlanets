@@ -20,7 +20,7 @@ On Windows and Linux the toolbar has a **Settings** menu with the entries below 
 | Preview Area | 2048 × 2048 px · 1024 × 1024 px · 512 × 512 px · 256 × 256 px · 128 × 128 px | 512 × 512 px; the size you choose is kept between runs |
 | Theme | Dark · Light (not on the Mac, which follows macOS) | Dark |
 | Language | English · Deutsch · Français · Italiano · Español, each in its own name; see *Language* below | the language of the computer if the app has it, else English; your choice is kept between runs |
-| Show Advanced Controls | check box: opens the *Advanced* section of every step panel when you tick it. You can close and open each section on its own afterwards; unticking leaves them as they are | off |
+| Show Advanced Controls | check box: opens the *Advanced* section of every step panel when you tick it. You can close and open each section on its own afterwards; unticking leaves them as they are | off; your choice is kept between runs |
 | Show CPU and Memory Usage | check box: the CPU load of the app as a share of all cores and the memory it holds, at the left end of the status bar. It is measured once a second while the window is visible; unticked, the field goes and nothing is measured | on |
 | Check for updates automatically | check box: look for a new version when the app starts, at most once a day, see [Updates](updates) | on |
 | Check for Updates… | (Windows and Linux; on the Mac it is in the menu *Siderea Planets*) looks for a new version at once | |
@@ -51,7 +51,7 @@ All windows run on the same computer. The number of threads in **CPUs** applies 
 
 On the Mac the menu bar and the shortcuts act on the window you worked in last. A file that is opened from outside (a double-click in the Finder, **Open With**, a second start on Windows and Linux) opens in that window when it has no recording yet, and in a new window otherwise.
 
-Closing a window ends its project: the recording and the results are dropped, the memory is freed and a calculation that is still running in it is stopped. If the window holds a result that is not saved you are asked first (see [Save and export](save-and-export)). **Quit Siderea Planets** (**⌘Q**) asks in every window that holds such a result, one after the other, and brings that window to the front each time; **Cancel** in any of them stops the quit. On Windows and Linux there is no Quit: closing the last window ends the app.
+Closing a window ends its project: the recording and the results are dropped, the memory is freed and a calculation that is still running in it is stopped. If the window holds a result that is not saved you are asked first (see [Save and export](save-and-export)). **Quit Siderea Planets** (**⌘Q**) asks in every window that holds such a result, one after the other, and brings that window to the front each time; **Cancel** in any of them stops the quit, and so does closing the window that is asking. On Windows and Linux there is no Quit: closing the last window ends the app.
 
 ## On the Mac
 
@@ -62,7 +62,7 @@ The Mac has a menu bar as well as the toolbar; every item does what the same but
 - **Edit** has Undo, Redo, Cut, Copy, Paste and Select All for the number and text fields.
 - **View** has **Zoom In (⌘+)**, **Zoom Out (⌘-)**, **Zoom to Fit (⌘0)** and **Actual Size (⌘1)** for the image; **Previous Frame (⌥⌘←)** and **Next Frame (⌥⌘→)**, which work in the steps with the frame bar; **Show Image**, the check marks of the **Show ▾** menu at the top right of the image (see [The image area](image-area)) for the step you are on, so that you can switch them without the mouse; and full screen. *Show Image* says *Nothing to Show* until a recording is open and the step is not *Open*.
 - **Run** has **Cancel (⌘.)**, **Pause (⌘P)** (it reads **Resume** while paused) and **Go to Step** with the seven steps, named as in the step bar (*Open*, *Alignpoints*, *Align*, *Best Frames*, *Stack*, *Wavelets*, *Save*; ⌥⌘1 to ⌥⌘7), which open a step like a click on the step bar.
-- **Window** has Minimize and Zoom. **Help ▸ Siderea Planets Help (⇧⌘H)** opens this documentation.
+- **Window** has Minimize and Zoom, then lists the open windows with their titles; choosing one brings it to the front. **Help ▸ Siderea Planets Help (⇧⌘H)** opens this documentation.
 
 Double-clicking a project file (`.sidereaplanets`) in Finder, or choosing **Open With ▸ Siderea Planets**, opens the project. **Open With** and a drop on the Dock icon (or on the app in Finder) also work for recordings: SER and AVI videos, FITS frames and still frames (BMP, JPEG, TIFF, PNG). Several image files dropped together open as one series. Siderea Planets is the default app for SER files only; for the other types it is offered under **Open With** and does not replace the program you have chosen. On Windows and Linux a double-click on a project file in the file manager does the same, once the app is installed with its installer or package; if Siderea Planets is already running, the project opens in the window you worked in last when that is empty, and in a new window otherwise. Dropping a recording or a project file on the window opens it too.
 

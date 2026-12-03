@@ -92,7 +92,7 @@ Schaltflächen, 600 für Gruppenüberschriften, die angezeigte Pille der Schritt
 Startgröße des Fensters auf allen Plattformen 1280×800, Mindestgröße 1120×600. Darunter wird nichts umgebrochen oder ausgeblendet.
 
 Eine eigene Titelleiste gibt es nicht, das Fenster nutzt die des Betriebssystems. Ihr Text nach dem Laden:
-`Siderea Planets — ‹Dateiname›`, während einer Berechnung zusätzlich Schritt und Prozent (`Siderea Planets · Align 40%`),
+`Siderea Planets — ‹Dateiname›`, während einer Berechnung zusätzlich Schritt und Prozent (`Siderea Planets — ‹Dateiname› · Align 40%`),
 damit der Fortschritt auch in der Taskleiste lesbar ist; der Dateiname bleibt dabei stehen, damit sich mehrere Fenster unterscheiden
 (`windowTitle` in `app/src/logic/workflow.ts`).
 
@@ -122,15 +122,18 @@ wiederverwendet); Help und Settings sind keine Arbeitsfenster (`app/src-tauri/sr
   fragt (`leave-requested` an dieses Fenster). **Quit** (⌘Q, Mac) fragt in jedem Fenster mit ungespeichertem Ergebnis nacheinander: das
   Fenster, in dem Quit ausgelöst wurde, zuerst; stimmt der Nutzer zu, holt `leave_app` das nächste solche Fenster nach vorn und lässt es
   fragen, danach beendet es die App. *Cancel* in einem Fenster bricht das Beenden ab (`quit_cancelled`); die Fenster, die schon zugestimmt
-  hatten, behalten ihre Ergebnisse und fragen beim nächsten Schließen oder Beenden wieder. Unter Windows und Linux gibt es kein Quit: jedes Fenster
+  hatten, behalten ihre Ergebnisse und fragen beim nächsten Schließen oder Beenden wieder. Dasselbe gilt, wenn das Fenster, das gerade gefragt
+  wird, ohne Antwort geschlossen wird (Schließknopf): `UnsavedResults::forget` erkennt es an `quit_asking` und leert die Zustimmungen. Das Beenden
+  läuft nicht von selbst mit dem nächsten Fenster weiter, weil der Nutzer dem Verlust nicht zugestimmt hat. Unter Windows und Linux gibt es kein Quit: jedes Fenster
   wird einzeln geschlossen, das letzte beendet die App.
 - **Dateien öffnen** (Doppelklick, „Öffnen mit“, zweiter Start): Die Datei geht an das aktive Fenster, wenn es noch keine Aufnahme hat, sonst
   an ein neues Fenster (`deliver_opened_paths`). Mehrere Dateien einer Anforderung gehören zusammen und gehen an dasselbe Fenster. Jedes
   Fenster holt nur seine eigenen Dateien (`take_opened_files`, ein Eintrag je Label).
-- **Global bleiben**: Liste *Recent Recordings*, Preview Area, Show CPU and Memory Usage, die Update-Einstellung und (Windows, Linux) das Thema
+- **Global bleiben**: Liste *Recent Recordings*, Preview Area, Show Advanced Controls (`app/src/advancedControls.ts`, bleibt auch über einen Neustart
+  erhalten), Show CPU and Memory Usage, die Update-Einstellung und (Windows, Linux) das Thema
   liegen in `localStorage`, das alle Fenster teilen; ein anderes Fenster erfährt eine Änderung über das `storage`-Ereignis
   (`app/src/storageSync.ts`). Die Sprache geht wie bisher mit `language-changed` an alle Fenster, die Settings-Änderungen des Mac-Fensters
-  gelten in jedem Arbeitsfenster. Schemes sind Dateien. Der Update-Check beim Start und die Messung der Vorschau gehören dem ersten Fenster.
+  gelten in jedem Arbeitsfenster; alle Arbeitsfenster melden dem Settings-Fenster denselben Stand (`settings-request`). Schemes sind Dateien. Der Update-Check beim Start und die Messung der Vorschau gehören dem ersten Fenster.
 - Help und Settings öffnen sich über dem Fenster, aus dem sie aufgerufen wurden (`parent`), und schließen mit ihm.
 
 ## Plattformen

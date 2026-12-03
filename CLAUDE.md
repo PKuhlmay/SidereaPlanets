@@ -118,7 +118,9 @@ nachgezogen werden müsste, und keine Paritätslisten.
 crates/core/ Bildtyp und Algorithmen: Ausrichtung, Stacking, Wavelets, Farbe — GUI-frei, auf allen Plattformen gleich
 crates/io/   Leser und Schreiber für Aufnahmen und Ergebnisse (SER, AVI, Bildserien, FITS, Export, Projektdatei)
 crates/session/ Sitzungslogik (`Session`): offene Aufnahme, Ergebnisse je Schritt, Verwerfen, Thread-Pool der CPU-Auswahl, Abbrechen und
-             Pausieren, Fortschritt über den Trait `ProgressSink` — GUI-frei; die Tauri-Shell ist eine dünne Hülle
+             Pausieren, Fortschritt über den Trait `ProgressSink`; die Registry `Sessions` hält eine `Session` je Fenster bei einem gemeinsamen
+             Thread-Pool (in der Shell findet `WindowSession` sie über das Fensterlabel, siehe `docs/design.md`, Abschnitt „Mehrere Fenster“)
+             — GUI-frei; die Tauri-Shell ist eine dünne Hülle
 app/         Die App (Tauri): `app/src` = Vue-Frontend (hier entsteht das Design), `app/src-tauri` = Rust-Shell mit Commands
 scripts/   Skripte, z. B. `deploy-debug.sh` für den Deploy-Hook (`.githooks/post-commit`), `changelog-section.sh` (Release-Notes), `make-icons.sh`
 .github/workflows/ `ci.yml` (Prüfungen), `release.yml` (Tag `v*` baut die Releases), `pages.yml` (Projektseite)

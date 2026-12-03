@@ -11,6 +11,7 @@ import { HELP_QUERY } from "./helpWindow";
 import { SETTINGS_QUERY } from "./settingsWindow";
 import { handleContextMenu, handleHelpShortcut } from "./shortcuts";
 import { isFirstWindow } from "./windowEvents";
+import { startAdvancedControlsStore } from "./advancedControls";
 import { startPreviewAreaStore } from "./previewArea";
 import { startSidereaStore } from "./siderea";
 import { isMac } from "./logic/platform";
@@ -41,6 +42,8 @@ if (!mainWindow) window.addEventListener("keydown", handleHelpShortcut);
 if (mainWindow) startBackendLanguage();
 // Settings > Preview Area comes back as it was left.
 if (mainWindow) startPreviewAreaStore();
+// Show Advanced Controls is one setting for all windows: it comes back as it was left and follows the other windows.
+if (mainWindow) startAdvancedControlsStore();
 // Send to Siderea in the Save step comes back as it was left.
 if (mainWindow) startSidereaStore();
 // The CPUs field needs the number of cores from the backend.

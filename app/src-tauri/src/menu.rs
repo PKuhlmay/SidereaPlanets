@@ -50,14 +50,14 @@ const PREVIOUS_FRAME_ACCELERATOR: &str = "Cmd+Alt+Left";
 const NEXT_FRAME_ACCELERATOR: &str = "Cmd+Alt+Right";
 
 /// The menu bar as it is built now: the items the frontend switches on and off, found by their id, and the lists that are rebuilt as
-/// they are shown now: Open Recent and View > Show Image. `states` is the last state each work window reported, by window label.
+/// they are shown now: Open Recent and View > Show Image. `states` is the last state each work window reported.
 struct Built {
     items: HashMap<String, MenuItem<Wry>>,
     recent_menu: Submenu<Wry>,
     show_menu: Submenu<Wry>,
     shown_recent: Vec<String>,
     shown_show: Vec<ShowEntry>,
-    states: HashMap<String, MenuUpdate>,
+    states: MenuStates,
 }
 
 /// The menu bar in the state of the app.
@@ -81,6 +81,42 @@ pub struct MenuUpdate {
     paused: bool,
     recent: Vec<String>,
     show: Vec<ShowEntry>,
+}
+
+/// The last state each work window reported, by window label. Kept apart from the menu items so that which state reaches the menu bar
+/// can be decided (and tested) without an app.
+#[derive(Default)]
+struct MenuStates {
+    by_window: HashMap<String, MenuUpdate>,
+}
+
+impl MenuStates {
+    /// A window reports its state. It is kept; the result is the state to put on the menu bar now, which is the reported one when the
+    /// window is the active one, else nothing (the menu bar keeps showing the active window).
+    fn report(
+        &mut self,
+        label: &str,
+        update: MenuUpdate,
+        active: Option<&str>,
+    ) -> Option<MenuUpdate> {
+        self.by_window.insert(label.to_owned(), update.clone());
+        (active == Some(label)).then_some(update)
+    }
+
+    /// The state the window reported last; none when it has not reported yet.
+    fn of(&self, label: &str) -> Option<&MenuUpdate> {
+        self.by_window.get(label)
+    }
+
+    /// The window is gone.
+    fn forget(&mut self, label: &str) {
+        self.by_window.remove(label);
+    }
+}
+
+/// The window a click on a menu item goes to: the active work window, else the first one.
+fn click_target(active: Option<String>) -> String {
+    active.unwrap_or_else(|| crate::windows::MAIN_WINDOW.to_owned())
 }
 
 /// Builds the menu bar in a language. The menu is not set yet.
@@ -229,7 +265,7 @@ fn build(handle: &AppHandle, language: Language) -> tauri::Result<(Menu<Wry>, Bu
             show_menu,
             shown_recent: Vec::new(),
             shown_show: Vec::new(),
-            states: HashMap::new(),
+            states: MenuStates::default(),
         },
     ))
 }
@@ -241,8 +277,7 @@ pub fn install(app: &App, language: Language) -> tauri::Result<()> {
     app.set_menu(menu)?;
     // A click goes to the active work window, also while the Help or Settings window has the focus.
     app.on_menu_event(|app, event| {
-        let target = crate::windows::active_work_window(app)
-            .unwrap_or_else(|| crate::windows::MAIN_WINDOW.to_owned());
+        let target = click_target(crate::windows::active_work_window(app));
         let _ = app.emit_to(target.as_str(), "menu-action", event.id().as_ref());
     });
     app.manage(NativeMenu(Mutex::new(built)));
@@ -264,7 +299,7 @@ pub fn relabel(app: &AppHandle, language: Language) -> tauri::Result<()> {
     built.states = std::mem::take(&mut current.states);
     app.set_menu(new_menu)?;
     let update =
-        crate::windows::active_work_window(app).and_then(|label| built.states.get(&label).cloned());
+        crate::windows::active_work_window(app).and_then(|label| built.states.of(&label).cloned());
     if let Some(update) = update {
         apply(app, language, &mut built, &update)?;
     }
@@ -280,15 +315,14 @@ pub fn update_menu(app: AppHandle, window: Window, update: MenuUpdate) -> Result
         return Ok(());
     };
     let label = window.label().to_owned();
-    if app.state::<crate::windows::ActiveWindow>().get().is_none() {
-        app.state::<crate::windows::ActiveWindow>().set(&label);
-    }
+    app.state::<crate::windows::ActiveWindow>()
+        .claim_if_none(&label);
     let language = app
         .try_state::<CurrentLanguage>()
         .map_or(Language::En, |l| l.get());
     let mut built = menu.0.lock().map_err(|e| e.to_string())?;
-    built.states.insert(label.clone(), update.clone());
-    if crate::windows::active_work_window(&app).as_deref() == Some(label.as_str()) {
+    let active = crate::windows::active_work_window(&app);
+    if let Some(update) = built.states.report(&label, update, active.as_deref()) {
         apply(&app, language, &mut built, &update).map_err(|e| e.to_string())?;
     }
     Ok(())
@@ -306,7 +340,7 @@ pub fn show_state_of(app: &AppHandle, label: &str) {
         .0
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    if let Some(update) = built.states.get(label).cloned() {
+    if let Some(update) = built.states.of(label).cloned() {
         let _ = apply(app, language, &mut built, &update);
     }
 }
@@ -318,7 +352,7 @@ pub fn forget_state_of(app: &AppHandle, label: &str) {
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
             .states
-            .remove(label);
+            .forget(label);
     }
 }
 
@@ -496,9 +530,9 @@ fn rebuild_show(
 #[cfg(test)]
 mod tests {
     use super::{
-        HELP_ACCELERATOR, NEW_WINDOW_ACCELERATOR, NEXT_FRAME_ACCELERATOR, PAUSE_ACCELERATOR,
-        PREVIOUS_FRAME_ACCELERATOR, RecentRow, STEPS, ZOOM_IN_ACCELERATOR, recent_enabled,
-        recent_rows,
+        HELP_ACCELERATOR, MenuStates, MenuUpdate, NEW_WINDOW_ACCELERATOR, NEXT_FRAME_ACCELERATOR,
+        PAUSE_ACCELERATOR, PREVIOUS_FRAME_ACCELERATOR, RecentRow, STEPS, ZOOM_IN_ACCELERATOR,
+        click_target, recent_enabled, recent_rows,
     };
     use crate::lang::{Language, text};
     use muda::accelerator::{Accelerator, Code, Modifiers};
@@ -669,5 +703,73 @@ mod tests {
                 assert_ne!(text(language, key), key, "{} {key}", language.code());
             }
         }
+    }
+
+    /// A state that is told apart from another by its `paused` flag and its recent list.
+    fn state(paused: bool, recent: &str) -> MenuUpdate {
+        MenuUpdate {
+            enabled: HashMap::new(),
+            paused,
+            recent: vec![recent.to_owned()],
+            show: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn only_the_state_of_the_active_window_reaches_the_menu_bar() {
+        let mut states = MenuStates::default();
+        let shown = states.report("main", state(false, "a.ser"), Some("main"));
+        assert_eq!(shown.map(|s| s.recent), Some(vec!["a.ser".to_owned()]));
+        // A second window reports while the first one is active: it is kept, not shown.
+        assert!(
+            states
+                .report("work-2", state(true, "b.ser"), Some("main"))
+                .is_none()
+        );
+        assert_eq!(states.of("work-2").map(|s| s.paused), Some(true));
+        // The first window is still as it reported.
+        assert_eq!(states.of("main").map(|s| s.paused), Some(false));
+    }
+
+    #[test]
+    fn a_report_is_not_shown_while_no_window_is_active() {
+        let mut states = MenuStates::default();
+        assert!(states.report("main", state(false, "a.ser"), None).is_none());
+        assert!(states.of("main").is_some());
+    }
+
+    #[test]
+    fn a_focus_change_shows_the_state_the_new_window_reported_last() {
+        let mut states = MenuStates::default();
+        states.report("main", state(false, "a.ser"), Some("main"));
+        states.report("work-2", state(true, "b.ser"), Some("main"));
+        states.report("work-2", state(true, "c.ser"), Some("main"));
+        // work-2 gets the focus: its last report is the one to show.
+        let shown = states.of("work-2").expect("work-2 reported");
+        assert_eq!(shown.recent, ["c.ser"]);
+        assert!(shown.paused);
+        // A window that never reported has nothing to show.
+        assert!(states.of("work-3").is_none());
+    }
+
+    #[test]
+    fn a_closed_window_leaves_no_state_and_the_next_one_shows_its_own() {
+        let mut states = MenuStates::default();
+        states.report("main", state(false, "a.ser"), Some("main"));
+        states.report("work-2", state(true, "b.ser"), Some("main"));
+        states.forget("work-2");
+        assert!(states.of("work-2").is_none());
+        assert_eq!(
+            states.of("main").map(|s| s.recent.clone()),
+            Some(vec!["a.ser".to_owned()])
+        );
+        // Forgetting a window that never reported is harmless.
+        states.forget("work-9");
+    }
+
+    #[test]
+    fn a_menu_click_goes_to_the_active_window_else_to_main() {
+        assert_eq!(click_target(Some("work-3".to_owned())), "work-3");
+        assert_eq!(click_target(None), "main");
     }
 }

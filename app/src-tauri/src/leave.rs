@@ -6,6 +6,7 @@
 //! Quit asks in every window that holds unsaved results, one after the other: the window that started the quit asks first, and when
 //! the user agrees there, [`leave_app`] brings the next such window to the front and asks it (`leave-requested`, `quit`); when none
 //! is left, the app exits. A *Cancel* anywhere stops the quit ([`quit_cancelled`]): the windows that already agreed keep their results.
+//! So does closing the window that is being asked without an answer ([`UnsavedResults::forget`]).
 //!
 //! Cmd+Q on the Mac is not held here: macOS ends the process without asking the app, so the menu bar has its own Quit item that
 //! goes through the window (`menu.rs`, command `quit`) and ends up in [`leave_app`] as well.
@@ -22,6 +23,9 @@ pub struct UnsavedResults {
     unsaved: Mutex<HashMap<String, bool>>,
     /// The windows whose user already agreed to lose the results in a quit that is going on.
     quit_agreed: Mutex<HashSet<String>>,
+    /// The window the backend asked in a quit, while it has not answered (the first window is asked by the window itself, not by the
+    /// backend, and is not tracked).
+    quit_asking: Mutex<Option<String>>,
 }
 
 /// What the user wants to do when the window asks.
@@ -48,10 +52,26 @@ impl UnsavedResults {
         self.map().insert(label.to_owned(), unsaved);
     }
 
-    /// The window is gone.
+    /// The window is gone. When it was the one a quit was asking and it closed without an answer, nobody continues that quit: it is
+    /// called off like after a *Cancel* (the user did not agree to lose anything, so the app does not exit on its own), and the windows
+    /// that had agreed are asked again by the next quit.
     pub fn forget(&self, label: &str) {
         self.map().remove(label);
         self.agreed().remove(label);
+        let mut asking = self.asking();
+        if asking.as_deref() == Some(label) {
+            *asking = None;
+            self.agreed().clear();
+        }
+    }
+
+    /// The user of window `label` agreed to lose the results in a quit: it is not asked again. Returns the window to ask next (the first
+    /// of `labels` with unsaved results that has not agreed), or none when the app can exit.
+    fn agree_to_quit(&self, label: &str, labels: &[String]) -> Option<String> {
+        self.agreed().insert(label.to_owned());
+        let next = self.next_to_ask(labels);
+        *self.asking() = next.clone();
+        next
     }
 
     /// The window of the labels that hold unsaved results and have not yet agreed to a quit, the first of `labels` first.
@@ -72,6 +92,12 @@ impl UnsavedResults {
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
     }
+
+    fn asking(&self) -> std::sync::MutexGuard<'_, Option<String>> {
+        self.quit_asking
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
 }
 
 /// The window reports whether it holds results that would be lost on closing.
@@ -88,19 +114,16 @@ pub fn leave_app(leave: Leave, window: Window, app: AppHandle, state: State<'_, 
             state.set(window.label(), false);
             let _ = window.close();
         }
-        Leave::Quit => {
-            state.agreed().insert(window.label().to_owned());
-            match state.next_to_ask(&work_windows(&app)) {
-                Some(next) => {
-                    if let Some(other) = app.get_webview_window(&next) {
-                        let _ = other.unminimize();
-                        let _ = other.set_focus();
-                    }
-                    let _ = app.emit_to(next.as_str(), "leave-requested", Leave::Quit);
+        Leave::Quit => match state.agree_to_quit(window.label(), &work_windows(&app)) {
+            Some(next) => {
+                if let Some(other) = app.get_webview_window(&next) {
+                    let _ = other.unminimize();
+                    let _ = other.set_focus();
                 }
-                None => app.exit(0),
+                let _ = app.emit_to(next.as_str(), "leave-requested", Leave::Quit);
             }
-        }
+            None => app.exit(0),
+        },
     }
 }
 
@@ -108,6 +131,7 @@ pub fn leave_app(leave: Leave, window: Window, app: AppHandle, state: State<'_, 
 #[tauri::command]
 pub fn quit_cancelled(state: State<'_, UnsavedResults>) {
     state.agreed().clear();
+    *state.asking() = None;
 }
 
 #[cfg(test)]
@@ -172,6 +196,56 @@ mod tests {
         assert_eq!(state.next_to_ask(&windows).as_deref(), Some("work-3"));
         state.agreed().insert("work-3".to_owned());
         assert_eq!(state.next_to_ask(&windows), None);
+    }
+
+    #[test]
+    fn closing_the_window_that_is_asked_in_a_quit_calls_the_quit_off() {
+        let state = UnsavedResults::default();
+        let windows = labels(&["main", "work-2", "work-3"]);
+        state.set("main", true);
+        state.set("work-2", true);
+        state.set("work-3", true);
+        // main agreed, work-2 is asked, and its window is closed without an answer.
+        assert_eq!(
+            state.agree_to_quit("main", &windows).as_deref(),
+            Some("work-2")
+        );
+        state.forget("work-2");
+        // The quit is off: the next one asks main again, as after a Cancel.
+        let after = labels(&["main", "work-3"]);
+        assert_eq!(state.next_to_ask(&after).as_deref(), Some("main"));
+    }
+
+    #[test]
+    fn closing_a_window_that_is_not_asked_leaves_a_quit_going() {
+        let state = UnsavedResults::default();
+        let windows = labels(&["main", "work-2", "work-3"]);
+        state.set("main", true);
+        state.set("work-2", true);
+        state.set("work-3", true);
+        assert_eq!(
+            state.agree_to_quit("main", &windows).as_deref(),
+            Some("work-2")
+        );
+        // work-3 is closed while work-2 is asked: main stays agreed, work-2 is still asked.
+        state.forget("work-3");
+        let after = labels(&["main", "work-2"]);
+        assert_eq!(state.next_to_ask(&after).as_deref(), Some("work-2"));
+    }
+
+    #[test]
+    fn the_last_agreement_leaves_nobody_to_ask() {
+        let state = UnsavedResults::default();
+        let windows = labels(&["main", "work-2"]);
+        state.set("main", true);
+        state.set("work-2", true);
+        assert_eq!(
+            state.agree_to_quit("main", &windows).as_deref(),
+            Some("work-2")
+        );
+        assert_eq!(state.agree_to_quit("work-2", &windows), None);
+        // Nobody is asked any more, so closing a window later does not touch the agreements.
+        assert!(state.asking().is_none());
     }
 
     #[test]
