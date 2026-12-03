@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onBeforeUnmount } from "vue";
 import { t } from "../i18n";
+import { playback, stopPlayback, togglePlayback } from "../playback";
+import { MIN_PLAY_DURATION } from "../logic/playback";
 import { showFrame, showNextFrame } from "../recording";
 import { atLeast } from "../logic/workflow";
 import { session } from "../state";
 import NumberField from "./NumberField.vue";
 
-// Frame bar of the Alignpoints, Align and Best Frames steps: status, Go to frame, previous and next frame (← and →), a slider over
-// all frames and the position. Empty before a recording is open.
+// Frame bar of the Alignpoints, Align and Best Frames steps: status, Go to frame, previous and next frame (← and →), Play with its
+// duration, a slider over all frames and the position. Empty before a recording is open.
 const count = computed(() => session.info?.frameCount ?? 0);
 const aligned = computed(() => atLeast(session.step, "aligned"));
 
@@ -16,6 +18,9 @@ const goto = computed({
   get: () => session.frame + 1,
   set: (frame: number) => void showFrame(frame - 1),
 });
+
+// Without the bar there is nobody to pause the film.
+onBeforeUnmount(stopPlayback);
 </script>
 
 <template>
@@ -44,7 +49,23 @@ const goto = computed({
         >
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
         </button>
+        <button
+          type="button"
+          class="nav play"
+          :disabled="count < 2"
+          :title="playback.playing ? t('frames.pause.tip') : t('frames.play.tip')"
+          :aria-label="playback.playing ? t('frames.pause.label') : t('frames.play.label')"
+          :aria-pressed="playback.playing"
+          @click="togglePlayback()"
+        >
+          <svg v-if="playback.playing" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9" /></svg>
+          <svg v-else viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" /></svg>
+        </button>
       </span>
+      <label class="duration" :title="t('frames.duration.tip')">
+        {{ t("frames.duration") }}
+        <NumberField v-model="playback.duration" :decimals="1" :step="0.5" :min="MIN_PLAY_DURATION" :label="t('frames.duration')" />
+      </label>
       <input
         type="range"
         min="0"
@@ -92,7 +113,8 @@ const goto = computed({
   font-weight: 600;
   color: var(--ok);
 }
-.goto {
+.goto,
+.duration {
   display: flex;
   gap: 8px;
   align-items: center;
@@ -127,6 +149,9 @@ const goto = computed({
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.play svg {
+  fill: currentColor;
 }
 .position {
   min-width: 118px;

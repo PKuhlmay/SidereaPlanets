@@ -45,6 +45,7 @@ const info: RecordingInfo = {
   hasTimestamps: false,
   startTime: null,
   startTimeFromFileDate: false,
+  duration: null,
   parts: [],
 };
 

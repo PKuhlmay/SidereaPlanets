@@ -18,6 +18,7 @@ const info = (more: Partial<RecordingInfo> = {}): RecordingInfo => ({
   hasTimestamps: false,
   startTime: null,
   startTimeFromFileDate: false,
+  duration: null,
   parts: [],
   ...more,
 });

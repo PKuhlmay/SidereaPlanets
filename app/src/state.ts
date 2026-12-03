@@ -29,6 +29,8 @@ export interface RecordingInfo {
   startTime: number | null;
   /** `startTime` is a guess from the date of the file. */
   startTimeFromFileDate: boolean;
+  /** How long playing all frames takes at the speed they were taken, in seconds (frame bar, Play); null for still frames. */
+  duration: number | null;
   /** Several videos opened together: each file in the order they play, with its frames. Empty for one file or still frames. */
   parts: RecordingPart[];
 }

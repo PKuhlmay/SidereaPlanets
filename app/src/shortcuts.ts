@@ -8,7 +8,8 @@ import { suppressContextMenu } from "./logic/contextMenu";
 import { keyCommand, type KeyPress } from "./logic/keys";
 import { isMac } from "./logic/platform";
 import { frameBarSteps } from "./logic/workflow";
-import { showNextFrame } from "./recording";
+import { frameBarShown, showNextFrame } from "./recording";
+import { togglePlayback } from "./playback";
 import { session } from "./state";
 import { dialogOpen } from "./updater";
 
@@ -17,6 +18,13 @@ function usesArrows(target: EventTarget | null): boolean {
   if (typeof HTMLElement === "undefined" || !(target instanceof HTMLElement)) return false;
   if (target.isContentEditable || target.tagName === "TEXTAREA" || target.tagName === "SELECT") return true;
   return target.tagName === "INPUT" && !["checkbox", "button", "submit", "reset"].includes((target as HTMLInputElement).type);
+}
+
+/** A focused control that Space presses itself: buttons, links, summaries and check boxes. */
+function pressedBySpace(target: EventTarget | null): boolean {
+  if (typeof HTMLElement === "undefined" || !(target instanceof HTMLElement)) return false;
+  if (["BUTTON", "A", "SUMMARY"].includes(target.tagName) || target.getAttribute("role") === "button") return true;
+  return target instanceof HTMLInputElement && ["checkbox", "radio", "button", "submit", "reset"].includes(target.type);
 }
 
 /** Release builds only: the keys that reload the web view (PLANETS-26). Dev builds reload on purpose, by hand and through Vite. */
@@ -31,6 +39,7 @@ function keyPress(event: KeyboardEvent): KeyPress {
     metaKey: event.metaKey,
     shiftKey: event.shiftKey,
     inField: usesArrows(event.target),
+    onControl: pressedBySpace(event.target),
     mac: isMac,
     release: RELEASE,
   };
@@ -46,6 +55,9 @@ export function handleShortcut(event: KeyboardEvent): boolean {
   if (command.kind === "frame") {
     if (!session.info || !frameBarSteps.includes(session.view)) return false;
     showNextFrame(command.by);
+  } else if (command.kind === "playpause") {
+    if (!frameBarShown()) return false;
+    togglePlayback();
   } else if (command.kind === "step") {
     goToStep(command.step);
   } else if (command.kind === "action") {

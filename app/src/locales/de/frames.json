@@ -7,5 +7,11 @@
   "frames.next.tip": "Nächster Frame (→)",
   "frames.next.label": "Nächster Frame",
   "frames.slider": "Frame",
+  "frames.play.tip": "Aufnahme abspielen (Leertaste)",
+  "frames.play.label": "Abspielen",
+  "frames.pause.tip": "Pause (Leertaste)",
+  "frames.pause.label": "Pause",
+  "frames.duration": "Dauer (s)",
+  "frames.duration.tip": "Wie lange ein Durchlauf über alle Frames dauert, in Sekunden. Der Startwert ist die echte Länge der Aufnahme. Ein Frame, der nicht rechtzeitig geladen ist, wird nicht übersprungen: das Abspielen ist dann langsamer.",
   "frames.position": "Frame {index} von {total}"
 }

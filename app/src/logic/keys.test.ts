@@ -5,6 +5,22 @@ const key = (k: string, more: Partial<Parameters<typeof keyCommand>[0]> = {}) =>
   keyCommand({ key: k, code: "", altKey: false, ctrlKey: false, metaKey: false, shiftKey: false, inField: false, mac: false, ...more });
 const mac = (k: string, more: Partial<Parameters<typeof keyCommand>[0]> = {}) => key(k, { mac: true, ...more });
 
+describe("Space", () => {
+  it("plays and pauses while no field and no button has the focus, on every platform", () => {
+    expect(key(" ")).toEqual({ kind: "playpause" });
+    expect(mac(" ")).toEqual({ kind: "playpause" });
+  });
+
+  it("leaves Space to a field, to a button that Space presses itself, and to any modifier", () => {
+    expect(key(" ", { inField: true })).toBeNull();
+    expect(key(" ", { onControl: true })).toBeNull();
+    expect(key(" ", { shiftKey: true })).toBeNull();
+    expect(key(" ", { altKey: true })).toBeNull();
+    expect(key(" ", { ctrlKey: true })).toBeNull();
+    expect(mac(" ", { metaKey: true })).toBeNull();
+  });
+});
+
 describe("keyCommand on Windows and Linux", () => {
   it("pages through the frames with the left and right arrow keys", () => {
     expect(key("ArrowLeft")).toEqual({ kind: "frame", by: -1 });

@@ -14,7 +14,7 @@ La finestra ti guida nel lavoro in sette passi; dove si trova un’impostazione 
 | Pannello del passo (a sinistra) | Mostra solo il passo in cui ti trovi: che cosa fa, le sue impostazioni e, in fondo, l’unico pulsante che lo esegue |
 | Area immagine | L’immagine. **Mostra ▾** in alto a destra contiene le caselle che attivano e disattivano le cose sull’immagine; nel passo Wavelets **Regola ›** si trova accanto |
 | Pannello Regolazioni (a destra) | Solo nel passo Wavelets: i pulsanti delle Regolazioni, Contrasto/Luminosità e Memorizza, Ripristina, Differenza |
-| Barra dei frame | Solo in Alignpoints, Align e Frame migliori: stato, **Vai al frame** e un cursore su tutti i frame |
+| Barra dei frame | Solo in Alignpoints, Align e Frame migliori: stato, **Vai al frame**, **Riproduci** con la sua durata e un cursore su tutti i frame |
 | Barra di stato | A sinistra il carico della CPU dell’app come quota di tutti i core (**CPU (12)** significa 12 core) e la memoria che occupa, che puoi nascondere nelle Impostazioni; poi avanzamento, azione in corso, risultato, posizione sotto il puntatore e tempo; a destra la versione, la build e quando è stata creata, per esempio `0.1.0 · a4e826b · 2026-11-13 13:38` |
 
 > La finestra viene costruita passo dopo passo. Le parti che non funzionano ancora sono in grigio e contrassegnate **Non ancora disponibile**; passaci sopra con il mouse per vedere la nota.

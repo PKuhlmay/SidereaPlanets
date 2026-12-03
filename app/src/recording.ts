@@ -9,11 +9,12 @@ import { t } from "./i18n";
 import { failureText } from "./jobs";
 import { planetFromName } from "./logic/derotation";
 import { pushRecent, removeRecent, fileName, firstFile, recentLabel } from "./logic/recent";
-import { emptyCalibration, pathsStillLoaded } from "./logic/calibration";
+import { emptyCalibration, pathsStillLoaded, showsReference } from "./logic/calibration";
 import { recordingFilters } from "./logic/recordingFormats";
 import { session, settings, status, type RecordingInfo } from "./state";
 import { onStorageChange } from "./storageSync";
 import { framesText } from "./logic/text";
+import { frameBarSteps } from "./logic/workflow";
 
 const RECENT_KEY = "sp-recent";
 
@@ -48,6 +49,13 @@ export function setFrameReader(reader: (index: number) => Promise<ImageData>) {
 // Drops answers that arrive after a newer frame was requested.
 let latestRequest = 0;
 
+/** The frame bar is under the image: a recording is open, the step works on single frames, and the image area shows a frame (not the reference image). */
+export function frameBarShown(): boolean {
+  if (!session.info || !frameBarSteps.includes(session.view)) return false;
+  const reference = session.referenceImage !== null && showsReference(session.view, session.step, session.calibration);
+  return !(session.view === "alignpoints" && reference);
+}
+
 /** The frame before or after the one shown (frame bar, ← and →); stays at the first and the last frame. */
 export function showNextFrame(by: number): void {
   const last = Math.max(0, (session.info?.frameCount ?? 0) - 1);
@@ -55,14 +63,18 @@ export function showNextFrame(by: number): void {
   if (next !== session.frame) void showFrame(next);
 }
 
-export async function showFrame(index: number) {
+/** Shows frame `index`; false when it could not be read or a newer request replaced it (Play stops then). */
+export async function showFrame(index: number): Promise<boolean> {
   const request = ++latestRequest;
   session.frame = index;
   try {
     const image = await readFrameImage(index);
-    if (request === latestRequest) session.frameImage = image;
+    if (request !== latestRequest) return false;
+    session.frameImage = image;
+    return true;
   } catch (e) {
     if (request === latestRequest) status.result = failureText(t("recording.error.showFrame"), e);
+    return false;
   }
 }
 

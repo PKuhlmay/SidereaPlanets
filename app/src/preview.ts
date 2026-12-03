@@ -51,6 +51,7 @@ const info: RecordingInfo = {
   hasTimestamps: false,
   startTime: null,
   startTimeFromFileDate: false,
+  duration: QUALITY.length / 25,
   parts: [],
 };
 

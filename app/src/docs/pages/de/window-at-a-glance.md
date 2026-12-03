@@ -14,7 +14,7 @@ Das Fenster führt dich in sieben Schritten durch die Arbeit; wo eine Einstellun
 | Schritt-Panel (links) | Zeigt nur den Schritt, auf dem du gerade bist: was er tut, seine Einstellungen und unten den einen Button, der ihn ausführt |
 | Bildbereich | Das Bild. **Anzeigen ▾** oben rechts enthält die Checkboxen, die Dinge auf dem Bild ein- und ausschalten; im Schritt Wavelets sitzt **Anpassen ›** daneben |
 | Panel Anpassungen (rechts) | Nur im Schritt Wavelets: die Buttons der Anpassungen, Kontrast/Helligkeit sowie Merken, Zurückholen, Differenz |
-| Frame-Leiste | Nur in Alignpoints, Align und Beste Frames: Zustand, **Gehe zu Frame** und ein Schieber über alle Frames |
+| Frame-Leiste | Nur in Alignpoints, Align und Beste Frames: Zustand, **Gehe zu Frame**, **Abspielen** mit seiner Dauer und ein Schieber über alle Frames |
 | Statusleiste | Links die CPU-Last der App als Anteil aller Kerne (**CPU (12)** heißt 12 Kerne) und der belegte Arbeitsspeicher, die du in den Einstellungen ausblenden kannst; dann Fortschritt, aktuelle Aktion, Ergebnis, Position unter dem Mauszeiger und Zeit; rechts Version, Build und wann er erstellt wurde, zum Beispiel `0.1.0 · a4e826b · 2026-11-13 13:38` |
 
 > Das Fenster entsteht Schritt für Schritt. Teile, die noch nicht funktionieren, sind abgeblendet und als **Noch nicht verfügbar** markiert; fahr mit dem Mauszeiger darüber, um den Hinweis zu sehen.

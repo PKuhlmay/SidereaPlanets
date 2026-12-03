@@ -314,6 +314,25 @@ impl Recording {
         }
     }
 
+    /// How long the recording ran in seconds, which is how long playing all frames takes at the speed they were taken: a SER
+    /// file by its time stamps (last minus first), a video by its frame rate. Several videos play one after the other, so their
+    /// lengths add up and the pauses between them do not count. `None` for still frames and where the file gives no usable time.
+    pub fn play_duration(&self) -> Option<f64> {
+        match self {
+            Self::Ser(r) => {
+                let times = r.timestamps()?;
+                let span = times.last()? - times.first()?;
+                (span > 0.0).then_some(span)
+            }
+            Self::Avi(r) => {
+                let i = r.info();
+                (i.fps > 0.0 && i.frame_count > 0).then(|| f64::from(i.frame_count) / i.fps)
+            }
+            Self::Videos(v) => v.parts.iter().map(Self::play_duration).sum::<Option<f64>>(),
+            Self::Images(_) => None,
+        }
+    }
+
     /// When frame `index` was taken, seconds after the first frame, from the frame rate: for several videos the pauses
     /// between them count too (see [`VideoSeries`]). `None` without a frame rate.
     pub fn seconds_after_start(&self, index: u32) -> Option<f64> {
@@ -602,6 +621,36 @@ mod tests {
         assert_eq!(start_time_from_file_date(&path, 500, None), None);
         assert_eq!(
             start_time_from_file_date(Path::new("missing.avi"), 5, Some(25.0)),
+            None
+        );
+    }
+
+    #[test]
+    fn the_play_duration_comes_from_the_frame_rate_or_the_time_stamps() {
+        // 50 frames at 25 per second last 2 seconds.
+        let avi = temp_avi("play.avi", 2, 25, &[1; 50], 1_700_000_000);
+        assert_eq!(Recording::open(&avi).unwrap().play_duration(), Some(2.0));
+        // Several videos play one after the other: the lengths add up.
+        let first = temp_avi("play-a.avi", 2, 25, &[1; 25], 1_700_000_000);
+        let second = temp_avi("play-b.avi", 2, 25, &[1; 50], 1_700_000_900);
+        assert_eq!(
+            Recording::open_files(&[first, second])
+                .unwrap()
+                .play_duration(),
+            Some(3.0)
+        );
+        // A SER file has its times: last minus first.
+        let ser = temp_ser(
+            "play.ser",
+            &[1, 2, 3],
+            &[1_700_000_000.0, 1_700_000_001.0, 1_700_000_004.0],
+        );
+        assert_eq!(Recording::open(&ser).unwrap().play_duration(), Some(4.0));
+        // Still frames carry no time.
+        assert_eq!(
+            Recording::open(&temp_png("play.png", 1))
+                .unwrap()
+                .play_duration(),
             None
         );
     }

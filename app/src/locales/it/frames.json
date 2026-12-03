@@ -7,5 +7,11 @@
   "frames.next.tip": "Frame successivo (→)",
   "frames.next.label": "Frame successivo",
   "frames.slider": "Frame",
+  "frames.play.tip": "Riproduci la registrazione (Spazio)",
+  "frames.play.label": "Riproduci",
+  "frames.pause.tip": "Pausa (Spazio)",
+  "frames.pause.label": "Pausa",
+  "frames.duration": "Durata (s)",
+  "frames.duration.tip": "Quanto dura un passaggio su tutti i frame, in secondi. Il valore iniziale è la durata reale della registrazione. Un frame non caricato in tempo non viene saltato: la riproduzione è allora più lenta.",
   "frames.position": "Frame {index} di {total}"
 }

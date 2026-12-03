@@ -14,7 +14,7 @@ La ventana te guía por el trabajo en siete pasos; dónde está un ajuste lo dec
 | Panel del paso (izquierda) | Muestra solo el paso en el que estás: qué hace, sus ajustes y, abajo, el único botón que lo ejecuta |
 | Área de imagen | La imagen. **Mostrar ▾**, arriba a la derecha, contiene las casillas que activan y desactivan cosas sobre la imagen; en el paso Wavelets, **Ajustar ›** está a su lado |
 | Panel de ajustes (derecha) | Solo el paso Wavelets: los botones de ajustes, Contraste/Brillo y Recordar, Restaurar, Diferencia |
-| Barra de frames | Solo Alignpoints, Align y Mejores frames: estado, **Ir al frame** y un control deslizante sobre todos los frames |
+| Barra de frames | Solo Alignpoints, Align y Mejores frames: estado, **Ir al frame**, **Reproducir** con su duración y un control deslizante sobre todos los frames |
 | Barra de estado | A la izquierda, la carga de CPU de la app como porcentaje de todos los núcleos (**CPU (12)** significa 12 núcleos) y la memoria que ocupa, que puedes ocultar en Ajustes; después progreso, acción actual, resultado, posición bajo el puntero y tiempo; a la derecha la versión, la compilación y cuándo se hizo, por ejemplo `0.1.0 · a4e826b · 2026-11-13 13:38` |
 
 > La ventana se está construyendo paso a paso. Las partes que todavía no funcionan están atenuadas y marcadas como **Aún no disponible**; pasa el puntero por encima para ver la nota.

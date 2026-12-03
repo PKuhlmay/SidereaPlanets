@@ -14,7 +14,7 @@ La fenêtre vous guide dans le travail en sept étapes ; l’emplacement d’un
 | Panneau d’étape (à gauche) | Ne montre que l’étape où vous êtes : ce qu’elle fait, ses réglages et, en bas, l’unique bouton qui la lance |
 | Zone d’image | L’image. **Afficher ▾** en haut à droite contient les cases à cocher qui activent et désactivent des éléments sur l’image ; dans l’étape Wavelets, **Ajuster ›** se trouve à côté |
 | Panneau Ajustements (à droite) | Étape Wavelets uniquement : les boutons Ajustements, Contraste/Luminosité et Mémoriser, Restaurer, Différence |
-| Barre des frames | Alignpoints, Align et Meilleurs frames uniquement : état, **Aller au frame** et un curseur sur tous les frames |
+| Barre des frames | Alignpoints, Align et Meilleurs frames uniquement : état, **Aller au frame**, **Lecture** avec sa durée et un curseur sur tous les frames |
 | Barre d’état | À gauche, la charge CPU de l’app en part de tous les cœurs (**CPU (12)** signifie 12 cœurs) et la mémoire qu’elle occupe, que vous pouvez masquer dans Réglages ; puis la progression, l’action en cours, le résultat, la position sous le pointeur et le temps ; à droite, la version, le build et la date de sa création, par exemple `0.1.0 · a4e826b · 2026-11-13 13:38` |
 
 > La fenêtre se construit étape par étape. Les parties qui ne fonctionnent pas encore sont grisées et marquées **Pas encore disponible** ; survolez-les pour voir la note.

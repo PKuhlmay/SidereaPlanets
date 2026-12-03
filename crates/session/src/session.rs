@@ -42,6 +42,9 @@ pub struct RecordingInfo {
     pub start_time: Option<f64>,
     /// `start_time` is a guess from the date of the file, not a time the file records.
     pub start_time_from_file_date: bool,
+    /// How long playing all frames takes at the speed they were taken, in seconds (frame bar, Play): from the frame rate or the
+    /// time stamps; `None` for still frames.
+    pub duration: Option<f64>,
     /// Several videos opened together: each file in the order they play, with its frames. Empty for one file or still frames.
     pub parts: Vec<RecordingPart>,
 }
@@ -72,6 +75,7 @@ impl From<IoInfo> for RecordingInfo {
             has_timestamps: i.has_timestamps,
             start_time: i.start_time,
             start_time_from_file_date: false,
+            duration: None,
             parts: Vec::new(),
         }
     }
@@ -131,6 +135,7 @@ impl Session {
     pub fn open_recording(&self, paths: &[PathBuf]) -> Result<RecordingInfo, SessionError> {
         let mut recording = Recording::open_files(paths).map_err(SessionError::failed)?;
         let mut info: RecordingInfo = recording.info().into();
+        info.duration = recording.play_duration();
         info.parts = recording
             .video_parts()
             .into_iter()

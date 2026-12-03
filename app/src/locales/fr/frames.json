@@ -7,5 +7,11 @@
   "frames.next.tip": "Frame suivant (→)",
   "frames.next.label": "Frame suivant",
   "frames.slider": "Frame",
+  "frames.play.tip": "Lire l’enregistrement (Espace)",
+  "frames.play.label": "Lecture",
+  "frames.pause.tip": "Pause (Espace)",
+  "frames.pause.label": "Pause",
+  "frames.duration": "Durée (s)",
+  "frames.duration.tip": "Durée d’un passage sur tous les frames, en secondes. La valeur de départ est la durée réelle de l’enregistrement. Un frame qui n’est pas chargé à temps n’est pas sauté : la lecture est alors plus lente.",
   "frames.position": "Frame {index} sur {total}"
 }

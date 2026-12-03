@@ -2,6 +2,7 @@
 // bar, and the commands of the Mac menu bar have a key on every platform. "Primary" is Cmd on the Mac and Ctrl elsewhere.
 //
 //   steps    Windows and Linux: Alt+1 to Alt+7; Mac: ⌥⌘1 to ⌥⌘7 (as the menu Run ▸ Go to Step)
+//   play     Space: Play or Pause, while no field and no button has the focus
 //   frames   ← →; primary+[ and primary+] (found by position of the key: a German keyboard has no bracket there); Mac: ⌥⌘← and
 //            ⌥⌘→ as in the menu View (⌘[ is ⌥⌘5 on a German keyboard, which the menu would take for the step)
 //   actions  primary+N new project, primary+O select, +S save image, +, settings, +. cancel, +P pause or resume, +plus / +minus zoom, +0 fit, +1 actual size
@@ -14,6 +15,8 @@ import { viewSteps, type ViewStep } from "./workflow";
 
 export type KeyCommand =
   | { kind: "frame"; by: -1 | 1 }
+  /** Space: Play or Pause in the frame bar. */
+  | { kind: "playpause" }
   | { kind: "step"; step: ViewStep }
   | { kind: "action"; action: CommandId }
   /** A key that would reload the web view (release builds only): taken and dropped. */
@@ -29,6 +32,8 @@ export interface KeyPress {
   shiftKey: boolean;
   /** A text or number field has the focus: the arrow keys move its cursor then. */
   inField: boolean;
+  /** A button, link or other control has the focus: Space presses it, so it is not Play then. */
+  onControl?: boolean;
   /** The window runs on a Mac. */
   mac: boolean;
   /** A release build: the keys that reload the web view are blocked; a dev build keeps them. */
@@ -59,6 +64,8 @@ export function keyCommand(press: KeyPress): KeyCommand | null {
     if (press.key === "ArrowLeft") return { kind: "frame", by: -1 };
     if (press.key === "ArrowRight") return { kind: "frame", by: 1 };
   }
+
+  if (press.key === " " && !primary && !press.altKey && !press.shiftKey && !press.inField && !press.onControl) return { kind: "playpause" };
 
   // The Mac menu View pages with ⌥⌘ and the arrow keys: free on every layout, also while a field has the focus.
   if (press.mac && primary && press.altKey && !press.shiftKey) {

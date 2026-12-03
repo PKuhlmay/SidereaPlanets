@@ -33,9 +33,10 @@ import { openDroppedFiles } from "./openFromOutside";
 import { startResourceMonitor } from "./resource";
 import { startUpdateCheck } from "./updater";
 import { handleShortcut } from "./shortcuts";
+import { frameBarShown } from "./recording";
 import { showsReference } from "./logic/calibration";
 import { pickToneImage } from "./logic/colour";
-import { frameBarSteps, imageCaption, imageKind, pickImage, windowTitle } from "./logic/workflow";
+import { imageCaption, imageKind, pickImage, windowTitle } from "./logic/workflow";
 import { session, settings, status } from "./state";
 import "./steps";
 import { recordingName } from "./logic/recordingDetails";
@@ -112,7 +113,7 @@ const caption = computed(() =>
     : "",
 );
 // The frame bar belongs to the steps that work on single frames.
-const withFrameBar = computed(() => frameBarSteps.includes(session.view) && !(session.view === "alignpoints" && referenceShown.value));
+const withFrameBar = computed(() => frameBarShown());
 
 watch(
   () => session.view,

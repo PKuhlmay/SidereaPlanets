@@ -7,5 +7,11 @@
   "frames.next.tip": "Next frame (→)",
   "frames.next.label": "Next frame",
   "frames.slider": "Frame",
+  "frames.play.tip": "Play the recording (Space)",
+  "frames.play.label": "Play",
+  "frames.pause.tip": "Pause (Space)",
+  "frames.pause.label": "Pause",
+  "frames.duration": "Duration (s)",
+  "frames.duration.tip": "How long one run over all frames takes, in seconds. It starts at the real length of the recording. A frame that cannot be loaded in time is not skipped: playing is slower then.",
   "frames.position": "Frame {index} of {total}"
 }
