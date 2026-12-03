@@ -59,14 +59,14 @@ Tout ce qui n’est pas nommé reste à la valeur de départ (Débruitage 0, Acc
 Il y a trois outils. Utilisez les deux premiers avant **Tout appliquer**, le troisième après :
 
 - **Débruitage d’une couche.** Retire ce qui est faible dans cette couche, avant que la couche ne soit montée. Idéal pour les couches 1 et 2.
-- **Accentuation de la couche 1.** Montez-la de 0,10 à 0,15 puis 0,20 et baissez un peu le curseur de la couche 1 : une plus grande part du grain est maintenant dans la couche 1 et part donc avec elle. Le prix est un peu moins de détail très fin.
+- **Accentuation de la couche 1.** Montez-la de 0,10 à 0,15 puis 0,20 (avec Par défaut, le champ s’arrête à 0,16) et baissez un peu le curseur de la couche 1 : une plus grande part du grain est maintenant dans la couche 1 et part donc avec elle. Le prix est un peu moins de détail très fin.
 - **Débruitage (%) sur la carte Débruitage/Anti-ringing** (Ajustements, voir [Couleur et tonalité](color-and-tones)). Agit sur l’image terminée et atteint aussi le grain de quelques pixels de large que la montée des couches 2 et 3 peut laisser. Une valeur d’environ 40 % est un bon départ.
 
 ## Quand quelque chose semble faux
 
 | Ce que vous voyez | Que faire |
 |---|---|
-| Planète granuleuse, bruitée | Baissez la couche 1, réglez Débruitage de la couche 1 sur 0,5 à 1,0, ou montez Accentuation de la couche 1 à 0,15–0,20. Puis Débruitage (%) sur la carte à environ 40 % |
+| Planète granuleuse, bruitée | Baissez la couche 1, réglez Débruitage de la couche 1 sur 0,5 à 1,0, ou montez Accentuation de la couche 1 à 0,15–0,20 (avec Par défaut, 0,16 au plus). Puis Débruitage (%) sur la carte à environ 40 % |
 | Surface tachetée, irrégulière | Baissez la couche 3, ou utilisez Débruitage (%) sur la carte |
 | Anneau sombre ou clair autour de la planète | Baissez les couches 1 et 2, puis utilisez **Anti-ringing** sur la carte Débruitage/Anti-ringing |
 | Lisse comme du plastique, marques fines disparues | Le Débruitage est trop élevé : baissez-le, ou baissez Débruitage (%) sur la carte |

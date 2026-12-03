@@ -59,14 +59,14 @@ Alles, was nicht genannt ist, bleibt auf dem Startwert (Entrauschen 0, Schärfen
 Es gibt drei Werkzeuge. Nutze die ersten beiden vor **Alles anwenden**, das dritte danach:
 
 - **Entrauschen eines Layers.** Entfernt, was in diesem Layer schwach ist, bevor der Layer angehoben wird. Am besten für die Layer 1 und 2.
-- **Schärfen von Layer 1.** Hebe es von 0,10 auf 0,15 und dann 0,20 an und zieh den Schieber von Layer 1 ein Stück herunter: Jetzt steckt mehr vom Korn in Layer 1, es verschwindet also mit ihm. Der Preis ist ein wenig weniger vom feinsten Detail.
+- **Schärfen von Layer 1.** Hebe es von 0,10 auf 0,15 und dann 0,20 an (mit Standard endet das Feld bei 0,16) und zieh den Schieber von Layer 1 ein Stück herunter: Jetzt steckt mehr vom Korn in Layer 1, es verschwindet also mit ihm. Der Preis ist ein wenig weniger vom feinsten Detail.
 - **Entrauschen (%) auf der Karte Entrauschen/Deringing** (Anpassungen, siehe [Farbe und Tonwerte](color-and-tones)). Wirkt auf das fertige Bild und erreicht auch Korn von wenigen Pixeln Breite, das das Anheben der Layer 2 und 3 übrig lassen kann. Ein Wert um 40 % ist ein guter Start.
 
 ## Wenn etwas falsch aussieht
 
 | Was du siehst | Was du tun kannst |
 |---|---|
-| Körniger, verrauschter Planet | Layer 1 senken, Entrauschen von Layer 1 auf 0,5 bis 1,0 setzen oder Schärfen von Layer 1 auf 0,15 bis 0,20 anheben. Dann Entrauschen (%) auf der Karte bei etwa 40 % |
+| Körniger, verrauschter Planet | Layer 1 senken, Entrauschen von Layer 1 auf 0,5 bis 1,0 setzen oder Schärfen von Layer 1 auf 0,15 bis 0,20 anheben (mit Standard höchstens 0,16). Dann Entrauschen (%) auf der Karte bei etwa 40 % |
 | Fleckige Oberfläche | Layer 3 senken oder Entrauschen (%) auf der Karte nutzen |
 | Dunkler oder heller Ring um den Planeten | Die Layer 1 und 2 senken, dann **Deringing** auf der Karte Entrauschen/Deringing nutzen |
 | Wirkt glatt wie Plastik, feine Zeichnungen weg | Entrauschen ist zu hoch: senken, oder Entrauschen (%) auf der Karte senken |

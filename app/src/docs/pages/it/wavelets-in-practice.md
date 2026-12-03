@@ -59,14 +59,14 @@ Tutto ciò che non è nominato resta al valore iniziale (Rumore 0, Nitidezza 0,1
 Ci sono tre strumenti. Usa i primi due prima di **Applica tutto**, il terzo dopo:
 
 - **Rumore di un livello.** Rimuove ciò che è debole in quel livello, prima che il livello venga alzato. Ideale per i livelli 1 e 2.
-- **Nitidezza del livello 1.** Alzala da 0,10 a 0,15 e poi a 0,20 e abbassa un po’ il cursore del livello 1: ora più grana sta nel livello 1, quindi se ne va con lui. Il prezzo è un po’ meno dettaglio finissimo.
+- **Nitidezza del livello 1.** Alzala da 0,10 a 0,15 e poi a 0,20 (con Predefinito il campo si ferma a 0,16) e abbassa un po’ il cursore del livello 1: ora più grana sta nel livello 1, quindi se ne va con lui. Il prezzo è un po’ meno dettaglio finissimo.
 - **Riduzione rumore (%) sulla scheda Riduzione rumore/ringing** (Regolazioni, vedi [Colore e toni](color-and-tones)). Agisce sull’immagine finita e raggiunge anche la grana larga pochi pixel che l’alzare i livelli 2 e 3 può lasciare. Un valore intorno al 40 % è un buon inizio.
 
 ## Quando qualcosa sembra sbagliato
 
 | Che cosa vedi | Che cosa fare |
 |---|---|
-| Pianeta granuloso, rumoroso | Abbassa il livello 1, imposta Rumore del livello 1 da 0,5 a 1,0, oppure alza Nitidezza del livello 1 a 0,15–0,20. Poi Riduzione rumore (%) sulla scheda a circa 40 % |
+| Pianeta granuloso, rumoroso | Abbassa il livello 1, imposta Rumore del livello 1 da 0,5 a 1,0, oppure alza Nitidezza del livello 1 a 0,15–0,20 (con Predefinito al massimo 0,16). Poi Riduzione rumore (%) sulla scheda a circa 40 % |
 | Superficie macchiata, a chiazze | Abbassa il livello 3, oppure usa Riduzione rumore (%) sulla scheda |
 | Anello scuro o chiaro intorno al pianeta | Abbassa i livelli 1 e 2, poi usa **Deringing** sulla scheda Riduzione rumore/ringing |
 | Liscio come plastica, segni fini scomparsi | Rumore è troppo alto: abbassalo, oppure abbassa Riduzione rumore (%) sulla scheda |

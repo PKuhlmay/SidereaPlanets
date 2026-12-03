@@ -59,14 +59,14 @@ Todo lo que no se nombra queda en el valor inicial (Reducir ruido 0, Enfocar 0,1
 Hay tres herramientas. Usa las dos primeras antes de **Aplicar todo**, la tercera después:
 
 - **Reducir ruido de una capa.** Elimina lo que es débil en esa capa, antes de subir la capa. Lo mejor para las capas 1 y 2.
-- **Enfocar de la capa 1.** Súbelo de 0,10 a 0,15 y luego a 0,20 y baja un poco el control deslizante de la capa 1: ahora hay más grano en la capa 1, así que se va con ella. El precio es un poco menos de detalle finísimo.
+- **Enfocar de la capa 1.** Súbelo de 0,10 a 0,15 y luego a 0,20 (con Predeterminado el campo termina en 0,16) y baja un poco el control deslizante de la capa 1: ahora hay más grano en la capa 1, así que se va con ella. El precio es un poco menos de detalle finísimo.
 - **Reducir ruido (%) en la tarjeta Reducción de ruido/anillos** (Ajustes de imagen, consulta [Color y tonos](color-and-tones)). Actúa sobre la imagen terminada y también alcanza el grano de pocos píxeles de ancho que subir las capas 2 y 3 puede dejar. Un valor de alrededor del 40 % es un buen inicio.
 
 ## Cuando algo se ve mal
 
 | Lo que ves | Qué hacer |
 |---|---|
-| Planeta granuloso, ruidoso | Baja la capa 1, pon Reducir ruido de la capa 1 en 0,5 a 1,0, o sube Enfocar de la capa 1 a 0,15–0,20. Luego Reducir ruido (%) en la tarjeta a alrededor del 40 % |
+| Planeta granuloso, ruidoso | Baja la capa 1, pon Reducir ruido de la capa 1 en 0,5 a 1,0, o sube Enfocar de la capa 1 a 0,15–0,20 (con Predeterminado como mucho 0,16). Luego Reducir ruido (%) en la tarjeta a alrededor del 40 % |
 | Superficie moteada, con manchas | Baja la capa 3, o usa Reducir ruido (%) en la tarjeta |
 | Anillo oscuro o claro alrededor del planeta | Baja las capas 1 y 2, luego usa **Reducir anillos** en la tarjeta Reducción de ruido/anillos |
 | Liso como plástico, marcas finas desaparecidas | Reducir ruido es demasiado alto: bájalo, o baja Reducir ruido (%) en la tarjeta |

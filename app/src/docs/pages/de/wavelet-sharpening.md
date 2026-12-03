@@ -42,11 +42,11 @@ Die Layer stehen oben im Schritt. Die Gruppe *Wavelet-Einstellungen* mit **Layer
 | **Größe des ersten Layers**, **Größenschritt** | Größe des feinsten Layers und wie stark jeder weitere Layer wächst | 1 und 0 |
 | **Wavelets zurücksetzen** | Ein Link neben der Überschrift der Layer. Setzt alles auf die Startwerte zurück | |
 
-Werte außerhalb des Bereichs der Schieber werden auf diesen Bereich zurückgesetzt. Entrauschen nimmt 0 bis 100. Schärfen nimmt 0 bis zur oben genannten Grenze des Filters; ein Projekt oder Schema mit einem größeren Wert wird beim Öffnen darauf zurückgesetzt.
+Werte außerhalb des Bereichs der Schieber werden auf diesen Bereich zurückgesetzt. Entrauschen nimmt 0 bis 100. Schärfen nimmt 0 bis zur oben genannten Grenze des Filters; ein Projekt oder Schema mit einem größeren Wert wird beim Öffnen darauf zurückgesetzt. Wechselt der Filter von Gauß auf Standard, werden Schärfen-Werte über 0,16 auf 0,16 gekürzt; beim Zurückwechseln auf Gauß bleiben sie bei 0,16.
 
 ## Rauschen mit Layer 1 herausnehmen
 
-Das feinste Rauschen steckt vor allem in Layer 1. Um mehr davon herauszunehmen, hebe **Schärfen** von Layer 1 von 0,10 auf 0,15 und dann auf 0,20 an und zieh den Schieber von Layer 1 nach unten; bei 0 wird der Layer ganz entfernt. Je größer Schärfen ist, desto mehr Rauschen landet in Layer 1 und geht mit ihm, aber auch desto mehr vom feinsten Detail. Prüf das Ergebnis in der Vorschau.
+Das feinste Rauschen steckt vor allem in Layer 1. Um mehr davon herauszunehmen, hebe **Schärfen** von Layer 1 von 0,10 auf 0,15 und dann auf 0,20 an (mit Standard endet das Feld bei 0,16) und zieh den Schieber von Layer 1 nach unten; bei 0 wird der Layer ganz entfernt. Je größer Schärfen ist, desto mehr Rauschen landet in Layer 1 und geht mit ihm, aber auch desto mehr vom feinsten Detail. Prüf das Ergebnis in der Vorschau.
 
 ## Ein etwas dunkleres Bild
 

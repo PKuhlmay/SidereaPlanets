@@ -59,14 +59,14 @@ Everything not named stays at the start value (Denoise 0, Sharpen 0.100, slider 
 There are three tools. Use the first two before **Do All**, the third afterwards:
 
 - **Denoise of a layer.** Removes what is weak in that layer, before the layer is raised. Best for layers 1 and 2.
-- **Sharpen of layer 1.** Raise it from 0.10 to 0.15 and then 0.20 and pull the slider of layer 1 down a little: more of the grain is in layer 1 now, so it leaves with it. The price is a little less of the finest detail.
+- **Sharpen of layer 1.** Raise it from 0.10 to 0.15 and then 0.20 (with Default the field ends at 0.16) and pull the slider of layer 1 down a little: more of the grain is in layer 1 now, so it leaves with it. The price is a little less of the finest detail.
 - **Denoise (%) on the card Denoise/Deringing** (Adjustments, see [Color and tones](color-and-tones)). Works on the finished picture and also reaches grain a few pixels wide, which raising layers 2 and 3 can leave. A value around 40 % is a good start.
 
 ## When something looks wrong
 
 | What you see | What to do |
 |---|---|
-| Grainy, noisy planet | Lower layer 1, set Denoise of layer 1 to 0.5 to 1.0, or raise Sharpen of layer 1 to 0.15 to 0.20. Then Denoise (%) on the card at about 40 % |
+| Grainy, noisy planet | Lower layer 1, set Denoise of layer 1 to 0.5 to 1.0, or raise Sharpen of layer 1 to 0.15 to 0.20 (with Default at most 0.16). Then Denoise (%) on the card at about 40 % |
 | Blotchy, patchy surface | Lower layer 3, or use Denoise (%) on the card |
 | Dark or bright ring around the planet | Lower layers 1 and 2, then use **Deringing** on the card Denoise/Deringing |
 | Looks smooth like plastic, fine markings gone | Denoise is too high: lower it, or lower Denoise (%) on the card |

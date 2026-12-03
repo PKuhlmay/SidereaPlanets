@@ -42,11 +42,11 @@ The layers are at the top of the step. The group *Wavelet Settings* with **Layer
 | **First layer size**, **Size step** | Size of the finest layer and how much each further layer grows | 1 and 0 |
 | **Reset Wavelets** | A link next to the heading of the layers. Puts everything back to the start values | |
 
-Values outside the sliders' range are cut back to it. Denoise accepts 0 to 100. Sharpen accepts 0 up to the limit of the filter given above; a project or scheme with a larger value is cut back to it when it is opened.
+Values outside the sliders' range are cut back to it. Denoise accepts 0 to 100. Sharpen accepts 0 up to the limit of the filter given above; a project or scheme with a larger value is cut back to it when it is opened. Switching the filter from Gaussian to Default cuts Sharpen values above 0.16 back to 0.16; switching back to Gaussian leaves them at 0.16.
 
 ## Take noise out with layer 1
 
-The finest noise sits mostly in layer 1. To take more of it out, raise **Sharpen** of layer 1 from 0.10 to 0.15 and then to 0.20, and pull the slider of layer 1 down; at 0 the layer is removed entirely. The larger Sharpen is, the more noise is caught in layer 1 and leaves with it, but also more of the finest detail. Check the result in the preview.
+The finest noise sits mostly in layer 1. To take more of it out, raise **Sharpen** of layer 1 from 0.10 to 0.15 and then to 0.20 (with Default the field ends at 0.16), and pull the slider of layer 1 down; at 0 the layer is removed entirely. The larger Sharpen is, the more noise is caught in layer 1 and leaves with it, but also more of the finest detail. Check the result in the preview.
 
 ## A slightly darker image
 

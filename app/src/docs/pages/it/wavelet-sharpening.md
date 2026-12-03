@@ -42,11 +42,11 @@ I livelli sono in alto nel passo. Il gruppo *Impostazioni Wavelet* con **Spaziat
 | **Dimensione del primo livello**, **Passo di dimensione** | Dimensione del livello più fine e di quanto cresce ogni livello successivo | 1 e 0 |
 | **Reimposta Wavelets** | Un link accanto al titolo dei livelli. Riporta tutto ai valori iniziali | |
 
-I valori fuori dall’intervallo dei cursori vengono riportati al limite. Rumore accetta da 0 a 100. Nitidezza accetta da 0 fino al limite del filtro indicato sopra; un progetto o uno schema con un valore più grande viene riportato a quel limite all’apertura.
+I valori fuori dall’intervallo dei cursori vengono riportati al limite. Rumore accetta da 0 a 100. Nitidezza accetta da 0 fino al limite del filtro indicato sopra; un progetto o uno schema con un valore più grande viene riportato a quel limite all’apertura. Passare dal filtro Gaussiano a Predefinito riporta i valori di Nitidezza sopra 0,16 a 0,16; tornando a Gaussiano restano a 0,16.
 
 ## Togliere il rumore con il livello 1
 
-Il rumore più fine si trova soprattutto nel livello 1. Per toglierne di più, alza **Nitidezza** del livello 1 da 0,10 a 0,15 e poi a 0,20, e abbassa il cursore del livello 1; a 0 il livello viene rimosso del tutto. Più è grande Nitidezza, più rumore viene catturato nel livello 1 e se ne va con esso, ma anche più dettaglio finissimo. Controlla il risultato nell’anteprima.
+Il rumore più fine si trova soprattutto nel livello 1. Per toglierne di più, alza **Nitidezza** del livello 1 da 0,10 a 0,15 e poi a 0,20 (con Predefinito il campo si ferma a 0,16), e abbassa il cursore del livello 1; a 0 il livello viene rimosso del tutto. Più è grande Nitidezza, più rumore viene catturato nel livello 1 e se ne va con esso, ma anche più dettaglio finissimo. Controlla il risultato nell’anteprima.
 
 ## Un’immagine leggermente più scura
 

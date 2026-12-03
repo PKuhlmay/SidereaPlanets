@@ -42,11 +42,11 @@ Las capas están en la parte superior del paso. El grupo *Ajustes de Wavelets* c
 | **Tamaño de la primera capa**, **Incremento de tamaño** | Tamaño de la capa más fina y cuánto crece cada capa siguiente | 1 y 0 |
 | **Restablecer Wavelets** | Un enlace junto al encabezado de las capas. Devuelve todo a los valores iniciales | |
 
-Los valores fuera del rango de los controles deslizantes se recortan a ese rango. Reducir ruido admite de 0 a 100. Enfocar admite de 0 hasta el límite del filtro indicado arriba; un proyecto o un esquema con un valor mayor se recorta a ese límite al abrirlo.
+Los valores fuera del rango de los controles deslizantes se recortan a ese rango. Reducir ruido admite de 0 a 100. Enfocar admite de 0 hasta el límite del filtro indicado arriba; un proyecto o un esquema con un valor mayor se recorta a ese límite al abrirlo. Cambiar el filtro de Gaussiano a Predeterminado recorta los valores de Enfocar por encima de 0,16 a 0,16; al volver a Gaussiano se quedan en 0,16.
 
 ## Quitar el ruido con la capa 1
 
-El ruido más fino está sobre todo en la capa 1. Para quitar más, sube **Enfocar** de la capa 1 de 0,10 a 0,15 y luego a 0,20, y baja el control deslizante de la capa 1; en 0 la capa se elimina por completo. Cuanto mayor es Enfocar, más ruido queda en la capa 1 y se va con ella, pero también más detalle finísimo. Comprueba el resultado en la vista previa.
+El ruido más fino está sobre todo en la capa 1. Para quitar más, sube **Enfocar** de la capa 1 de 0,10 a 0,15 y luego a 0,20 (con Predeterminado el campo termina en 0,16), y baja el control deslizante de la capa 1; en 0 la capa se elimina por completo. Cuanto mayor es Enfocar, más ruido queda en la capa 1 y se va con ella, pero también más detalle finísimo. Comprueba el resultado en la vista previa.
 
 ## Una imagen algo más oscura
 

@@ -42,11 +42,11 @@ Les couches se trouvent en haut de l’étape. Le groupe *Réglages Wavelets* av
 | **Taille de la première couche**, **Pas de taille** | Taille de la couche la plus fine et de combien chaque couche suivante grandit | 1 et 0 |
 | **Réinitialiser les Wavelets** | Un lien à côté du titre des couches. Remet tout aux valeurs de départ | |
 
-Les valeurs hors de la plage des curseurs sont ramenées à ses limites. Débruitage accepte de 0 à 100. Accentuation accepte de 0 jusqu’à la limite du filtre indiquée plus haut ; un projet ou un schéma avec une valeur plus grande est ramené à cette limite à l’ouverture.
+Les valeurs hors de la plage des curseurs sont ramenées à ses limites. Débruitage accepte de 0 à 100. Accentuation accepte de 0 jusqu’à la limite du filtre indiquée plus haut ; un projet ou un schéma avec une valeur plus grande est ramené à cette limite à l’ouverture. Passer du filtre Gaussien à Par défaut ramène les valeurs d’Accentuation supérieures à 0,16 à 0,16 ; revenir à Gaussien les laisse à 0,16.
 
 ## Retirer le bruit avec la couche 1
 
-Le bruit le plus fin se trouve surtout dans la couche 1. Pour en retirer davantage, faites passer **Accentuation** de la couche 1 de 0,10 à 0,15, puis à 0,20, et baissez le curseur de la couche 1 ; à 0, la couche est entièrement supprimée. Plus Accentuation est grande, plus de bruit est capté dans la couche 1 et part avec elle, mais aussi plus de détail très fin. Vérifiez le résultat dans l’aperçu.
+Le bruit le plus fin se trouve surtout dans la couche 1. Pour en retirer davantage, faites passer **Accentuation** de la couche 1 de 0,10 à 0,15, puis à 0,20 (avec Par défaut, le champ s’arrête à 0,16), et baissez le curseur de la couche 1 ; à 0, la couche est entièrement supprimée. Plus Accentuation est grande, plus de bruit est capté dans la couche 1 et part avec elle, mais aussi plus de détail très fin. Vérifiez le résultat dans l’aperçu.
 
 ## Une image un peu plus sombre
 
