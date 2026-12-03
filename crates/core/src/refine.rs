@@ -795,6 +795,7 @@ mod tests {
     #[test]
     fn denoise_acts_the_same_on_weak_and_strong_noise() {
         // The strength is a multiple of the noise of the image, not a fixed brightness difference.
+        let mut ratios = Vec::new();
         for amplitude in [0.03, 0.15, 0.4] {
             let (clean, noisy) = striped(amplitude);
             let out = denoise(&noisy, RECOMMENDED);
@@ -803,7 +804,16 @@ mod tests {
                 after <= 0.6 * before,
                 "amplitude {amplitude}: {after} of {before}"
             );
+            ratios.push(after / before);
         }
+        // The share of the noise that is left is about the same for all three amplitudes, not only below the bound.
+        let (lowest, highest) = ratios
+            .iter()
+            .fold((f32::MAX, f32::MIN), |(lo, hi), &r| (lo.min(r), hi.max(r)));
+        assert!(
+            highest - lowest <= 0.1,
+            "share of the noise left, weak to strong: {ratios:?}"
+        );
     }
 
     #[test]
@@ -832,6 +842,165 @@ mod tests {
             std_dev(&diff)
         };
         assert!(error_inside(&out) <= 0.5 * error_inside(&image));
+    }
+
+    /// A vertical edge between a sky of 0.2 and a planet of 0.6 (contrast 0.4) at column 64 of 96, 64 rows, with noise of
+    /// `amplitude` (peak to peak) on top; the clean edge comes along. The planet is the smaller part, so the sky is the median.
+    fn edge_with_noise(amplitude: f32) -> (Image, Image) {
+        let mut clean = Image::new(96, 64, 1);
+        for (i, v) in clean.data.iter_mut().enumerate() {
+            *v = if i % 96 < 64 { 0.2 } else { 0.6 };
+        }
+        let mut noisy = clean.clone();
+        for (i, v) in noisy.data.iter_mut().enumerate() {
+            *v += amplitude * noise(i);
+        }
+        (clean, noisy)
+    }
+
+    /// Mean over the rows 8..56 of every column: the profile across the edge, with the noise averaged down by the 48 rows.
+    fn profile(image: &Image) -> Vec<f32> {
+        (0..96)
+            .map(|x| (8..56).map(|y| image.data[y * 96 + x]).sum::<f32>() / 48.0)
+            .collect()
+    }
+
+    /// Distance in columns between the 10 % and the 90 % point of the rise from `low` to `high`, interpolated linearly.
+    fn rise_width(profile: &[f32], low: f32, high: f32) -> f32 {
+        let at = |level: f32| {
+            let target = low + level * (high - low);
+            let k = (1..profile.len())
+                .find(|&k| profile[k - 1] < target && profile[k] >= target)
+                .expect("the profile crosses the level");
+            k as f32 - 1.0 + (target - profile[k - 1]) / (profile[k] - profile[k - 1])
+        };
+        at(0.9) - at(0.1)
+    }
+
+    /// Standard deviation of `image - clean` over the rows 8..56 and the columns `from..to`.
+    fn error_in_columns(image: &Image, clean: &Image, from: usize, to: usize) -> f32 {
+        let diff: Vec<f32> = (8..56)
+            .flat_map(|y| (from..to).map(move |x| y * 96 + x))
+            .map(|i| image.data[i] - clean.data[i])
+            .collect();
+        std_dev(&diff)
+    }
+
+    #[test]
+    fn denoise_keeps_the_profile_of_a_strong_edge_in_noise_and_lowers_the_noise_on_both_sides() {
+        // Noise of 0.012 (standard deviation) next to an edge of 0.4: 35 noise levels high.
+        let (clean, noisy) = edge_with_noise(0.04);
+        // The clean edge rises within a single column: from 0.2 to 0.6 between column 63 and 64.
+        let clean_width = rise_width(&profile(&clean), 0.2, 0.6);
+        assert!((clean_width - 0.8).abs() < 1e-4, "{clean_width}");
+        for strength in [RECOMMENDED, 1.0] {
+            let out = denoise(&noisy, strength);
+            let p = profile(&out);
+            // The step across the edge (three columns on each side) is still 0.4, to within a tenth.
+            let step = (p[64..67].iter().sum::<f32>() - p[61..64].iter().sum::<f32>()) / 3.0;
+            assert!(
+                (step - 0.4).abs() <= 0.04,
+                "strength {strength}: step {step} of 0.4"
+            );
+            // The rise is at most one column wider than that of the clean edge.
+            let width = rise_width(&p, 0.2, 0.6);
+            assert!(
+                width <= clean_width + 1.0,
+                "strength {strength}: rise over {width} columns, clean {clean_width}"
+            );
+            // The noise on both sides, more than eight columns from the edge, goes down.
+            for (side, from, to) in [("sky", 8, 52), ("planet", 76, 88)] {
+                let before = error_in_columns(&noisy, &clean, from, to);
+                let after = error_in_columns(&out, &clean, from, to);
+                assert!(
+                    after <= 0.7 * before,
+                    "strength {strength}, {side}: {after} left of {before}"
+                );
+            }
+        }
+    }
+
+    /// `width` x `height` image with `channels` channels and noise of `amplitude` per channel (a different pattern in each).
+    fn noisy_channels(width: u32, height: u32, amplitudes: &[f32]) -> Image {
+        let mut image = Image::new(width, height, amplitudes.len() as u8);
+        for (i, px) in image.data.chunks_mut(amplitudes.len()).enumerate() {
+            for (c, v) in px.iter_mut().enumerate() {
+                *v = 0.5 + amplitudes[c] * noise(i + c * 1_000_003);
+            }
+        }
+        image
+    }
+
+    /// Standard deviation of channel `c` of an image.
+    fn channel_std_dev(image: &Image, c: usize) -> f32 {
+        let plane: Vec<f32> = image
+            .data
+            .chunks(usize::from(image.channels))
+            .map(|px| px[c])
+            .collect();
+        std_dev(&plane)
+    }
+
+    #[test]
+    fn denoise_takes_the_noise_level_of_every_colour_channel_on_its_own() {
+        // Red hardly noisy, green with four times, blue with ten times its noise.
+        let image = noisy_channels(96, 96, &[0.02, 0.08, 0.2]);
+        let out = denoise(&image, RECOMMENDED);
+        let ratios: Vec<f32> = (0..3)
+            .map(|c| channel_std_dev(&out, c) / channel_std_dev(&image, c))
+            .collect();
+        // Every channel loses its own share of the noise: the same share for all, none left untouched.
+        for (c, r) in ratios.iter().enumerate() {
+            assert!(*r <= 0.5, "channel {c} keeps {r} of its noise: {ratios:?}");
+        }
+        let (lowest, highest) = ratios
+            .iter()
+            .fold((f32::MAX, f32::MIN), |(lo, hi), &r| (lo.min(r), hi.max(r)));
+        assert!(
+            highest - lowest <= 0.1,
+            "share of the noise left per channel: {ratios:?}"
+        );
+    }
+
+    #[test]
+    fn denoise_survives_images_of_a_few_pixels() {
+        // Smaller than the tap spacing of the coarsest scale (4 pixels, reach 8): no panic, finite values, same shape.
+        for (w, h, c) in [
+            (1u32, 1u32, 1u8),
+            (1, 1, 3),
+            (2, 5, 1),
+            (2, 5, 3),
+            (1, 7, 1),
+            (7, 1, 3),
+            (1, 64, 1),
+            (64, 1, 1),
+        ] {
+            let image = noisy_channels(w, h, &vec![0.1; usize::from(c)]);
+            let out = denoise(&image, 1.0);
+            assert_eq!(
+                (out.width, out.height, out.channels, out.data.len()),
+                (w, h, c, image.data.len()),
+                "{w} x {h} x {c}"
+            );
+            assert!(
+                out.data.iter().all(|v| v.is_finite()),
+                "{w} x {h} x {c}: {:?}",
+                out.data
+            );
+        }
+    }
+
+    #[test]
+    fn denoise_leaves_a_noise_free_image_with_structure_as_it_is() {
+        // Stripes plus a slow ramp, no noise at all: the level is zero, so nothing may be taken away.
+        let mut image = Image::new(160, 96, 1);
+        for (i, v) in image.data.iter_mut().enumerate() {
+            *v = stripes(i % 160) + 0.0005 * (i / 160) as f32;
+        }
+        let out = denoise(&image, 1.0);
+        for (i, (a, b)) in out.data.iter().zip(&image.data).enumerate() {
+            assert!((a - b).abs() <= 1e-6, "sample {i}: {a} against {b}");
+        }
     }
 
     // --- Mask -----------------------------------------------------------------------------------

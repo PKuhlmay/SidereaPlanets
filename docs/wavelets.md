@@ -439,6 +439,11 @@ Saturn vom 2022-09-22 (Planet 0,7 %). „Rest“ = Anteil von Ebene 1 auf dem In
 | 1,0 | 51 % | 23 % | 81 % | 22 % |
 | 3,0 | 9 % | 0 % | 54 % | 0 % |
 
+Der Saturn-Stack, auf dem die Saturn-Spalten dieser Tabelle gemessen wurden, ist nicht festgehalten und lässt sich nicht mehr bestimmen. Mit dem frischen Stack
+(`re-local/planets-39/saturn-2022-09-22-stack.tif`: Standardeinstellungen, aus `Saturn__000002__22-26-31__data.avi`; Planet ebenfalls 0,7 % des Bildes) ergibt dieselbe
+Messung für „Saturn nachher“ **69 % / 16 % / 0 %** (Denoise 0,25 / 1,0 / 3,0) statt 72 / 22 / 0 %; die Werte der Spalte „Saturn vorher“ sind mit dem alten Filter gemessen und nicht
+wiederholbar. Die Rauschwerte der Karte (99 / 97 / 95 %) kommen mit dem frischen Stack genauso heraus wie vorher, die Tabelle zur gleichmäßigen Fläche stammt von ihm.
+
 Karte *Denoise* (Prozent) nach typischer Schärfung (Ebene 1 = 6, Ebene 2 = 3, Ebene 3 = 2; Rauschen = Leistung der Größen von 0,8 bis 2 Pixel auf dem Planeten, Bandkontrast = Größen von 3 bis 15 Pixel,
 beide bezogen auf den Wert bei 0 %):
 
@@ -449,6 +454,15 @@ beide bezogen auf den Wert bei 0 %):
 | 80 % | 65 → 53 % | 99 % | 96 → 95 % | 99 % |
 
 Der Planet im Saturn-Bild ist kaum verrauscht: dort bleibt die Karte, jetzt am gemessenen Rauschen ausgerichtet, schwach, weil es wenig zu entfernen gibt.
+
+Dieselbe Messung für das Rauschen **in einem gleichmäßigen Bereich der Scheibe**: das 24 × 24 Pixel große Quadrat im Inneren des Planeten, in dem sich die geglättete Helligkeit
+(Gauß 3 px) am wenigsten ändert (`even_noise` der Messung), gleiche Größen von 0,8 bis 2 Pixel, bezogen auf 0 %. „Inneres“ ist das Rauschen über das ganze Innere des Planeten wie oben.
+
+| Denoise | Jupiter, gleichmäßige Fläche | Jupiter, Inneres | Saturn (frischer Stack), gleichmäßige Fläche | Saturn (frischer Stack), Inneres |
+|---|---|---|---|---|
+| 20 % | 89 % | 89 % | 98 % | 99 % |
+| 40 % | 72 % | 73 % | 95 % | 97 % |
+| 80 % | 49 % | 53 % | 94 % | 95 % |
 
 | Messung | Wert | Test |
 |---|---|---|
