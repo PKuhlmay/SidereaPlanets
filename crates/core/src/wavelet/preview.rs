@@ -292,7 +292,7 @@ impl Previewer {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::wavelet::{apply_output_curve, do_all};
+    use crate::wavelet::{Scheme, apply_output_curve, do_all, process};
 
     fn test_image(width: u32, height: u32) -> Arc<Image> {
         let mut img = Image::new(width, height, 3);
@@ -475,6 +475,106 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// A busy image: slow and fast waves plus a fixed hash noise, so that every layer has content everywhere.
+    fn busy_image(width: u32, height: u32) -> Arc<Image> {
+        let mut img = Image::new(width, height, 3);
+        for y in 0..height as usize {
+            for x in 0..width as usize {
+                for c in 0..3usize {
+                    let hash = (x.wrapping_mul(73_856_093)
+                        ^ y.wrapping_mul(19_349_663)
+                        ^ c.wrapping_mul(83_492_791))
+                        % 1000;
+                    img.data[(y * width as usize + x) * 3 + c] = 0.5
+                        + 0.2 * (x as f32 * 0.07 + y as f32 * 0.05).sin()
+                        + 0.1 * (x as f32 * 0.9).sin() * (y as f32 * 0.7 + c as f32).cos()
+                        + 0.1 * (hash as f32 / 1000.0 - 0.5);
+                }
+            }
+        }
+        Arc::new(img)
+    }
+
+    /// The preview works on the region grown by the margin. What it composes there must be the result of the whole
+    /// image to within float rounding - compared before the conversion to 8 bit, where a margin that is a pixel or two
+    /// short would round away. Sharpen 0.5 gives the outermost taps their largest weight (0.25), so a pixel at the very
+    /// end of the reach still moves the result by far more than the tolerance.
+    fn assert_margin_reaches_far_enough(scheme: Scheme, size: (u32, u32), regions: &[Region]) {
+        let img = busy_image(size.0, size.1);
+        let mut settings = WaveletSettings::default();
+        settings.structure.scheme = scheme;
+        for (i, layer) in settings.layers.iter_mut().enumerate() {
+            layer.gain = 2.0 + i as f32;
+            layer.sharpen = 0.5;
+        }
+        let full = process(&img, &settings);
+        let channels = usize::from(img.channels);
+        for &region in regions {
+            let mut previewer = Previewer::new(img.clone());
+            previewer.render(&settings, ColourMode::Colour, region);
+            let cached = previewer
+                .cache
+                .as_ref()
+                .expect("a preview of a sharpened image caches its layers");
+            assert!(cached.outer.contains(&region));
+            let composed = cached
+                .decomposition
+                .compose(&settings, &NoiseLevels::default());
+            let mut worst = 0.0f32;
+            for y in region.y..region.y + region.height {
+                for x in region.x..region.x + region.width {
+                    let inner = ((y - cached.outer.y) as usize * composed.width as usize
+                        + (x - cached.outer.x) as usize)
+                        * channels;
+                    let whole = (y as usize * size.0 as usize + x as usize) * channels;
+                    for c in 0..channels {
+                        worst = worst.max((composed.data[inner + c] - full.data[whole + c]).abs());
+                    }
+                }
+            }
+            assert!(
+                worst <= 1e-6,
+                "{scheme:?}, {region:?}: the composed area differs from the whole image by {worst}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_margin_makes_the_composed_area_equal_to_the_whole_image_in_float_linear() {
+        // The outer area of the first region is cut off on no side, the second touches two image edges.
+        let inside = Region {
+            x: 60,
+            y: 50,
+            width: 40,
+            height: 30,
+        };
+        let corner = Region {
+            x: 0,
+            y: 0,
+            width: 30,
+            height: 20,
+        };
+        assert_margin_reaches_far_enough(Scheme::Linear, (200, 160), &[inside, corner]);
+    }
+
+    #[test]
+    fn the_margin_makes_the_composed_area_equal_to_the_whole_image_in_float_dyadic() {
+        // Dyadic reaches 65 pixels, so the image must be wider than the region plus twice that.
+        let inside = Region {
+            x: 130,
+            y: 110,
+            width: 40,
+            height: 30,
+        };
+        let edge = Region {
+            x: 250,
+            y: 100,
+            width: 70,
+            height: 40,
+        };
+        assert_margin_reaches_far_enough(Scheme::Dyadic, (320, 260), &[inside, edge]);
     }
 
     #[test]

@@ -140,9 +140,14 @@ impl Structure {
         }
     }
 
-    /// How far (in pixels) a result pixel depends on pixels around it, through the first `layers` layers. With the
-    /// Gaussian filter the layers behind the first start from the image smoothed with the B3 spline, which reaches two
-    /// pixels further.
+    /// An upper bound (in pixels) of how far a result pixel depends on pixels around it, through the first `layers`
+    /// layers: the sum of the reach of every layer's kernel. With the Gaussian filter the layers behind the first start
+    /// from the image smoothed with the B3 spline, which reaches two pixels further.
+    ///
+    /// Not tight with the Gaussian filter and more than one layer: layer 1 does not lie in the chain of smoothing steps
+    /// the later layers are built from, so the true reach is layer 1's share (its spacing times `reach`) less, e.g. 22
+    /// instead of 23 pixels with the defaults. A preview that processes this margin around its area therefore always has
+    /// enough; it is exact for the Default filter.
     pub fn margin(&self, layers: usize) -> usize {
         let layers_reach: usize = (0..layers).map(|l| self.spacing(l) * self.reach()).sum();
         if self.filter == Filter::Gaussian && layers > 1 {

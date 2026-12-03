@@ -25,7 +25,7 @@ Jeder Layer hat einen Schieber von −5,0 bis 100,0. Der Wert des Schiebers ist 
 
 Fang mit den Layern 1 bis 3 an und zieh sie in kleinen Schritten hoch. Zu viel auf Layer 1 lässt mit den Details auch das Rauschen des Bildes wachsen.
 
-Mit dem Gauß-Filter (Standard) enthält Layer 1 die feinsten Strukturen und das feinste Rauschen. Jeder der Layer 2 bis 6 enthält nur Strukturen seiner eigenen Größe, ohne das feinste Pixelrauschen. Du kannst Layer 2 und 3 also für mittlere Strukturen wie Wolkenbänder anheben, ohne dass viel Rauschen dazukommt.
+Mit dem Gauß-Filter (Standard) enthält Layer 1 die feinsten Strukturen und das feinste Rauschen. Jeder der Layer 2 bis 6 enthält die Strukturen seiner eigenen Größe und trägt nur wenig vom feinsten Pixelrauschen (ab Layer 3 fast keines). Du kannst Layer 2 und 3 also für mittlere Strukturen wie Wolkenbänder anheben, ohne dass viel Rauschen dazukommt.
 
 ## Was du einstellen kannst
 

@@ -25,7 +25,7 @@ Ogni livello ha un cursore da -5,0 a 100,0. Il valore del cursore è un fattore 
 
 Inizia con i livelli da 1 a 3 e alzali un poco alla volta. Troppo sul livello 1 fa crescere il rumore dell’immagine insieme al dettaglio.
 
-Con il filtro gaussiano (predefinito), il livello 1 contiene le strutture più fini e il rumore più fine. Ciascuno dei livelli da 2 a 6 contiene solo strutture della propria dimensione, senza il rumore di pixel più fine. Puoi quindi alzare i livelli 2 e 3 per le strutture medie, come le bande nuvolose, senza molto rumore in più.
+Con il filtro gaussiano (predefinito), il livello 1 contiene le strutture più fini e il rumore più fine. Ciascuno dei livelli da 2 a 6 contiene le strutture della propria dimensione e porta poco del rumore di pixel più fine (dal livello 3 in poi quasi nulla). Puoi quindi alzare i livelli 2 e 3 per le strutture medie, come le bande nuvolose, senza molto rumore in più.
 
 ## Che cosa puoi impostare
 

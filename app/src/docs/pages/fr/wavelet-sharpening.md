@@ -25,7 +25,7 @@ Chaque couche a un curseur de -5,0 à 100,0. La valeur du curseur est un facteur
 
 Commencez par les couches 1 à 3 et augmentez-les un peu à la fois. Trop sur la couche 1 fait croître le bruit de l’image avec le détail.
 
-Avec le filtre gaussien (par défaut), la couche 1 contient les structures les plus fines et le bruit le plus fin. Chacune des couches 2 à 6 ne contient que des structures de sa propre taille, sans le bruit de pixel le plus fin. Vous pouvez donc augmenter les couches 2 et 3 pour les structures moyennes, comme les bandes nuageuses, sans beaucoup de bruit en plus.
+Avec le filtre gaussien (par défaut), la couche 1 contient les structures les plus fines et le bruit le plus fin. Chacune des couches 2 à 6 contient les structures de sa propre taille et ne porte que peu du bruit de pixel le plus fin (à partir de la couche 3, presque aucun). Vous pouvez donc augmenter les couches 2 et 3 pour les structures moyennes, comme les bandes nuageuses, sans beaucoup de bruit en plus.
 
 ## Ce que vous pouvez régler
 

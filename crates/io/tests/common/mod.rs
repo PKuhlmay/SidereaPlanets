@@ -117,6 +117,21 @@ pub fn layer_one_at_ten() -> WaveletSettings {
     settings
 }
 
+/// The wavelet settings of the stored case "Layers 2 to 6 raised": everything default (Gaussian filter, Linear scheme),
+/// the sliders of layers 2 to 6 at 5.0, 10.0, 8.0, 6.0 and 4.0. With the Gaussian filter these layers start from the image
+/// smoothed with the B3 spline (`docs/wavelets.md`) and layer 1 does not, so this case covers what the "Layer 1 = 10.0"
+/// case cannot.
+pub fn layers_two_to_six_raised() -> WaveletSettings {
+    let mut settings = WaveletSettings::default();
+    for (layer, gain) in settings.layers[1..]
+        .iter_mut()
+        .zip([5.0, 10.0, 8.0, 6.0, 4.0])
+    {
+        layer.gain = gain;
+    }
+    settings
+}
+
 /// Samples of an image as 16-bit values, the way *Save image* writes them.
 pub fn to_u16(image: &Image) -> Vec<u16> {
     image

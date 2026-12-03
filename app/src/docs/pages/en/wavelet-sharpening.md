@@ -25,7 +25,7 @@ Each layer has a slider from -5.0 to 100.0. The slider value is a factor for tha
 
 Start with layers 1 to 3 and raise them a little at a time. Too much on layer 1 makes the noise of the image grow along with the detail.
 
-With the Gaussian filter (the default), layer 1 holds the finest structures and the finest noise. Each of layers 2 to 6 holds only structures of its own size, without the finest pixel noise. So you can raise layers 2 and 3 for medium structures such as cloud bands without much extra noise.
+With the Gaussian filter (the default), layer 1 holds the finest structures and the finest noise. Each of layers 2 to 6 holds the structures of its own size and carries little of the finest pixel noise (layer 3 and up almost none). So you can raise layers 2 and 3 for medium structures such as cloud bands without much extra noise.
 
 ## What you can set
 

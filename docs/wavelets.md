@@ -37,7 +37,7 @@ mehr zieht die Glättung von den Nachbarn heran und desto mehr vom Feinen bleibt
 
 | Waveletscheme | Abstand der Taps in Ebene `n` (n ab 0) | Hinweis |
 |---|---|---|
-| Linear (Standard) | `Initial + n · (1 + Step)`, mit Standardwerten 1, 2, 3, 4, 5, 6 | Ebene 1 durch den Regressionstest gedeckt, die übrigen Ebenen nicht |
+| Linear (Standard) | `Initial + n · (1 + Step)`, mit Standardwerten 1, 2, 3, 4, 5, 6 | Ebene 1 und die Ebenen 2 bis 6 bei Gaussian (angehoben) durch den Regressionstest gedeckt |
 | Dyadic (2^n) | `Initial · 2^n`: 1, 2, 4, 8, 16, 32 | Entwurfsentscheidung, nicht gegen eine Referenz geprüft |
 
 **Warum Ebene 2 bei B3 beginnt (Gaussian).** Der Standardkern `0.05 · 0.90 · 0.05` zieht nur 10 % von den Nachbarn heran; auch mit größerem Abstand
@@ -52,8 +52,12 @@ des feinsten Rauschens, den Ebene 1 mit ihrem schmalen Kern nicht erreicht, geh�
 zuvor, nur dass er jetzt auch nicht mehr in den Ebenen 2 bis 6 steckt). Der Filter Default (B3) braucht das nicht: sein Kern entfernt das feinste Rauschen
 schon in Ebene 1, die Ebenen bleiben eine lückenlose Folge geglätteter Bilder.
 
-Wegen des Taps-Abstands hängt ein Pixel des Ergebnisses von Pixeln bis zu `Σ Abstand · Reichweite` entfernt ab, bei Gaussian ab Ebene 2 dazu zwei Pixel für
-den B3-Spline (Standard 23 px, Dyadic mit Gaussian 65 px). Diesen Rand (`Structure::margin`) rechnet die Vorschau mit.
+Wegen des Taps-Abstands hängt ein Pixel des Ergebnisses von Pixeln höchstens `Σ Abstand · Reichweite` entfernt ab, bei Gaussian ab Ebene 2 dazu zwei Pixel für
+den B3-Spline (Standard 23 px, Dyadic mit Gaussian 65 px). Das ist eine obere Schranke, keine genaue Reichweite: bei Gaussian liegt Ebene 1 nicht in der Kette der
+Glättungsschritte, aus der die Ebenen ab 2 entstehen, die wirkliche Reichweite ist um den Beitrag von Ebene 1 kleiner (22 bzw. 64 px); beim Filter Default ist sie genau.
+Diesen Rand (`Structure::margin`) rechnet die Vorschau mit. Der Test `the_margin_makes_the_composed_area_equal_to_the_whole_image_in_float_linear` (und `…_dyadic`) vergleicht das
+Fließkomma-Ergebnis des erweiterten Ausschnitts mit *Do All* auf dem ganzen Bild (Toleranz 1e-6, Ebenen 2 bis 6 angehoben, Sharpen 0,5); ein um zwei Pixel zu kleiner Rand fällt dort durch,
+im 8-Bit-Vergleich der Vorschau nicht.
 
 ### Tonkennlinie
 
@@ -93,8 +97,8 @@ Namen der Häkchen (Entwurfsentscheidung).
 
 | Feld | Wirkung | Hinweis |
 |---|---|---|
-| Regler (Gain, −5.0 … 100.0, Reglerposition ÷ 10) | Faktor der Ebene, 1.0 = unverändert, 0 = Ebene entfernt, negativ kehrt sie um | Ebene 1 mit 10.0 durch den Regressionstest gedeckt |
-| Sharpen (Standard 0.100) | Breite des Glättungskerns der Ebene (Abschnitt Glätten); der Regler wird nicht mehr davon skaliert | Entwurfsentscheidung; nur Ebene 1 bei 0.100 ist durch den Regressionstest gedeckt |
+| Regler (Gain, −5.0 … 100.0, Reglerposition ÷ 10) | Faktor der Ebene, 1.0 = unverändert, 0 = Ebene entfernt, negativ kehrt sie um | Ebene 1 mit 10.0 und die Ebenen 2 bis 6 mit 5.0 / 10.0 / 8.0 / 6.0 / 4.0 durch den Regressionstest gedeckt |
+| Sharpen (Standard 0.100) | Breite des Glättungskerns der Ebene (Abschnitt Glätten); der Regler wird nicht mehr davon skaliert | Entwurfsentscheidung; nur 0.100 ist durch den Regressionstest gedeckt |
 | Denoise (Standard 0.00) | Soft-Threshold der Ebene vor der Verstärkung: Schwelle = `Denoise · σ`, σ nach dem Abschnitt Rauschmaß (je Kanal). 0 = aus | Entwurfsentscheidung |
 | Häkchen | aus = Ebene bleibt unverändert (Gain 1, kein Denoise) | Entwurfsentscheidung |
 
@@ -390,7 +394,7 @@ Die Datei speichert Gain mit einer Nachkommastelle und Sharpen und Denoise mit z
 
 Die Tests in `crates/io/tests/wavelet_reference.rs` vergleichen das Ergebnis von *Do All* mit gespeicherten Ergebnissen **dieses Programms**
 für Referenzfall R1 (Jupiter-Testaufnahme). Sie liegen in `re-local/reference-own/` (`jupiter-stack.tif` als Eingabe,
-`jupiter-wavelet-default.tif` und `jupiter-wavelet-l1-10.tif` als Ergebnisse, `jupiter-l1-10.rwv` als Schema) und sind mit
+`jupiter-wavelet-default.tif`, `jupiter-wavelet-l1-10.tif` und `jupiter-wavelet-l2-6.tif` als Ergebnisse, `jupiter-l1-10.rwv` als Schema) und sind mit
 `scripts/gen-reference.sh` erzeugt (Vorgehen und Zeitpunkt: `docs/stacking.md`, „Regressionsprüfung“). `re-local/` ist nicht in Git; fehlt
 `re-local/reference-own`, werden die Tests übersprungen (`PLANETS_RE_LOCAL` zeigt auf ein anderes `re-local/`, etwa aus einem
 Worktree). Gerechnet wird mit dem 16-Bit-Spitzenwert 65535; Eingabe ist das gespeicherte Summenbild, damit das Stacking nicht mitzählt.
@@ -402,21 +406,24 @@ Programm ist kein Teil der Prüfung mehr.
 |---|---|---|
 | `default_settings_match_the_stored_reference` | Standardwerte (mit Kennlinie) gegen das gespeicherte Ergebnis | **≥ 60 dB** |
 | `layer_one_at_ten_matches_the_stored_reference` | Ebene 1 = 10.0 gegen das gespeicherte Ergebnis; das gespeicherte Schema muss als dieselben Werte gelesen werden; das gespeicherte Ergebnis muss mehr als die Schwelle vom ungeschärften Summenbild entfernt sein (sonst prüfte der Test die Schärfung nicht) | **≥ 60 dB** |
+| `layers_two_to_six_raised_matches_the_stored_reference` | Ebenen 2 bis 6 = 5.0 / 10.0 / 8.0 / 6.0 / 4.0 mit dem Filter Gaussian (Standard) gegen das gespeicherte Ergebnis; ebenfalls mehr als die Schwelle vom ungeschärften Summenbild entfernt (45,34 dB) | **≥ 60 dB** |
 
 Warum 60 dB: Bei gleichem Code und gleicher Eingabe ist das Ergebnis bitgleich (unendlich dB; gemessen im Debug- und im Release-Bau am Mac).
 Zwischen Plattformen können Gleitkomma-Rundungen (FMA, Bibliotheksmathematik, Summenreihenfolge) einzelne Proben um wenige Einheiten von
 65535 verschieben, das liegt weit über 90 dB. Jede am Bild sichtbare Änderung der Algorithmen kostet viel mehr: ein Prozent Helligkeit sind
 54 dB, ein Graustufenwert von 255 über das ganze Bild 48 dB. 60 dB liegt dazwischen. Ebene 1 = 10.0 liegt beim ungeschärften Summenbild
-bei 53,98 dB, also unter der Schwelle: Eine Schärfung, die nicht wirkt, fiele durch.
+bei 53,98 dB, also unter der Schwelle: Eine Schärfung, die nicht wirkt, fiele durch. Die Gewinne der Ebenen 2 bis 6 sind so gewählt, dass der Test den Anfang dieser Ebenen beim Filter Gaussian (vom B3-geglätteten Bild) erfasst: Würden sie wie bei Ebene 1
+vom Bild selbst beginnen, erreichte der Fall 52,78 dB und fiele durch, während die Ebene-1-Tests unverändert bei unendlich dB blieben. (Mit nur Ebene 3 = 10.0 wären es 60,63 dB gewesen,
+der Fehler wäre durchgegangen.)
 
 Die Kennlinie (`output_curve`) wurde an einem Ergebnis eines anderen Programms angepasst (Tabelle im Unit-Test in `output.rs`). Die
 Regressionstests schützen sie nur noch gegen Änderungen, nicht gegen das fremde Ergebnis.
 
-Für die Ebenen 2 bis 6, Dyadic, den Filter Default, Denoise, Sharpen ungleich 0.100, Initial Layer und Step Increment ungleich 1 und 0
+Für Dyadic, den Filter Default, Denoise, Sharpen ungleich 0.100, Initial Layer und Step Increment ungleich 1 und 0
 sowie abgeschaltete Häkchen gibt es kein gespeichertes Ergebnis; dort prüfen nur Unit-Tests die Eigenschaften (Bitgleichheit bei neutralen
 Reglern, Vorschau gleich *Do All*, Breite des Kerns durch Sharpen, Rauschanteil der Ebenen, Rauschmaß auf dem Objekt).
 
-Die Referenzen mussten für die Änderungen an Sharpen, den Ebenen 2 bis 6 und Denoise (PLANETS-37 bis 39) **nicht** neu erzeugt werden: sie nutzen Ebene 1 bei
+Die Referenzen mussten für die Änderungen an Sharpen, den Ebenen 2 bis 6 und Denoise (PLANETS-37 bis 39) **nicht** neu erzeugt werden (`jupiter-wavelet-l2-6.tif` kam neu dazu, die übrigen Dateien blieben beim Erzeugen byteidentisch): sie nutzen Ebene 1 bei
 Sharpen 0.100 ohne Denoise, und der Kern dieser Ebene ist bitgleich geblieben (Test `the_start_width_gives_the_kernels_of_before`). Bitgleich zu vorher gilt nur für
 Ebene 1 bei Sharpen 0.100 (beide Filter, Kern `0.05 · 0.90 · 0.05` bzw. B3-Spline): die Ebenen 2 bis 6 beginnen beim Gaussian-Filter anders (siehe oben) und sehen auch
 bei 0.100 anders aus als vorher.

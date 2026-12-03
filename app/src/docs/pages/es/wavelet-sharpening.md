@@ -25,7 +25,7 @@ Cada capa tiene un control deslizante de -5,0 a 100,0. El valor del control desl
 
 Empieza con las capas 1 a 3 y súbelas poco a poco. Demasiado en la capa 1 hace que el ruido de la imagen crezca junto con el detalle.
 
-Con el filtro gaussiano (predeterminado), la capa 1 contiene las estructuras más finas y el ruido más fino. Cada una de las capas 2 a 6 contiene solo estructuras de su propio tamaño, sin el ruido de píxel más fino. Así puedes subir las capas 2 y 3 para estructuras medianas, como las bandas de nubes, sin mucho ruido añadido.
+Con el filtro gaussiano (predeterminado), la capa 1 contiene las estructuras más finas y el ruido más fino. Cada una de las capas 2 a 6 contiene las estructuras de su propio tamaño y lleva poco del ruido de píxel más fino (de la capa 3 en adelante, casi nada). Así puedes subir las capas 2 y 3 para estructuras medianas, como las bandas de nubes, sin mucho ruido añadido.
 
 ## Qué puedes ajustar
 
