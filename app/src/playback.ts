@@ -1,12 +1,13 @@
 // Play in the frame bar (PLANETS-42): shows the frames one after the other as a film over the duration the field names.
 //
-// One frame at a time: the next is asked for only after the one before has arrived, so requests never pile up. A frame that
-// arrives later than its time is not skipped; playing runs as fast as the frames load and does not hurry to catch up.
+// One request at a time, one frame ahead: the next frame is read while the current one is on screen, and the one after it is asked for
+// only when that one has arrived, so requests never pile up. A frame that arrives later than its time is not skipped; playing runs as
+// fast as the frames load and does not hurry to catch up.
 // Every other way to change the frame (slider, arrows, Go to frame), a change of step and a new recording stop it.
 
 import { reactive, watch } from "vue";
 import { startDuration, frameWait } from "./logic/playback";
-import { showFrame } from "./recording";
+import { readFrameAhead, showFrame, showFrameRead } from "./recording";
 import { session } from "./state";
 
 export const playback = reactive({
@@ -48,16 +49,22 @@ export async function startPlayback(): Promise<void> {
     if (!ok) return stopPlayback();
   }
   let due = performance.now();
+  // The frame after the one on screen, already on its way.
+  let ahead = readFrameAhead(session.frame + 1);
   for (;;) {
     due += frameWait(playback.duration, count, playback.speed);
     const now = performance.now();
     // Late: no burst to catch up, the next frame is due when this one is shown.
     if (due < now) due = now;
     await sleep(due - now);
+    const image = await ahead;
     if (token !== run) return;
-    const ok = await show(session.frame + 1);
-    if (token !== run) return;
-    if (!ok || session.frame >= last) return stopPlayback();
+    if (!image) return stopPlayback();
+    const next = session.frame + 1;
+    expected = next;
+    showFrameRead(next, image);
+    if (next >= last) return stopPlayback();
+    ahead = readFrameAhead(next + 1);
   }
 }
 

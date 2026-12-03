@@ -141,16 +141,31 @@ describe("Play", () => {
     loadTime = 1000;
     slowFrames = [1];
     void startPlayback();
-    // Frame 1 is asked for at 400 ms and arrives at 1400 ms. Frame 2 follows at once (it was due long ago), but the frames after
+    // Frame 1 is read from the start and arrives at 1000 ms. Frame 2 follows at once (it was due long ago), but the frames after
     // it keep their pace from there instead of coming in a burst.
-    await vi.advanceTimersByTimeAsync(1300);
-    expect(session.frame).toBe(1);
-    await vi.advanceTimersByTimeAsync(110);
+    await vi.advanceTimersByTimeAsync(990);
+    expect(session.frame).toBe(0);
+    await vi.advanceTimersByTimeAsync(20);
     expect(session.frame).toBe(2);
     await vi.advanceTimersByTimeAsync(300);
     expect(session.frame).toBe(2);
     await vi.advanceTimersByTimeAsync(100);
     expect(session.frame).toBe(3);
+  });
+
+  it("reads the next frame while the current one is on screen", async () => {
+    await showFrame(0);
+    requested = [];
+    // Every frame takes 300 ms to read but is due every 100 ms: reading one ahead keeps each frame 300 ms apart, not 400 ms.
+    loadTime = 300;
+    playback.duration = 0.5;
+    void startPlayback();
+    await vi.advanceTimersByTimeAsync(299);
+    expect(session.frame).toBe(0);
+    await vi.advanceTimersByTimeAsync(11);
+    expect(session.frame).toBe(1);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(session.frame).toBe(2);
   });
 
   it("stops when the slider, the arrows or Go to frame change the frame", async () => {

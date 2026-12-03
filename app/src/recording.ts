@@ -78,6 +78,23 @@ export async function showFrame(index: number): Promise<boolean> {
   }
 }
 
+/** Reads a frame without showing it, so that Play can have the next one ready while the current one is on screen; null (with the error in the status bar) when it could not be read. */
+export async function readFrameAhead(index: number): Promise<ImageData | null> {
+  try {
+    return await readFrameImage(index);
+  } catch (e) {
+    status.result = failureText(t("recording.error.showFrame"), e);
+    return null;
+  }
+}
+
+/** Shows a frame that was read ahead (`readFrameAhead`). */
+export function showFrameRead(index: number, image: ImageData): void {
+  latestRequest++;
+  session.frame = index;
+  session.frameImage = image;
+}
+
 // Work that follows opening a recording, registered by the modules that need it (calibration.ts keeps the list of darkframe,
 // flatfield and reference image in step with what the backend keeps for the new recording).
 const openedHooks: Array<() => Promise<void>> = [];
