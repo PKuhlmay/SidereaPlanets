@@ -5,7 +5,7 @@ import { docsNav, pager, pickImage, rewritePageLinks } from "../../../site/docs-
 
 const page = (slug: string, title: string, group: string, order: number): DocPage => ({ slug, title, group, order, body: "" });
 
-// Two groups, so that the page between them has a neighbour in the other group on each side.
+// Two groups, so that the page between them has a neighbor in the other group on each side.
 const pages: DocPage[] = [
   page("open", "Open a recording", "Getting started", 1),
   page("align", "Align & stack", "Getting started", 2),

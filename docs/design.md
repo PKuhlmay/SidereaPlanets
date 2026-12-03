@@ -549,9 +549,9 @@ die Einteilung in wichtig und Advanced ist die Vorgabe dieses Dokuments.
   Show alignment bleibt gesperrt mit „Not available yet“.
   **Align by center of gravity** ist frei: Häkchen, darunter eingerückt
   (20 px) **Brightness threshold** (0–255, Standard 20), Feld und Beschriftung nur mit dem Häkchen aktiv, sonst auf 45 % gedimmt und
-  Tooltip „Turn on Align by center of gravity to use it.“ Tooltip des Häkchens: „Follows the planet by the centre of its brightness,
+  Tooltip „Turn on Align by center of gravity to use it.“ Tooltip des Häkchens: „Follows the planet by the center of its brightness,
   however far it jumps between frames. For a whole planet against a dark sky; leave it off for the Moon or the Sun in close-up.“,
-  des Felds: „Pixels up to this brightness (0–255) do not count towards the centre: the sky and its noise. Raise it if a moon or a
+  des Felds: „Pixels up to this brightness (0–255) do not count toward the center: the sky and its noise. Raise it if a moon or a
   bright edge pulls the planet off.“
 - Aktion: **Align**. Frame-Leiste sichtbar.
 
@@ -813,7 +813,7 @@ Zuschnitt, der auf einem bestimmten Bild liegt) und stehen als Abschnitt `geomet
 
 **De-rotate images** (Advanced im Schritt Stack) dreht jeden Frame vor dem Stacken auf die Mitte der
 Aufnahme zurück (`docs/stacking.md`, „Derotation“). Tooltip des Häkchens: „Turns every frame back to the middle of the
-recording by the rotation of the planet, so that details at the edge of the disc stay sharp. Needs the date and time of the recording.“ Eingeschaltet
+recording by the rotation of the planet, so that details at the edge of the disk stay sharp. Needs the date and time of the recording.“ Eingeschaltet
 erscheinen darunter, **18 px eingerückt**, in dieser Reihenfolge (alle 6 px Abstand):
 
 1. Beschriftung **Planet** (12 px, `--muted`) und die Segmentleiste **Jupiter · Saturn · Mars** (Segmente wie Limit Setup; das gewählte `--accent-soft`).
@@ -928,7 +928,9 @@ kommen aus der vereinfachten `src/AppIcon-small.svg`: nur der vordere Rahmen, di
 
 Die Projektseite (`site/`, gebaut mit `node site/build.ts`, veröffentlicht über GitHub Pages) ist eine Webseite und kein App-Fenster. Sie nutzt
 dieselben Tokens wie die App: `site/assets/style.css` bindet `docs/design/tokens.css` ein (beim Bauen kopiert) und setzt nur Maße für das
-Lesen im Browser dazu. Farben, Radien und Schrift kommen aus den Tokens, keine festen Werte.
+Lesen im Browser dazu. Farben, Radien und Schrift kommen aus den Tokens, keine festen Werte. Zwei Ausnahmen, die es in der App nicht gibt:
+Marken und Beschriftungen als Pille („Recommended for your system“, „Before“/„After“) mit vollem Rundradius (`999px`), und Code in
+der Monospace-Schrift des Systems (`ui-monospace`, „SF Mono“, „Cascadia Mono“, Menlo, Consolas).
 
 - **Schrift:** Fließtext 18 px, nichts unter 16 px (auch Hinweise, Beschriftungen, Navigation und Schaltflächen nicht). Hell und dunkel
   wie die App, mit Umschalter in der Kopfzeile.

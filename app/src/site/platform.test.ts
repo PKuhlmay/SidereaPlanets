@@ -10,18 +10,18 @@ const IPHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleW
 const FREEBSD_UA = "Mozilla/5.0 (X11; FreeBSD amd64; rv:125.0) Gecko/20100101 Firefox/125.0";
 
 describe("detectPlatform", () => {
-  it("recognises macOS", () => {
+  it("recognizes macOS", () => {
     expect(detectPlatform({ userAgent: MAC_UA, platform: "MacIntel", maxTouchPoints: 0 })).toBe("mac");
     // Client hints name the platform "macOS", which starts with "mac" too.
     expect(detectPlatform({ userAgent: MAC_UA, platform: "macOS", maxTouchPoints: 0 })).toBe("mac");
   });
 
-  it("recognises Windows", () => {
+  it("recognizes Windows", () => {
     expect(detectPlatform({ userAgent: WIN_UA, platform: "Win32", maxTouchPoints: 0 })).toBe("windows");
     expect(detectPlatform({ userAgent: WIN_UA, platform: "", maxTouchPoints: 0 })).toBe("windows");
   });
 
-  it("recognises Linux", () => {
+  it("recognizes Linux", () => {
     expect(detectPlatform({ userAgent: LINUX_UA, platform: "Linux x86_64", maxTouchPoints: 0 })).toBe("linux");
     expect(detectPlatform({ userAgent: LINUX_UA, platform: "", maxTouchPoints: 0 })).toBe("linux");
   });
@@ -122,8 +122,8 @@ describe("downloadEntries", () => {
     expect(downloadEntries(tricky, "dmg")).toEqual([]);
   });
 
-  // The asset names of the real release v1.1.0 (gh release view v1.1.0), as release.yml names them. Updater files, signatures,
-  // the portable ZIP and the checksums must not turn into buttons: one clean button per kind.
+  // The asset names of the real release v1.1.0 (gh release view v1.1.0), as release.yml names them. Updater files, signatures
+  // and the checksums must not turn into buttons: one clean button per kind, and the portable ZIP gets a kind of its own.
   describe("with the assets of a real release", () => {
     const names = [
       "latest.json",
