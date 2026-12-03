@@ -18,3 +18,17 @@ export async function fitLevel(fits: (level: number) => Promise<boolean>): Promi
   }
   return COLLAPSE_ORDER.length;
 }
+
+/**
+ * A fit that can be started again at any time (the window resizes, a text changes while a measurement is still settling).
+ * Only the newest run commits its level: an older run that is still measuring reports "fits" at once, so it ends without
+ * touching the result. `fits` applies a level, lets the layout settle and reports whether nothing overflows.
+ */
+export function createFitRunner(fits: (level: number) => Promise<boolean>, commit: (level: number) => void): () => Promise<void> {
+  let latest = 0;
+  return async () => {
+    const run = ++latest;
+    const level = await fitLevel(async (candidate) => (await fits(candidate)) || run !== latest);
+    if (run === latest) commit(level);
+  };
+}

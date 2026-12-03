@@ -9,7 +9,7 @@ import { PROCESSING_AREAS } from "../logic/settings";
 import { helpShortcut, newWindowShortcut } from "../logic/keys";
 import { chord, isMac } from "../logic/platform";
 import { focusAfterRemoval, recentLabel } from "../logic/recent";
-import { fitLevel, isCollapsed, type CollapseItem } from "../logic/toolbarFit";
+import { createFitRunner, isCollapsed, type CollapseItem } from "../logic/toolbarFit";
 import { applyTheme } from "../theme";
 import { chooseFiles, clearRecent, openRecording, recent, removeRecentEntry } from "../recording";
 import { about, session, settings, status, theme } from "../state";
@@ -38,20 +38,18 @@ const level = ref(0);
 const iconOnly = (item: CollapseItem) => isCollapsed(item, level.value);
 /** The accessible name of a button that shows only its icon; a button with its label shown needs none. */
 const nameWhenIcon = (item: CollapseItem, label: string) => (iconOnly(item) ? label : undefined);
-let fitRun = 0;
 
 /** Starts from the full labels every time, so that a wider window or a shorter text brings the labels back. */
-async function fitToolbar() {
-  const el = toolbar.value;
-  if (!el) return;
-  const run = ++fitRun;
-  const next = await fitLevel(async (candidate) => {
+const fitToolbar = createFitRunner(
+  async (candidate) => {
+    const el = toolbar.value;
+    if (!el) return true;
     level.value = candidate;
     await nextTick();
-    return run !== fitRun || el.scrollWidth <= el.clientWidth;
-  });
-  if (run === fitRun) level.value = next;
-}
+    return el.scrollWidth <= el.clientWidth;
+  },
+  (next) => (level.value = next),
+);
 
 let observer: ResizeObserver | null = null;
 let lastWidth = 0;
