@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.5.0 — 2026-12-03
+
 ### English
 
 - *Denoise* in the step *Wavelets* now measures the noise on the planet instead of on the whole image. It acts the same on a large and on a small planet and acts clearly stronger than before. The preview and *Do All* use the same noise value, so they agree. Saved schemes and projects with *Denoise* above 0 look different.
