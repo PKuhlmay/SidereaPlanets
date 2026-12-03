@@ -4,7 +4,10 @@
 //! The algorithms are our own design. All of them take samples
 //! normalised to `0.0..=1.0`, never change the size of the image and return it unchanged (bit for bit) when their strength is zero.
 
-use crate::Image;
+use crate::{
+    Image,
+    wavelet::{Probe, SPLINE, smooth},
+};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
 
@@ -232,88 +235,73 @@ fn window_extreme(
 
 // --- Denoise ------------------------------------------------------------------------------------
 
-/// Radius of the window of [`denoise`] in pixels (a 5 x 5 window).
-const DENOISE_RADIUS: i64 = 2;
-/// Standard deviation of the spatial weights in pixels.
-const DENOISE_SIGMA_SPACE: f32 = 1.2;
-/// Standard deviation of the range weights, in sample units, at strength 0 and 1: the colour distance up to which neighbours still
-/// count as the same surface. The larger the strength, the more difference is counted as noise.
-const DENOISE_SIGMA_RANGE: (f32, f32) = (0.01, 0.15);
+/// Number of scales [`denoise`] works on: the smoothing steps of the B3 spline at tap spacing 1, 2 and 4, so noise up to
+/// about eight pixels wide is reached.
+const DENOISE_SCALES: usize = 3;
+/// Standard deviation of the noise at scale 1, 2 and 3 relative to scale 1, for white noise (measured on the transform
+/// used here; Starck and Murtagh give the same ratios for the two-dimensional B3 spline).
+const DENOISE_SCALE_NOISE: [f32; DENOISE_SCALES] = [1.0, 0.2254, 0.0964];
+/// Threshold in multiples of the noise level of a scale at strength 1.
+const DENOISE_THRESHOLD: f32 = 3.0;
 
-/// Smooths noise without blurring edges: a bilateral filter over a 5 x 5 window, mixed with the input by `strength` (0..1).
+/// Smooths noise without blurring edges: wavelet shrinkage over three scales with a threshold that follows the noise of the image.
 ///
-/// Every neighbour counts with the weight `exp(-d^2 / 2 sigma_s^2) * exp(-e^2 / 2 sigma_r^2)`: `d` is its distance in pixels and `e`
-/// the root of the mean squared difference of all its channels to the centre sample, so a neighbour across a limb or a colour edge gets
-/// no weight and the edge stays. `sigma_r` grows from 0.01 to 0.15 with the strength. The result is the weighted mean, mixed
-/// with the input sample by `strength`.
+/// The image is split into three detail scales (B3 spline, tap spacing 1, 2 and 4, per channel) and a remainder. The noise
+/// level of the finest scale is measured on the object of the image ([`crate::wavelet::Probe`]: the same selection and the same robust
+/// estimate as *Denoise* of the layers), and that of the next two follows from it by the fixed ratios of white noise
+/// (`DENOISE_SCALE_NOISE`). With `t` = `3 * strength` times the noise level of its scale, a detail value `d` becomes
+/// `d * (1 - (t / d)^2)` when it is larger than `t` and 0 when it is not (the non-negative garrote: continuous like the soft
+/// threshold, but detail well above the noise, such as the edge of the planet or a faint band, loses almost nothing). The image
+/// is put together again from the shrunk details and the remainder. `strength` is 0..1; 0 returns the image bit for bit.
 pub fn denoise(image: &Image, strength: f32) -> Image {
     let strength = if strength.is_finite() {
         strength.clamp(0.0, 1.0)
     } else {
         0.0
     };
-    if strength <= 0.0 {
+    let channels = usize::from(image.channels).max(1);
+    let dims = (image.width as usize, image.height as usize, channels);
+    if strength <= 0.0 || image.data.is_empty() {
         return image.clone();
     }
-    let (w, h, c) = (
-        image.width as usize,
-        image.height as usize,
-        usize::from(image.channels).max(1),
-    );
-    let sigma_r =
-        DENOISE_SIGMA_RANGE.0 + (DENOISE_SIGMA_RANGE.1 - DENOISE_SIGMA_RANGE.0) * strength;
-    let range_scale = -0.5 / (sigma_r * sigma_r);
-    let space_scale = -0.5 / (DENOISE_SIGMA_SPACE * DENOISE_SIGMA_SPACE);
-    let side = (2 * DENOISE_RADIUS + 1) as usize;
-    let space: Vec<f32> = (0..side * side)
-        .map(|i| {
-            let dx = (i % side) as f32 - DENOISE_RADIUS as f32;
-            let dy = (i / side) as f32 - DENOISE_RADIUS as f32;
-            ((dx * dx + dy * dy) * space_scale).exp()
-        })
-        .collect();
+    let probe = Probe::new(image);
+    let mut current = image.data.clone();
+    let mut next = vec![0.0f32; current.len()];
+    let mut scratch = vec![0.0f32; current.len()];
+    let mut sum = vec![0.0f32; current.len()];
+    let mut level = vec![0.0f32; channels];
+    for (scale, ratio) in DENOISE_SCALE_NOISE.iter().enumerate() {
+        smooth(&current, &mut next, &mut scratch, dims, &SPLINE, 1 << scale);
+        // The detail of this scale is what the smoothing took away.
+        scratch
+            .par_iter_mut()
+            .zip(current.par_iter().zip(next.par_iter()))
+            .for_each(|(d, (a, b))| *d = a - b);
+        if scale == 0 {
+            level = probe.sigma(&scratch, channels);
+        }
+        let thresholds: Vec<f32> = level
+            .iter()
+            .map(|sigma| DENOISE_THRESHOLD * strength * sigma * ratio)
+            .collect();
+        sum.par_chunks_mut(channels)
+            .zip(scratch.par_chunks(channels))
+            .for_each(|(sum, detail)| {
+                for ((s, &d), &t) in sum.iter_mut().zip(detail).zip(&thresholds) {
+                    *s += if d.abs() > t {
+                        d * (1.0 - (t / d).powi(2))
+                    } else {
+                        0.0
+                    };
+                }
+            });
+        std::mem::swap(&mut current, &mut next);
+    }
     let mut out = image.clone();
-    let src = &image.data;
     out.data
-        .par_chunks_mut(w * c)
-        .enumerate()
-        .for_each(|(y, row)| {
-            let mut sum = vec![0.0f32; c];
-            for x in 0..w {
-                let centre = &src[(y * w + x) * c..(y * w + x + 1) * c];
-                sum.fill(0.0);
-                let mut total = 0.0f32;
-                for ky in 0..side {
-                    let yy = y as i64 + ky as i64 - DENOISE_RADIUS;
-                    if yy < 0 || yy >= h as i64 {
-                        continue;
-                    }
-                    for kx in 0..side {
-                        let xx = x as i64 + kx as i64 - DENOISE_RADIUS;
-                        if xx < 0 || xx >= w as i64 {
-                            continue;
-                        }
-                        let at = (yy as usize * w + xx as usize) * c;
-                        let px = &src[at..at + c];
-                        let e2 = px
-                            .iter()
-                            .zip(centre)
-                            .map(|(a, b)| (a - b) * (a - b))
-                            .sum::<f32>()
-                            / c as f32;
-                        let weight = space[ky * side + kx] * (e2 * range_scale).exp();
-                        total += weight;
-                        for (s, &v) in sum.iter_mut().zip(px) {
-                            *s += weight * v;
-                        }
-                    }
-                }
-                for ch in 0..c {
-                    let smooth = sum[ch] / total;
-                    row[x * c + ch] = centre[ch] + strength * (smooth - centre[ch]);
-                }
-            }
-        });
+        .par_iter_mut()
+        .zip(current.par_iter().zip(sum.par_iter()))
+        .for_each(|(o, (rest, detail))| *o = rest + detail);
     out
 }
 
@@ -697,6 +685,153 @@ mod tests {
         for (a, b) in denoise(&image, 1.0).data.iter().zip(&image.data) {
             assert!((a - b).abs() < 1e-6);
         }
+    }
+
+    /// The strength the help recommends as a start value.
+    const RECOMMENDED: f32 = 0.4;
+
+    /// Plateaus of 0.45 and 0.50 in stripes 16 columns wide (contrast 0.05), about the width of a faint cloud band on a
+    /// small planet; the image is 160 x 96.
+    fn stripes(x: usize) -> f32 {
+        if (x / 16).is_multiple_of(2) {
+            0.45
+        } else {
+            0.5
+        }
+    }
+
+    /// Mean of the columns of stripe `stripe` that lie at least 4 columns from its edges, in the middle rows.
+    fn plateau(image: &Image, stripe: usize) -> f32 {
+        let mut values = Vec::new();
+        for y in 16..80 {
+            for x in stripe * 16 + 4..stripe * 16 + 12 {
+                values.push(image.data[y * 160 + x]);
+            }
+        }
+        values.iter().sum::<f32>() / values.len() as f32
+    }
+
+    /// Mean contrast between neighbouring stripes in the middle of the image.
+    fn stripe_contrast(image: &Image) -> f32 {
+        (1..8)
+            .map(|k| (plateau(image, k) - plateau(image, k + 1)).abs())
+            .sum::<f32>()
+            / 7.0
+    }
+
+    /// `stripes` with noise of `amplitude` (peak to peak) added, and the clean image.
+    fn striped(amplitude: f32) -> (Image, Image) {
+        let mut clean = Image::new(160, 96, 1);
+        for (i, v) in clean.data.iter_mut().enumerate() {
+            *v = stripes(i % 160);
+        }
+        let mut noisy = clean.clone();
+        for (i, v) in noisy.data.iter_mut().enumerate() {
+            *v += amplitude * noise(i);
+        }
+        (clean, noisy)
+    }
+
+    /// Standard deviation of `image - clean` in the middle of the image, away from the border and from the edges of the
+    /// stripes (four columns on each side), so what is measured is noise and not the softening of an edge.
+    fn error_of(image: &Image, clean: &Image) -> f32 {
+        let w = image.width as usize;
+        let diff: Vec<f32> = (16..image.height as usize - 16)
+            .flat_map(|y| (16..w - 16).map(move |x| (y, x)))
+            .filter(|(_, x)| (4..12).contains(&(x % 16)))
+            .map(|(y, x)| image.data[y * w + x] - clean.data[y * w + x])
+            .collect();
+        std_dev(&diff)
+    }
+
+    #[test]
+    fn denoise_removes_half_the_noise_of_a_weak_pattern_and_keeps_its_contrast() {
+        // Noise of 0.02 (standard deviation) on stripes of contrast 0.05: the stripes are only 2.5 noise levels high.
+        let (clean, noisy) = striped(0.07);
+        let out = denoise(&noisy, RECOMMENDED);
+        let before = error_of(&noisy, &clean);
+        let after = error_of(&out, &clean);
+        assert!(after <= 0.5 * before, "{after} left of {before}");
+        // The contrast is the difference of the plateaus, measured four columns away from the edges.
+        let contrast = stripe_contrast(&out);
+        assert!(contrast >= 0.9 * 0.05, "contrast {contrast} of 0.05");
+    }
+
+    #[test]
+    fn denoise_reaches_noise_that_is_several_pixels_wide() {
+        // White noise smoothed twice: blobs a few pixels across, which no 5 x 5 window can average out.
+        let mut blobs = Image::new(96, 96, 1);
+        for (i, v) in blobs.data.iter_mut().enumerate() {
+            *v = noise(i);
+        }
+        for _ in 0..2 {
+            let src = blobs.data.clone();
+            for y in 0..96usize {
+                for x in 0..96usize {
+                    let at = |dx: isize, dy: isize| {
+                        let xx = (x as isize + dx).clamp(0, 95) as usize;
+                        let yy = (y as isize + dy).clamp(0, 95) as usize;
+                        src[yy * 96 + xx]
+                    };
+                    blobs.data[y * 96 + x] = 0.25 * at(-1, 0) + 0.5 * at(0, 0) + 0.25 * at(1, 0);
+                    blobs.data[y * 96 + x] =
+                        0.25 * at(0, -1) + 0.5 * blobs.data[y * 96 + x] + 0.25 * at(0, 1);
+                }
+            }
+        }
+        let level = 0.02 / std_dev(&blobs.data);
+        let mut image = Image::new(96, 96, 1);
+        for (v, b) in image.data.iter_mut().zip(&blobs.data) {
+            *v = 0.5 + level * b;
+        }
+        let mut flat = image.clone();
+        flat.data.fill(0.5);
+        let out = denoise(&image, RECOMMENDED);
+        let before = error_of(&image, &flat);
+        let after = error_of(&out, &flat);
+        assert!(after <= 0.7 * before, "{after} left of {before}");
+    }
+
+    #[test]
+    fn denoise_acts_the_same_on_weak_and_strong_noise() {
+        // The strength is a multiple of the noise of the image, not a fixed brightness difference.
+        for amplitude in [0.03, 0.15, 0.4] {
+            let (clean, noisy) = striped(amplitude);
+            let out = denoise(&noisy, RECOMMENDED);
+            let (before, after) = (error_of(&noisy, &clean), error_of(&out, &clean));
+            assert!(
+                after <= 0.6 * before,
+                "amplitude {amplitude}: {after} of {before}"
+            );
+        }
+    }
+
+    #[test]
+    fn denoise_measures_the_noise_on_the_planet_not_on_the_sky() {
+        // A disc with noise on a sky without any: judged from the whole image the noise level would be zero.
+        let mut image = Image::new(96, 96, 1);
+        let mut flat = image.clone();
+        for y in 0..96usize {
+            for x in 0..96usize {
+                let (dx, dy) = (x as f32 - 47.5, y as f32 - 47.5);
+                let on_disc = (dx * dx + dy * dy).sqrt() < 28.0;
+                let i = y * 96 + x;
+                flat.data[i] = if on_disc { 0.6 } else { 0.05 };
+                image.data[i] = flat.data[i] + if on_disc { 0.07 * noise(i) } else { 0.0 };
+            }
+        }
+        let out = denoise(&image, RECOMMENDED);
+        let error_inside = |im: &Image| {
+            let diff: Vec<f32> = (0..96usize * 96)
+                .filter(|i| {
+                    let (dx, dy) = ((i % 96) as f32 - 47.5, (i / 96) as f32 - 47.5);
+                    (dx * dx + dy * dy).sqrt() < 20.0
+                })
+                .map(|i| im.data[i] - flat.data[i])
+                .collect();
+            std_dev(&diff)
+        };
+        assert!(error_inside(&out) <= 0.5 * error_inside(&image));
     }
 
     // --- Mask -----------------------------------------------------------------------------------

@@ -39,7 +39,7 @@
 
   "colour.denoise.denoise": "Entrauschen (%)",
   "colour.denoise.denoiseAria": "Entrauschen in Prozent",
-  "colour.denoise.denoiseHelp": "Wie stark das Rauschen geglättet wird. Kanten wie der Planetenrand bleiben scharf.",
+  "colour.denoise.denoiseHelp": "Wie stark das Rauschen geglättet wird, gemessen am Rauschen auf dem Planeten. Kanten und schwache Bänder bleiben erhalten.",
   "colour.denoise.deringing": "Deringing (%)",
   "colour.denoise.deringingAria": "Deringing in Prozent",
   "colour.denoise.deringingHelp": "Wie viel vom dunklen Ring neben hellen Kanten wieder auf das Niveau des Stacks angehoben wird.",

@@ -39,7 +39,7 @@
 
   "colour.denoise.denoise": "Denoise (%)",
   "colour.denoise.denoiseAria": "Denoise percent",
-  "colour.denoise.denoiseHelp": "How strongly noise is smoothed. Edges, such as the edge of the planet, stay sharp.",
+  "colour.denoise.denoiseHelp": "How strongly noise is smoothed, measured against the noise on the planet. Edges and faint bands stay.",
   "colour.denoise.deringing": "Deringing (%)",
   "colour.denoise.deringingAria": "Deringing percent",
   "colour.denoise.deringingHelp": "How much of the dark ring next to bright edges is lifted back to the level of the stack.",

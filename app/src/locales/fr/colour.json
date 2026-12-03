@@ -39,7 +39,7 @@
 
   "colour.denoise.denoise": "Débruitage (%)",
   "colour.denoise.denoiseAria": "Débruitage, pourcentage",
-  "colour.denoise.denoiseHelp": "Intensité du lissage du bruit. Les contours, comme le bord de la planète, restent nets.",
+  "colour.denoise.denoiseHelp": "Intensité du lissage du bruit, mesurée par rapport au bruit sur la planète. Les contours et les bandes faibles restent préservés.",
   "colour.denoise.deringing": "Anti-ringing (%)",
   "colour.denoise.deringingAria": "Anti-ringing, pourcentage",
   "colour.denoise.deringingHelp": "Part de l’anneau sombre le long des contours lumineux qui est relevée au niveau du stack.",

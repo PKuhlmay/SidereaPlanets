@@ -39,7 +39,7 @@
 
   "colour.denoise.denoise": "Riduzione rumore (%)",
   "colour.denoise.denoiseAria": "Riduzione rumore in percentuale",
-  "colour.denoise.denoiseHelp": "Quanto intensamente viene attenuato il rumore. I bordi, come il bordo del pianeta, restano nitidi.",
+  "colour.denoise.denoiseHelp": "Quanto intensamente viene attenuato il rumore, misurato rispetto al rumore sul pianeta. I bordi e le bande deboli restano.",
   "colour.denoise.deringing": "Deringing (%)",
   "colour.denoise.deringingAria": "Deringing in percentuale",
   "colour.denoise.deringingHelp": "Quanto dell’anello scuro accanto ai bordi luminosi viene riportato al livello dello stack.",

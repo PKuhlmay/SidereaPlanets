@@ -39,7 +39,7 @@
 
   "colour.denoise.denoise": "Reducir ruido (%)",
   "colour.denoise.denoiseAria": "Reducción de ruido, porcentaje",
-  "colour.denoise.denoiseHelp": "Con qué intensidad se suaviza el ruido. Los bordes, como el borde del planeta, se mantienen nítidos.",
+  "colour.denoise.denoiseHelp": "Con qué intensidad se suaviza el ruido, medida frente al ruido sobre el planeta. Los bordes y las bandas débiles se mantienen.",
   "colour.denoise.deringing": "Reducir anillos (%)",
   "colour.denoise.deringingAria": "Reducción de anillos, porcentaje",
   "colour.denoise.deringingHelp": "Cuánto del anillo oscuro junto a los bordes brillantes se eleva de nuevo al nivel del Stack.",
