@@ -3,6 +3,7 @@
 
 import { computed, reactive, watch } from "vue";
 import { nextOpenStep, stepResult, stepStates, viewSteps, type Progress, type ResultData, type ViewStep } from "./logic/workflow";
+import { isAdoptingAdvancedControls } from "./advancedControls";
 import { session, settings } from "./state";
 import { doAllIsUpToDate } from "./wavelet";
 import { recordingName } from "./logic/recordingDetails";
@@ -85,12 +86,15 @@ export function toggleAdvanced(id: ViewStep): void {
 }
 
 // Settings > Show Advanced Controls opens the Advanced section of every step when it is ticked. Each section can be
-// closed and opened on its own afterwards; unticking leaves them as they are.
+// closed and opened on its own afterwards; unticking leaves them as they are. Only a tick by the user counts: the value loaded at the
+// start or taken over from another window (advancedControls.ts) leaves the sections as they are. The watch is synchronous so that it
+// sees the flag that marks such a change.
 watch(
   () => settings.menu.advancedControls,
   (on) => {
-    if (!on) return;
+    if (!on || isAdoptingAdvancedControls()) return;
     viewSteps.forEach((step) => (advancedOpen[step.id] = true));
     saveAdvanced();
   },
+  { flush: "sync" },
 );
