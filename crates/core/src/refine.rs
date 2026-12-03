@@ -467,13 +467,21 @@ mod tests {
         }
     }
 
-    /// Pseudo random noise in -0.5..0.5, always the same.
-    fn noise(i: usize) -> f32 {
+    /// Pseudo random value in -0.5..0.5, always the same.
+    fn uniform(i: usize) -> f32 {
         let mut x = (i as u32).wrapping_mul(2_654_435_761).wrapping_add(12_345);
         x ^= x >> 15;
         x = x.wrapping_mul(2_246_822_519);
         x ^= x >> 13;
         (x % 10_000) as f32 / 10_000.0 - 0.5
+    }
+
+    /// Pseudo random, about normally distributed noise (sum of twelve uniform values) with the spread of uniform noise in
+    /// -0.5..0.5 (standard deviation 1/√12), always the same. An `amplitude` times it has the spread of uniform noise of
+    /// `amplitude` peak to peak. Normal, as the noise of a recording is, so the probe finds no object in a picture of
+    /// noise alone.
+    fn noise(i: usize) -> f32 {
+        (0..12).map(|k| uniform(i * 12 + k)).sum::<f32>() / 12f32.sqrt()
     }
 
     fn std_dev(values: &[f32]) -> f32 {
@@ -642,6 +650,30 @@ mod tests {
     }
 
     #[test]
+    fn the_noisy_test_images_without_an_object_are_measured_on_the_whole_image() {
+        // The tests below speak of the noise of the whole image; the probe must not take a brightness-cut part of
+        // the noise for an object, or the measured noise level is biased and the tests check that bias.
+        let mut images = vec![
+            noisy_flat(0.5, 0.08),
+            noisy_channels(96, 96, &[0.02, 0.08, 0.2]),
+        ];
+        images.extend([0.07, 0.15, 0.4].map(|a| striped(a).1));
+        for (k, image) in images.iter().enumerate() {
+            let pixels = image.width as usize * image.height as usize;
+            assert_eq!(Probe::new(image).len(), pixels, "image {k}");
+        }
+        // With the weakest noise the stripes lie almost six noise levels apart: the brighter stripes are an object of
+        // their own and are measured as a whole (at least 98 % of their pixels, none of the darker ones), not cut
+        // through their noise.
+        let upper_stripes = 160 * 96 / 2;
+        let measured = Probe::new(&striped(0.03).1).len();
+        assert!(
+            (upper_stripes * 98 / 100..=upper_stripes).contains(&measured),
+            "{measured} of {upper_stripes}"
+        );
+    }
+
+    #[test]
     fn denoise_at_zero_returns_the_image_bit_exact() {
         let image = noisy_flat(0.5, 0.1);
         assert_eq!(denoise(&image, 0.0), image);
@@ -762,7 +794,7 @@ mod tests {
         // White noise smoothed twice: blobs a few pixels across, which no 5 x 5 window can average out.
         let mut blobs = Image::new(96, 96, 1);
         for (i, v) in blobs.data.iter_mut().enumerate() {
-            *v = noise(i);
+            *v = uniform(i);
         }
         for _ in 0..2 {
             let src = blobs.data.clone();

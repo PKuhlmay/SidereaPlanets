@@ -329,17 +329,20 @@ und die feste Grenze stimmten.
    (gemessen an dieser Zerlegung; Starck und Murtagh geben dieselben Verhältnisse für den zweidimensionalen B3-Spline an).
 3. Schwelle einer Stufe `t = 3 · s · σ_Stufe` (Stärke *s* von 0 bis 1). Ein Detailwert `d` wird zu `d · (1 − (t / d)²)` für `|d| > t`, sonst 0 (nicht-negative
    Garrote: stetig wie die weiche Schwelle, aber starke Details wie Planetenrand und schwache Bänder verlieren fast nichts; die weiche Schwelle nahm den Teststreifen bei 40 %
-   11 statt 6 % Kontrast).
+   7 statt 1 % Kontrast).
 4. Ergebnis = Rest + geschrumpfte Details. Stärke 0 gibt das Bild bitgleich zurück (kein Durchlauf).
 
 Das Maß der feinsten Stufe wird aus ihrem Median gewonnen und verfehlt bei **korreliertem** Rauschen (Flecken durch verstärkte Ebenen 2 und 3) den
-Anteil, der in den gröberen Stufen steckt: solche Flecken gehen weniger weit zurück als weißes Rauschen (Test: 62 % des Fleckenrauschens bleiben bei 40 % übrig, der alte Filter ließ 83 %; weißes Rauschen: 26 %). Die Hilfe empfiehlt als Startwert 40 %.
+Anteil, der in den gröberen Stufen steckt: solche Flecken gehen weniger weit zurück als weißes Rauschen (Test: 67 % des Fleckenrauschens bleiben bei 40 % übrig, der alte Filter ließ 83 %; normalverteiltes weißes Rauschen: 46 %). Die Hilfe empfiehlt als Startwert 40 %.
 
 Eigenschaften (Tests): Stärke 0 bitgleich; ein ebenes Bild bleibt eben; das Rauschen eines ebenen Feldes nimmt mit der Stärke ab; eine Kante mit
 Kontrast 0,75 bleibt; Streifen mit Kontrast 0,05 und Rauschen 0,02 (16 Pixel breit): bei 40 % bleibt höchstens die Hälfte des Rauschens und mindestens 90 % des
 Kontrasts (`denoise_removes_half_the_noise_of_a_weak_pattern_and_keeps_its_contrast`); dasselbe Verhältnis für schwaches und starkes Rauschen
 (`denoise_acts_the_same_on_weak_and_strong_noise`); Flecken von einigen Pixeln gehen zurück (`denoise_reaches_noise_that_is_several_pixels_wide`); das Rauschmaß kommt
-von der Scheibe, nicht vom rauschfreien Himmel (`denoise_measures_the_noise_on_the_planet_not_on_the_sky`).
+von der Scheibe, nicht vom rauschfreien Himmel (`denoise_measures_the_noise_on_the_planet_not_on_the_sky`). Das Testrauschen ist normalverteilt wie das
+einer Aufnahme, damit das Rauschmaß auf Bildern ohne Objekt am ganzen Bild misst und nicht an einem nach Helligkeit abgeschnittenen Teil
+(`the_noisy_test_images_without_an_object_are_measured_on_the_whole_image`; die Streifen mit dem schwächsten Rauschen gelten als Objekt und werden
+als ganze Streifen gemessen).
 
 ### Maske
 
