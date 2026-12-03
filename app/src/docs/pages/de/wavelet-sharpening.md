@@ -7,6 +7,8 @@ order: 40
 
 Der Schritt Wavelets holt feine Details aus dem gestackten Bild heraus. Er zerlegt das Bild in sechs Layer, von den feinsten Strukturen (Layer 1) bis zu gröberen (Layer 6), und lässt dich jeden Layer einzeln verstärken oder abschwächen. Das ist der Schritt, der aus einem weichen Stack einen scharfen Planeten macht. Ein Begriff ist neu? Schau ins [Glossar](glossary).
 
+> Neu beim Schritt Wavelets? [Wavelets in der Praxis](wavelets-in-practice) führt mit Beispielwerten hindurch.
+
 > Braucht ein gestacktes Bild, funktioniert also, sobald der Schritt Stack gelaufen ist. Die Buttons des Schritts beschreibt [Wavelets und Speichern](step-wavelets-save).
 
 ## Die sechs Layer

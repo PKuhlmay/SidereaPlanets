@@ -7,6 +7,8 @@ order: 40
 
 Il passo Wavelets fa emergere i dettagli fini nell’immagine dello stack. Divide l’immagine in sei livelli, dalle strutture più fini (livello 1) a quelle più grossolane (livello 6), e ti lascia rafforzare o indebolire ogni livello per conto suo. È il passo che trasforma uno stack morbido in un pianeta nitido. Un termine ti è nuovo? Guarda il [Glossario](glossary).
 
+> Sei nuovo al passo Wavelets? [I Wavelets in pratica](wavelets-in-practice) lo percorre con valori di esempio.
+
 > Richiede un’immagine dello stack, quindi funziona non appena il passo Stack è stato eseguito. I pulsanti del passo sono descritti in [Wavelets e Salva](step-wavelets-save).
 
 ## I sei livelli

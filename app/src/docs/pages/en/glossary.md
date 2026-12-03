@@ -22,8 +22,8 @@ The words of planetary photography in plain language, with the name each one has
 | Center of gravity | Align by center of gravity, Brightness threshold | The middle of the planet's brightness, worked out from every pixel brighter than the threshold. Lining frames up by it follows a planet however far it jumps, as long as it is whole in the frame. See [Align your frames](align-your-frames) |
 | De-rotation | De-rotate images, Camera angle, Start time | Turns every frame back by the rotation of the planet to the middle of the recording before it is stacked, so that details at the edge of the disk stay sharp. Jupiter turns by 36° an hour, so it matters for recordings longer than a minute or two. See [The Stack step](step-stack) |
 | Wavelets, layers | Wavelets, Layer 1 to 6 | A way to split the image into layers of detail. Layer 1 holds the finest detail, the higher layers hold coarser structures. Each layer can be strengthened or weakened on its own. See [Wavelet sharpening](wavelet-sharpening) |
-| Denoise | Denoise | Smooths the noise in one layer before it is strengthened |
-| Sharpen | Sharpen | Fine adjustment of one layer. The slider of the layer sets the main strength |
+| Denoise | Denoise | Removes weak detail of one layer before it is strengthened. What counts as weak is measured against the noise on the planet |
+| Sharpen | Sharpen | The width of the smoothing that cuts one layer out of the image: wider catches more fine detail and noise in that layer. The slider of the layer sets the strength |
 | Do All | Do All | Applies the wavelet settings to the whole image. While you move sliders, the preview shows only a small part |
 | Preview area | Show Preview Area, Settings ▸ Preview area | The square part of the image that the preview calculates, so that moving a slider stays fast. Its size is set in the settings |
 | Update Preview | Update Preview | Calculates the preview area again with the current settings |

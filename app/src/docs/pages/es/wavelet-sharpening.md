@@ -7,6 +7,8 @@ order: 40
 
 El paso Wavelets resalta el detalle fino de la imagen apilada. Divide la imagen en seis capas, desde las estructuras más finas (capa 1) hasta las más gruesas (capa 6), y te deja reforzar o debilitar cada capa por separado. Este es el paso que convierte un Stack blando en un planeta nítido. ¿Algún término nuevo? Consulta el [Glosario](glossary).
 
+> ¿Nuevo en el paso Wavelets? [Los Wavelets en la práctica](wavelets-in-practice) lo recorre con valores de ejemplo.
+
 > Necesita una imagen apilada, así que funciona en cuanto se ha ejecutado el paso Stack. Los botones del paso se describen en [Wavelets y Guardar](step-wavelets-save).
 
 ## Las seis capas

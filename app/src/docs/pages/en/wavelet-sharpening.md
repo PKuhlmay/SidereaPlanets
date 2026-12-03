@@ -7,6 +7,8 @@ order: 40
 
 The Wavelets step brings out fine detail in the stacked image. It splits the image into six layers, from the finest structures (layer 1) to coarser ones (layer 6), and lets you strengthen or weaken each layer on its own. This is the step that turns a soft stack into a sharp planet. New to a term? See the [Glossary](glossary).
 
+> New to the Wavelets step? [Wavelets in practice](wavelets-in-practice) walks through it with example values.
+
 > Needs a stacked image, so it works as soon as the Stack step has run. The buttons of the step are described on [Wavelets and Save](step-wavelets-save).
 
 ## The six layers

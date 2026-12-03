@@ -7,6 +7,8 @@ order: 40
 
 L’étape Wavelets fait ressortir les détails fins de l’image empilée. Elle découpe l’image en six couches, des structures les plus fines (couche 1) aux plus grossières (couche 6), et vous laisse renforcer ou affaiblir chaque couche séparément. C’est l’étape qui transforme un stack flou en une planète nette. Un terme vous est inconnu ? Consultez le [Glossaire](glossary).
 
+> Nouveau dans l’étape Wavelets ? [Les Wavelets en pratique](wavelets-in-practice) la parcourt avec des valeurs d’exemple.
+
 > Elle demande une image empilée : elle fonctionne dès que l’étape Stack a tourné. Les boutons de l’étape sont décrits sur [Wavelets et Enregistrer](step-wavelets-save).
 
 ## Les six couches
