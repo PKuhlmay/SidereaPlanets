@@ -194,8 +194,10 @@ Das Fenster ist auf allen Plattformen dasselbe; der Mac bekommt zusätzlich, was
 Icons sind Linienbilder auf 16×16 px, Strich 1,5 px mit runden Enden, Farbe `--muted` (Hover `--text`), ohne Füllung. Ausnahme: die
 Icons von Cancel und Pause (reduzierter Zustand der Werkzeugleiste) folgen der Textfarbe des Knopfs (`currentColor`), damit sie auch auf dem
 gefüllten Cancel lesbar bleiben.
-Sie stehen links vom Text. Es gibt drei: Help, ein aufgeschlagenes Buch (Doku, nicht Info); Open Project…, eine Mappe; Save Project…, eine
-Diskette. Die SVG-Pfade stehen in `app/src/components/Toolbar.vue` (Pfade für Open und Save `M1.5 3.5h4l1.5 1.5h7.5v7.5h-13z` und `M2.5 2.5h8l3 3v8h-11zM5 2.5v3.5h5V2.5M5 13.5v-4h6v4`).
+Sie stehen links vom Text. Immer sichtbar sind fünf: New Project, ein Blatt mit Plus; New Window, zwei versetzte Fenster; Help, ein
+aufgeschlagenes Buch (Doku, nicht Info); Open Project…, eine Mappe; Save Project…, eine Diskette. Drei weitere erscheinen nur im reduzierten
+Zustand der Werkzeugleiste, dann statt des Texts: About, ein Kreis mit i; Cancel, ein Kreuz; Pause, zwei Striche (im Pausenzustand ein
+Dreieck für Weiter). Die SVG-Pfade stehen in `app/src/components/Toolbar.vue` (Pfade für Open und Save `M1.5 3.5h4l1.5 1.5h7.5v7.5h-13z` und `M2.5 2.5h8l3 3v8h-11zM5 2.5v3.5h5V2.5M5 13.5v-4h6v4`).
 
 Pro Zeile ist höchstens eine Schaltfläche gefüllt. Rot kommt nicht vor: Save Image ist eine Standard-Schaltfläche, weil Rot Gefahr bedeutet.
 

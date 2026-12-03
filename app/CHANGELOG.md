@@ -55,7 +55,7 @@
 - Single entries can be taken out of *Recent Recordings*: with the × next to an entry or with *Remove from list* in its context menu. The file stays where it is; *Clear Recent* still empties the whole list.
 - While a calculation runs, the action buttons of the step panel look locked, and the one that is running shows a spinner.
 - The step panel on the left is wider, so the wavelet layers, the scheme buttons and *Do All* fit without being cut off.
-- The toolbar fits the smallest window in every language: when space runs short, less used buttons show only their icon, with the name in the tooltip.
+- The toolbar fits the smallest window in every language: when space runs short, less used buttons show only their icon; the tooltip still says what they do.
 
 ### Deutsch
 
@@ -64,7 +64,7 @@
 - Einzelne Einträge lassen sich aus *Letzte Aufnahmen* entfernen: mit dem × neben dem Eintrag oder mit *Aus Liste entfernen* im Kontextmenü. Die Datei bleibt, wo sie ist; *Liste leeren* leert weiterhin die ganze Liste.
 - Während einer Berechnung sehen die Aktionsknöpfe im Schrittpanel gesperrt aus, und der laufende zeigt einen Ladekreis.
 - Das Schrittpanel links ist breiter, sodass Wavelet-Layer, Schema-Knöpfe und *Alles anwenden* nicht mehr abgeschnitten werden.
-- Die Werkzeugleiste passt in jeder Sprache ins kleinste Fenster: Wird der Platz knapp, zeigen seltener gebrauchte Knöpfe nur ihr Icon, der Name steht im Tooltip.
+- Die Werkzeugleiste passt in jeder Sprache ins kleinste Fenster: Wird der Platz knapp, zeigen seltener gebrauchte Knöpfe nur ihr Icon, der Tooltip sagt weiter, was sie tun.
 
 ## 1.2.0 — 2026-12-02
 
