@@ -13,5 +13,7 @@
   "frames.pause.label": "Pause",
   "frames.duration": "Dauer (s)",
   "frames.duration.tip": "Wie lange ein Durchlauf über alle Frames dauert, in Sekunden. Der Startwert ist die echte Länge der Aufnahme. Ein Frame, der nicht rechtzeitig geladen ist, wird nicht übersprungen: das Abspielen ist dann langsamer.",
+  "frames.speed": "Geschwindigkeit",
+  "frames.speed.tip": "Abspielgeschwindigkeit: 1× dauert so lange wie die Dauer, 2×, 5× und 10× spielen entsprechend schneller ab.",
   "frames.position": "Frame {index} von {total}"
 }

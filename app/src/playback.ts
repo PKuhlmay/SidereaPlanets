@@ -13,6 +13,8 @@ export const playback = reactive({
   playing: false,
   /** Seconds one run over all frames takes; set from the recording whenever one opens. */
   duration: 0,
+  /** How many times faster than the duration says (1, 2, 5 or 10); stays when another recording opens. */
+  speed: 1,
 });
 
 // Each run has its own number; a run whose number is no longer current ends at its next look.
@@ -47,7 +49,7 @@ export async function startPlayback(): Promise<void> {
   }
   let due = performance.now();
   for (;;) {
-    due += frameWait(playback.duration, count);
+    due += frameWait(playback.duration, count, playback.speed);
     const now = performance.now();
     // Late: no burst to catch up, the next frame is due when this one is shown.
     if (due < now) due = now;

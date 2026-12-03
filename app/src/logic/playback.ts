@@ -12,7 +12,10 @@ export function startDuration(duration: number | null, frameCount: number): numb
   return Math.max(MIN_PLAY_DURATION, Math.round(real * 10) / 10);
 }
 
-/** How long each frame stays, in milliseconds: the duration shared by all frames. */
-export function frameWait(duration: number, frameCount: number): number {
-  return (Math.max(duration, MIN_PLAY_DURATION) * 1000) / Math.max(frameCount, 1);
+/** The speeds the speed menu offers: how many times faster than the duration says. */
+export const PLAY_SPEEDS = [1, 2, 5, 10] as const;
+
+/** How long each frame stays, in milliseconds: the duration shared by all frames, shortened by the speed. */
+export function frameWait(duration: number, frameCount: number, speed = 1): number {
+  return (Math.max(duration, MIN_PLAY_DURATION) * 1000) / Math.max(frameCount, 1) / Math.max(speed, 1);
 }

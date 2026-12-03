@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PLAY_FPS, MIN_PLAY_DURATION, frameWait, startDuration } from "./playback";
+import { DEFAULT_PLAY_FPS, MIN_PLAY_DURATION, PLAY_SPEEDS, frameWait, startDuration } from "./playback";
 
 describe("startDuration", () => {
   it("is the length of the recording to a tenth of a second", () => {
@@ -22,6 +22,13 @@ describe("frameWait", () => {
   it("shares the duration between the frames, in milliseconds", () => {
     expect(frameWait(2, 5)).toBe(400);
     expect(frameWait(10, 250)).toBe(40);
+  });
+
+  it("shortens each frame by the speed", () => {
+    expect(PLAY_SPEEDS).toEqual([1, 2, 5, 10]);
+    expect(frameWait(2, 5, 2)).toBe(200);
+    expect(frameWait(2, 5, 5)).toBe(80);
+    expect(frameWait(2, 5, 10)).toBe(40);
   });
 
   it("guards against no frames and a duration below the minimum", () => {

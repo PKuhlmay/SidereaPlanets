@@ -62,6 +62,7 @@ beforeEach(() => {
     inFlight--;
     return new FakeImageData(new Uint8ClampedArray(8), 2, 1) as unknown as ImageData;
   });
+  playback.speed = 1;
   startSession(info(5, 2), "TEST.AVI");
 });
 
@@ -181,6 +182,26 @@ describe("Play", () => {
     expect(session.frame).toBe(2);
     await vi.advanceTimersByTimeAsync(200);
     expect(session.frame).toBe(3);
+  });
+
+  it("plays faster with the speed, also when it is changed while it plays", async () => {
+    playback.speed = 2;
+    await showFrame(0);
+    void startPlayback();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(session.frame).toBe(1);
+    // The wait for frame 2 was set at 2×; the frames after it follow at 10×.
+    playback.speed = 10;
+    await vi.advanceTimersByTimeAsync(200);
+    expect(session.frame).toBe(2);
+    await vi.advanceTimersByTimeAsync(40);
+    expect(session.frame).toBe(3);
+  });
+
+  it("keeps the speed when another recording opens", () => {
+    playback.speed = 5;
+    startSession(info(5, 2), "OTHER.AVI");
+    expect(playback.speed).toBe(5);
   });
 
   it("does nothing for a single frame", async () => {

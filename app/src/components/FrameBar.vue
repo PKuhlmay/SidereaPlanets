@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount } from "vue";
 import { t } from "../i18n";
 import { playback, stopPlayback, togglePlayback } from "../playback";
-import { MIN_PLAY_DURATION } from "../logic/playback";
+import { MIN_PLAY_DURATION, PLAY_SPEEDS } from "../logic/playback";
 import { showFrame, showNextFrame } from "../recording";
 import { atLeast } from "../logic/workflow";
 import { session } from "../state";
@@ -66,6 +66,9 @@ onBeforeUnmount(stopPlayback);
         {{ t("frames.duration") }}
         <NumberField v-model="playback.duration" :decimals="1" :step="0.5" :min="MIN_PLAY_DURATION" :label="t('frames.duration')" />
       </label>
+      <select v-model.number="playback.speed" class="speed" :title="t('frames.speed.tip')" :aria-label="t('frames.speed')">
+        <option v-for="speed in PLAY_SPEEDS" :key="speed" :value="speed">{{ speed }}×</option>
+      </select>
       <input
         type="range"
         min="0"

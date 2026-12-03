@@ -13,5 +13,7 @@
   "frames.pause.label": "Pausa",
   "frames.duration": "Durata (s)",
   "frames.duration.tip": "Quanto dura un passaggio su tutti i frame, in secondi. Il valore iniziale è la durata reale della registrazione. Un frame non caricato in tempo non viene saltato: la riproduzione è allora più lenta.",
+  "frames.speed": "Velocità",
+  "frames.speed.tip": "Velocità di riproduzione: 1× dura quanto la durata indicata, 2×, 5× e 10× riproducono altrettante volte più veloce.",
   "frames.position": "Frame {index} di {total}"
 }

@@ -13,5 +13,7 @@
   "frames.pause.label": "Pause",
   "frames.duration": "Duration (s)",
   "frames.duration.tip": "How long one run over all frames takes, in seconds. It starts at the real length of the recording. A frame that cannot be loaded in time is not skipped: playing is slower then.",
+  "frames.speed": "Speed",
+  "frames.speed.tip": "Playing speed: 1× takes the duration shown, 2×, 5× and 10× play that many times faster.",
   "frames.position": "Frame {index} of {total}"
 }

@@ -434,12 +434,12 @@ Lage der Linie nicht. Eine Seite-an-Seite-Variante (zwei Bildflächen) gibt es n
 ### Frame-Leiste
 
 Von links: Statuspunkt mit Text („Loaded“ blass, „Aligned“ kräftig in `--ok`), „Go to frame“ als Zahlenfeld, die Pfeile ← →, daneben der
-Play-Button (Dreieck, im Lauf zwei Balken als Pause; Tooltip mit „Space“), „Duration (s)“ als Zahlenfeld mit einer Nachkommastelle, der Regler über alle
+Play-Button (Dreieck, im Lauf zwei Balken als Pause; Tooltip mit „Space“), „Duration (s)“ als Zahlenfeld mit einer Nachkommastelle, ein Auswahlmenü für die Geschwindigkeit (1×, 2×, 5×, 10×), der Regler über alle
 Frames in voller Restbreite, rechts „Frame 5 of 10“.
 
 Play zeigt die Frames nacheinander, jeden `Dauer / Anzahl Frames` lang. Startwert der Dauer ist die echte Länge der Aufnahme (AVI: Frames / fps, SER:
 letzter minus erster Zeitstempel, mehrere Videos: Summe der Längen ohne die Pausen dazwischen), ohne Zeitinfo 25 fps; sie wird bei jeder neuen Aufnahme
-neu gesetzt und lässt sich im Lauf ändern. Es läuft am gezeigten Frame los und hält am letzten an (Play dort beginnt bei Frame 1), Pause bleibt stehen.
+neu gesetzt und lässt sich im Lauf ändern. Die Geschwindigkeit verkürzt die Zeit je Frame um den Faktor (Dauer / Frames / Faktor), gilt auch im Lauf und bleibt bei einer neuen Aufnahme. Es läuft am gezeigten Frame los und hält am letzten an (Play dort beginnt bei Frame 1), Pause bleibt stehen.
 Immer nur ein Frame in Arbeit: ist ein Frame später da als fällig, wird keiner übersprungen, das Abspielen läuft so schnell wie die Frames laden und holt
 nicht in einem Schub auf. Regler, Pfeile, Go to frame, ein Schrittwechsel und eine andere Aufnahme halten es an; die Leertaste schaltet Play und Pause, solange
 weder ein Eingabefeld noch ein Button den Fokus hat. Der Ablauf liegt in `app/src/playback.ts`, die Zeiten in `app/src/logic/playback.ts`.
