@@ -112,8 +112,16 @@ auf den Pixeln des Objekts gemessen (Entwurfsentscheidung):
 1. Helligkeit eines Pixels = Mittel seiner Kanäle im Bild, aus dem die Ebenen gebaut werden (also Luminanz bei LRGB und Gray).
 2. Himmel = Median der Helligkeit, hell = 99,9. Perzentil (einzelne heiße Pixel setzen den Maßstab nicht); beide aus höchstens 65 536 gleichmäßig gewählten Pixeln.
 3. Objekt = alle Pixel, deren Helligkeit mehr als 10 % des Wegs vom Himmel zum hellen Wert über dem Himmel liegt.
-4. Ist der Unterschied zwischen Himmel und hellem Wert kleiner als 1e-5 (ebenes Bild) oder das Objekt kleiner als 256 Pixel, gilt das ganze Bild.
+4. Ist der Unterschied zwischen Himmel und hellem Wert kleiner als 1e-5 (ebenes Bild) oder nicht größer als das Fünffache des Himmelsrauschens, oder das Objekt kleiner als
+   256 Pixel, gilt das ganze Bild. Das Himmelsrauschen ist 1,4826 · (Himmel − unteres Quartil der Helligkeit), also aus der dunkleren Hälfte der Pixel, die ein Objekt nicht
+   verändert; Gauß-Rauschen allein erreicht am 99,9. Perzentil nur etwa das Dreifache seiner Breite, fünf Breiten brauchen also ein echtes Objekt.
 5. σ jeder Ebene folgt aus höchstens 65 536 gleichmäßig aus dem Objekt gewählten Pixeln (immer dieselben für alle Ebenen).
+
+Grenzfall (Entwurfsentscheidung): Das Objekt muss mehr als 0,1 % des Bildes bedecken, sonst liegt das 99,9. Perzentil im Himmel. Auf rauschfreiem Himmel gilt dann das ganze
+Bild (Schritt 4, Unterschied unter 1e-5); auf verrauschtem Himmel verhindert die Schwelle von fünf Himmelsrauschen, dass die obere Flanke des Himmelsrauschens als Objekt gewählt und σ
+auf Himmelspixeln gemessen wird. Ein kleiner Mars oder Uranus auf großem Ausschnitt wird so wie ein Bild ohne Objekt behandelt, σ gilt dort für das ganze Bild und ist
+vom Himmel bestimmt; ab einer Fläche von etwa 0,1 % des Bildes (ein Planet von 40 px Durchmesser auf 1280 × 960) trägt das Maß. Tests: `a_tiny_disc_on_a_noisy_sky_does_not_pick_the_upper_flank_of_the_sky_noise`,
+`an_image_of_sky_noise_alone_is_measured_everywhere`, `a_disc_on_a_noisy_sky_is_still_found`.
 
 Die Wahl ist ein Maß, kein Segmentieren: der Schwellenwert 10 % lässt das Objekt samt Rand und dunklem Limb drin und den Himmel draußen; fehlt ein klarer Himmel (Mond füllt
 das Bild), ist es die hellere Hälfte. Kanten sind in der Ebene stark, ändern den Median aber kaum.

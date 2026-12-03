@@ -19,6 +19,10 @@ const PEAK_PERCENTILE: f32 = 0.999;
 const MIN_OBJECT_PIXELS: usize = 256;
 /// Smallest difference between sky and brightest pixels that counts as an object at all.
 const MIN_CONTRAST: f32 = 1e-5;
+/// The brightest pixels must lie above the sky by more than this many times the noise of the sky to count as an object.
+/// Normally distributed noise alone reaches about 3.1 times its spread at the peak percentile; without an object
+/// (or with one too small to reach the percentile) the peak is only the top of that noise.
+const MIN_CONTRAST_IN_SKY_NOISES: f32 = 5.0;
 
 /// The pixels a layer's noise is measured on, a fixed selection of at most [`NOISE_SAMPLES`] of them.
 pub struct Probe {
@@ -30,7 +34,8 @@ impl Probe {
     /// image when there is no object or it is too small.
     ///
     /// The object is every pixel whose brightness (mean of the channels) lies more than [`OBJECT_LEVEL`] of the way from
-    /// the sky (median brightness) to the brightest pixels (99.9th percentile).
+    /// the sky (median brightness) to the brightest pixels (99.9th percentile). The brightest pixels must lie well above
+    /// the noise of the sky, or there is no object to speak of.
     pub fn new(image: &Image) -> Self {
         let channels = usize::from(image.channels).max(1);
         let pixels = image.width as usize * image.height as usize;
@@ -56,7 +61,10 @@ impl Probe {
         samples.sort_unstable_by(f32::total_cmp);
         let sky = samples[samples.len() / 2];
         let peak = samples[((samples.len() - 1) as f32 * PEAK_PERCENTILE) as usize];
-        if peak - sky <= MIN_CONTRAST {
+        // Noise of the sky, from the darker half of the pixels (an object only adds to the brighter half): the median
+        // distance below the sky is the lower quartile's, and 1.4826 times it is the spread of normal noise.
+        let sky_noise = MAD_TO_SIGMA * (sky - samples[samples.len() / 4]);
+        if peak - sky <= MIN_CONTRAST || peak - sky <= MIN_CONTRAST_IN_SKY_NOISES * sky_noise {
             return whole();
         }
 
@@ -182,6 +190,129 @@ mod tests {
     fn a_dot_too_small_to_be_an_object_leaves_the_whole_image_in_use() {
         let img = mono(100, 100, |x, y| if x < 5 && y < 5 { 0.9 } else { 0.1 });
         assert_eq!(Probe::new(&img).len(), 10_000);
+    }
+
+    /// Pseudo random value in -0.5..0.5, always the same for the same input.
+    fn hashed(i: usize) -> f32 {
+        let mut x = (i as u32).wrapping_mul(2_654_435_761).wrapping_add(12_345);
+        x ^= x >> 15;
+        x = x.wrapping_mul(2_246_822_519);
+        x ^= x >> 13;
+        x = x.wrapping_mul(3_266_489_917);
+        x ^= x >> 16;
+        (x % 100_000) as f32 / 100_000.0 - 0.5
+    }
+
+    /// Roughly normal noise with a standard deviation of `sigma` (twelve uniform values have a variance of 1).
+    fn gaussian(i: usize, sigma: f32) -> f32 {
+        sigma * (0..12).map(|k| hashed(i * 12 + k)).sum::<f32>()
+    }
+
+    /// Whether a selection holds about as many pixels below the median brightness as above it, as a selection of the
+    /// whole image does; one that only took the upper flank of the sky noise holds almost none below.
+    fn is_spread_over_the_sky(img: &Image, probe: &Probe) -> bool {
+        let mut sorted = img.data.clone();
+        sorted.sort_unstable_by(f32::total_cmp);
+        let median = sorted[sorted.len() / 2];
+        let below = probe
+            .pixels
+            .iter()
+            .filter(|&&i| img.data[i as usize] < median)
+            .count();
+        let share = below as f32 / probe.len() as f32;
+        (0.4..0.6).contains(&share)
+    }
+
+    #[test]
+    fn a_tiny_disc_on_a_noisy_sky_does_not_pick_the_upper_flank_of_the_sky_noise() {
+        // 400 x 400 pixels, a disc of radius 6 (113 pixels, 0.07 %, fewer than the 0.1 % above the peak percentile)
+        // far above a sky of 0.05 with a noise of 0.01. The disc is too small to be told apart, so the whole image counts.
+        let img = mono(400, 400, |x, y| {
+            let sky = 0.05 + gaussian(y * 400 + x, 0.01);
+            let (dx, dy) = (x as f32 - 200.0, y as f32 - 200.0);
+            if dx * dx + dy * dy <= 36.0 { 0.8 } else { sky }
+        });
+        let probe = Probe::new(&img);
+        assert!(is_spread_over_the_sky(&img, &probe));
+    }
+
+    #[test]
+    fn an_image_of_sky_noise_alone_is_measured_everywhere() {
+        let img = mono(300, 300, |x, y| 0.05 + gaussian(y * 300 + x, 0.01));
+        let probe = Probe::new(&img);
+        assert!(is_spread_over_the_sky(&img, &probe));
+    }
+
+    #[test]
+    fn a_disc_on_a_noisy_sky_is_still_found() {
+        // 200 x 200 pixels, a disc of radius 20 (1257 pixels, 3 %) of 0.8 on a sky of 0.05 with a noise of 0.01 on both.
+        let img = mono(200, 200, |x, y| {
+            let (dx, dy) = (x as f32 - 100.0, y as f32 - 100.0);
+            let on_disc = dx * dx + dy * dy <= 400.0;
+            let base = if on_disc { 0.8 } else { 0.05 };
+            base + gaussian(y * 200 + x, 0.01)
+        });
+        let probe = Probe::new(&img);
+        assert!(probe.len() > 1000);
+        assert!(probe.pixels.iter().all(|&i| {
+            let (dx, dy) = (
+                (i as usize % 200) as f32 - 100.0,
+                (i as usize / 200) as f32 - 100.0,
+            );
+            dx * dx + dy * dy <= 400.0
+        }));
+    }
+
+    #[test]
+    fn an_empty_image_has_nothing_to_measure() {
+        let probe = Probe::new(&Image::new(0, 0, 1));
+        assert_eq!(probe.len(), 0);
+        assert!(probe.is_empty());
+        assert_eq!(probe.sigma(&[], 1), vec![0.0]);
+    }
+
+    #[test]
+    fn a_few_hot_pixels_in_the_sky_do_not_move_the_object_off_the_disc() {
+        // A disc of radius 30 (about 2830 pixels, 7 %) of 0.8 on a sky of 0.05, and ten hot pixels of 10 in the sky: fewer
+        // than 0.1 % of the pixels, so they must not set the scale the object is found at.
+        let hot = [
+            (3, 4),
+            (190, 7),
+            (11, 150),
+            (170, 170),
+            (5, 100),
+            (100, 3),
+            (60, 190),
+            (150, 40),
+            (20, 60),
+            (180, 120),
+        ];
+        let img = mono(200, 200, |x, y| {
+            let (dx, dy) = (x as f32 - 100.0, y as f32 - 100.0);
+            if hot.contains(&(x, y)) {
+                10.0
+            } else if dx * dx + dy * dy <= 900.0 {
+                0.8
+            } else {
+                0.05
+            }
+        });
+        let probe = Probe::new(&img);
+        let on_disc = |i: u32| {
+            let (dx, dy) = (
+                (i as usize % 200) as f32 - 100.0,
+                (i as usize / 200) as f32 - 100.0,
+            );
+            dx * dx + dy * dy <= 900.0
+        };
+        // The whole disc, and nothing of the sky but the hot pixels themselves.
+        let disc = (0..200 * 200).filter(|&i| on_disc(i)).count();
+        assert!(disc > 2800);
+        assert_eq!(probe.pixels.iter().filter(|&&i| on_disc(i)).count(), disc);
+        assert_eq!(
+            probe.pixels.iter().filter(|&&i| !on_disc(i)).count(),
+            hot.len()
+        );
     }
 
     #[test]

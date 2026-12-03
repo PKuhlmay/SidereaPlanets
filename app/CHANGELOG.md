@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### English
+
+- *Denoise* no longer takes the grain of a dark, noisy sky for the planet when the planet is tiny (below about 0.1 % of the image, for example a small Mars on a large crop). Without a planet that can be told apart, the noise is measured on the whole image.
+
+### Deutsch
+
+- *Entrauschen* hält das Korn eines dunklen, verrauschten Himmels nicht mehr für den Planeten, wenn der Planet winzig ist (unter etwa 0,1 % des Bildes, zum Beispiel ein kleiner Mars auf großem Ausschnitt). Ohne einen erkennbaren Planeten wird das Rauschen am ganzen Bild gemessen.
+
 ## 1.5.0 — 2026-12-03
 
 ### English

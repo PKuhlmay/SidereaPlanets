@@ -616,6 +616,32 @@ mod tests {
         assert!(previewer.before(region).mono);
     }
 
+    /// Renders `region` of `img` with one previewer through every colour mode and compares each with the same part
+    /// of the *Do All* result.
+    fn assert_preview_equals_do_all(img: &Arc<Image>, settings: &WaveletSettings, region: Region) {
+        let (width, height) = (img.width, img.height);
+        let mut previewer = Previewer::new(img.clone());
+        // Switching between the modes on one previewer must not serve layers of the wrong kind.
+        for mode in [
+            ColourMode::Colour,
+            ColourMode::Gray,
+            ColourMode::Lrgb,
+            ColourMode::Colour,
+        ] {
+            let full = rgba_region(&do_all(img, settings, mode), Region::full(width, height));
+            let preview = previewer.render(settings, mode, region);
+            for row in 0..region.height as usize {
+                let from = ((region.y as usize + row) * width as usize + region.x as usize) * 4;
+                let len = region.width as usize * 4;
+                assert_eq!(
+                    preview.rgba[row * len..(row + 1) * len],
+                    full[from..from + len],
+                    "row {row} in {mode:?} of {region:?}"
+                );
+            }
+        }
+    }
+
     #[test]
     fn preview_equals_do_all_in_every_colour_mode() {
         let img = test_image(120, 90);
@@ -629,26 +655,67 @@ mod tests {
         denoised.layers[0].denoise = 1.5;
         denoised.layers[1].denoise = 0.8;
         for settings in [boosted(), denoised, WaveletSettings::default()] {
-            let mut previewer = Previewer::new(img.clone());
-            // Switching between the modes on one previewer must not serve layers of the wrong kind.
-            for mode in [
-                ColourMode::Colour,
-                ColourMode::Gray,
-                ColourMode::Lrgb,
-                ColourMode::Colour,
-            ] {
-                let full = rgba_region(&do_all(&img, &settings, mode), Region::full(120, 90));
-                let preview = previewer.render(&settings, mode, region);
-                for row in 0..region.height as usize {
-                    let from = ((region.y as usize + row) * 120 + region.x as usize) * 4;
-                    let len = region.width as usize * 4;
-                    assert_eq!(
-                        preview.rgba[row * len..(row + 1) * len],
-                        full[from..from + len],
-                        "row {row} in {mode:?}"
-                    );
+            assert_preview_equals_do_all(&img, &settings, region);
+        }
+    }
+
+    /// A planet on a dark sky: a disc of 0.7 with strong noise (uniform +-0.15) on a sky of 0.1 with weak noise
+    /// (uniform +-0.01), so the noise on the disc is about fifteen times that of the sky.
+    fn planet_on_a_dark_sky(width: u32, height: u32) -> Arc<Image> {
+        let hashed = |i: usize| -> f32 {
+            let mut x = (i as u32).wrapping_mul(2_654_435_761).wrapping_add(12_345);
+            x ^= x >> 15;
+            x = x.wrapping_mul(2_246_822_519);
+            x ^= x >> 13;
+            (x % 100_000) as f32 / 100_000.0 - 0.5
+        };
+        let mut img = Image::new(width, height, 3);
+        for y in 0..height as usize {
+            for x in 0..width as usize {
+                let (dx, dy) = (x as f32 - 80.0, y as f32 - 60.0);
+                let on_disc = dx * dx + dy * dy <= 35.0 * 35.0;
+                for c in 0..3 {
+                    let i = (y * width as usize + x) * 3 + c;
+                    img.data[i] = if on_disc {
+                        0.7 + 0.3 * hashed(i)
+                    } else {
+                        0.1 + 0.02 * hashed(i)
+                    };
                 }
             }
+        }
+        Arc::new(img)
+    }
+
+    #[test]
+    fn preview_equals_do_all_with_denoise_on_a_planet_in_part_of_the_image() {
+        let img = planet_on_a_dark_sky(160, 120);
+        let mut settings = boosted();
+        settings.layers[0].denoise = 1.5;
+        settings.layers[1].denoise = 0.8;
+        // Sky only, across the edge of the disc, and inside the disc: the noise of each is clearly not the noise of
+        // the whole image, which the preview has to use.
+        for region in [
+            Region {
+                x: 5,
+                y: 5,
+                width: 40,
+                height: 30,
+            },
+            Region {
+                x: 30,
+                y: 45,
+                width: 40,
+                height: 30,
+            },
+            Region {
+                x: 70,
+                y: 45,
+                width: 40,
+                height: 30,
+            },
+        ] {
+            assert_preview_equals_do_all(&img, &settings, region);
         }
     }
 }
