@@ -22,14 +22,14 @@
 
 - *Denoise* in the step *Wavelets* now measures the noise on the planet instead of on the whole image. It acts the same on a large and on a small planet and acts clearly stronger than before. The preview and *Do All* use the same noise value, so they agree. Saved schemes and projects with *Denoise* above 0 look different.
 - *Sharpen* now sets the width of the smoothing that cuts a layer out of the image, instead of scaling the slider. Raising it catches more noise in the layer, so pulling the slider down removes it, for example *Sharpen* 0.15 or 0.20 on layer 1. Saved schemes and projects with *Sharpen* other than 0.100 look different.
-- Layers 2 to 6 no longer carry the finest pixel noise, so raising them no longer raises the noise. Saved schemes and projects with raised layers 2 to 6 look different. Layer 1 and the start values are unchanged.
+- Layers 2 to 6 now carry little of the finest pixel noise (layer 3 and up almost none), so raising them adds much less noise. Saved schemes and projects with raised layers 2 to 6 look different. Layer 1 and the start values are unchanged.
 - The *Denoise* card now measures the noise on the planet and works at several sizes, so it also removes the grainy patches that raising layers 2 and 3 causes, while edges and faint cloud bands stay. A start value of about 40 % is a good choice. Projects with *Denoise* above 0 look different.
 
 ### Deutsch
 
 - *Entrauschen* im Schritt *Wavelets* misst das Rauschen jetzt auf dem Planeten statt auf dem ganzen Bild. Es wirkt auf einem großen und auf einem kleinen Planeten gleich und deutlich stärker als vorher. Vorschau und *Alles anwenden* nutzen denselben Rauschwert und stimmen daher überein. Gespeicherte Schemata und Projekte mit *Entrauschen* über 0 sehen anders aus.
 - *Schärfen* legt jetzt die Breite der Glättung fest, die einen Layer aus dem Bild herausschneidet, statt den Schieber zu skalieren. Hebt man es an, bleibt mehr Rauschen im Layer hängen, sodass es sich mit dem Schieber herausnehmen lässt, zum Beispiel *Schärfen* 0,15 oder 0,20 auf Layer 1. Gespeicherte Schemata und Projekte mit *Schärfen* ungleich 0,100 sehen anders aus.
-- Die Layer 2 bis 6 tragen nicht mehr das feinste Pixelrauschen, ein Anheben lässt das Rauschen also nicht mehr mitwachsen. Gespeicherte Schemata und Projekte mit angehobenen Layern 2 bis 6 sehen anders aus. Layer 1 und die Startwerte bleiben unverändert.
+- Die Layer 2 bis 6 tragen nur noch wenig vom feinsten Pixelrauschen (ab Layer 3 fast keines), ein Anheben lässt das Rauschen also kaum noch mitwachsen. Gespeicherte Schemata und Projekte mit angehobenen Layern 2 bis 6 sehen anders aus. Layer 1 und die Startwerte bleiben unverändert.
 - Die Karte *Entrauschen* misst jetzt das Rauschen auf dem Planeten und arbeitet in mehreren Größen, entfernt also auch die körnigen Flecken, die das Anheben der Layer 2 und 3 verursacht, während Kanten und schwache Wolkenbänder erhalten bleiben. Ein Startwert von etwa 40 % ist eine gute Wahl. Projekte mit *Entrauschen* über 0 sehen anders aus.
 
 ## 1.4.0 — 2026-12-02
