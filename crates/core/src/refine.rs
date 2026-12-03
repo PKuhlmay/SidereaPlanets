@@ -658,10 +658,14 @@ mod tests {
             noisy_channels(96, 96, &[0.02, 0.08, 0.2]),
         ];
         images.extend([0.07, 0.15, 0.4].map(|a| striped(a).1));
-        for (k, image) in images.iter().enumerate() {
-            let pixels = image.width as usize * image.height as usize;
-            assert_eq!(Probe::new(image).len(), pixels, "image {k}");
-        }
+        images.push(blobs());
+        let cut: Vec<(usize, usize)> = images
+            .iter()
+            .enumerate()
+            .map(|(k, image)| (k, Probe::new(image).len()))
+            .filter(|&(k, len)| len != images[k].width as usize * images[k].height as usize)
+            .collect();
+        assert!(cut.is_empty(), "image and pixels measured: {cut:?}");
         // With the weakest noise the stripes lie almost six noise levels apart: the brighter stripes are an object of
         // their own and are measured as a whole (at least 98 % of their pixels, none of the darker ones), not cut
         // through their noise.
@@ -789,9 +793,9 @@ mod tests {
         assert!(contrast >= 0.9 * 0.05, "contrast {contrast} of 0.05");
     }
 
-    #[test]
-    fn denoise_reaches_noise_that_is_several_pixels_wide() {
-        // White noise smoothed twice: blobs a few pixels across, which no 5 x 5 window can average out.
+    /// Uniform white noise smoothed twice: blobs a few pixels across with a spread of 0.02 around 0.5, 96 x 96. Smoothing
+    /// makes the noise almost normal, so the probe measures it on the whole image.
+    fn blobs() -> Image {
         let mut blobs = Image::new(96, 96, 1);
         for (i, v) in blobs.data.iter_mut().enumerate() {
             *v = uniform(i);
@@ -816,6 +820,15 @@ mod tests {
         for (v, b) in image.data.iter_mut().zip(&blobs.data) {
             *v = 0.5 + level * b;
         }
+        image
+    }
+
+    #[test]
+    fn denoise_reaches_noise_that_is_several_pixels_wide() {
+        // Blobs a few pixels across, which no 5 x 5 window can average out. The share left lies between 0.66 and 0.70
+        // over twenty patterns of this kind and between 0.68 and 0.74 when the noise before smoothing is normal
+        // (docs/wavelets.md); the bound holds for this pattern, not for every one.
+        let image = blobs();
         let mut flat = image.clone();
         flat.data.fill(0.5);
         let out = denoise(&image, RECOMMENDED);
