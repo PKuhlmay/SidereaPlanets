@@ -931,9 +931,10 @@ kommen aus der vereinfachten `src/AppIcon-small.svg`: nur der vordere Rahmen, di
 
 Die Projektseite (`site/`, gebaut mit `node site/build.ts`, veröffentlicht über GitHub Pages) ist eine Webseite und kein App-Fenster. Sie nutzt
 dieselben Tokens wie die App: `site/assets/style.css` bindet `docs/design/tokens.css` ein (beim Bauen kopiert) und setzt nur Maße für das
-Lesen im Browser dazu. Farben, Radien und Schrift kommen aus den Tokens, keine festen Werte. Zwei Ausnahmen, die es in der App nicht gibt:
-Marken und Beschriftungen als Pille („Recommended for your system“, „Before“/„After“) mit vollem Rundradius (`999px`), und Code in
-der Monospace-Schrift des Systems (`ui-monospace`, „SF Mono“, „Cascadia Mono“, Menlo, Consolas).
+Lesen im Browser dazu. Farben, Radien und Schrift kommen aus den Tokens, keine festen Werte. Drei Ausnahmen, die es in der App nicht gibt:
+Marken und Beschriftungen als Pille („Recommended for your system“, „Before“/„After“) mit vollem Rundradius (`999px`), runde
+Marken als Kreis (`50%`: Griff des Vorher/Nachher-Reglers, Nummern der Schritte), und Code in der Monospace-Schrift des Systems
+(`ui-monospace`, „SF Mono“, „Cascadia Mono“, Menlo, Consolas).
 
 - **Schrift:** Fließtext 18 px, nichts unter 16 px (auch Hinweise, Beschriftungen, Navigation und Schaltflächen nicht). Hell und dunkel
   wie die App, mit Umschalter in der Kopfzeile.
