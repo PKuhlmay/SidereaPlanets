@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.5.1 — 2026-12-03
+
 ### English
 
 - *Denoise* no longer takes the grain of a dark, noisy sky for the planet when the planet is tiny (below about 0.1 % of the image, for example a small Mars on a large crop). Without a planet that can be told apart, the noise is measured on the whole image.
