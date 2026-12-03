@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 1.5.2 — 2026-12-03
+
+### English
+
+- The frame bar of the steps *Alignpoints*, *Align* and *Best Frames* has a *Play* button next to the arrows that shows the frames one after the other as a film; while it plays it becomes *Pause*. *Duration (s)* sets how long one run over all frames takes and starts at the real length of the recording (AVI: frames divided by frame rate, SER: first to last time stamp, several videos: the lengths added up; still frames: 25 frames per second). A menu next to the slider plays 1×, 2×, 5× or 10× as fast. Play stops at the last frame; slider, arrows, *Go to frame*, another step or another recording stop it, and the Space bar switches Play and Pause while no field or button has the focus. No frame is skipped: if frames cannot be loaded as fast as asked, playing is slower than set.
+
+### Deutsch
+
+- Die Frame-Leiste der Schritte *Alignpoints*, *Align* und *Beste Frames* hat neben den Pfeilen einen *Abspielen*-Button, der die Frames nacheinander wie einen Film zeigt; beim Abspielen wird er zu *Pause*. *Dauer (s)* legt fest, wie lange ein Durchlauf über alle Frames dauert, und beginnt mit der echten Länge der Aufnahme (AVI: Frames geteilt durch Bildrate, SER: erster bis letzter Zeitstempel, mehrere Videos: die zusammengezählten Längen; Einzelbilder: 25 Frames pro Sekunde). Ein Menü neben dem Schieber spielt 1×, 2×, 5× oder 10× so schnell ab. Das Abspielen hält am letzten Frame an; Schieber, Pfeile, *Gehe zu Frame*, ein anderer Schritt oder eine andere Aufnahme halten es an, und die Leertaste schaltet Abspielen und Pause, solange kein Feld und kein Button den Fokus hat. Kein Frame wird übersprungen: Lassen sich die Frames nicht so schnell laden wie verlangt, läuft das Abspielen langsamer als eingestellt.
+
 ## 1.5.1 — 2026-12-03
 
 ### English
