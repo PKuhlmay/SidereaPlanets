@@ -28,7 +28,7 @@ Save is possible as soon as the stack exists: if **Do All** has not run for the 
 
 You see first the check boxes **Color** and **Sharpen brightness only** and the six layers; the rest is under **Advanced**.
 
-Six layers, each with a check box, **Denoise** (0.00), **Sharpen** (0.100) and a slider; Denoise and Sharpen take 0 to 100, a value outside is cut back; the value of the slider stands as text to its right. The slider runs from −5.0 to 100.0 and starts at 1.0. The **Preview** button of a layer (an eye) is dimmed: **Not available yet**. **Reset Wavelets**, a link next to the heading, puts all layers back to these values.
+Six layers, each with a check box, **Denoise** (0.00), **Sharpen** (0.100) and a slider; Denoise takes 0 to 100 and Sharpen 0 up to the limit of the filter (0.5 Gaussian, 0.16 Default), a value outside is cut back; the value of the slider stands as text to its right. The slider runs from −5.0 to 100.0 and starts at 1.0. The **Preview** button of a layer (an eye) is dimmed: **Not available yet**. **Reset Wavelets**, a link next to the heading, puts all layers back to these values.
 
 **Color** and **Sharpen brightness only** decide how color is treated, see [Wavelet sharpening](wavelet-sharpening). Both are locked for grayscale recordings, and *Sharpen brightness only* also without Color.
 

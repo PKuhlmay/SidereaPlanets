@@ -145,7 +145,7 @@ Aktion **Do All** (Anwenden auf das ganze Bild), links daneben **Update Preview*
 | | Sharpen brightness only | Häkchen | aus | schärft nur die Helligkeit und behält die Farben; gesperrt bei Mono |
 | Wavelets (6 Ebenen), Kopf mit **Reset Wavelets** | Häkchen mit Ebenennummer | Häkchen | an | schaltet die Ebene ein und aus |
 | | Denoise | Zahl, 2 Nachkommastellen | 0,00 | im Schema als ×100 gespeichert |
-| | Sharpen | Zahl, 3 Nachkommastellen | 0,100 | im Schema als ×100 gespeichert |
+| | Sharpen | Zahl, 3 Nachkommastellen, 0 bis 0,5 (Gaussian) bzw. 0,16 (Default) | 0,100 | im Schema als ×100 gespeichert; größere Werte aus Schemata und Projekten werden auf die Grenze gekürzt |
 | | Preview | Schaltfläche (Auge) | | gesperrt |
 | | Regler der Ebene | Regler | 10 (= 1.0) | Bereich −50 … 1000, also −5.0 … 100.0; der Wert steht als Text rechts daneben (Regler-Position ÷ 10) |
 | Advanced: Wavelet Settings | Run Do All automatically | Häkchen | aus | wendet Do All eine halbe Sekunde nach jeder Änderung an |

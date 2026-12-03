@@ -28,7 +28,7 @@ Salvare è possibile non appena lo stack esiste: se **Applica tutto** non è sta
 
 Vedi per prime le caselle **Colore** e **Nitidezza solo sulla luminosità** e i sei livelli; il resto è sotto **Avanzate**.
 
-Sei livelli, ciascuno con una casella di spunta, **Rumore** (0,00), **Nitidezza** (0,100) e un cursore; Rumore e Nitidezza accettano da 0 a 100, un valore fuori da questo intervallo viene riportato al limite; il valore del cursore appare come testo alla sua destra. Il cursore va da −5,0 a 100,0 e parte da 1,0. Il pulsante **Anteprima** di un livello (un occhio) è in grigio: **Non ancora disponibile**. **Reimposta Wavelets**, un link accanto al titolo, riporta tutti i livelli a questi valori.
+Sei livelli, ciascuno con una casella di spunta, **Rumore** (0,00), **Nitidezza** (0,100) e un cursore; Rumore accetta da 0 a 100 e Nitidezza da 0 fino al limite del filtro (0,5 Gaussiano, 0,16 Predefinito), un valore fuori da questo intervallo viene riportato al limite; il valore del cursore appare come testo alla sua destra. Il cursore va da −5,0 a 100,0 e parte da 1,0. Il pulsante **Anteprima** di un livello (un occhio) è in grigio: **Non ancora disponibile**. **Reimposta Wavelets**, un link accanto al titolo, riporta tutti i livelli a questi valori.
 
 **Colore** e **Nitidezza solo sulla luminosità** decidono come vengono trattati i colori, vedi [Nitidezza con i Wavelets](wavelet-sharpening). Entrambe sono bloccate per le registrazioni in scala di grigi, e *Nitidezza solo sulla luminosità* anche senza Colore.
 

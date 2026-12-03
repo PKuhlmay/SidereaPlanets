@@ -28,7 +28,7 @@ L’enregistrement est possible dès que le stack existe : si **Tout appliquer*
 
 Vous voyez d’abord les cases **Couleur** et **Accentuer la luminosité seule** et les six couches ; le reste est sous **Avancé**.
 
-Six couches, chacune avec une case à cocher, **Débruitage** (0,00), **Accentuation** (0,100) et un curseur ; Débruitage et Accentuation acceptent de 0 à 100, une valeur hors de cette plage est ramenée à ses limites ; la valeur du curseur s’affiche sous forme de texte à sa droite. Le curseur va de −5,0 à 100,0 et démarre à 1,0. Le bouton **Aperçu** d’une couche (un œil) est grisé : **Pas encore disponible**. **Réinitialiser les Wavelets**, un lien à côté du titre, remet toutes les couches à ces valeurs.
+Six couches, chacune avec une case à cocher, **Débruitage** (0,00), **Accentuation** (0,100) et un curseur ; Débruitage accepte de 0 à 100 et Accentuation de 0 jusqu’à la limite du filtre (0,5 Gaussien, 0,16 Par défaut), une valeur hors de cette plage est ramenée à ses limites ; la valeur du curseur s’affiche sous forme de texte à sa droite. Le curseur va de −5,0 à 100,0 et démarre à 1,0. Le bouton **Aperçu** d’une couche (un œil) est grisé : **Pas encore disponible**. **Réinitialiser les Wavelets**, un lien à côté du titre, remet toutes les couches à ces valeurs.
 
 **Couleur** et **Accentuer la luminosité seule** décident du traitement de la couleur, voir [Accentuation par Wavelets](wavelet-sharpening). Les deux sont verrouillés pour les enregistrements en niveaux de gris, et *Accentuer la luminosité seule* l’est aussi sans Couleur.
 

@@ -36,13 +36,13 @@ The layers are at the top of the step. The group *Wavelet Settings* with **Layer
 | Checkbox of a layer | Off leaves the layer untouched, whatever its slider says | On |
 | Slider | Strength of the layer. Its value stands as text to the right of the slider. The **Preview** button of the layer (an eye) is **Not available yet** | 1.0 |
 | **Denoise** | Removes weak detail of the layer before it is strengthened. What counts as weak is judged from the noise on the planet itself, not from the dark sky around it, so the same value acts the same on a large and on a small planet. 0 is off | 0.00 |
-| **Sharpen** | Width of the smoothing that cuts this layer out of the image. Larger catches more of the finest structure, and of the noise, in this layer. 0 smooths nothing: the layer is empty and its slider does nothing. Values above 0.5 act like 0.5. The slider alone sets the strength | 0.100 |
+| **Sharpen** | Width of the smoothing that cuts this layer out of the image. Larger catches more of the finest structure, and of the noise, in this layer. 0 smooths nothing: the layer is empty and its slider does nothing. The field stops at 0.5 with the Gaussian filter and at 0.16 with Default; a larger value would change nothing more. The slider alone sets the strength | 0.100 |
 | **Layer spacing** | How the layers grow in size: Linear (evenly) or Dyadic (2^n: doubling from layer to layer) | Linear |
 | **Wavelet filter** | The smoothing the layers are built from: Default (B3 spline) or Gaussian | Gaussian |
 | **First layer size**, **Size step** | Size of the finest layer and how much each further layer grows | 1 and 0 |
 | **Reset Wavelets** | A link next to the heading of the layers. Puts everything back to the start values | |
 
-Values outside the sliders' range are cut back to it. Denoise and Sharpen accept 0 to 100.
+Values outside the sliders' range are cut back to it. Denoise accepts 0 to 100. Sharpen accepts 0 up to the limit of the filter given above; a project or scheme with a larger value is cut back to it when it is opened.
 
 ## Take noise out with layer 1
 

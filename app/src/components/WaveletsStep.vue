@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { runAction } from "../actions";
 import { isMono } from "../colour";
 import { t } from "../i18n";
-import { defaultLayer, formatPreview, LAYER_RANGE, LAYER_VALUE_RANGE } from "../logic/settings";
+import { defaultLayer, formatPreview, LAYER_RANGE, LAYER_VALUE_RANGE, SHARPEN_MAX } from "../logic/settings";
 import { linkedLevels } from "../logic/wavelet";
 import { settings } from "../state";
 import NumberField from "./NumberField.vue";
@@ -52,7 +52,7 @@ function moveSlider(index: number, event: Event) {
       <div v-for="(layer, i) in wavelet.layers" :key="i" class="layer">
         <label class="chk"><input v-model="layer.enabled" type="checkbox" :aria-label="t('wavelets.layer.aria', { index: i + 1 })" />{{ i + 1 }}</label>
         <NumberField v-model="layer.denoise" :decimals="2" :step="0.01" :min="LAYER_VALUE_RANGE.min" :max="LAYER_VALUE_RANGE.max" :label="t('wavelets.layer.denoiseAria', { index: i + 1 })" />
-        <NumberField v-model="layer.sharpen" :decimals="3" :step="0.005" :min="LAYER_VALUE_RANGE.min" :max="LAYER_VALUE_RANGE.max" :label="t('wavelets.layer.sharpenAria', { index: i + 1 })" />
+        <NumberField v-model="layer.sharpen" :decimals="3" :step="0.005" :min="LAYER_VALUE_RANGE.min" :max="SHARPEN_MAX[wavelet.filter]" :label="t('wavelets.layer.sharpenAria', { index: i + 1 })" />
         <button type="button" class="btn small eye" :title="t('wavelets.layer.previewLocked', { index: i + 1 })" :aria-label="t('wavelets.layer.previewAria', { index: i + 1 })" disabled><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z" /><circle cx="8" cy="8" r="2" /></svg></button>
         <input
           :value="layer.level"

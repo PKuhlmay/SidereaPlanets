@@ -24,8 +24,20 @@ export interface WaveletLayer {
 
 export const LAYER_COUNT = 6;
 export const LAYER_RANGE = { min: -50, max: 1000 };
-/** The fields Denoise and Sharpen of a layer take 0 to 100 (docs: Wavelet sharpening). */
+/** The field Denoise of a layer takes 0 to 100, the field Sharpen from 0 (docs: Wavelet sharpening). */
 export const LAYER_VALUE_RANGE = { min: 0, max: 100 };
+/**
+ * The largest Sharpen the kernel of each Wavelet filter can use; a larger value changes nothing. The same values as
+ * `MAX_SHARPEN_DEFAULT` and `MAX_SHARPEN_GAUSSIAN` in crates/core/src/wavelet/settings.rs, which holds the values to them
+ * as well (a test compares the two).
+ */
+export const SHARPEN_MAX: Record<WaveletFilter, number> = { default: 0.16, gaussian: 0.5 };
+
+/** Holds the Sharpen of every layer to the limit of the Wavelet filter. */
+export function holdSharpen(wavelet: { filter: WaveletFilter; layers: WaveletLayer[] }): void {
+  const max = SHARPEN_MAX[wavelet.filter];
+  for (const layer of wavelet.layers) layer.sharpen = Math.min(max, Math.max(LAYER_VALUE_RANGE.min, layer.sharpen));
+}
 export const LUMINANCE = { red: 0.299, green: 0.587, blue: 0.114 };
 
 // Contrast/Brightness: the sliders start at 250 and 0 while the fields show 100 and 0. The ratio 2.5 follows

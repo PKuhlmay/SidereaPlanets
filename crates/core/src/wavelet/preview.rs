@@ -530,6 +530,40 @@ mod tests {
     }
 
     #[test]
+    fn sharpen_values_beyond_the_kernel_limit_keep_the_layers_and_the_noise_level() {
+        // Above 0.5 the Gaussian kernel is the same, so another value there must not build or measure anything again.
+        let img = test_image(100, 80);
+        let region = Region {
+            x: 20,
+            y: 20,
+            width: 40,
+            height: 30,
+        };
+        let mut previewer = Previewer::new(img);
+        let mut settings = boosted();
+        settings.layers[0].denoise = 1.0;
+        settings.layers[0].sharpen = 0.6;
+        let first = previewer.render(&settings, ColourMode::Colour, region);
+        let layers = |p: &Previewer| p.cache.as_ref().unwrap().decomposition.layers[0].as_ptr();
+        let kept = layers(&previewer);
+        // A marker that a new measurement would replace.
+        previewer.noise.as_mut().unwrap().levels = NoiseLevels::new(vec![vec![0.123; 3]]);
+        let marked = previewer.noise.as_ref().unwrap().levels.clone();
+
+        settings.layers[0].sharpen = 0.9;
+        let second = previewer.render(&settings, ColourMode::Colour, region);
+        assert_eq!(layers(&previewer), kept, "layers were built again");
+        assert_eq!(previewer.noise.as_ref().unwrap().levels, marked);
+        assert_ne!(first.rgba, second.rgba, "the marker was not used");
+
+        // Below the limit another value does change the kernel, so both are made again.
+        settings.layers[0].sharpen = 0.4;
+        previewer.render(&settings, ColourMode::Colour, region);
+        assert_ne!(layers(&previewer), kept);
+        assert_ne!(previewer.noise.as_ref().unwrap().levels, marked);
+    }
+
+    #[test]
     fn the_noise_level_is_kept_while_only_the_sliders_move_and_measured_again_when_the_layers_change()
      {
         let img = test_image(100, 80);

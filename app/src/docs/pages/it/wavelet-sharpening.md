@@ -36,13 +36,13 @@ I livelli sono in alto nel passo. Il gruppo *Impostazioni Wavelet* con **Spaziat
 | Casella di un livello | Disattivata lascia il livello intatto, qualunque cosa dica il suo cursore | Attiva |
 | Cursore | Intensità del livello. Il suo valore appare come testo a destra del cursore. Il pulsante **Anteprima** del livello (un occhio) è **Non ancora disponibile** | 1,0 |
 | **Rumore** | Rimuove i dettagli deboli del livello prima che venga rafforzato. Ciò che conta come debole viene giudicato dal rumore sul pianeta stesso, non dal cielo scuro intorno, per cui lo stesso valore agisce allo stesso modo su un pianeta grande e su uno piccolo. 0 è disattivato | 0,00 |
-| **Nitidezza** | Larghezza dell’attenuazione che ritaglia questo livello dall’immagine. Più è grande, più struttura finissima, e rumore, viene catturata in questo livello. 0 non attenua nulla: il livello è vuoto e il suo cursore non fa nulla. I valori sopra 0,5 agiscono come 0,5. L’intensità la imposta solo il cursore | 0,100 |
+| **Nitidezza** | Larghezza dell’attenuazione che ritaglia questo livello dall’immagine. Più è grande, più struttura finissima, e rumore, viene catturata in questo livello. 0 non attenua nulla: il livello è vuoto e il suo cursore non fa nulla. Il campo si ferma a 0,5 con il filtro Gaussiano e a 0,16 con Predefinito; un valore più grande non cambierebbe più nulla. L’intensità la imposta solo il cursore | 0,100 |
 | **Spaziatura dei livelli** | Come crescono i livelli in dimensione: Lineare (in modo uniforme) o Diadica (2^n: raddoppiano da un livello al successivo) | Lineare |
 | **Filtro Wavelet** | L’attenuazione da cui sono costruiti i livelli: Predefinito (spline B3) o Gaussiano | Gaussiano |
 | **Dimensione del primo livello**, **Passo di dimensione** | Dimensione del livello più fine e di quanto cresce ogni livello successivo | 1 e 0 |
 | **Reimposta Wavelets** | Un link accanto al titolo dei livelli. Riporta tutto ai valori iniziali | |
 
-I valori fuori dall’intervallo dei cursori vengono riportati al limite. Rumore e Nitidezza accettano da 0 a 100.
+I valori fuori dall’intervallo dei cursori vengono riportati al limite. Rumore accetta da 0 a 100. Nitidezza accetta da 0 fino al limite del filtro indicato sopra; un progetto o uno schema con un valore più grande viene riportato a quel limite all’apertura.
 
 ## Togliere il rumore con il livello 1
 

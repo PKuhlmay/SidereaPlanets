@@ -168,7 +168,7 @@ mod tests {
         s.layers[2].gain = -2.5;
         s.layers[3].denoise = 1.25;
         // The file keeps whole percent values.
-        s.layers[4].sharpen = 0.38;
+        s.layers[4].sharpen = 0.14;
         assert_eq!(from_rwv(&to_rwv(&s)).unwrap(), s);
     }
 
@@ -192,6 +192,17 @@ mod tests {
         let s = from_rwv("[slider]\nlayer1=99999\nlayer2=-900\n").unwrap();
         assert_eq!(s.layers[0].gain, 100.0);
         assert_eq!(s.layers[1].gain, -5.0);
+    }
+
+    #[test]
+    fn sharpen_beyond_what_the_filter_can_use_is_clamped_on_loading() {
+        // `itemindex` of `[method]`: 0 is Default, 1 is Gaussian. The file holds whole percent values.
+        let gaussian = from_rwv("[method]\nitemindex=1\n[Gauss]\nlayer1=100\nlayer2=30\n").unwrap();
+        assert_eq!(gaussian.layers[0].sharpen, 0.5);
+        assert_eq!(gaussian.layers[1].sharpen, 0.3);
+        let default = from_rwv("[method]\nitemindex=0\n[Gauss]\nlayer1=100\nlayer2=12\n").unwrap();
+        assert!((default.layers[0].sharpen - 0.16).abs() < 1e-6);
+        assert_eq!(default.layers[1].sharpen, 0.12);
     }
 
     #[test]

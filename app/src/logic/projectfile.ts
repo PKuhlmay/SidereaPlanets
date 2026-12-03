@@ -4,7 +4,7 @@
 import { calibrationSection } from "./calibration";
 import { applyDerotationSection, DEROTATION_KEYS, derotationSection } from "./derotation";
 import { applyGeometrySection, geometrySection } from "./geometry";
-import { BRIGHTNESS_RANGE, CONTRAST_RANGE, IDENTITY_MIX, REFINE_LIMITS, TONE_LIMITS, type createSettings } from "./settings";
+import { BRIGHTNESS_RANGE, CONTRAST_RANGE, holdSharpen, IDENTITY_MIX, REFINE_LIMITS, TONE_LIMITS, type createSettings } from "./settings";
 
 type Settings = ReturnType<typeof createSettings>;
 
@@ -83,6 +83,8 @@ export function applyProject(settings: Settings, project: ProjectFile): void {
   mergeKnown(settings.wavelet, wavelet);
   settings.wavelet.tone.mix.matrix = mixMatrix(wavelet) ?? matrix;
   holdToneLimits(settings.wavelet);
+  // A project from before Sharpen had a limit may hold more than the filter can use.
+  holdSharpen(settings.wavelet);
   mergeKnown(settings.refine, refine);
   applyGeometrySection(geometry, settings.geometry);
   const r = settings.refine;

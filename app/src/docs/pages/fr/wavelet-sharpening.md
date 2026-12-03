@@ -36,13 +36,13 @@ Les couches se trouvent en haut de l’étape. Le groupe *Réglages Wavelets* av
 | Case d’une couche | Désactivée, la couche reste intacte, quoi que dise son curseur | Activée |
 | Curseur | Intensité de la couche. Sa valeur s’affiche sous forme de texte à droite du curseur. Le bouton **Aperçu** de la couche (un œil) est **Pas encore disponible** | 1,0 |
 | **Débruitage** | Supprime le détail faible de la couche avant de la renforcer. Ce qui compte comme faible est jugé d’après le bruit sur la planète elle-même, et non d’après le ciel sombre autour, si bien que la même valeur agit de la même façon sur une grande et sur une petite planète. 0 est désactivé | 0,00 |
-| **Accentuation** | Largeur du lissage qui découpe cette couche dans l’image. Plus elle est grande, plus la couche capte de structure très fine, et de bruit. 0 ne lisse rien : la couche est vide et son curseur ne fait rien. Les valeurs au-dessus de 0,5 agissent comme 0,5. Seul le curseur règle l’intensité | 0,100 |
+| **Accentuation** | Largeur du lissage qui découpe cette couche dans l’image. Plus elle est grande, plus la couche capte de structure très fine, et de bruit. 0 ne lisse rien : la couche est vide et son curseur ne fait rien. Le champ s’arrête à 0,5 avec le filtre Gaussien et à 0,16 avec Par défaut ; une valeur plus grande ne changerait plus rien. Seul le curseur règle l’intensité | 0,100 |
 | **Espacement des couches** | Comment les couches grandissent en taille : Linéaire (régulièrement) ou Dyadique (2^n : doublement d’une couche à l’autre) | Linéaire |
 | **Filtre Wavelet** | Le lissage à partir duquel les couches sont construites : Par défaut (spline B3) ou Gaussien | Gaussien |
 | **Taille de la première couche**, **Pas de taille** | Taille de la couche la plus fine et de combien chaque couche suivante grandit | 1 et 0 |
 | **Réinitialiser les Wavelets** | Un lien à côté du titre des couches. Remet tout aux valeurs de départ | |
 
-Les valeurs hors de la plage des curseurs sont ramenées à ses limites. Débruitage et Accentuation acceptent de 0 à 100.
+Les valeurs hors de la plage des curseurs sont ramenées à ses limites. Débruitage accepte de 0 à 100. Accentuation accepte de 0 jusqu’à la limite du filtre indiquée plus haut ; un projet ou un schéma avec une valeur plus grande est ramené à cette limite à l’ouverture.
 
 ## Retirer le bruit avec la couche 1
 

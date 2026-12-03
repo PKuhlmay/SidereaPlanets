@@ -28,7 +28,7 @@ Speichern geht, sobald es einen Stack gibt: Ist **Alles anwenden** für die aktu
 
 Zuerst siehst du die Checkboxen **Farbe** und **Nur Helligkeit schärfen** und die sechs Layer; der Rest steht unter **Erweitert**.
 
-Sechs Layer, jeder mit einer Checkbox, **Entrauschen** (0,00), **Schärfen** (0,100) und einem Schieber; Entrauschen und Schärfen nehmen 0 bis 100, ein Wert außerhalb wird zurückgesetzt; der Wert des Schiebers steht als Text rechts daneben. Der Schieber reicht von −5,0 bis 100,0 und startet bei 1,0. Der Button **Vorschau** eines Layers (ein Auge) ist abgeblendet: **Noch nicht verfügbar**. **Wavelets zurücksetzen**, ein Link neben der Überschrift, setzt alle Layer auf diese Werte zurück.
+Sechs Layer, jeder mit einer Checkbox, **Entrauschen** (0,00), **Schärfen** (0,100) und einem Schieber; Entrauschen nimmt 0 bis 100 und Schärfen 0 bis zur Grenze des Filters (0,5 Gauß, 0,16 Standard), ein Wert außerhalb wird zurückgesetzt; der Wert des Schiebers steht als Text rechts daneben. Der Schieber reicht von −5,0 bis 100,0 und startet bei 1,0. Der Button **Vorschau** eines Layers (ein Auge) ist abgeblendet: **Noch nicht verfügbar**. **Wavelets zurücksetzen**, ein Link neben der Überschrift, setzt alle Layer auf diese Werte zurück.
 
 **Farbe** und **Nur Helligkeit schärfen** legen fest, wie mit Farbe umgegangen wird, siehe [Schärfen mit Wavelets](wavelet-sharpening). Beide sind bei Graustufen-Aufnahmen gesperrt, *Nur Helligkeit schärfen* außerdem ohne Farbe.
 

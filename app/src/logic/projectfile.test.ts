@@ -72,6 +72,22 @@ describe("applyProject", () => {
     expect(target.colour).toBe(false);
   });
 
+  it("holds Sharpen to what the filter of the project can use, so older projects with larger values still open", () => {
+    const sharpenOf = (filter: string, sharpen: number) => {
+      const saved = createSettings();
+      const project = JSON.parse(JSON.stringify(buildProject([], saved)));
+      project.sections.wavelet.filter = filter;
+      project.sections.wavelet.layers[0].sharpen = sharpen;
+      project.sections.wavelet.layers[1].sharpen = 0.12;
+      const target = createSettings();
+      applyProject(target, project);
+      return target.wavelet.layers.slice(0, 2).map((l) => l.sharpen);
+    };
+    expect(sharpenOf("gaussian", 3)).toEqual([0.5, 0.12]);
+    expect(sharpenOf("default", 0.4)).toEqual([0.16, 0.12]);
+    expect(sharpenOf("default", 0.15)).toEqual([0.15, 0.12]);
+  });
+
   it("leaves settings alone that the project lacks or has with the wrong type", () => {
     const target = createSettings();
     applyProject(target, {

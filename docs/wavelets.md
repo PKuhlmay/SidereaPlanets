@@ -94,13 +94,16 @@ Namen der Häkchen (Entwurfsentscheidung).
 | Feld | Wirkung | Hinweis |
 |---|---|---|
 | Regler (Gain, −5.0 … 100.0, Reglerposition ÷ 10) | Faktor der Ebene, 1.0 = unverändert, 0 = Ebene entfernt, negativ kehrt sie um | Ebene 1 mit 10.0 durch den Regressionstest gedeckt |
-| Sharpen (Standard 0.100) | Breite des Glättungskerns der Ebene (Abschnitt Glätten); der Regler wird nicht mehr davon skaliert | Entwurfsentscheidung; nur der Wert 0.100 ist durch den Regressionstest gedeckt |
+| Sharpen (Standard 0.100) | Breite des Glättungskerns der Ebene (Abschnitt Glätten); der Regler wird nicht mehr davon skaliert | Entwurfsentscheidung; nur Ebene 1 bei 0.100 ist durch den Regressionstest gedeckt |
 | Denoise (Standard 0.00) | Soft-Threshold der Ebene vor der Verstärkung: Schwelle = `Denoise · σ`, σ nach dem Abschnitt Rauschmaß (je Kanal). 0 = aus | Entwurfsentscheidung |
 | Häkchen | aus = Ebene bleibt unverändert (Gain 1, kein Denoise) | Entwurfsentscheidung |
 
-Grenzen: Gain wird auf −5 … 100 begrenzt, Denoise und Sharpen auf 0 … 100,
-Initial Layer auf 1 … 64, Step Increment auf 0 … 64 (`WaveletSettings::clamped`); beim Tippen werden also beliebige Werte angenommen und
-auf diese Grenzen gekürzt.
+Grenzen: Gain wird auf −5 … 100 begrenzt, Denoise auf 0 … 100, Sharpen auf 0 … `Filter::max_sharpen` (Gaussian 0,5, Default 0,16: darüber ändert sich der Kern nicht
+mehr, Abschnitt Glätten), Initial Layer auf 1 … 64, Step Increment auf 0 … 64 (`WaveletSettings::clamped`); beim Tippen werden also beliebige Werte angenommen und
+auf diese Grenzen gekürzt. Die Grenzen für Sharpen stehen im Kern als `MAX_SHARPEN_GAUSSIAN` und `MAX_SHARPEN_DEFAULT` (`settings.rs`) und im Frontend als
+`SHARPEN_MAX` (`app/src/logic/settings.ts`); ein Test vergleicht beide. Das Feld nimmt die Grenze des gewählten Filters, beim Wechsel des Filters werden die Werte auf die
+Grenze des neuen gekürzt, und Projekte und Schemata mit größeren Werten (aus der Zeit ohne Grenze) laden geklemmt; das Bild bleibt dabei dasselbe, denn der Kern hat sie ohnehin
+nur bis zur Grenze genutzt.
 
 ### Rauschmaß
 
@@ -143,7 +146,7 @@ Maßnahmen aus `docs/gui-toolkit.md` (Spike):
   entsprechenden Ausschnitt von `process`, auch mit *Denoise*: das Rauschmaß ist das des ganzen Bildes (Abschnitt Rauschmaß).
 - **Ebenen bleiben erhalten**: Die Zerlegung (sechs Ebenen des Bereichs) wird nur neu gebaut, wenn sich Waveletscheme,
   Filter, Initial Layer, Step Increment oder Sharpen ändern oder der Bereich den gespeicherten verlässt. Ein Regler oder Denoise
-  ändern nur die Summe; Ebenen, die nichts ändern, entfallen dabei ganz. Sharpen ist ein Feld, kein Regler: es baut die Zerlegung neu.
+  ändern nur die Summe; Ebenen, die nichts ändern, entfallen dabei ganz. Sharpen ist ein Feld, kein Regler: es baut die Zerlegung neu, sobald sich der wirksame Wert ändert (nach dem Klemmen auf die Grenze des Filters; zwei Werte über der Grenze haben denselben Kern und behalten Zerlegung und Rauschmaß).
 - **RGBA mit `rayon`**: `rgba_region` wandelt zeilenweise parallel um und schneidet dabei den Bereich aus.
 - **Übertragung**: per `invoke` mit Binärantwort (`tauri::ipc::Response`, kein JSON, kein Base64). Die Antwort hat 16 Byte Kopf
   (x, y, Breite, Höhe als u32 LE), dann RGBA. Ein Bild ohne Farbe (Mono-Aufnahme oder *Color* aus) schickt nur ein Byte je Pixel
@@ -414,7 +417,9 @@ sowie abgeschaltete Häkchen gibt es kein gespeichertes Ergebnis; dort prüfen n
 Reglern, Vorschau gleich *Do All*, Breite des Kerns durch Sharpen, Rauschanteil der Ebenen, Rauschmaß auf dem Objekt).
 
 Die Referenzen mussten für die Änderungen an Sharpen, den Ebenen 2 bis 6 und Denoise (PLANETS-37 bis 39) **nicht** neu erzeugt werden: sie nutzen Ebene 1 bei
-Sharpen 0.100 ohne Denoise, und der Kern dieser Ebene ist bitgleich geblieben (Test `the_start_width_gives_the_kernels_of_before`).
+Sharpen 0.100 ohne Denoise, und der Kern dieser Ebene ist bitgleich geblieben (Test `the_start_width_gives_the_kernels_of_before`). Bitgleich zu vorher gilt nur für
+Ebene 1 bei Sharpen 0.100 (beide Filter, Kern `0.05 · 0.90 · 0.05` bzw. B3-Spline): die Ebenen 2 bis 6 beginnen beim Gaussian-Filter anders (siehe oben) und sehen auch
+bei 0.100 anders aus als vorher.
 
 ### Gemessene Werte
 

@@ -10,7 +10,7 @@ import { t } from "./i18n";
 import { failureText, runJob } from "./jobs";
 import { fileName } from "./logic/recent";
 import { changes } from "./logic/dirty";
-import { defaultLayer } from "./logic/settings";
+import { defaultLayer, holdSharpen } from "./logic/settings";
 import { processingArea } from "./logic/viewport";
 import { colourMode, doAllIsCurrent, doAllKey, fromBackend, parsePreview, previewWanted, toBackend, writePreview, type BackendSettings } from "./logic/wavelet";
 import { recordPreview } from "./previewTiming";
@@ -209,6 +209,9 @@ watch(
     settings.wavelet.layers.forEach((layer) => Object.assign(layer, defaultLayer()));
   },
 );
+
+// Another Wavelet filter has another limit for Sharpen: the values are held to it, so the fields show what the core uses.
+watch(() => settings.wavelet.filter, () => holdSharpen(settings.wavelet));
 
 // Every change of a value that matters, of the Processing Area, or a new stack recalculates the preview.
 const AUTOMATIC_DELAY_MS = 600;

@@ -28,7 +28,7 @@ Se puede guardar en cuanto existe el Stack: si **Aplicar todo** no se ha ejecuta
 
 Lo primero que ves son las casillas **Color** y **Enfocar solo el brillo** y las seis capas; el resto está en **Avanzado**.
 
-Seis capas, cada una con una casilla, **Reducir ruido** (0,00), **Enfocar** (0,100) y un control deslizante; Reducir ruido y Enfocar admiten de 0 a 100, y un valor fuera de ese rango se recorta; el valor del control deslizante aparece como texto a su derecha. El control deslizante va de −5,0 a 100,0 y empieza en 1,0. El botón **Vista previa** de una capa (un ojo) está atenuado: **Aún no disponible**. **Restablecer Wavelets**, un enlace junto al encabezado, devuelve todas las capas a estos valores.
+Seis capas, cada una con una casilla, **Reducir ruido** (0,00), **Enfocar** (0,100) y un control deslizante; Reducir ruido admite de 0 a 100 y Enfocar de 0 hasta el límite del filtro (0,5 Gaussiano, 0,16 Predeterminado), y un valor fuera de ese rango se recorta; el valor del control deslizante aparece como texto a su derecha. El control deslizante va de −5,0 a 100,0 y empieza en 1,0. El botón **Vista previa** de una capa (un ojo) está atenuado: **Aún no disponible**. **Restablecer Wavelets**, un enlace junto al encabezado, devuelve todas las capas a estos valores.
 
 **Color** y **Enfocar solo el brillo** deciden cómo se trata el color, consulta [Enfoque con Wavelets](wavelet-sharpening). Ambos están bloqueados para grabaciones en escala de grises, y *Enfocar solo el brillo* también sin Color.
 

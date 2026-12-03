@@ -3,6 +3,7 @@ import { nextTick } from "vue";
 // @ts-expect-error type error without @types/node package
 import { readFileSync } from "node:fs";
 import { PREVIEW_AREA_KEY, startPreviewAreaStore } from "./previewArea";
+import { SHARPEN_MAX } from "./logic/settings";
 import { settings } from "./state";
 
 // Fixes of the 1.0.1 test run that live in templates and styles: the tests read the source of the component, as
@@ -25,14 +26,21 @@ describe("the minimum window", () => {
 
 describe("Denoise and Sharpen of the layers", () => {
   const lines = read("./components/WaveletsStep.vue").split("\n");
+  const fieldLine = (field: string) => lines.find((l) => l.includes(`:label="t('${field}'`));
 
-  it("take only the range of the docs", () => {
-    for (const field of ["wavelets.layer.denoiseAria", "wavelets.layer.sharpenAria"]) {
-      const line = lines.find((l) => l.includes(`:label="t('${field}'`));
-      expect(line, field).toBeDefined();
-      expect(line, field).toContain(`:min="LAYER_VALUE_RANGE.min"`);
-      expect(line, field).toContain(`:max="LAYER_VALUE_RANGE.max"`);
-    }
+  it("take only the range of the docs: Denoise 0 to 100, Sharpen up to what the kernel of the filter can use", () => {
+    const denoise = fieldLine("wavelets.layer.denoiseAria");
+    expect(denoise).toContain(`:min="LAYER_VALUE_RANGE.min"`);
+    expect(denoise).toContain(`:max="LAYER_VALUE_RANGE.max"`);
+    const sharpen = fieldLine("wavelets.layer.sharpenAria");
+    expect(sharpen).toContain(`:min="LAYER_VALUE_RANGE.min"`);
+    expect(sharpen).toContain(`:max="SHARPEN_MAX[wavelet.filter]"`);
+  });
+
+  it("stop where the core stops: the limits of the field are the ones of crates/core", () => {
+    const core = read("../../crates/core/src/wavelet/settings.rs");
+    const constant = (name: string): number => Number(new RegExp(`pub const ${name}: f32 = ([0-9.]+);`).exec(core)?.[1]);
+    expect(SHARPEN_MAX).toEqual({ default: constant("MAX_SHARPEN_DEFAULT"), gaussian: constant("MAX_SHARPEN_GAUSSIAN") });
   });
 });
 

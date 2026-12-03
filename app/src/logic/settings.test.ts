@@ -155,8 +155,8 @@ describe("Contrast/Brightness", () => {
   });
 });
 
-describe("the fields Denoise and Sharpen of a layer", () => {
-  it("take 0 to 100, as the page Wavelet sharpening says", () => {
+describe("the field Denoise of a layer", () => {
+  it("takes 0 to 100, as the page Wavelet sharpening says", () => {
     expect(LAYER_VALUE_RANGE).toEqual({ min: 0, max: 100 });
   });
 });

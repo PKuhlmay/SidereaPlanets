@@ -616,6 +616,52 @@ mod tests {
         assert!(wider < start && widest < wider, "{start} {wider} {widest}");
     }
 
+    /// Layer `index` (0-based) of `img` for the given settings.
+    fn layer_at(img: &Image, s: &WaveletSettings, index: usize) -> Vec<f32> {
+        let mut out = Vec::new();
+        for_each_layer(img, &s.structure, &s.sharpen(), index + 1, |k, l| {
+            if k == index {
+                out = l.to_vec();
+            }
+        });
+        out
+    }
+
+    #[test]
+    fn a_wider_layer_one_leaves_less_noise_for_layer_two_with_the_default_filter() {
+        // With the Default filter layer 2 goes on from the smoothed image of layer 1, which holds the noise layer 1 did
+        // not catch. White noise through the kernel `t` times B3 spline plus `1 - t` times identity keeps `Σ taps²` of
+        // its power: 1 for `t = 0`, about 0.51 for 0.5 and 0.27 for 1 (Sharpen 0.1). So layer 2 gets less noise the
+        // wider layer 1 is, up to the start width.
+        let img = white_noise(96, 96);
+        let mut s = WaveletSettings::default();
+        s.structure.filter = Filter::Default;
+        let noise_in_layer_two = |sharpen: f32| {
+            s.layers[0].sharpen = sharpen;
+            rms(&layer_at(&img, &s, 1))
+        };
+        let noise: Vec<f32> = [0.0, 0.05, 0.1].map(noise_in_layer_two).to_vec();
+        for pair in noise.windows(2) {
+            assert!(pair[0] > pair[1], "{noise:?}");
+        }
+    }
+
+    #[test]
+    fn layer_two_does_not_depend_on_layer_one_with_the_gaussian_filter() {
+        // With the Gaussian filter the layers behind the first start from the image smoothed once with the B3 spline.
+        let img = white_noise(64, 64);
+        let mut s = WaveletSettings::default();
+        let reference = layer_at(&img, &s, 1);
+        let layer_one = layer_at(&img, &s, 0);
+        for sharpen in [0.0, 0.05, 0.3, 0.5] {
+            s.layers[0].sharpen = sharpen;
+            assert_eq!(layer_at(&img, &s, 1), reference, "Sharpen {sharpen}");
+        }
+        // The first layer does follow its width, so the check above is not about two equal layers.
+        s.layers[0].sharpen = 0.3;
+        assert_ne!(layer_at(&img, &s, 0), layer_one);
+    }
+
     #[test]
     fn sharpen_does_not_change_how_strongly_the_slider_acts() {
         // The slider is the factor of the layer, whatever its width: gain 3 adds twice the layer to the image.

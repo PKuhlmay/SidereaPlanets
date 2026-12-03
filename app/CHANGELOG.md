@@ -5,10 +5,12 @@
 ### English
 
 - *Denoise* no longer takes the grain of a dark, noisy sky for the planet when the planet is tiny (below about 0.1 % of the image, for example a small Mars on a large crop). Without a planet that can be told apart, the noise is measured on the whole image.
+- The field *Sharpen* now stops where the smoothing kernel stops changing: at 0.5 with the Gaussian filter and at 0.16 with the Default filter. Larger values did nothing before, but still rebuilt the preview. Switching the filter holds the values to the limit of the new one; saved schemes and projects with larger values open cut back to it and look the same.
 
 ### Deutsch
 
 - *Entrauschen* hält das Korn eines dunklen, verrauschten Himmels nicht mehr für den Planeten, wenn der Planet winzig ist (unter etwa 0,1 % des Bildes, zum Beispiel ein kleiner Mars auf großem Ausschnitt). Ohne einen erkennbaren Planeten wird das Rauschen am ganzen Bild gemessen.
+- Das Feld *Schärfen* hält jetzt dort an, wo sich der Glättungskern nicht mehr ändert: bei 0,5 mit dem Gauß-Filter und bei 0,16 mit dem Standard-Filter. Größere Werte bewirkten bisher nichts, bauten aber die Vorschau trotzdem neu. Beim Wechsel des Filters werden die Werte auf die Grenze des neuen gekürzt; gespeicherte Schemata und Projekte mit größeren Werten öffnen sich darauf gekürzt und sehen gleich aus.
 
 ## 1.5.0 — 2026-12-03
 

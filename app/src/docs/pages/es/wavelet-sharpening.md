@@ -36,13 +36,13 @@ Las capas están en la parte superior del paso. El grupo *Ajustes de Wavelets* c
 | Casilla de una capa | Desactivada deja la capa intacta, diga lo que diga su control deslizante | Activada |
 | Control deslizante | Intensidad de la capa. Su valor aparece como texto a la derecha del control deslizante. El botón **Vista previa** de la capa (un ojo) está **Aún no disponible** | 1,0 |
 | **Reducir ruido** | Elimina el detalle débil de la capa antes de reforzarla. Lo que cuenta como débil se juzga por el ruido del propio planeta, no por el cielo oscuro que lo rodea, así que el mismo valor actúa igual en un planeta grande y en uno pequeño. 0 es desactivado | 0,00 |
-| **Enfocar** | Anchura del suavizado que recorta esta capa de la imagen. Cuanto mayor, más estructura finísima, y ruido, queda en esta capa. 0 no suaviza nada: la capa está vacía y su control deslizante no hace nada. Los valores por encima de 0,5 actúan como 0,5. La intensidad la fija solo el control deslizante | 0,100 |
+| **Enfocar** | Anchura del suavizado que recorta esta capa de la imagen. Cuanto mayor, más estructura finísima, y ruido, queda en esta capa. 0 no suaviza nada: la capa está vacía y su control deslizante no hace nada. El campo se detiene en 0,5 con el filtro Gaussiano y en 0,16 con Predeterminado; un valor mayor ya no cambiaría nada. La intensidad la fija solo el control deslizante | 0,100 |
 | **Espaciado de capas** | Cómo crecen las capas en tamaño: Lineal (de manera uniforme) o Diádico (2^n: se duplica de una capa a otra) | Lineal |
 | **Filtro Wavelet** | El suavizado con el que se construyen las capas: Predeterminado (spline B3) o Gaussiano | Gaussiano |
 | **Tamaño de la primera capa**, **Incremento de tamaño** | Tamaño de la capa más fina y cuánto crece cada capa siguiente | 1 y 0 |
 | **Restablecer Wavelets** | Un enlace junto al encabezado de las capas. Devuelve todo a los valores iniciales | |
 
-Los valores fuera del rango de los controles deslizantes se recortan a ese rango. Reducir ruido y Enfocar admiten de 0 a 100.
+Los valores fuera del rango de los controles deslizantes se recortan a ese rango. Reducir ruido admite de 0 a 100. Enfocar admite de 0 hasta el límite del filtro indicado arriba; un proyecto o un esquema con un valor mayor se recorta a ese límite al abrirlo.
 
 ## Quitar el ruido con la capa 1
 
