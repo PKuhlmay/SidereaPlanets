@@ -227,17 +227,18 @@ const lockedSettings: MessageKey[] = [
         <span class="lbl">{{ t('menu.newProject') }}</span>
       </button>
       <!-- Another window with its own recording and results; always possible. -->
-      <!-- Icon only: the toolbar is already full at the minimum width; the name is the accessible name and the tooltip says the rest. -->
       <button
         type="button"
         class="btn ghost"
-        :aria-label="t('menu.newWindow')"
+        :class="{ icon: iconOnly('window') }"
+        :aria-label="nameWhenIcon('window', t('menu.newWindow'))"
         :title="t('toolbar.newWindowTip', { shortcut: newWindowShortcut(isMac) })"
         @click="runCommand('newWindow')"
       >
         <svg class="ico" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-          <path d="M1.5 4.5h10v8h-10zM1.5 6.5h10M13 2.5h2v8M4 2.5h9" />
+          <path d="M1.5 3.5h9v9h-9zM1.5 5.5h9M13 6v4M11 8h4" />
         </svg>
+        <span class="lbl">{{ t('menu.newWindow') }}</span>
       </button>
       <!-- The project file keeps the recording and the settings of a session (docs/formats.md). -->
       <button
@@ -358,7 +359,14 @@ const lockedSettings: MessageKey[] = [
   justify-content: flex-end;
   gap: 10px;
 }
-/* A collapsed button shows only its icon (the same 42 px as New Window); the label stays out of the layout. */
+/* The frameless buttons of the toolbar get an outline, so it is clear which icon and text belong to which button. */
+.toolbar :deep(.btn.ghost) {
+  border-color: var(--line-strong);
+}
+.toolbar :deep(.btn.ghost:disabled) {
+  border-color: var(--line);
+}
+/* A collapsed button shows only its icon (42 px wide); the label stays out of the layout. */
 .btn.icon .lbl {
   display: none;
 }

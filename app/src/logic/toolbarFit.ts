@@ -1,8 +1,8 @@
 // The toolbar has to fit the minimum window width in every language. When it does not, the labels of its buttons collapse to
 // icons one by one, the least important first (docs/design.md, Werkzeugleiste). The tooltip and the accessible name stay.
 
-/** The collapsible buttons, in the order they lose their label. `run` is Cancel and Pause together. */
-export const COLLAPSE_ORDER = ["cpus", "about", "help", "save", "open", "new", "run"] as const;
+/** The collapsible buttons, in the order they lose their label. `window` is New Window, `run` is Cancel and Pause together. */
+export const COLLAPSE_ORDER = ["cpus", "window", "about", "help", "save", "open", "new", "run"] as const;
 export type CollapseItem = (typeof COLLAPSE_ORDER)[number];
 
 /** Whether `item` shows only its icon at `level` (the number of items collapsed so far; 0 = every label shown). */

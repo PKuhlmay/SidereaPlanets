@@ -6,20 +6,22 @@ describe("isCollapsed", () => {
     for (const item of COLLAPSE_ORDER) expect(isCollapsed(item, 0)).toBe(false);
   });
 
-  // The literal is the order in docs/design.md (Werkzeugleiste, Platz): CPUs label, About, Help, Save, Open, New, Cancel and Pause.
+  // The literal is the order in docs/design.md (Werkzeugleiste, Platz): CPUs label, New Window, About, Help, Save, Open, New, Cancel and Pause.
   it("lists the items in the order of docs/design.md, the least important first", () => {
-    expect(COLLAPSE_ORDER).toEqual(["cpus", "about", "help", "save", "open", "new", "run"]);
+    expect(COLLAPSE_ORDER).toEqual(["cpus", "window", "about", "help", "save", "open", "new", "run"]);
   });
 
   it("collapses the items one by one in that order", () => {
     expect(isCollapsed("cpus", 1)).toBe(true);
-    expect(isCollapsed("about", 1)).toBe(false);
-    expect(isCollapsed("about", 2)).toBe(true);
-    expect(isCollapsed("help", 2)).toBe(false);
-    expect(isCollapsed("new", 5)).toBe(false);
-    expect(isCollapsed("new", 6)).toBe(true);
-    expect(isCollapsed("run", 6)).toBe(false);
-    expect(isCollapsed("run", 7)).toBe(true);
+    expect(isCollapsed("window", 1)).toBe(false);
+    expect(isCollapsed("window", 2)).toBe(true);
+    expect(isCollapsed("about", 2)).toBe(false);
+    expect(isCollapsed("about", 3)).toBe(true);
+    expect(isCollapsed("help", 3)).toBe(false);
+    expect(isCollapsed("new", 6)).toBe(false);
+    expect(isCollapsed("new", 7)).toBe(true);
+    expect(isCollapsed("run", 7)).toBe(false);
+    expect(isCollapsed("run", 8)).toBe(true);
   });
 
   it("collapses everything at the highest level", () => {

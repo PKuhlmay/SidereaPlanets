@@ -8,6 +8,7 @@
 - The field *Sharpen* now stops where the smoothing kernel stops changing: at 0.5 with the Gaussian filter and at 0.16 with the Default filter. Larger values did nothing before, but still rebuilt the preview. Switching the filter holds the values to the limit of the new one; saved schemes and projects with larger values open cut back to it and look the same.
 - *Show Advanced Controls* is kept over a restart and is the same in all windows; before, it was off at every start. Opening the app or a new window does not open the *Advanced* sections again, and ticking the box in one window only sets the box in the others.
 - Closing the window that is asking while the app is quitting now cancels the quit.
+- The buttons in the toolbar now have an outline, so it is clear which icon and text belong to which button. *New Window* shows its name next to a new icon (a window with a plus); in a narrow window it is the first button to lose its name.
 
 ### Deutsch
 
@@ -15,6 +16,7 @@
 - Das Feld *Schärfen* hält jetzt dort an, wo sich der Glättungskern nicht mehr ändert: bei 0,5 mit dem Gauß-Filter und bei 0,16 mit dem Standard-Filter. Größere Werte bewirkten bisher nichts, bauten aber die Vorschau trotzdem neu. Beim Wechsel des Filters werden die Werte auf die Grenze des neuen gekürzt; gespeicherte Schemata und Projekte mit größeren Werten öffnen sich darauf gekürzt und sehen gleich aus.
 - *Erweiterte Optionen zeigen* bleibt über einen Neustart erhalten und ist in allen Fenstern gleich; vorher war es bei jedem Start aus. Das Starten der App oder ein neues Fenster öffnet die *Erweitert*-Bereiche nicht erneut, und das Anhaken in einem Fenster setzt in den anderen nur das Häkchen.
 - Schließt man das Fenster, das während des Beendens gerade fragt, bricht das Beenden jetzt ab.
+- Die Schaltflächen der Werkzeugleiste haben jetzt einen Umriss, so ist klar, welches Icon und welcher Text zu welcher Schaltfläche gehören. *Neues Fenster* zeigt seinen Namen neben einem neuen Icon (ein Fenster mit Plus); in einem schmalen Fenster verliert es als erste Schaltfläche den Namen.
 
 ## 1.5.0 — 2026-12-03
 
