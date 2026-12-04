@@ -8,9 +8,4 @@
 
   /* layout of the window */
   --side-right: 248px; /* Adjustments panel of the Wavelets step */
-
-  /* names of the former token file, until the components use the suite names */
-  --r-s: var(--r);
-  --focus-ring: var(--accent);
-  --info: var(--series-2);
 }

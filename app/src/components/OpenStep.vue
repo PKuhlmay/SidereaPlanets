@@ -161,7 +161,7 @@ function removeFromMenu() {
   display: flex;
   gap: 2px;
   align-items: center;
-  border-radius: var(--r-s);
+  border-radius: var(--r);
 }
 .row:hover {
   background: var(--raised-h);
@@ -175,7 +175,7 @@ function removeFromMenu() {
   text-align: left;
   background: none;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r);
   cursor: pointer;
 }
 .clear {
@@ -193,7 +193,7 @@ function removeFromMenu() {
   color: var(--muted);
   background: none;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r);
   cursor: pointer;
 }
 .x:hover {

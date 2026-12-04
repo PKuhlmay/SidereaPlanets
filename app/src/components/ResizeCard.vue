@@ -122,7 +122,7 @@ function setLock(on: boolean) {
   cursor: pointer;
   background: none;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r);
 }
 .mi:hover {
   background: var(--accent-soft);

@@ -395,7 +395,7 @@ const lockedSettings: MessageKey[] = [
   text-align: left;
   background: none;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r);
   cursor: pointer;
 }
 .mi:hover:not(:disabled),
@@ -406,7 +406,7 @@ const lockedSettings: MessageKey[] = [
 .mrow {
   display: flex;
   align-items: center;
-  border-radius: var(--r-s);
+  border-radius: var(--r);
 }
 .mrow:hover {
   background: var(--accent-soft);
@@ -428,7 +428,7 @@ const lockedSettings: MessageKey[] = [
   color: var(--muted);
   background: none;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r);
   cursor: pointer;
 }
 .x:hover {

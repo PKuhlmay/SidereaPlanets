@@ -132,7 +132,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   color: var(--text);
   background: var(--field);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-s);
+  border-radius: var(--r);
 }
 .search:focus {
   outline: none;

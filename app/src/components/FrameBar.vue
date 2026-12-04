@@ -136,7 +136,7 @@ onBeforeUnmount(stopPlayback);
   color: var(--text);
   background: none;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r);
   cursor: pointer;
 }
 .nav:hover:not(:disabled) {

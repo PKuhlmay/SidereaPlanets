@@ -68,7 +68,7 @@ header button {
   cursor: pointer;
   background: none;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r);
 }
 header button:hover {
   color: var(--text);

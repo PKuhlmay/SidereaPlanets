@@ -66,7 +66,7 @@ svg {
   display: block;
   background: var(--field);
   border: 1px solid var(--line);
-  border-radius: var(--r-s);
+  border-radius: var(--r);
 }
 .kept {
   fill: var(--accent);

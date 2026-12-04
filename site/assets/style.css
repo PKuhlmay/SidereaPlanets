@@ -29,11 +29,11 @@ p, ul, ol { margin: 0 0 1em; }
 a { color: var(--accent-ink); text-underline-offset: 3px; }
 a:hover { color: var(--accent-h); }
 :root[data-theme="light"] a:hover { color: var(--text); }
-code { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; font-size: 1rem; background: var(--field); border: 1px solid var(--line); border-radius: var(--r-s); padding: .05em .35em; overflow-wrap: anywhere; }
+code { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; font-size: 1rem; background: var(--field); border: 1px solid var(--line); border-radius: var(--r); padding: .05em .35em; overflow-wrap: anywhere; }
 pre { overflow-x: auto; background: var(--field); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
 pre code { background: none; border: 0; padding: 0; }
 
-:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; border-radius: var(--r-s); }
+:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 2px; border-radius: var(--r); }
 
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -125,7 +125,7 @@ html:not(.js) .compare img { height: auto; border-radius: var(--r-l); }
 .docs-nav h2 { font-size: 1rem; font-weight: 400; color: var(--muted); margin: 18px 0 6px; padding: 4px 10px; }
 .docs-nav h2:first-child { margin-top: 0; }
 .docs-nav ul { list-style: none; padding: 0; margin: 0; }
-.docs-nav a { display: block; color: var(--text); text-decoration: none; padding: 5px 10px; border-radius: var(--r-s); font-size: 1rem; }
+.docs-nav a { display: block; color: var(--text); text-decoration: none; padding: 5px 10px; border-radius: var(--r); font-size: 1rem; }
 .docs-nav a:hover { background: var(--raised-h); }
 .docs-nav a[aria-current] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
 .doc { min-width: 0; max-width: 46rem; }

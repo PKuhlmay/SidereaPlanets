@@ -85,21 +85,21 @@ function onKey(event: KeyboardEvent) {
   overflow: hidden;
   background: var(--field);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-s);
+  border-radius: var(--r);
 }
 .num:focus-within {
   border-color: var(--accent);
 }
 /* Mac: the soft focus ring around the whole field, the stepper as two chevrons without a line between them */
 :root.mac .num:focus-within {
-  box-shadow: 0 0 0 3px var(--focus-ring);
+  box-shadow: 0 0 0 3px var(--accent);
 }
 :root.mac .spin {
   width: 14px;
   margin: 2px 2px 2px 0;
   overflow: hidden;
   border-left: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r);
 }
 :root.mac .spin button + button {
   border-top: 0;

@@ -60,14 +60,14 @@ const difference = computed(() => seriesPoints(listed.value.map((f) => f.differe
         <text v-if="!rated" x="107" y="52" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.6">{{ t("cards.graph.empty") }}</text>
         <template v-else>
           <path d="M8 10V88H206" fill="none" stroke="currentColor" opacity="0.25" />
-          <polyline :points="difference" fill="none" stroke="var(--info)" stroke-width="2" stroke-linejoin="round" />
+          <polyline :points="difference" fill="none" stroke="var(--series-2)" stroke-width="2" stroke-linejoin="round" />
           <polyline :points="quality" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" />
         </template>
       </svg>
       <div class="legend">
         <span :title="t('cards.graph.qualityTip')"><i style="background: var(--accent)" />{{ t("cards.graph.quality") }}</span>
         <span :title="t('cards.graph.differenceTip')">
-          <i style="background: var(--info)" />{{ t("cards.graph.difference") }}
+          <i style="background: var(--series-2)" />{{ t("cards.graph.difference") }}
         </span>
       </div>
     </div>

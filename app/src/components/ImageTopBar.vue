@@ -104,7 +104,7 @@ const group = computed(() => showGroup(kind.value));
   width: 100%;
   min-height: 28px;
   padding: 0 8px;
-  border-radius: var(--r-s);
+  border-radius: var(--r);
   cursor: pointer;
 }
 .mi:hover:not(:has(input:disabled)) {

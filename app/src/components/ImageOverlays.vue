@@ -63,7 +63,7 @@ const stroke = (shift: number | undefined) => (shift ?? 0) * 4;
     :width="scanFrame.width"
     :height="scanFrame.height"
     fill="none"
-    stroke="var(--info)"
+    stroke="var(--series-2)"
     stroke-width="1.5"
     stroke-dasharray="2 4"
     stroke-linecap="round"

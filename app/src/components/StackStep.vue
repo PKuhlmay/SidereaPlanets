@@ -152,7 +152,7 @@ function onStartTime(event: Event) {
   padding: 0 4px;
   background: var(--field);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-s);
+  border-radius: var(--r);
 }
 .when:focus {
   border-color: var(--accent);

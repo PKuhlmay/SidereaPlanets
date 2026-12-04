@@ -45,12 +45,12 @@ input[type="range"] {
 /* Mac: the focus ring of macOS, a soft ring right around the control instead of a line with a gap. Number fields draw it around the whole
    field (NumberField.vue), text inputs and selects by their own outline. */
 :root.mac :focus-visible {
-  outline: 3px solid var(--focus-ring);
+  outline: 3px solid var(--accent);
   outline-offset: 0;
 }
 :root.mac input[type="text"]:focus,
 :root.mac select:focus-visible {
-  outline: 3px solid var(--focus-ring);
+  outline: 3px solid var(--accent);
   outline-offset: 0;
 }
 
@@ -208,7 +208,7 @@ input[type="range"] {
   color: var(--accent-ink);
   background: none;
   border: 0;
-  border-radius: var(--r-s);
+  border-radius: var(--r);
   cursor: pointer;
 }
 .link:hover {
@@ -359,7 +359,7 @@ input[type="range"]:disabled {
 :root.mac input[type="range"]:focus-visible::-webkit-slider-thumb {
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.4),
-    0 0 0 3px var(--focus-ring);
+    0 0 0 3px var(--accent);
 }
 
 select {
@@ -367,7 +367,7 @@ select {
   padding: 0 6px;
   background: var(--field);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-s);
+  border-radius: var(--r);
 }
 select:disabled {
   opacity: 0.45;
@@ -377,7 +377,7 @@ input[type="text"] {
   padding: 0 6px;
   background: var(--field);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-s);
+  border-radius: var(--r);
 }
 input[type="text"]:focus {
   outline: none;
