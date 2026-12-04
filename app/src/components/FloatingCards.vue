@@ -89,8 +89,10 @@ svg .none {
 .grow {
   flex: 0 1 auto;
 }
+/* three small buttons; where their labels do not fit one line of the card they wrap instead of leaving it */
 .tools {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 6px 8px 2px;
 }

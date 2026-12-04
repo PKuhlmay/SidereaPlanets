@@ -186,8 +186,10 @@ h2 {
   background: var(--accent);
   border-radius: 3px;
 }
+/* The three actions fit one line in English; where a language needs more room the line wraps instead of pushing a button out of the dialog. */
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   justify-content: flex-end;
   margin-top: 8px;
