@@ -49,7 +49,7 @@ Pasa el puntero por un botón o un ajuste para ver una breve explicación. Los a
 
 ## El siguiente paso se abre solo
 
-Fuera de un cálculo, exactamente un botón de toda la ventana está relleno de ámbar: el botón de la parte inferior del panel del paso. Cuando un paso se ha ejecutado, el siguiente se abre solo y su botón es el relleno. Tras **Seleccionar grabación** es Alignpoints, tras **Aplicar todo** es Guardar. Mientras se ejecuta un cálculo, el botón está bloqueado y solo **Cancelar** está relleno.
+Fuera de un cálculo, exactamente un botón de toda la ventana está relleno de naranja: el botón de la parte inferior del panel del paso. Cuando un paso se ha ejecutado, el siguiente se abre solo y su botón es el relleno. Tras **Seleccionar grabación** es Alignpoints, tras **Aplicar todo** es Guardar. Mientras se ejecuta un cálculo, el botón está bloqueado y solo **Cancelar** está relleno.
 
 Tras **Guardar imagen**, el paso Guardar sigue abierto y muestra el resultado; en lugar de *Después:* ofrece de nuevo **Guardar imagen** y **Seleccionar otra grabación…**.
 
@@ -57,7 +57,7 @@ Tras **Guardar imagen**, el paso Guardar sigue abierto y muestra el resultado; e
 
 | Aspecto de un paso | Significado |
 |---|---|
-| Fondo ámbar | El paso que estás viendo |
+| Fondo naranja | El paso que estás viendo |
 | Marca verde | Hecho. Haz clic para verlo de nuevo; pasa el puntero para ver su resultado |
 | Número | Posible, aún no hecho. Haz clic para abrirlo |
 | Gris | Todavía no es posible. El tooltip indica qué paso falta |

@@ -21,8 +21,11 @@ Best Frames (Limit), Stack mit Derotation, Wavelets mit Do All und den Adjustmen
 dazu Projektdatei, Save Aligned/Integrated, Schemes, CPU-Auswahl. Auf dem Mac hat sie Menüleiste, Cmd-Kürzel, Dateizuordnung und
 folgt dem Erscheinungsbild des Systems (PLANETS-3). Die Beschreibung von Ablauf, Oberfläche, Algorithmen und Formaten
 steht in `docs/`; eigene Referenzbilder und Aufnahmen für die Regressionstests liegen lokal in `re-local/` (nicht in Git).
-Das Design der Oberfläche ist in `docs/design.md` festgelegt (Tokens in
-`docs/design/tokens.css`, App-Icon in `docs/design/icon/`) und für jede Arbeit an der Oberfläche verbindlich — **modern** und eigenständig.
+Das Design der Oberfläche ist das der Siderea-Suite („Carbon“, Repo `../SidereaDesign`): `docs/design/tokens.css` ist eine Kopie der Tokens
+von dort (`cd app && pnpm sync:design`, nie von Hand ändern), app-eigene Werte stehen nur in `app/src/app-tokens.css`, und was an Aufbau und Verhalten
+zu Siderea Planets gehört, legt `docs/design.md` fest (App-Icon in `docs/design/icon/`). Beides ist für jede Arbeit an der Oberfläche verbindlich.
+**Im Code der Oberfläche steht kein ausgeschriebener Wert** (Farbe, Schriftgröße, Abstand, Radius …), nur Tokens; fehlt dem Design ein Wert, wird er
+nach Philipps OK in SidereaDesign ergänzt. Dunkel, Hell und Rotlicht sind die drei Erscheinungsbilder.
 
 ## Tech Stack
 
@@ -46,6 +49,8 @@ cd app && pnpm build                         # Frontend bauen (vue-tsc + vite)
 cd app && pnpm test                          # Frontend-Tests (vitest), z. B. Doku-Logik
 cd app && pnpm check:licenses                # Lizenzen der npm-Abhängigkeiten gegen die GPL-Liste prüfen
 cd app && pnpm gen:licenses                  # app/public/third-party-licenses.html (cargo-about + npm), läuft auch vor tauri build
+cd app && pnpm sync:design                   # docs/design/tokens.css aus ../SidereaDesign/dist/carbon.css übernehmen (nach einer Änderung am Suite-Design)
+node .claude/skills/carbon-angleichen/scripts/literals.ts --check app/src site   # findet ausgeschriebene Design-Werte, muss 0 melden
 node site/build.ts                           # Projektseite nach site/dist bauen (nach cd app && pnpm install, Node ≥ 22.18)
 cargo test -p planets-core --release --test wavelet_preview_timing -- --ignored --nocapture   # Zeit eines Reglerschritts im Kern (Messung, nur Release)
 cargo test -p planets-session --release --test preview_timing -- --ignored --nocapture        # Reglerschritt in der Session samt Antwort-Packen (braucht re-local/…/JUPITER.AVI)

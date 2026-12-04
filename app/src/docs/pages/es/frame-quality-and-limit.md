@@ -27,7 +27,7 @@ Marca **Mostrar gráfico de calidad** para ver **Calidad** y **Diferencia** como
 
 En el paso *Mejores frames* elige qué conservar y pulsa **Conservar mejores frames**. Siempre queda al menos un frame. Mientras se ejecuta, la barra de estado dice, por ejemplo, *Se conservan 8 de 10 frames*.
 
-Bajo los ajustes, el paso muestra la calidad de todos los frames como barras: el frame más nítido a la izquierda y el más borroso a la derecha. Los frames conservados son ámbar, los descartados grises, y una línea discontinua marca el límite: horizontal en la calidad elegida para Al menos el % de la mejor calidad, vertical tras el último frame conservado en los demás modos. El gráfico sigue cada cambio del valor al instante, así que puedes ver cuántos frames quedan antes de pulsar **Conservar mejores frames**.
+Bajo los ajustes, el paso muestra la calidad de todos los frames como barras: el frame más nítido a la izquierda y el más borroso a la derecha. Los frames conservados son naranja, los descartados grises, y una línea discontinua marca el límite: horizontal en la calidad elegida para Al menos el % de la mejor calidad, vertical tras el último frame conservado en los demás modos. El gráfico sigue cada cambio del valor al instante, así que puedes ver cuántos frames quedan antes de pulsar **Conservar mejores frames**.
 
 | Modo | Qué se conserva | Campo |
 |---|---|---|

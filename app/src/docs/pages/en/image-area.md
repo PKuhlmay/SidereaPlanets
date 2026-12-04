@@ -52,7 +52,7 @@ In the steps Wavelets and Save the zoom bar has a **Before/After** switch. In th
 |---|---|
 | Red dots | Alignpoints after Set Alignpoints, with **Show Alignpoints** in the Show menu |
 | Yellow rings with a green stroke | Alignpoints after Keep Best Frames, with **Show Alignpoints** (Stack, Wavelets, Save). The stroke shows the shift of the point, enlarged |
-| Dashed amber square | The preview area in the Wavelets and Save steps, with **Show Preview Area**. Its size comes from **Settings ▸ Preview area** |
+| Dashed orange square | The preview area in the Wavelets and Save steps, with **Show Preview Area**. Its size comes from **Settings ▸ Preview area** |
 
 The marks move and zoom with the image.
 

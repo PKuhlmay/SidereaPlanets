@@ -18,7 +18,8 @@ Bei Widersprüchen gewinnt für Begriffe und Werte `docs/ui.md`, für Aussehen u
 
 | Datei | Inhalt |
 |---|---|
-| `docs/design/tokens.css` | Farben, Schrift, Maße. Einzige Quelle für diese Werte, wird ins Frontend übernommen |
+| `docs/design/tokens.css` | Kopie der Design-Tokens der Siderea-Suite („Carbon“, `../SidereaDesign`), wird ins Frontend übernommen, nie von Hand geändert (siehe [Tokens](#tokens)) |
+| `app/src/app-tokens.css` | Die wenigen Werte, die nur Siderea Planets braucht (siehe [Tokens](#tokens)) |
 | `docs/design/icon/` | App-Icon: Icon-Composer-Dokumente `AppIcon.icon` und `AppIconDev.icon`, 1024-px-Master `AppIcon-1024.png`, Quellen in `src/` (siehe [App-Icon](#app-icon)) |
 
 ## Grundsätze
@@ -27,39 +28,45 @@ Bei Widersprüchen gewinnt für Begriffe und Werte `docs/ui.md`, für Aussehen u
    Align, Best Frames, Stack, Wavelets, Save); das linke Panel zeigt nur den offenen Schritt. Die Namen der Elemente folgen den
    Regeln unter [Texte und Schreibweise](#texte-und-schreibweise): Fachbegriffe bleiben im Namen, die Erklärung steht im Tooltip.
    Jedes Element mit Standardwert und Bereich ist in `docs/ui.md` beschrieben.
-2. **Das Bild ist die Hauptsache.** Die Oberfläche ist neutral grau ohne Farbstich, damit sie die Farben des Bildes
-   nicht verfälscht. Der Bildbereich bleibt in beiden Themen dunkel.
-3. **Eine Akzentfarbe.** Bernstein. Sie markiert den nächsten Schritt, gewählte Zustände und Fortschritt, sonst nichts.
-4. **Der nächste Schritt ist sichtbar.** Außerhalb einer Berechnung ist im ganzen Fenster genau eine Schaltfläche
+2. **Das Bild ist die Hauptsache.** Flächen und Akzent kommen aus dem Design der Suite (warmes Anthrazit, ein oranger Akzent); die
+   Oberfläche bleibt ruhig, damit sie die Farben des Bildes nicht überstrahlt. Der Bildbereich bleibt in jedem Erscheinungsbild dunkel.
+3. **Der nächste Schritt ist sichtbar.** Außerhalb einer Berechnung ist im ganzen Fenster genau eine Schaltfläche
    gefüllt: die Aktion des offenen Schritts unten im linken Panel. Erledigte Schritte tragen einen Haken, noch nicht
    mögliche sind gesperrt.
-5. **Dicht, aber ruhig.** Ein Werkzeug mit vielen Reglern: kleine Schrift, kompakte Felder, Trennung durch Linien
+4. **Dicht, aber ruhig.** Ein Werkzeug mit vielen Reglern: kleine Schrift, kompakte Felder, Trennung durch Linien
    und Abstand statt durch Rahmen und Kästen.
-6. **Dunkel ist Standard.** Das helle Thema ist gleichwertig ausgearbeitet und umschaltbar (auf dem Mac folgt es dem System).
+5. **Dunkel ist Standard.** Hell und Rotlicht sind gleichwertig ausgearbeitet und umschaltbar (auf dem Mac folgen Dunkel und Hell dem System).
+
+Die Regeln des Designs selbst stehen in `../SidereaDesign/DESIGN.md` und werden hier nicht wiederholt: eine Akzentfarbe, Zustand nie allein durch
+Farbe, zwei Schriftgewichte, Ziffern in Mono, Abstandsskala, Radien, Haarlinien, Schatten nur für Schwebendes, Unschärfe nur unter Platten über dem Bild, Bewegung.
 
 ## Tokens
 
-Die Werte stehen in `docs/design/tokens.css` und nur dort. Im Frontend wird die Datei unverändert übernommen;
-Komponenten benutzen ausschließlich die Variablen, keine eigenen Farbwerte.
+Jede Farbe, Schriftgröße, jedes Gewicht, jeder Abstand, Radius, jede Linienstärke, Deckkraft, Unschärfe, jeder Schatten und jede Dauer
+im Frontend (`app/src/**/*.vue`, `app/src/styles.css`, `site/assets/style.css`) ist ein Token (`var(--…)`); im Code steht kein ausgeschriebener Wert.
+Dieses Dokument nennt deshalb den Namen des Tokens, nicht seinen Wert.
 
-| Gruppe | Variablen | Verwendung |
-|---|---|---|
-| Flächen | `--bg` `--panel` `--raised` `--raised-h` `--field` | Fenster, Leisten und Panels, Schaltflächen, Hover, Eingabefelder |
-| Linien | `--line` `--line-strong` | Trennlinien zwischen Bereichen; Umrisse von Bedienelementen und Reglerspur |
-| Text | `--text` `--muted` `--off` | Beschriftung und Werte; Zwischenüberschriften und Statusleiste; Gesperrtes |
-| Akzent | `--accent` `--accent-h` `--on-accent` `--accent-ink` `--accent-soft` | Füllung, Hover, Text auf Füllung, Akzent als Text, gewählte Segmente |
-| Status | `--ok` `--info` | erledigter Schritt und Punkt „Aligned“; zweite Linie in Diagrammen |
-| Histogramm | `--ch-r` `--ch-g` `--ch-b` | Kanalkurven in der Karte Histogram; Bilddaten, keine Oberflächenfarben |
-| Bildbereich | `--canvas` `--canvas-chrome` `--canvas-line` `--on-canvas` | Hintergrund um das Bild, Zoom-Leiste darauf |
-| Alignpoints | `--ap-point` `--ap-ring` `--ap-shift` | rote Punkte nach Set Alignpoints, gelbe Ringe und grüne Striche nach Best Frames |
-| Schrift | `--font` `--fs` `--fs-s` | Systemschrift, 13 px Grundgröße, 12 px für Nebentext |
-| Form | `--r` `--r-s` `--r-l` `--h-btn` `--h-field` `--side` `--side-right` | Radien, Höhen, Panelbreiten |
+`docs/design/tokens.css` ist eine eingecheckte Kopie von `dist/carbon.css` aus SidereaDesign, Stand Commit `2ef9352` (steht im Kopf der Datei).
+Sie kommt mit `cd app && pnpm sync:design` (Skript `app/scripts/sync-design.mjs`) ins Repo und wird nie von Hand geändert; die Werte ändern sich nur
+in SidereaDesign. Welche Tokens es gibt (Flächen, Linien, Text, Akzent, Status, Bildbereich, Schrift, Abstände, Radien, Höhen, Deckkraft, Bewegung)
+und welche Regeln für sie gelten, steht in `../SidereaDesign/DESIGN.md` und `../SidereaDesign/tokens/carbon.json`.
 
-Das Thema wechselt über `data-theme="light"` am `<html>`-Element. Ohne Attribut gilt dunkel.
+Drei Erscheinungsbilder: **Dunkel** (Standard), **Hell** und **Rotlicht**, gewählt über `data-theme="light"` bzw. `"redlight"` am `<html>`-Element, ohne
+Attribut gilt Dunkel. Auf dem Mac folgen Dunkel und Hell dem System; Rotlicht ist ein dritter Eintrag im Menü Theme (Windows, Linux) und auf dem Mac das Häkchen
+„Red Light“ im Settings-Fenster. Das Bild selbst bleibt im Rotlicht unverändert.
 
-Schrift ist die Systemschrift des Betriebssystems, keine eingebettete Schriftdatei. Zahlen stehen überall mit
-`font-variant-numeric: tabular-nums`, damit Werte beim Ändern nicht springen. Gewichte: 400 für Text, 500 für
-Schaltflächen, 600 für Gruppenüberschriften, die angezeigte Pille der Schrittleiste und gefüllte Schaltflächen.
+Nur was Siderea Planets allein braucht, steht in `app/src/app-tokens.css`, an dieser einen Stelle:
+
+| Token | Verwendung |
+|---|---|
+| `--ap-point` `--ap-ring` `--ap-shift` | Marken der Alignpoints auf dem Bild: Punkte nach Set Alignpoints, Ringe nach Best Frames, Verschiebungsstriche. Im Rotlicht auf Rottöne reduziert, die Marken unterscheiden sich dann nur durch ihre Form |
+| `--side-right` | Breite des Adjustments-Panels im Schritt Wavelets |
+| `--bar` | Höhe von Schrittleiste und Frame-Leiste |
+| `--dur-spin` | eine Umdrehung des Lauf-Kreises |
+
+Schrift ist `--font`, Ziffern, Maße, Dateinamen, die Statusleiste und Platten über dem Bild stehen in `--font-mono`. Größen sind nur `--fs`, `--fs-s`, `--fs-xs`,
+`--fs-l` und `--fs-xl`, Gewichte nur `--fw` und `--fw-strong` (Schaltflächen, Gruppenköpfe, der angezeigte Schritt und Dialogtitel sind kräftig). Zeilenhöhe `--lh`,
+Lesetext `--lh-text`.
 
 ## Fensteraufbau
 
@@ -82,12 +89,12 @@ Schaltflächen, 600 für Gruppenüberschriften, die angezeigte Pille der Schritt
 
 | Bereich | Höhe | Inhalt und Regeln |
 |---|---|---|
-| Werkzeugleiste | 44 px | Drei Zonen: links Select Recording…, die Menüs Recent Recordings und Settings (nicht auf dem Mac, dort öffnet ⌘, das Settings-Fenster) und die Projekt-Schaltflächen New Project, New Window (ein weiteres Arbeitsfenster, Tooltip nennt ⇧⌘N bzw. Strg+Umschalt+N), Open Project… und Save Project…, in der Mitte (im Rest zwischen links und rechts zentriert) Cancel und Pause (Tooltips nennen ⌘. und ⌘P bzw. Strg+. und Strg+P), rechts Help, About und CPUs (nicht auf dem Mac, dort im Settings-Fenster; Tooltip „CPU cores to use for all calculations“; die Zahl der Threads aller Berechnungen: Standard alle logischen Kerne, Bereich 1 bis dahin; das Feld klemmt Eingaben darauf). Help öffnet die Doku in der App, Open Project… und Save Project… öffnen und speichern die Projektdatei (`docs/formats.md`). About öffnet den About-Dialog (Version, Lizenz GPL-3.0-or-later, Link zum Quellcode, Ansicht der Lizenzen der Bestandteile; auf dem Mac öffnet ihn auch der Eintrag About Siderea Planets der Menüleiste) |
+| Werkzeugleiste | `--toolbar` | Drei Zonen: links Select Recording…, die Menüs Recent Recordings und Settings (nicht auf dem Mac, dort öffnet ⌘, das Settings-Fenster) und die Projekt-Schaltflächen New Project, New Window (ein weiteres Arbeitsfenster, Tooltip nennt ⇧⌘N bzw. Strg+Umschalt+N), Open Project… und Save Project…, in der Mitte (im Rest zwischen links und rechts zentriert) Cancel und Pause (Tooltips nennen ⌘. und ⌘P bzw. Strg+. und Strg+P), rechts Help, About und CPUs (nicht auf dem Mac, dort im Settings-Fenster; Tooltip „CPU cores to use for all calculations“; die Zahl der Threads aller Berechnungen: Standard alle logischen Kerne, Bereich 1 bis dahin; das Feld klemmt Eingaben darauf). Help öffnet die Doku in der App, Open Project… und Save Project… öffnen und speichern die Projektdatei (`docs/formats.md`). About öffnet den About-Dialog (Version, Lizenz GPL-3.0-or-later, Link zum Quellcode, Ansicht der Lizenzen der Bestandteile; auf dem Mac öffnet ihn auch der Eintrag About Siderea Planets der Menüleiste) |
 | Werkzeugleiste, Platz | | Die Werkzeugleiste muss bei der Mindestbreite von 1120 px in allen fünf Sprachen und auf allen Plattformen ohne Abschneiden, Überlappen und waagerechtes Scrollen passen (unter Windows und Linux mit Menü Settings und Feld CPUs ist sie die breiteste; Französisch braucht ohne Maßnahme rund 1510 px). Passt sie nicht, **verlieren Schaltflächen ihre Beschriftung und zeigen nur das Icon**, eine nach der anderen, die unwichtigste zuerst: Label des Felds CPUs, New Window, About, Help, Save Project…, Open Project…, New Project, zuletzt Cancel und Pause gemeinsam (`COLLAPSE_ORDER` in `app/src/logic/toolbarFit.ts`). Select Recording… und die Menüs Recent Recordings und Settings behalten ihren Text. Ein Icon-Knopf ist 42 px breit, hat den Tooltip des Textknopfs und die Beschriftung als `aria-label` (aus `t()`). About, Cancel und Pause haben dafür ein eigenes Icon (Info-Kreis, Kreuz, Pause bzw. Play), das nur im reduzierten Zustand erscheint. Die Entscheidung trifft `Toolbar.vue` selbst: ein `ResizeObserver` auf der Werkzeugleiste (und ein Watch auf Sprache, Pause/Resume und laufende Berechnung) startet immer bei den vollen Beschriftungen, erhöht die Stufe, bis `scrollWidth <= clientWidth` gilt (`fitLevel`), und kehrt so bei breiterem Fenster von selbst zu den Texten zurück. Die Messläufe steuert `createFitRunner` in `app/src/logic/toolbarFit.ts`: startet ein neuer Lauf, bevor der vorige fertig ist (schnelles Ziehen am Fenster, Sprachwechsel), wird der ältere verworfen, und nur der neueste setzt die Stufe. In breiten Fenstern sieht die Leiste daher aus wie zuvor. Übersetzungen werden dafür nicht gekürzt |
-| Schrittleiste | 40 px | Die sieben Schritte als Pillen (siehe [Schrittleiste](#schrittleiste)). Rechts Dateiname, Größe, Frame-Zahl und Codec in `--muted` („1024×680 · 10 frames · DIB“), wird bei Platzmangel mit „…“ gekürzt, die Pillen nie |
-| Arbeitsbereich | Rest | Linkes Panel fest 272 px mit dem offenen Schritt (siehe [Schrittpanel](#schrittpanel)), Bildbereich füllt den Rest, rechtes Panel 248 px nur im Schritt Wavelets. Panels scrollen senkrecht, wenn das Fenster zu niedrig ist; der Fuß des linken Panels mit der Aktion bleibt stehen |
-| Frame-Leiste | 40 px | Nur in den Schritten Alignpoints, Align und Best Frames |
-| Statusleiste | 28 px | Immer sichtbar |
+| Schrittleiste | `--bar` | Die sieben Schritte als Pillen (siehe [Schrittleiste](#schrittleiste)). Rechts Dateiname, Größe, Frame-Zahl und Codec in `--muted` („1024×680 · 10 frames · DIB“), wird bei Platzmangel mit „…“ gekürzt, die Pillen nie |
+| Arbeitsbereich | Rest | Linkes Panel fest 320 px (`--side`) mit dem offenen Schritt (siehe [Schrittpanel](#schrittpanel)), Bildbereich füllt den Rest, rechtes Panel 248 px nur im Schritt Wavelets. Panels scrollen senkrecht, wenn das Fenster zu niedrig ist; der Fuß des linken Panels mit der Aktion bleibt stehen |
+| Frame-Leiste | `--bar` | Nur in den Schritten Alignpoints, Align und Best Frames |
+| Statusleiste | `--status` | Immer sichtbar |
 
 Startgröße des Fensters auf allen Plattformen 1280×800, Mindestgröße 1120×600. Darunter wird nichts umgebrochen oder ausgeblendet.
 
@@ -158,17 +165,15 @@ Das Fenster ist auf allen Plattformen dasselbe; der Mac bekommt zusätzlich, was
   Nutzers nicht verdrängt.
 - **Tastenkürzel**: ⌘ auf dem Mac, Strg sonst (Tooltips nennen das Kürzel der Plattform; Help hat ⇧⌘H bzw. F1, auf einem Buchstaben und einer Funktionstaste, weil ⇧⌘/ auf einer deutschen Tastatur ⇧⌘ß wäre); Liste und Unterschiede (Schritte mit ⌥⌘1 bis
   ⌥⌘7 bzw. Alt+1 bis Alt+7) stehen auf der Anwenderseite *Menus and settings*.
-- **Thema**: Auf dem Mac folgt das Fenster dem Erscheinungsbild von macOS, auch während es läuft; der Eintrag Theme im Menü Settings entfällt dort.
-  Sonst wählt man Dark oder Light, die Wahl wird gemerkt.
+- **Thema**: Auf dem Mac folgt das Fenster dem Erscheinungsbild von macOS (Dunkel oder Hell), auch während es läuft; der Eintrag Theme im Menü Settings entfällt dort,
+  Rotlicht schaltet das Häkchen „Red Light“ im Settings-Fenster ein. Sonst wählt man im Menü Theme Dark, Light oder Red Light, die Wahl wird gemerkt.
 - **Bildbereich**: Unter Windows und Linux zoomt das Mausrad um den Zeiger. Auf dem Mac verschiebt Scrollen (Trackpad, Mausrad) das Bild; Zoomen
   geht mit gedrückter Option- oder Cmd-Taste plus Scrollen und mit der Zwei-Finger-Geste (Pinch). Ein Doppelklick (Doppeltippen) schaltet
   zwischen Fit und 100 % um, um den Zeiger; das Doppeltippen mit zwei Fingern (Smart Zoom) schickt die Web-View der Mac-App nicht an die Seite.
   Zeiger: offene Hand über dem Bild (geschlossene beim Ziehen), Fadenkreuz beim Aufziehen einer Region oder eines Zuschnitts, Pfeil des
   Rands oder der Ecke am Zuschnitt (`cropCursor` in `app/src/logic/crop.ts`), Pfeil ohne Bild.
-- **Fokus, Zahlenfeld, Regler**: Auf dem Mac (Klasse `mac` auf `<html>`, `app/src/styles.css`) zeigt der Fokus den weichen Ring des Systems
-  (3 px in `--focus-ring`, ohne Abstand), das Zahlenfeld trägt ihn rundherum und hat Pfeile als Winkel ohne Trennlinie, und der Regler
-  hat einen weißen runden Griff mit weichem Schatten; die Spur bleibt unverändert, siehe „Regler“. Das Zahlenfeld meldet sich der
-  Sprachausgabe als Spinbutton mit Wert und Grenzen, die Statusleiste hat einen Fortschrittsbalken mit Wert und eine Meldung als `status`.
+- **Sprachausgabe**: Das Zahlenfeld meldet sich als Spinbutton mit Wert und Grenzen, die Statusleiste hat einen Fortschrittsbalken mit Wert und eine
+  Meldung als `status`. Fokusring, Zahlenfeld und Regler sehen auf allen Plattformen gleich aus, siehe [Komponenten](#komponenten).
 - Doppelklick auf eine Projektdatei im Finder und „Öffnen mit“ öffnen das Projekt, ebenso das Ablegen einer Aufnahme oder Projektdatei auf dem Fenster.
   Unter Windows (NSIS, `tauri.windows.conf.json`) und Linux (.desktop und MIME-Typ `application/x-sidereaplanets-project`, `tauri.linux.conf.json`,
   `app/src-tauri/linux/`) trägt der Installer dieselbe Zuordnung ein; die Datei kommt als Kommandozeilenargument (Pfad oder `file://`-Adresse,
@@ -183,16 +188,18 @@ Das Fenster ist auf allen Plattformen dasselbe; der Mac bekommt zusätzlich, was
 
 | Art | Aussehen | Einsatz |
 |---|---|---|
-| Standard | `--raised`, Umriss `--line-strong`, Höhe `--h-btn`, Radius `--r` | Save Image im erledigten Schritt Stack, Update Preview, Load Scheme… und alle übrigen |
-| Gefüllt | `--accent` mit `--on-accent`, Gewicht 600 | die Aktion des offenen Schritts im Fuß des Schrittpanels (Select Recording…, Set Alignpoints, Align, Keep Best Frames, Stack, Do All, Save Image) oder „Continue: ‹Schritt› ›“; Cancel während einer Berechnung |
+| Standard | `--raised`, Umriss `--line-strong`, Höhe `--h-btn`, Radius `--r`, kräftiges Gewicht | Save Image im erledigten Schritt Stack, Update Preview, Load Scheme… und alle übrigen |
+| Gefüllt | `--accent` mit `--on-accent` | die Aktion des offenen Schritts im Fuß des Schrittpanels (Select Recording…, Set Alignpoints, Align, Keep Best Frames, Stack, Do All, Save Image) oder „Continue: ‹Schritt› ›“; Cancel während einer Berechnung |
 | Umrandet | durchsichtig, Umriss `--line-strong`, Hover `--raised` | alle Schaltflächen der Werkzeugleiste außer Cancel und Pause: Select Recording…, die Menüs (mit Pfeil nach unten), New Project, New Window, Open Project… und Save Project… (mit Icon), Help (mit Icon), About. Der Umriss zeigt, welches Icon und welcher Text zu welcher Schaltfläche gehören |
 | Ohne Rahmen | durchsichtig, Hover `--raised` | Show am Bild |
 | Textlink | `--accent-ink`, ohne Fläche | Aktionen in Gruppenköpfen: Keep, Reset |
-| Umschalter | gedrückt: `--accent-soft`, Umriss `--accent`, Text `--accent-ink` | Adjustments-Raster, Adjust ›, Before/After |
-| Gesperrt | Text `--off`, Umriss `--line`, keine Fläche | jede Art, auch die gefüllte |
-| Läuft | gesperrt, Text `--text`, Umriss `--accent`, davor ein drehender Kreis (12 px, `--accent`, langsamer bei reduzierter Bewegung) | die Aktion, deren Berechnung gerade läuft (Fuß des Schrittpanels, Update Preview) |
+| Umschalter | gedrückt (`aria-pressed`): auf `--accent-soft`, Text `--accent-ink`, ohne Umriss | Adjustments-Raster, Adjust ›, Before/After |
+| Gesperrt | die ganze Schaltfläche gedimmt (`--o-disabled`) | jede Art, auch die gefüllte |
+| Läuft | gesperrt, aber voll deckend, Text `--text`, Umriss `--accent`, davor ein drehender Kreis (`--accent`, langsamer bei reduzierter Bewegung) | die Aktion, deren Berechnung gerade läuft (Fuß des Schrittpanels, Update Preview) |
 
-Icons sind Linienbilder auf 16×16 px, Strich 1,5 px mit runden Enden, Farbe `--muted` (Hover `--text`), ohne Füllung. Ausnahme: die
+Gedrückt (Maustaste unten) liegt eine Schaltfläche auf `--o-pressed`.
+
+Icons sind Linienbilder auf einem 16er-Raster, Strich `--icon-stroke` mit runden Enden, Farbe `--icon` (Hover: Textfarbe), ohne Füllung. Ausnahme: die
 Icons von Cancel und Pause (reduzierter Zustand der Werkzeugleiste) folgen der Textfarbe des Knopfs (`currentColor`), damit sie auch auf dem
 gefüllten Cancel lesbar bleiben.
 Sie stehen links vom Text. Immer sichtbar sind fünf: New Project, ein Blatt mit Plus; New Window, ein Fenster mit Plus daneben; Help, ein
@@ -200,19 +207,20 @@ aufgeschlagenes Buch (Doku, nicht Info); Open Project…, eine Mappe; Save Proje
 Zustand der Werkzeugleiste, dann statt des Texts: About, ein Kreis mit i; Cancel, ein Kreuz; Pause, zwei Striche (im Pausenzustand ein
 Dreieck für Weiter). Die SVG-Pfade stehen in `app/src/components/Toolbar.vue` (Pfade für Open und Save `M1.5 3.5h4l1.5 1.5h7.5v7.5h-13z` und `M2.5 2.5h8l3 3v8h-11zM5 2.5v3.5h5V2.5M5 13.5v-4h6v4`).
 
-Pro Zeile ist höchstens eine Schaltfläche gefüllt. Rot kommt nicht vor: Save Image ist eine Standard-Schaltfläche, weil Rot Gefahr bedeutet.
+Pro Zeile ist höchstens eine Schaltfläche gefüllt. Gefahr trägt `--danger`, immer zusammen mit dem Text, nie allein als Farbe: Fehlermeldungen in der
+Statusleiste und im Update-Dialog, und die bestätigende Schaltfläche des Verwerfen-Dialogs (`.btn.danger`, Text in `--danger`, nie die gefüllte
+Hauptaktion). Save Image ist eine Standard-Schaltfläche.
 
 ### Schrittleiste
 
-Eine Zeile (40 px, `--panel`, Linie unten in `--line`, Innenabstand 12 px) mit den sieben Schritten **Open ·
-Alignpoints · Align · Best Frames · Stack · Wavelets · Save**. Jeder Schritt ist eine Pille (Höhe 28 px, Radius 14 px,
-Innenabstand 4 px links und 10 px rechts, Text 13 px) mit seiner Nummer in einem Kreis (18 px, Ziffer 11 px, Gewicht
-600). Zwischen zwei Pillen steht eine waagerechte Linie (14 px breit, 1 px, `--line-strong`; nach einem erledigten
-Schritt `--ok`).
+Eine Zeile (Höhe `--bar`, auf `--chrome`) mit den sieben Schritten **Open ·
+Alignpoints · Align · Best Frames · Stack · Wavelets · Save**. Jeder Schritt ist eine „Pille“ (der eingeführte Name des Elements; kein Vollradius, sondern ein
+Bedienelement mit Radius `--r` und Höhe `--h-btn`, Text `--fs`) mit seiner Nummer in einem runden Kreis (Ziffer `--fs-xs`, kräftig). Zwischen zwei Pillen
+steht eine waagerechte Linie in `--line-strong` (nach einem erledigten Schritt `--ok`).
 
 | Zustand der Pille | Aussehen | Verhalten |
 |---|---|---|
-| angezeigt (der Schritt im Panel) | Fläche `--accent-soft`, Text `--accent-ink`, Gewicht 600, Kreis `--accent` mit Ziffer `--on-accent` | — |
+| angezeigt (der Schritt im Panel) | Fläche `--accent-soft`, Text `--accent-ink`, kräftig, Kreis `--accent` mit Ziffer `--on-accent` | — |
 | erledigt | ohne Fläche, Text `--text`, Kreis `--ok` mit Haken statt Ziffer | anklickbar, öffnet den Schritt; Tooltip nennt Schritt und Ergebnis („Alignpoints · 82 points“) |
 | möglich, noch nicht erledigt | ohne Fläche, Text `--text`, Kreis mit Umriss `--line-strong` und Ziffer `--muted` | anklickbar |
 | noch nicht möglich | Text `--off`, Kreis mit Umriss `--line`, Ziffer `--off` | nicht anklickbar, Tooltip nennt die Aktion des nächsten offenen Schritts („Run Align first“), ohne Aufnahme „Open a recording first“ |
@@ -228,23 +236,23 @@ Welcher Schritt erledigt, möglich oder gesperrt ist, steht unter [Zustände](#z
 Das linke Panel zeigt nur den angezeigten Schritt, von oben nach unten:
 
 1. **Ergebniszeile des vorigen Schritts**, nur wenn der angezeigte Schritt der nächste offene ist: Haken und Text in
-   `--ok`, 12 px, z. B. „✓ Alignpoints · 82 points“.
-2. **Kopf**: „Step n of 7“ (12 px, `--muted`), darunter der Name des Schritts (15 px, Gewicht 600), darunter ein Satz,
-   was der Schritt tut (12 px, `--muted`, Zeilenhöhe 17 px). Die Sätze stehen unter [Bildschirme](#bildschirme).
+   `--ok`, `--fs-s`, z. B. „✓ Alignpoints · 82 points“.
+2. **Kopf**: „Step n of 7“ (`--fs-s`, `--muted`), darunter der Name des Schritts (`--fs-l`, kräftig), darunter ein Satz,
+   was der Schritt tut (`--fs-s`, `--muted`). Die Sätze stehen unter [Bildschirme](#bildschirme).
 3. **Wichtige Einstellungen** des Schritts, gebaut aus den üblichen Komponenten (Zeilen, Zahlenfelder, Regler,
    Häkchen, Segmente), ohne eigene Gruppenüberschrift, wenn es nur eine Gruppe ist.
-4. **Advanced**: eine Zeile „▸ Advanced“ (Gewicht 500) mit „n more settings“ rechts in `--muted`; ein Klick klappt die
+4. **Advanced**: eine Zeile „▸ Advanced“ (kräftig) mit „n more settings“ rechts in `--muted`; ein Klick klappt die
    übrigen Einstellungen des Schritts auf („▾ Advanced“). Dort stehen sie vollständig, mit ihren Gruppenüberschriften.
    Kein Element aus `docs/ui.md` geht verloren. Aufgeklappt bleibt aufgeklappt, bis man es zuklappt
    (je Schritt im Browser-Speicher der App gemerkt, auch nach einem Neustart; nicht in der Projektdatei).
    Das Häkchen **Settings > Show Advanced Controls** klappt beim Setzen die Advanced-Bereiche aller Schritte auf; danach
    lässt sich jeder Bereich einzeln zu- und wieder aufklappen. Entfernt man das Häkchen, bleiben die Bereiche, wie sie sind.
-5. **Fuß** (unten im Panel, scrollt nicht mit, Linie oben in `--line`, Innenabstand 12 px):
+5. **Fuß** (unten im Panel, scrollt nicht mit, Haarlinie oben, Panelabstand `--s-12`):
    - offener Schritt: die Aktion als gefüllte Schaltfläche in voller Breite; darunter
-     „Then: ‹nächster Schritt›“ (12 px, `--muted`). Weitere Aktionen des Schritts (Update Preview im Schritt Wavelets) stehen
+     „Then: ‹nächster Schritt›“ (`--fs-s`, `--muted`). Weitere Aktionen des Schritts (Update Preview im Schritt Wavelets) stehen
      als Standard-Schaltflächen in derselben Zeile links daneben.
    - erledigter, wieder geöffneter Schritt: oben das Ergebnis in `--ok`, darunter „‹Aktion› Again“ als
-     Standard-Schaltfläche in voller Breite, darunter in 12 px `--muted` „Running it again discards the results of the
+     Standard-Schaltfläche in voller Breite, darunter in `--fs-s` `--muted` „Running it again discards the results of the
      later steps.“ (nur, wenn es Schritte danach gibt, die etwas verwerfen würden), zuletzt gefüllt „Continue: ‹nächster offener
      Schritt› ›“.
    - noch nicht möglicher Schritt kommt nicht vor, er lässt sich nicht öffnen.
@@ -270,7 +278,7 @@ Die Ergebnistexte:
 ### Show am Bild
 
 Die Häkchen, die bestimmen, was das Bild und die Karten zeigen, liegen in einem Menü **Show ▾** oben rechts im Bildbereich, 10 px vom
-Rand, als Schaltfläche ohne Rahmen auf `--canvas-chrome` mit Text `--on-canvas`. Je nach Schritt enthält es:
+Rand, als Schaltfläche ohne Rahmen auf einer Platte (`--canvas-chrome`, `--canvas-line`) mit Text `--on-canvas`. Je nach Schritt enthält es:
 
 | Schritte | Einträge |
 |---|---|
@@ -283,23 +291,23 @@ available yet“ am Ende des Menüs. Im Schritt Open gibt es kein Show. Die schw
 
 Links oben im Bildbereich steht in derselben Art, aber nicht anklickbar, was das Bild zeigt: „Frame ‹n› of ‹N›“,
 „Stack of ‹n› frames“ oder „Sharpened stack“. Im Schritt Wavelets steht links neben Show der Umschalter **Adjust ›**
-(gleiche Form, gedrückt mit Umriss und Text in `--accent`).
+(gleiche Form, gedrückt wie jeder Umschalter).
 
-Text auf dem Bildbereich steht in `--on-canvas` (Hinweise wie „Select a recording or drop a video or images here“ mit 60 % Deckkraft),
-nie in `--muted` oder `--accent-ink`: Der Bildbereich ist in beiden Themen dunkel, diese Töne wären im hellen Thema
-unlesbar. Ohne geladene Aufnahme fehlen Bildname, Show und Zoom-Leiste; es steht nur der Hinweis.
+Text auf dem Bildbereich steht in `--on-canvas` (Hinweise wie „Select a recording or drop a video or images here“ in `--on-canvas-muted`),
+nie in `--muted` oder `--accent-ink`: Der Bildbereich ist in jedem Erscheinungsbild dunkel, diese Töne wären im hellen unlesbar. Ohne geladene Aufnahme fehlen Bildname, Show und Zoom-Leiste; es steht nur der Hinweis.
 
 ### Häkchen und Auswahl
 
 Native Checkboxen und Radiobuttons mit `accent-color: var(--accent)`, Beschriftung rechts daneben, Zeilenhöhe
-23 px. Gesperrt: Beschriftung in `--off`. Radiogruppen stehen untereinander; ihr Name steht als
-Zwischenüberschrift (12 px, `--muted`) darüber, ohne Rahmen um die Gruppe.
+`--h-field`. Gesperrt: Beschriftung in `--off`. Radiogruppen stehen untereinander; ihr Name steht als
+Zwischenüberschrift (`--fs-s`, `--muted`) darüber, ohne Rahmen um die Gruppe.
 
 ### Zahlenfeld
 
-Feld in `--field` mit rechtsbündigem Wert und zwei kleinen Pfeiltasten rechts. Höhe `--h-field`, Breite 66 px
-(Ausnahmen: 84 px bei vierstelligen Werten, 46–56 px in engen Zeilen). Fokus färbt den Umriss in `--accent`.
-Das Feld steht rechts in der Zeile, die Beschriftung links. Gesperrt: 45 % Deckkraft und Wert in `--off`, auch
+Feld in `--field` mit Umriss `--line-strong`, Höhe `--h-field`, Standardbreite `--w-num` (Ausnahmen: 84 px bei vierstelligen Werten, 46–56 px in engen
+Zeilen), der Wert rechtsbündig in `--font-mono`. Die Pfeiltasten rechts sind zwei Winkel (Chevrons), als Striche gezeichnet, auf jeder Plattform gleich:
+keine gefüllten Dreiecke und keine Trennlinie. Fokus: der Ring (`--focus-w` in `--accent`, Abstand `--focus-offset`) geht um das ganze Feld.
+Das Feld steht rechts in der Zeile, die Beschriftung links. Gesperrt: `--o-disabled` und Wert in `--off`, auch
 außerhalb einer Zeile (Limit Setup) und wenn nur das Panel darum gesperrt ist.
 
 Dezimaltrenner ist der Punkt. Nachkommastellen: Denoise 2, Sharpen 3, der Wert eines Layer-Reglers (als Text rechts neben dem Regler) 1,
@@ -307,21 +315,21 @@ Faktoren 1, Gamma 2, Verschiebung in RGB Align 2, Clip in Histogram 1, alles and
 
 ### Regler
 
-Spur 4 px hoch in `--line-strong`, Griff 14 px rund in `--accent` (auf dem Mac 16 px weiß mit weichem Schatten, siehe Plattformen). Die Spur wird links vom Griff nicht eingefärbt,
+Spur in `--line-strong`, Griff rund in `--knob` mit Umriss `--line-strong`, auf jeder Plattform gleich. Die Spur wird links vom Griff nicht eingefärbt,
 weil mehrere Regler keinen natürlichen Nullpunkt am linken Rand haben (Ebenen: −5.0 … 100.0, Brightness: −512 … 512).
-Ein Regler ohne Bereich (Threshold vor Set Alignpoints) steht bei 45 % Deckkraft.
+Ein Regler ohne Bereich (Threshold vor Set Alignpoints) steht auf `--o-disabled`.
 
 ### Segmente
 
-Zusammenhängende Schaltflächen in einem gemeinsamen Umriss. Zwei Einsätze:
+Ein Feld (`--field`, Umriss `--line-strong`, Radius `--r`, Höhe `--h-btn`) mit den Segmenten darin, ohne Trennlinien. Zwei Einsätze:
 
 - als Auswahl aus zwei Möglichkeiten: Layer spacing (Dyadic (2^n) · Linear), Wavelet filter (Default · Gaussian).
-  Gewählt: `--accent-soft` mit Text in `--accent-ink`.
+  Gewählt: `--accent-soft` mit Text in `--accent-ink`, kräftig.
 - als Gruppe verwandter Aktionen: No Align · Scan Frames; Remember · Restore · Difference.
 
 ### Menüs
 
-Öffnen unter ihrer Schaltfläche, Fläche `--raised`, Radius `--r-l`, Schatten. Einträge 28 px hoch, Hover
+Öffnen unter ihrer Schaltfläche, Fläche `--raised`, Umriss `--line-strong`, Radius `--r-l`, `--shadow`. Einträge `--h-field` hoch, Hover
 `--accent-soft`. Ein Eintrag ist entweder eine Aktion, ein Häkchen, oder zeigt rechts seinen aktuellen Wert mit
 „›“ für ein Untermenü. Trennlinien gruppieren. Escape und ein Klick daneben schließen.
 
@@ -335,7 +343,7 @@ Speichern-Dialog des Betriebssystems für genau diesen Typ. Der Typ steht vor de
 Mit ⌘S bzw. Strg+S speichert die App im zuletzt gewählten Dateityp, ohne die Auswahl zu zeigen.
 
 **Settings** enthält: **Preview Area** (Untermenü, Größe des Quadrats in der Bildmitte, das die Vorschau im Schritt Wavelets rechnet: 2048 · 1024 · 512 ·
-256 · 128 px im Quadrat), **Theme** (Dark · Light; auf dem Mac entfällt der Eintrag, siehe [Plattformen](#plattformen)), **Show Advanced Controls**,
+256 · 128 px im Quadrat), **Theme** (Dark · Light · Red Light; auf dem Mac entfällt der Eintrag, siehe [Plattformen](#plattformen)), **Show Advanced Controls**,
 **Show CPU and Memory Usage**, darunter getrennt unter der Zwischenzeile „Not available yet“ die gedimmten Einträge ohne Wirkung (Automatic Processing,
 Autodetect Color/BW, Luminance Setting, Stretch FIT/TIFF, Play Sounds, Swap Red/Blue Channel, Wait When Loading a Single Image, Maximize During Messages, Save
 to Subdir, Bias Subtract). Einträge mit „›“ öffnen ihr Untermenü als Flyout rechts neben dem Eintrag (bei Hover oder
@@ -343,18 +351,20 @@ Fokus), gleiche Fläche wie das Menü; darin stehen Häkchen oder eine Auswahl.
 
 ### Panels und Gruppen
 
-Panels haben keinen eigenen Kopf mit Minimieren/Maximieren. Eine Gruppe beginnt mit ihrer Überschrift (Gewicht 600)
-und ist von der nächsten durch eine Linie in `--line` getrennt. Innenabstand des Panels 12 px. Aktionen, die zur Gruppe gehören
+Panels haben keinen eigenen Kopf mit Minimieren/Maximieren. In den Seitenpanels ist die Überschrift einer Gruppe ein Streifen über die ganze Panelbreite
+auf `--chrome` (Zeilenhöhe `--h-row`, `--fs-s`, kräftig, `--muted`) mit einer Haarlinie darüber und darunter; im Settings-Fenster bleiben die Gruppenköpfe
+schlichter kräftiger Text. Innenabstand des Panels `--s-12`. Aktionen, die zur Gruppe gehören
 (Keep und Reset bei Contrast/Brightness), stehen als Textlinks rechts in der Gruppenüberschrift.
 
-Scrollbalken (Panels, Seitenliste der Doku, Text) sind schmal: 10 px breit, ohne Pfeilknöpfe, Spur durchsichtig, Griff in
-`--line-strong` mit Radius 5 px, beim Überfahren `--off`. Der Standardbalken von Windows kommt nirgends vor; er würde
+Scrollbalken (Panels, Seitenliste der Doku, Text) sind schmal: Griff `--s-6` breit mit `--s-2` Luft auf beiden Seiten, ohne Pfeilknöpfe, Spur durchsichtig, Griff in
+`--line-strong` mit Radius `--r`, beim Überfahren `--off`. Der Standardbalken von Windows kommt nirgends vor; er würde
 außerdem 17 px der 320 px des Panels kosten und Beschriftungen wie „Min. distance between points (px)“ umbrechen.
 
 ### Schwebende Karten
 
 Frame List, Quality Graph und Alignpoints Used for Stacking liegen als Karten
-oben rechts über dem Bild, untereinander gestapelt, 236 px breit, mit Titel und Schließen-Kreuz. Sichtbar sind sie,
+oben rechts über dem Bild, untereinander gestapelt, 236 px breit, mit Titel und Schließen-Kreuz. Sie sind undurchsichtig: `--panel`,
+Umriss `--line-strong`, Radius `--r-l`, `--shadow`, ohne Unschärfe und ohne Transparenz. Sichtbar sind sie,
 solange das zugehörige Häkchen im Menü Show gesetzt ist; das Kreuz nimmt das Häkchen heraus. Lange Listen scrollen in der Karte.
 Die Karten sind nicht verschiebbar.
 
@@ -362,20 +372,20 @@ Die Karten sind nicht verschiebbar.
   mit dem Wert rechts.
 - Go to Best Frame: zweite Zeile der Karte unter den drei Schaltflächen, kompakte
   Standardschaltfläche über die volle Kartenbreite, bis Align gelaufen ist gesperrt; Wirkung siehe „4 Best Frames“.
-- Quality Graph: Liniendiagramm, Quality in `--accent`, Difference in `--info`, Legende darunter. Vor Align steht
+- Quality Graph: Liniendiagramm, Quality in `--accent`, Difference in `--series-2` (im Rotlicht gestrichelt, damit sich die Linien auch ohne Farbe unterscheiden), Legende darunter. Vor Align steht
   ein Hinweis statt leerer Achsen.
 
 ### Rückfrage vor dem Verwerfen
 
-`app/src/components/DiscardDialog.vue` (PLANETS-30), gebaut wie der Update-Dialog (Hintergrund `rgba(0,0,0,.5)`, z-Index 110 über den
-anderen Dialogen, Karte 440 px, Innenabstand 16 px, Zeilenabstand 8 px). Er erscheint, wenn die Aufnahme gewechselt, das Fenster
+`app/src/components/DiscardDialog.vue` (PLANETS-30), gebaut wie der Update-Dialog (Hintergrund `--scrim`, z-Index 110 über den
+anderen Dialogen, Karte `--w-dialog` breit). Er erscheint, wenn die Aufnahme gewechselt, das Fenster
 geschlossen (Schließen-Knopf, Alt+F4, ⌘W) oder die App beendet wird (Mac: Quit Siderea Planets, ⌘Q) und das Fenster ein Ergebnis hält,
 das in keiner Datei steht: der Stack, den *Save Image* nicht geschrieben hat, oder das geschärfte Bild nach Do All (`logic/discard.ts`).
 
-- Kopf „Discard the unsaved result?“ (15 px, Gewicht 600), darunter in `--muted` ein Satz, der das Ergebnis und die Folge nennt
+- Kopf „Discard the unsaved result?“ (`--fs-l`, kräftig), darunter in `--muted` ein Satz, der das Ergebnis und die Folge nennt
   („The stack has not been saved. Closing the window discards it. Use Save Image to keep it.“).
-- Fuß, rechtsbündig: **Cancel** (Hauptschaltfläche in `--accent`, beim Öffnen fokussiert, Escape und Klick auf den Hintergrund) und die
-  Schaltfläche, die verwirft und weitermacht: **Discard and Open**, **Discard and Close** oder **Discard and Quit** (Standard, nicht gefüllt).
+- Fuß, rechtsbündig: **Cancel** (Hauptschaltfläche in `--accent`, beim Öffnen fokussiert, Escape und Klick auf den Hintergrund) und ganz rechts die
+  Schaltfläche, die verwirft und weitermacht: **Discard and Open**, **Discard and Close** oder **Discard and Quit** (`.btn.danger`: Text in `--danger`, nicht gefüllt).
 - Solange er offen ist, erreichen weder Tastenkürzel noch Menüleiste das Fenster dahinter; ein zweites Quit stellt die Frage nicht noch einmal.
 - Kein Ergebnis in Gefahr: kein Dialog. Das gilt vor dem Stack, nach dem Speichern des Stacks (solange danach nichts geschärft wurde) und nach
   dem Speichern des geschärften Bildes. Das Fenster meldet dem Rust-Teil, ob es etwas hält (`set_unsaved_results`); der hält das Schließen
@@ -384,22 +394,22 @@ das in keiner Datei steht: der Stack, den *Save Image* nicht geschrieben hat, od
 
 ### Update-Dialog
 
-`app/src/components/UpdateDialog.vue` (PLANETS-13), modal wie der About-Dialog: Hintergrund `rgba(0,0,0,.5)` über dem ganzen Fenster
-(z-Index 100), Karte 480 px breit auf `--panel` mit Umriss `--line-strong`, Radius `--r-l` und Schatten, Innenabstand 16 px, Abstand
-der Zeilen 8 px. Er erscheint, wenn die Suche beim Start oder Check for Updates… eine neuere Version findet.
+`app/src/components/UpdateDialog.vue` (PLANETS-13), modal wie der About-Dialog: Hintergrund `--scrim` über dem ganzen Fenster
+(z-Index 100), Karte `--w-dialog` breit auf `--panel` mit Umriss `--line-strong`, Radius `--r-l` und `--shadow`, Innenabstand `--s-24` (unten `--s-16`).
+Er erscheint, wenn die Suche beim Start oder Check for Updates… eine neuere Version findet. Die breite Ansicht des About-Dialogs (Lizenzen) ist `--measure` breit.
 
-- Kopf: „Siderea Planets ‹Version› is available“ (15 px, Gewicht 600), darunter „You have version ‹aktuelle›.“ in `--muted`.
-- „What’s new“ (Überschrift 12 px, `--muted`) und darunter die Release-Notes als reiner Text in einem Feld (`--field`, Umriss `--line`,
+- Kopf: „Siderea Planets ‹Version› is available“ (`--fs-l`, kräftig), darunter „You have version ‹aktuelle›.“ in `--muted`.
+- „What’s new“ (Überschrift `--fs-s`, `--muted`) und darunter die Release-Notes als reiner Text in einem Feld (`--field`, Umriss `--line`,
   höchstens 220 px hoch, scrollt, per Tab erreichbar). Sie kommen von der Release-Seite und werden nie als HTML gedeutet. Ohne Notes
   steht dort „This release has no notes.“ in `--muted`.
 - Fuß, rechtsbündig: **Skip This Version** (Textschaltfläche, ganz links), **Later** (Standard) und **Install and Restart**
   (Hauptschaltfläche in `--accent`, beim Öffnen fokussiert; ist sie gesperrt, bekommt Later den Fokus). Escape heißt Later; Tab bleibt
-  im Dialog.
+  im Dialog. Braucht eine Sprache mehr Platz, bricht die Reihe der Schaltflächen um.
 - Zustände: *Gesperrt* während einer Berechnung (Tooltip „A calculation is running. …“) und wenn sich die Installation nicht selbst
-  aktualisieren kann (.deb, portable EXE unter Windows, erkannt am fehlenden `uninstall.exe` neben dem Programm): dann steht zusätzlich ein Hinweis im Stil der Hinweiszeile (`--accent-soft`, 3 px Streifen links) mit
-  der Adresse der Release-Seite. *Installiert gerade*: alle drei Schaltflächen gesperrt, darüber „Downloading… ‹n›%“ mit 6-px-Balken
+  aktualisieren kann (.deb, portable EXE unter Windows, erkannt am fehlenden `uninstall.exe` neben dem Programm): dann steht zusätzlich ein Hinweis im Stil der Hinweiszeile (`--accent-soft`, Streifen links in `--accent`) mit
+  der Adresse der Release-Seite. *Installiert gerade*: alle drei Schaltflächen gesperrt, darüber „Downloading… ‹n›%“ mit Balken (`--s-6` hoch)
   in `--accent` auf `--raised`, bei unbekannter Größe „Downloading…“; läuft noch eine Berechnung, „Waiting for the calculation to finish…“
-  ohne Balken. *Fehler*: derselbe Hinweis mit dem Text, die Schaltflächen sind wieder frei.
+  ohne Balken. *Fehler*: derselbe Hinweis mit dem Text in `--danger` (zusammen mit dem Text, nie allein als Farbe), die Schaltflächen sind wieder frei.
 - Reihenfolge der Dialoge: Ist About offen, erscheint der Update-Dialog erst nach dessen Schließen. Solange einer von beiden offen ist,
   erreichen weder Tastenkürzel noch Menüleiste das Fenster dahinter; die Neu-Laden-Tasten bleiben im Release-Build trotzdem abgefangen.
 - Der Check hat zwei Einstiege: Check for Updates… in der Menüleiste (Mac, Menü Siderea Planets) bzw. im Menü Settings (Windows, Linux)
@@ -408,10 +418,11 @@ der Zeilen 8 px. Er erscheint, wenn die Suche beim Start oder Check for Updates�
 ### Bildbereich
 
 Hintergrund `--canvas`, das Bild mittig mit 12 px Rand eingepasst, ein kaum sichtbarer Umriss zeigt die Bildgrenze.
-Überlagerungen (Alignpoints, Preview Area als gestricheltes Rechteck in `--accent`) liegen deckungsgleich auf dem
+Überlagerungen (Alignpoints in `--ap-point`, `--ap-ring` und `--ap-shift`, Preview Area als gestricheltes Rechteck in `--accent`) liegen deckungsgleich auf dem
 Bild und zoomen mit.
 
-Die Zoom-Leiste unten mittig: − · aktueller Maßstab in Prozent der
+Beschriftung oben links, Zoom-Leiste und die Beschriftungen Before und After sind Platten: `--canvas-chrome` mit `--canvas-line`, Radius `--r-l`, `--blur` darunter,
+Schrift mono. Die Zoom-Leiste unten mittig: − · aktueller Maßstab in Prozent der
 Bildpixel (Klick setzt 100 %) · + · Fit, in den Schritten Wavelets und Save zusätzlich der Umschalter **Before/After**, der das
 unbearbeitete Summenbild zeigt. Zoomen und Verschieben mit Maus oder Trackpad (siehe [Plattformen](#plattformen)); Ziehen verschiebt. Das Bild folgt der Größe der Fläche, bis der Nutzer zoomt oder
 verschiebt (ein Klick ohne Bewegung zählt nicht); bei jedem Schrittwechsel wird es neu eingepasst, weil sich die Fläche mit
@@ -420,12 +431,11 @@ Frame-Leiste und rechtem Panel ändert.
 **View Compare** (die Schaltfläche des Adjustments-Panels): teilt das Bild im Schritt Wavelets
 an einer senkrechten **Trennlinie** in zwei Hälften: links das Summenbild ohne alles (**Before**), rechts das Bild mit Schärfung und
 Karten (**After**, das, was der Bildbereich sonst zeigt). Beide Hälften haben denselben Zoom und dieselbe Lage, es ist ein Bild in zwei
-Ausschnitten. Die Linie ist 2 px breit, `--on-canvas` mit 90 % Deckkraft und Schatten, in der Mitte der Griff: eine schwarze Kapsel
-(75 %, 22 × 28 px) mit `--accent`-Rand und zwei Pfeilen in `--accent`. Der Griff und ein 30 px breiter Streifen um die Linie sind
+Ausschnitten. Die Linie ist `--s-2` breit in `--on-canvas`, in der Mitte der Griff: ein Bedienelement mit Radius `--r` (keine Kapsel), `--accent`-Rand und zwei Pfeilen in `--accent`. Der Griff und ein `--s-32` breiter Streifen um die Linie sind
 ziehbar (Cursor ↔); der Rest des Bildbereichs verschiebt weiter das Bild. Die Linie sitzt bei einem Anteil der Breite des Bildbereichs
 (Start 0,5, Grenzen 0,02 … 0,98), bleibt also beim Zoomen und Verschieben stehen; mit Fokus auf dem Griff stellen die Pfeiltasten sie in 5-%-Schritten ein.
-Die Beschriftungen **Before** und **After** stehen unten links und unten rechts im Bildbereich (Kapsel wie die Beschriftung oben
-links, 24 px hoch, 12 px Rand); eine Beschriftung verschwindet, wenn zwischen Linie und Rand weniger als 84 px bleiben. Solange die
+Die Beschriftungen **Before** und **After** stehen unten links und unten rechts im Bildbereich (Platte wie die Beschriftung oben
+links, 12 px Rand); eine Beschriftung verschwindet, wenn zwischen Linie und Rand weniger als 84 px bleiben. Solange die
 Teilung läuft, entfällt die Beschriftung oben links („Sharpened stack“). **Before/After** in der Zoom-Leiste zeigt weiterhin eines der
 beiden Bilder ganz: es beendet die Teilung, und die Schaltfläche View Compare beendet *Before*. Die beiden laufen nie zugleich. Nur
 im Schritt Wavelets; die Schaltfläche steht wie alle gedrückten Adjustments-Schaltflächen in `wavelet.functions` der Projektdatei, die
@@ -433,7 +443,7 @@ Lage der Linie nicht. Eine Seite-an-Seite-Variante (zwei Bildflächen) gibt es n
 
 ### Frame-Leiste
 
-Von links: Statuspunkt mit Text („Loaded“ blass, „Aligned“ kräftig in `--ok`), „Go to frame“ als Zahlenfeld, die Pfeile ← →, daneben der
+Höhe `--bar`, auf `--chrome`. Von links: Statuspunkt mit Text („Loaded“ blass, „Aligned“ kräftig in `--ok`), „Go to frame“ als Zahlenfeld, die Pfeile ← →, daneben der
 Play-Button (Dreieck, im Lauf zwei Balken als Pause; Tooltip mit „Space“), „Duration (s)“ als Zahlenfeld mit einer Nachkommastelle, ein Auswahlmenü für die Geschwindigkeit (1×, 2×, 5×, 10×), der Regler über alle
 Frames in voller Restbreite, rechts „Frame 5 of 10“.
 
@@ -446,9 +456,10 @@ weder ein Eingabefeld noch ein Button den Fokus hat. Der Ablauf liegt in `app/sr
 
 ### Statusleiste
 
-Sechs Felder, durch Linien getrennt, Schrift 12 px in `--muted`, Meldungen in `--text`:
+Höhe `--status`, auf `--chrome`. Sechs Felder, durch Linien getrennt, Schrift mono in `--fs-s` und `--muted`, Meldungen in `--text`, eine Fehlermeldung
+(„… failed: …“) in `--danger`, zusammen mit dem Text:
 
-1. Fortschrittsbalken (6 px hoch, `--accent`) mit Prozentzahl, 210 px breit
+1. Fortschrittsbalken (`--s-6` hoch, `--accent`) mit Prozentzahl, 210 px breit
 2. aktuelle Aktion, z. B. „Aligning frame: 4“
 3. Ergebnis, z. B. „Alignment finished“
 4. Position unter dem Mauszeiger in den Schritten Wavelets und Save, z. B. „X=200 Y=201 Stack=10“: das Pixel des angezeigten Bilds
@@ -464,7 +475,7 @@ ihre Breite, das Positionsfeld fehlt, solange es leer ist.
 Die Texte der Meldungen stehen im Frontend (`app/src`); der Ablauf, zu dem sie gehören, in `docs/workflow.md`.
 
 Ganz links, vor dem Fortschrittsbalken, steht die **Auslastung** der App: „CPU (12)“ mit der Last als Anteil aller
-12 Kerne („ 50 %“, ab 90 % `--accent` und fett) und „RAM“ mit dem belegten Speicher („1.5 GB“), Werte in `--text`, Beschriftung
+12 Kerne („ 50 %“, ab 90 % `--accent` und kräftig) und „RAM“ mit dem belegten Speicher („1.5 GB“), Werte in `--text`, Beschriftung
 `--muted`, ein Strich statt des Werts ohne Messung, Tooltips erklären die Zahl. Bei Platzmangel fällt zuerst der Speicher weg, nie
 bricht die Zeile um. Gemessen wird nur bei sichtbarem Fenster; ein Schalter in den Settings (Show CPU and Memory Usage) blendet das Feld aus.
 
@@ -525,13 +536,13 @@ die Einteilung in wichtig und Advanced ist die Vorgabe dieses Dokuments.
 
 *„Choose a recording: a SER or AVI video or a series of images. You can also drop it onto the window.“*
 
-- Wichtig: **Recent Recordings**, die zuletzt geöffneten Dateien als Zeilen (Name, darunter der Ordner in 12 px `--muted`), ein
+- Wichtig: **Recent Recordings**, die zuletzt geöffneten Dateien als Zeilen (Name, darunter der Ordner in `--fs-s` `--muted`), ein
   Klick öffnet die Datei; am Zeilenende ein kleines **×** (`--muted`, Tooltip und Screenreader-Name „Remove from list“, per Tastatur erreichbar) und im
   Kontextmenü (Rechtsklick) **Remove from list** nehmen nur den Eintrag aus der Liste, ohne zu öffnen und ohne die Datei anzufassen (im Menü
   Recent Recordings der Werkzeugleiste ebenso; das Mac-Menü Open Recent folgt der Liste); leer „No recent recordings“ in `--muted`. Darunter **Clear Recent** (kleine Textschaltfläche, nur bei nicht leerer
   Liste), im Menü Recent Recordings der Werkzeugleiste als letzter Eintrag nach einer Trennlinie, im Mac-Menü Open Recent als **Clear Menu**. Nach dem Laden steht darüber die geladene Datei mit
   Codec, Größe und Frame-Zahl. Mit geöffneter Aufnahme folgt darunter die Gruppe **Calibration** (Überschrift wie die anderen
-  Gruppen, Tooltip erklärt Darkframe und Flatfield) mit zwei Zeilen **Darkframe** und **Flatfield**: Name fett, darunter in 12 px
+  Gruppen, Tooltip erklärt Darkframe und Flatfield) mit zwei Zeilen **Darkframe** und **Flatfield**: Name kräftig, darunter in `--fs-s`
   die Datei mit Größe („dark.ser · 1024×680“) oder „None“ in `--muted` (zu lang: mit „…“ gekürzt, voller Name im Tooltip), darunter zwei
   kleine Standard-Schaltflächen **Load…** (mit Datei **Replace…**) und **Remove** (ohne Datei gesperrt). Dieselbe Zeile (`CalibrationRow.vue`)
   steht für das Referenzbild im Schritt Alignpoints. Die Schaltflächen sind ohne Aufnahme und während einer Berechnung gesperrt.
@@ -561,11 +572,11 @@ die Einteilung in wichtig und Advanced ist die Vorgabe dieses Dokuments.
 - Advanced: der Rest der Gruppe Alignment setup. Von den Segmenten No Align · Scan Frames (Beschriftung „Alignment mode“) ist No Align noch
   ohne Funktion: gesperrt mit Tooltip „Not available yet“, darunter der Hinweis „No Align: not available yet“. **Scan Frames** ist ein Umschalter
   (gedrückt = Scan Frame gezeichnet oder wird gezeichnet; der Hinweis darunter sagt dann „Drag a rectangle in the image“), nur vor Align
-  bedienbar, Tooltip beschreibt die Wirkung. Im Bild ist der Scan Frame ein gepunktetes Rechteck in `--info` (die Region ein gestricheltes
+  bedienbar, Tooltip beschreibt die Wirkung. Im Bild ist der Scan Frame ein gepunktetes Rechteck in `--series-2` (die Region ein gestricheltes
   in `--accent`). **Estimate rotation** ist ein freies Häkchen mit Tooltip; der Winkel je Frame steht hinter der Qualität in der Frame List.
   Show alignment bleibt gesperrt mit „Not available yet“.
   **Align by center of gravity** ist frei: Häkchen, darunter eingerückt
-  (20 px) **Brightness threshold** (0–255, Standard 20), Feld und Beschriftung nur mit dem Häkchen aktiv, sonst auf 45 % gedimmt und
+  (20 px) **Brightness threshold** (0–255, Standard 20), Feld und Beschriftung nur mit dem Häkchen aktiv, sonst auf `--o-disabled` gedimmt und
   Tooltip „Turn on Align by center of gravity to use it.“ Tooltip des Häkchens: „Follows the planet by the center of its brightness,
   however far it jumps between frames. For a whole planet against a dark sky; leave it off for the Moon or the Sun in close-up.“,
   des Felds: „Pixels up to this brightness (0–255) do not count toward the center: the sky and its noise. Raise it if a moon or a
@@ -582,8 +593,8 @@ Der Schritt heißt in Pille, Panelkopf und Menü Go to Step **Best Frames**, sei
 - Wichtig: die Gruppe Limit Setup vollständig (At least % of the best quality, Best % of frames, Best frames per point, Best number of frames), darunter das **Qualitätsdiagramm**: ein Balken je Frame, nach Qualität
   sortiert, bestes Frame links; Fläche `--field`, Umriss `--line`, volle Panelbreite, 76 px hoch. Behaltene Frames in
   `--accent`, verworfene in `--line-strong`. Die Grenze ist eine gestrichelte Linie in `--text` mit dem Wert rechts
-  (10 px, `--muted`): bei At least % of the best quality waagerecht auf der Höhe des Werts, bei den übrigen Arten senkrecht nach
-  dem letzten behaltenen Frame. Unten „sharpest“ links und „blurriest“ rechts (10 px, `--muted`). Bei mehr Frames
+  (`--fs-xs`, `--muted`): bei At least % of the best quality waagerecht auf der Höhe des Werts, bei den übrigen Arten senkrecht nach
+  dem letzten behaltenen Frame. Unten „sharpest“ links und „blurriest“ rechts (`--fs-xs`, `--muted`). Bei mehr Frames
   als Pixeln fasst ein Balken mehrere Frames zusammen. Das Diagramm folgt jeder Änderung des Werts sofort und hat eine
   Textalternative („Quality of 10 frames, best first. 8 are kept.“). Ausnahme Best frames per point: Welche Frames je Punkt
   bleiben, rechnet erst der Rechenkern; das Diagramm zeigt in dieser Art die Auswahl des letzten Keep Best Frames (davor alle
@@ -631,7 +642,7 @@ Der Schritt heißt in Pille, Panelkopf und Menü Go to Step **Best Frames**, sei
 
 *„Writes the finished image to a file.“*
 
-- Wichtig: ein Satz in 12 px `--muted`, was gespeichert wird: „Saves the sharpened stack with your color and tone settings.“
+- Wichtig: ein Satz in `--fs-s` `--muted`, was gespeichert wird: „Saves the sharpened stack with your color and tone settings.“
   Passt das Ergebnis von Do All nicht zu den aktuellen Werten, darunter: „Your latest changes are applied to the whole image first (Do All).“
 - Advanced: entfällt.
 - Unter dem Hinweis die Gruppe **Crop** (Text, **Crop…**, **Remove Crop**) und darunter die Gruppe **Size** („The picture is saved at 300 × 400 px.“, bei gedrehtem oder gespiegeltem
@@ -669,12 +680,12 @@ Contrast/Brightness bleibt das feste Panel unter dem Raster. **Flip and Rotate**
 
 | Karte | Aufbau von oben nach unten | Standard · Bereich |
 |---|---|---|
-| Histogram | Graph, 212 × 84 px, Fläche `--field`, Umriss `--line`. Luminanz als gefüllte Fläche in `--line-strong`, darüber Red, Green und Blue als 1-px-Linien in `--ch-r` `--ch-g` `--ch-b`. Waagerecht 0 … 255, senkrecht logarithmisch, weil das Bild meist fast schwarz ist. Unter der Achse zwei Dreiecke für Black und White, ziehbar. Darunter Segmente **Input · Result**, dann die Felder **Black point** und **White point**, darunter **Auto** mit dem Feld **Clip (%)** | Black 0 · 0 … 254, White 255 · 1 … 255, Black bleibt unter White; Clip 0.1 · 0 … 49; Segment Input |
-| Gamma | Regler mit „darker“ links und „brighter“ rechts (12 px, `--muted`) über der Spur, darunter das Feld **Gamma** rechts in der Zeile | 1.00 · 0.10 … 5.00; Regler in Schritten von 0.01 |
-| RGB Align | Spaltenköpfe **X (px)** und **Y (px)** (12 px, `--muted`), drei Zeilen **Red**, **Green**, **Blue** mit je zwei Feldern, darunter die Zeile **Max shift (px)** mit Feld, Hinweis „Auto moves Red and Blue onto Green“ (12 px, `--muted`) | Verschiebung 0.00 px · −20.00 … 20.00, Pfeiltasten ±0.1; positives X nach rechts, positives Y nach unten; Max shift 5 · 1 … 20 |
-| Color Mixing | Zeile **Preset** (Beschriftung links, Menü-Schaltfläche **Choose** rechts: Neutral · Swap Red and Blue · Luminance Gray · Red to All Channels). Darunter drei Gruppen **Red output**, **Green output**, **Blue output** (Gruppenkopf 12 px, `--muted`), jede mit drei Zeilen **Red**, **Green**, **Blue** (Eingangskanal): Beschriftung links (40 px), Regler, Feld (36 px) mit „%“ dahinter, wie bei RGB Balance. Zuletzt das Häkchen **Preserve brightness**. In der Titelzeile **Reset** (gesperrt, solange die Matrix neutral ist) | Diagonale 100 %, sonst 0 % · je −200 … 200; Preserve brightness aus |
+| Histogram | Graph, 212 × 84 px, Fläche `--field`, Umriss `--line`. Luminanz als gefüllte Fläche in `--line-strong`, darüber Red, Green und Blue als dünne Linien in `--ch-r` `--ch-g` `--ch-b` (Bilddaten, keine Oberflächenfarben). Waagerecht 0 … 255, senkrecht logarithmisch, weil das Bild meist fast schwarz ist. Unter der Achse zwei Dreiecke für Black und White, ziehbar. Darunter Segmente **Input · Result**, dann die Felder **Black point** und **White point**, darunter **Auto** mit dem Feld **Clip (%)** | Black 0 · 0 … 254, White 255 · 1 … 255, Black bleibt unter White; Clip 0.1 · 0 … 49; Segment Input |
+| Gamma | Regler mit „darker“ links und „brighter“ rechts (`--fs-s`, `--muted`) über der Spur, darunter das Feld **Gamma** rechts in der Zeile | 1.00 · 0.10 … 5.00; Regler in Schritten von 0.01 |
+| RGB Align | Spaltenköpfe **X (px)** und **Y (px)** (`--fs-s`, `--muted`), drei Zeilen **Red**, **Green**, **Blue** mit je zwei Feldern, darunter die Zeile **Max shift (px)** mit Feld, Hinweis „Auto moves Red and Blue onto Green“ (`--fs-s`, `--muted`) | Verschiebung 0.00 px · −20.00 … 20.00, Pfeiltasten ±0.1; positives X nach rechts, positives Y nach unten; Max shift 5 · 1 … 20 |
+| Color Mixing | Zeile **Preset** (Beschriftung links, Menü-Schaltfläche **Choose** rechts: Neutral · Swap Red and Blue · Luminance Gray · Red to All Channels). Darunter drei Gruppen **Red output**, **Green output**, **Blue output** (Gruppenkopf `--fs-s`, `--muted`), jede mit drei Zeilen **Red**, **Green**, **Blue** (Eingangskanal): Beschriftung links (40 px), Regler, Feld (36 px) mit „%“ dahinter, wie bei RGB Balance. Zuletzt das Häkchen **Preserve brightness**. In der Titelzeile **Reset** (gesperrt, solange die Matrix neutral ist) | Diagonale 100 %, sonst 0 % · je −200 … 200; Preserve brightness aus |
 | RGB Balance | Drei Zeilen **Red**, **Green**, **Blue**: Beschriftung links, Regler, Feld rechts (56 px) mit „%“ dahinter. Die Regler bleiben in der Akzentfarbe, die Kanäle erkennt man an der Beschriftung. In der Titelzeile **Auto** und **Reset** (beide bei Graustufen gesperrt) | 100 % · 0 … 200 |
-| Denoise/Deringing | Drei Zeilen aus Beschriftung links, Feld rechts (40 px) und Regler darunter: **Denoise (%)**, **Deringing (%)**, **Radius (px)**; darunter ein Hinweis (12 px, `--muted`) | Denoise 0 · 0 … 100, Deringing 0 · 0 … 100, Radius 4 · 1 … 10; Reset setzt alles auf 0 und 4 |
+| Denoise/Deringing | Drei Zeilen aus Beschriftung links, Feld rechts (40 px) und Regler darunter: **Denoise (%)**, **Deringing (%)**, **Radius (px)**; darunter ein Hinweis (`--fs-s`, `--muted`) | Denoise 0 · 0 … 100, Deringing 0 · 0 … 100, Radius 4 · 1 … 10; Reset setzt alles auf 0 und 4 |
 | Masking | Häkchen **Use mask**, zwei Zeilen wie oben: **Threshold**, **Feather (px)**, darunter in einer Zeile die Häkchen **Invert** und **Show mask** | aus · Threshold 20 · 0 … 255, Feather 4 · 0 … 50; Invert aus, Show mask aus |
 
 - **Histogram**: *Input* zeigt das Bild vor dem Stretch, das ist das Bild, auf dem Black und White sitzen; *Result* zeigt
@@ -730,22 +741,22 @@ nicht in der App selbst. Ein zweiter Klick holt das offene Fenster nach vorn; Es
 Arbeitsansicht bleibt unberührt und benutzbar. Das Help-Fenster zeigt nur die Doku, ohne Werkzeugleiste, Schrittleiste
 und Statusleiste; die Schaltfläche Help bleibt im Arbeitsfenster ungedrückt wie jede Schaltfläche ohne Zustand.
 
-Zwei Spalten: links die Seitenliste (Breite wie das linke Panel, 320 px, `--panel`, Linie rechts), rechts der Text auf
-`--bg`, 720 px breit und waagerecht zentriert, 36 px Abstand oben. In einem schmaleren Fenster schrumpft die Spalte samt
-Seitenrand (48 px, bis 16 px) mit; es gibt keinen waagerechten Balken, auch nicht bei 640 px Fensterbreite.
+Zwei Spalten: links die Seitenliste (Breite wie das linke Panel, `--side`, `--panel`, Linie rechts), rechts der Text auf
+`--bg`, `--measure` breit und waagerecht zentriert, `--s-32` Abstand oben. In einem schmaleren Fenster schrumpft die Spalte samt
+Seitenrand (bis `--s-16`) mit; es gibt keinen waagerechten Balken, auch nicht bei 640 px Fensterbreite.
 
 | Teil | Regel |
 |---|---|
-| Suchfeld | oben in der Seitenliste, wie ein Textfeld (`--field`, Umriss `--line-strong`, Radius `--r-s`, 28 px hoch) |
-| Gruppenüberschrift | 12 px, `--muted`; darunter die Seiten als Zeilen, 30 px hoch, Radius `--r` |
-| Aktive Seite | `--accent-soft`, Text `--accent-ink`, Gewicht 600 |
-| Brotkrumen | 12 px, `--muted`, über der Überschrift |
-| Überschrift 1 | 28 px, Gewicht 600; darunter ein Einleitungsabsatz in 15 px, `--muted` |
-| Überschrift 2 | 18 px, Gewicht 600 |
-| Fließtext | 14 px, Zeilenhöhe 20 px, `--text` |
-| Tabelle | Fläche `--panel`, Umriss `--line`, Radius `--r-l`; Kopfzeile `--raised` mit 12 px `--muted`; Zeilen 38 px, getrennt durch `--line`. Noch nicht Vorhandenes in `--off` |
-| Hinweis | `--accent-soft`, 3 px Streifen links in `--accent`, Radius `--r` |
-| Schritte | Nummer in einem Kreis (20 px, `--raised`, Ziffer 11 px `--muted`), daneben der Text |
+| Suchfeld | oben in der Seitenliste, wie ein Textfeld (`--field`, Umriss `--line-strong`, Radius `--r`, Höhe `--h-field`) |
+| Gruppenüberschrift | `--fs-s`, `--muted`; darunter die Seiten als Zeilen, Höhe `--h-row`, Radius `--r` |
+| Aktive Seite | `--accent-soft`, Text `--accent-ink`, kräftig |
+| Brotkrumen | `--fs-s`, `--muted`, über der Überschrift |
+| Überschrift 1 | `--fs-xl`, kräftig; darunter ein Einleitungsabsatz in `--fs-text` und `--muted` |
+| Überschrift 2 | `--fs-l`, kräftig |
+| Fließtext | Absätze, Listeneinträge und Tabellenzellen in `--fs-text` (das Token für Lesetext), Zeilenhöhe `--lh-text`, `--text`; Inline-Code in `--font-mono` mit `--fs` |
+| Tabelle | Fläche `--panel`, Umriss `--line`, Radius `--r-l`; Kopfzeile `--raised`, Höhe `--h-row`, `--fs-s`, `--muted`; Zeilen durch `--line` getrennt. Noch nicht Vorhandenes in `--off` |
+| Hinweis | `--accent-soft`, Streifen links (`--s-2`) in `--accent`, Radius `--r` |
+| Schritte | Nummer in einem runden Kreis (`--raised`, Ziffer `--fs-xs`, `--muted`), daneben der Text |
 | Blättern | unten links „‹ Vorherige“, rechts „Nächste ›“, beides `--accent-ink` |
 
 Doku-Texte sind Anwenderdoku und auf Englisch wie die Oberfläche; sie nennen, was schon geht, und markieren Fehlendes
@@ -759,10 +770,10 @@ Das Werkzeug **Crop** legt fest, welchen Ausschnitt **Save Image** schreibt (nur
   Schritt Save, in der Gruppe **Crop** über Save Image (Text „The whole picture is saved.“ / „Only 800 × 600 px is saved.“, dazu der
   Link **Remove Crop**). Beides öffnet dasselbe Werkzeug.
 - **Rechteck über dem Bild** (`app/src/components/CropOverlay.vue`, Bildpunkte wie die anderen Marken, Linien in Bildschirmpixeln): Außenseite abgedunkelt
-  (Schwarz 55 %, nach Done 40 %), Rand 1 px Weiß über 3 px Schwarz (60 %), Drittel-Raster (0,5 px Weiß 55 % über 2 px Schwarz 35 %), kleines
-  **Fadenkreuz in der Mitte** (Arme 10 px, höchstens ein Viertel der kürzeren Seite, Rand-Stil), acht quadratische Griffe (8 px, weiß, Rand
-  Schwarz 70 %) und die Größe „Breite × Höhe“ auf einer Platte (11 px, Schwarz 60 %, Radius 3, Abstand 10 px von der linken oberen Ecke).
-  Die Bildfläche ist in beiden Themen dunkel, die Farben sind fest. Nach **Done** zeigt das Bild nur Außenseite, Rand und
+  (`--canvas` 55 %, nach Done 40 %), Rand 1 px `--on-canvas` über 3 px `--canvas` (60 %), Drittel-Raster (0,5 px `--on-canvas` 55 % über 2 px `--canvas` 35 %), kleines
+  **Fadenkreuz in der Mitte** (Arme 10 px, höchstens ein Viertel der kürzeren Seite, Rand-Stil), acht quadratische Griffe (8 px, `--on-canvas`, Rand
+  `--canvas` 70 %) und die Größe „Breite × Höhe“ auf einer Platte (`--fs-xs`, mono, `--canvas` 60 %, Radius 3, Abstand 10 px von der linken oberen Ecke).
+  Die Bildfläche ist in jedem Erscheinungsbild dunkel, `--canvas` und `--on-canvas` bleiben darauf lesbar. Nach **Done** zeigt das Bild nur Außenseite, Rand und
   Größe.
 - **Karte „Crop“** (wie die Karten der Adjustments, oben rechts, immer die oberste): Titel, Link **Reset**, Kreuz (= Cancel), Segmentleiste
   **Free · 1:1 · 3:2 · 4:3**, Zeile *Size* mit „W × H px“, ein Hinweis („Drag on the image to draw the part to keep.“ / „Drag the rectangle
@@ -831,19 +842,19 @@ Zuschnitt, der auf einem bestimmten Bild liegt) und stehen als Abschnitt `geomet
 **De-rotate images** (Advanced im Schritt Stack) dreht jeden Frame vor dem Stacken auf die Mitte der
 Aufnahme zurück (`docs/stacking.md`, „Derotation“). Tooltip des Häkchens: „Turns every frame back to the middle of the
 recording by the rotation of the planet, so that details at the edge of the disk stay sharp. Needs the date and time of the recording.“ Eingeschaltet
-erscheinen darunter, **18 px eingerückt**, in dieser Reihenfolge (alle 6 px Abstand):
+erscheinen darunter, **18 px eingerückt**, in dieser Reihenfolge (Abstand `--s-6`):
 
-1. Beschriftung **Planet** (12 px, `--muted`) und die Segmentleiste **Jupiter · Saturn · Mars** (Segmente wie Limit Setup; das gewählte `--accent-soft`).
+1. Beschriftung **Planet** (`--fs-s`, `--muted`) und die Segmentleiste **Jupiter · Saturn · Mars** (Segmente wie Limit Setup; das gewählte `--accent-soft`).
    Beim Öffnen einer Aufnahme steht der Planet vor, den der Dateiname nennt („jup“, „sat“, „mar“, jede Schreibweise); das Häkchen schaltet der Vorschlag nie ein.
 2. **Start time** (Beschriftung links, rechts ein Eingabefeld für Datum und Uhrzeit im Feldstil, in der Zeitzone dieses Rechners, Minuten genau) **nur wenn die
-   Datei keine Zeit je Frame hat** (SER mit Zeitstempeln: das Feld entfällt, darunter steht „The file has a time for every frame.“). Darunter (12 px, `--muted`)
+   Datei keine Zeit je Frame hat** (SER mit Zeitstempeln: das Feld entfällt, darunter steht „The file has a time for every frame.“). Darunter (`--fs-s`, `--muted`)
    dieselbe Zeit in UTC („2026-11-12 08:38 UTC“), bei einem Vorschlag aus dem Dateidatum dazu „ · taken from the file date, check it“; ohne Zeit steht dort
    „Enter the time of the first frame“. Intern ist es der UTC-Zeitpunkt (Sekunden seit 1970).
 3. **Camera angle (°)**: Dezimalfeld mit Pfeilen, −360 … 360, eine Nachkommastelle, Standard 0 (Norden oben, Osten links); positiv gegen den Uhrzeigersinn
    auf dem Bildschirm. Tooltip nennt das.
 4. Häkchen **Mirrored image** (Spiegelbild, Osten rechts bei Norden oben, etwa bei einem einzelnen Spiegel im Strahlengang). Nötig, weil ein Spiegelbild
    sonst in die falsche Richtung gedreht würde.
-5. Zeile **„Span 3 min 12 s · rotation 5.8°“** (12 px, `--text`): Zeit vom ersten bis zum letzten der behaltenen Frames (`45 s`, `3 min 12 s`, `1 h 05 min`) und
+5. Zeile **„Span 3 min 12 s · rotation 5.8°“** (`--fs-s`, `--text`): Zeit vom ersten bis zum letzten der behaltenen Frames (`45 s`, `3 min 12 s`, `1 h 05 min`) und
    wie weit sich der Planet in ihr dreht. Dreht er sich um **weniger als 1°**, steht darunter (`--muted`) **„Too short to matter“**. Fehlt etwas (keine
    Startzeit, kein Planet im Bezugsframe, keine Bildrate), steht stattdessen der Satz des Kerns in `--accent-ink`.
 
@@ -871,7 +882,7 @@ Elemente im Frontend (`app/src`). Dieses Dokument nennt die Regeln:
   Leerzeichen „512 × 512 px“), Prozent ohne Leerzeichen („72%“, nicht „72 %“).
 - **Statustexte:** Großbuchstabe am Anfang, kein Punkt am Ende, ein kurzer Satz („Alignment finished“); Fehler als „‹Schritt› failed:
   ‹Grund›“.
-- **Ohne Wirkung = gesperrt:** ein Schalter, ein Feld oder ein Knopf, der nichts tut, ist gedimmt (45 %, wie alle gesperrten Elemente),
+- **Ohne Wirkung = gesperrt:** ein Schalter, ein Feld oder ein Knopf, der nichts tut, ist gedimmt (`--o-disabled`, wie alle gesperrten Elemente),
   nicht klickbar, sein Tooltip beginnt mit „Not available yet“; bei Optionen im Panel steht der Text zusätzlich rechts in der Zeile.
   Ein Knopf darf nicht klickbar sein, nur um „not available yet“ in der Statusleiste zu melden.
 - **Eigene Namen, eigene Begriffe:** Texte, die Nutzer sehen (Oberfläche, Tooltips, Dateidialoge, Statusmeldungen, Datei- und
@@ -945,12 +956,12 @@ kommen aus der vereinfachten `src/AppIcon-small.svg`: nur der vordere Rahmen, di
 
 Die Projektseite (`site/`, gebaut mit `node site/build.ts`, veröffentlicht über GitHub Pages) ist eine Webseite und kein App-Fenster. Sie nutzt
 dieselben Tokens wie die App: `site/assets/style.css` bindet `docs/design/tokens.css` ein (beim Bauen kopiert) und setzt nur Maße für das
-Lesen im Browser dazu. Farben, Radien und Schrift kommen aus den Tokens, keine festen Werte. Drei Ausnahmen, die es in der App nicht gibt:
-Marken und Beschriftungen als Pille („Recommended for your system“, „Before“/„After“) mit vollem Rundradius (`999px`), runde
-Marken als Kreis (`50%`: Griff des Vorher/Nachher-Reglers, Nummern der Schritte), und Code in der Monospace-Schrift des Systems
-(`ui-monospace`, „SF Mono“, „Cascadia Mono“, Menlo, Consolas).
+Lesen im Browser dazu; der Rhythmus der Abschnitte kommt aus ihrem eigenen `--section`. Farben, Radien und Schrift kommen aus den Tokens, keine festen Werte.
+Marken und Beschriftungen haben keinen Vollradius mehr: die Tags „Before“ und „After“ sind Platten mit `--r-l`, das Abzeichen „Recommended for your system“ hat `--r`.
+Runde Marken als Kreis (`50%`: Griff des Vorher/Nachher-Reglers, Nummern der Schritte) bleiben, Code steht in `--font-mono`, der Fokusring wie in der App
+(`--focus-w` in `--accent`, Abstand `--focus-offset`).
 
-- **Schrift:** Fließtext 18 px, nichts unter 16 px (auch Hinweise, Beschriftungen, Navigation und Schaltflächen nicht). Hell und dunkel
+- **Schrift:** Fließtext 18 px, nichts unter 16 px (auch Hinweise, Beschriftungen, Navigation und Schaltflächen nicht). Dunkel, Hell und Rotlicht
   wie die App, mit Umschalter in der Kopfzeile.
 - **Texte:** englisch, US-Schreibweise („disk“, „center“, „notarized“). Schaltflächen schreiben nur das erste Wort groß („Download the installer“).
 - **Aufbau:** Startseite (Held mit Download, Vorher/Nachher-Regler, die sieben Schritte, Funktionen, Screenshots, Downloads) und die Doku
@@ -959,11 +970,12 @@ Marken als Kreis (`50%`: Griff des Vorher/Nachher-Reglers, Nummern der Schritte)
   `--accent-ink`. Der Index der Doku zeigt jede Gruppe als Karte.
 - **Vorher/Nachher-Regler:** zwei Bilder übereinander, das Nachher-Bild ist nur rechts vom Griff zu sehen; Beschriftungen „Before“ und „After“; bedienbar mit Maus, Touch und Tastatur. Ohne JavaScript stehen beide Bilder untereinander.
 - **Download-Karten:** eine Karte je System (macOS, Windows, Linux). Die Karte des erkannten Systems trägt die Marke „Recommended for your
-  system“ und einen Rahmen in `--accent`. Die Hauptschaltfläche ist gefüllt (`--accent`, Text `--on-accent`, Gewicht 600): „Download the .dmg“,
+  system“ und einen Rahmen in `--accent`. Die Hauptschaltfläche ist gefüllt (`--accent`, Text `--on-accent`, kräftig): „Download the .dmg“,
   „Download the installer“, „Download the AppImage“. Weitere Pakete derselben Karte sind Zweitschaltflächen (`--raised`, nicht gefüllt): die
   portable ZIP unter Windows („Download the portable ZIP“, mit Hinweis auf die WebView2-Laufzeit) und das .deb unter Linux. Die Links kommen aus
   dem neuesten Release, ohne Treffer führen die Schaltflächen auf die Release-Seite.
-- **Bilder:** nur eigene Aufnahmen und eigene Bildschirmfotos der App, keine fremden Bilder (siehe „Eigene Implementierung“ in `CLAUDE.md`).
+- **Bilder:** nur eigene Aufnahmen und eigene Bildschirmfotos der App, keine fremden Bilder (siehe „Eigene Implementierung“ in `CLAUDE.md`). Die Bildschirmfotos
+  der Seite zeigen noch die Oberfläche vor der Umstellung auf Carbon und müssen neu aufgenommen werden.
 
 ## Noch nicht festgelegt
 
@@ -971,9 +983,9 @@ Für diese Teile gibt es noch keine Vorgabe. Wer sie braucht, baut sie aus den v
 dieses Dokument im selben Commit.
 
 - Zustand vor dem Laden: Schritt Open ist offen, Select Recording… im Fuß des Panels
-  gefüllt, alle anderen Pillen gesperrt, keine Frame-Leiste. Der Bildbereich zeigt mittig „Select a recording or drop a video or images here“ in `--on-canvas` mit 60 % Deckkraft.
+  gefüllt, alle anderen Pillen gesperrt, keine Frame-Leiste. Der Bildbereich zeigt mittig „Select a recording or drop a video or images here“ in `--on-canvas-muted`.
 - Fehlermeldungen: Text mit Präfix „Error:“ im Ergebnisfeld der Statusleiste (Feld 3), in
-  `--text`; kein Dialog, kein Rot.
+  `--danger`, immer zusammen mit dem Text; kein Dialog.
 - Vier der Adjustments-Schaltflächen (View Zoomed, View Stack Size, Wavelet Filter, Show Line Graph; gesperrt). Vorgabe für die Form: schwebende Karten wie Frame List.
 - Stack Graph, Stack List, Align Data und Prefilter (im Menü Show gesperrt). Vorgabe für die Form: schwebende Karten.
 - Dateidialoge sind die des Betriebssystems und brauchen kein Design.

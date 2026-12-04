@@ -52,7 +52,7 @@ En los pasos Wavelets y Guardar, la barra de zoom tiene un interruptor **Antes/D
 |---|---|
 | Puntos rojos | Alignpoints tras Definir Alignpoints, con **Mostrar Alignpoints** en el menú Mostrar |
 | Anillos amarillos con un trazo verde | Alignpoints tras Conservar mejores frames, con **Mostrar Alignpoints** (Stack, Wavelets, Guardar). El trazo muestra el desplazamiento del punto, ampliado |
-| Cuadrado ámbar discontinuo | El Preview Area en los pasos Wavelets y Guardar, con **Mostrar Preview Area**. Su tamaño viene de **Ajustes ▸ Preview Area** |
+| Cuadrado naranja discontinuo | El Preview Area en los pasos Wavelets y Guardar, con **Mostrar Preview Area**. Su tamaño viene de **Ajustes ▸ Preview Area** |
 
 Las marcas se mueven y se amplían con la imagen.
 

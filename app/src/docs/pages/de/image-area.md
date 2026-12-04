@@ -52,7 +52,7 @@ In den Schritten Wavelets und Speichern hat die Zoomleiste einen Schalter **Vorh
 |---|---|
 | Rote Punkte | Alignpoints nach Alignpoints setzen, mit **Alignpoints anzeigen** im Menü Anzeigen |
 | Gelbe Ringe mit grünem Strich | Alignpoints nach Beste Frames behalten, mit **Alignpoints anzeigen** (Stack, Wavelets, Speichern). Der Strich zeigt die Verschiebung des Punkts, vergrößert |
-| Gestricheltes bernsteinfarbenes Quadrat | Die Preview Area in den Schritten Wavelets und Speichern, mit **Preview Area anzeigen**. Ihre Größe kommt aus **Einstellungen ▸ Preview Area** |
+| Gestricheltes oranges Quadrat | Die Preview Area in den Schritten Wavelets und Speichern, mit **Preview Area anzeigen**. Ihre Größe kommt aus **Einstellungen ▸ Preview Area** |
 
 Die Markierungen bewegen und zoomen mit dem Bild.
 

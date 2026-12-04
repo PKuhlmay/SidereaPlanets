@@ -27,7 +27,7 @@ Tick **Show Quality Graph** to see **Quality** and **Difference** as two lines o
 
 Choose in the step *Best Frames* what to keep, then press **Keep Best Frames**. At least one frame always stays. While it runs, the status bar says for example *Keeping 8 of 10 frames*.
 
-Under the settings the step shows the quality of all frames as bars, the sharpest frame on the left and the blurriest on the right. Kept frames are amber, dropped ones gray, and a dashed line marks the limit: horizontal at the chosen quality for At least % of the best quality, vertical after the last kept frame for the other modes. The chart follows every change of the value at once, so you can see how many frames stay before you press **Keep Best Frames**.
+Under the settings the step shows the quality of all frames as bars, the sharpest frame on the left and the blurriest on the right. Kept frames are orange, dropped ones gray, and a dashed line marks the limit: horizontal at the chosen quality for At least % of the best quality, vertical after the last kept frame for the other modes. The chart follows every change of the value at once, so you can see how many frames stay before you press **Keep Best Frames**.
 
 | Mode | What stays | Field |
 |---|---|---|

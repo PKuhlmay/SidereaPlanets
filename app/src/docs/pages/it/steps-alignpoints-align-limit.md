@@ -29,7 +29,7 @@ I passi si susseguono in quest’ordine: **Align** è possibile dopo **Imposta A
 
 ## Grafico della qualità
 
-Il passo Frame migliori mostra la qualità dei frame come barre, una barra per frame, il frame più nitido a sinistra e il più sfocato a destra. I frame mantenuti sono ambra, quelli scartati grigi. Una linea tratteggiata segna il limite: per Almeno % della qualità migliore una linea orizzontale a quella qualità, per le altre modalità una linea verticale dopo l’ultimo frame che resta. Con più frame che pixel, una barra rappresenta più frame. Il grafico segue subito ogni modifica del valore.
+Il passo Frame migliori mostra la qualità dei frame come barre, una barra per frame, il frame più nitido a sinistra e il più sfocato a destra. I frame mantenuti sono arancioni, quelli scartati grigi. Una linea tratteggiata segna il limite: per Almeno % della qualità migliore una linea orizzontale a quella qualità, per le altre modalità una linea verticale dopo l’ultimo frame che resta. Con più frame che pixel, una barra rappresenta più frame. Il grafico segue subito ogni modifica del valore.
 
 ## Caselle nel menu Mostra
 

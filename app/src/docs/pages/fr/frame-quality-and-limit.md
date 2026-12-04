@@ -27,7 +27,7 @@ Cochez **Afficher le graphique de qualité** pour voir **Qualité** et **Différ
 
 Choisissez dans l’étape *Meilleurs frames* ce qu’il faut garder, puis cliquez sur **Garder les meilleurs frames**. Au moins un frame reste toujours. Pendant l’exécution, la barre d’état indique par exemple *8 frames gardés sur 10*.
 
-Sous les réglages, l’étape montre la qualité de tous les frames sous forme de barres, le frame le plus net à gauche et le plus flou à droite. Les frames gardés sont en ambre, les écartés en gris, et une ligne en pointillés marque la limite : horizontale à la qualité choisie pour Au moins % de la meilleure qualité, verticale après le dernier frame gardé pour les autres modes. Le graphique suit chaque modification de la valeur sur-le-champ : vous voyez combien de frames restent avant de cliquer sur **Garder les meilleurs frames**.
+Sous les réglages, l’étape montre la qualité de tous les frames sous forme de barres, le frame le plus net à gauche et le plus flou à droite. Les frames gardés sont en orange, les écartés en gris, et une ligne en pointillés marque la limite : horizontale à la qualité choisie pour Au moins % de la meilleure qualité, verticale après le dernier frame gardé pour les autres modes. Le graphique suit chaque modification de la valeur sur-le-champ : vous voyez combien de frames restent avant de cliquer sur **Garder les meilleurs frames**.
 
 | Mode | Ce qui reste | Champ |
 |---|---|---|

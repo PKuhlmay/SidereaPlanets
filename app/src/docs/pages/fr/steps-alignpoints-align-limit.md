@@ -29,7 +29,7 @@ Les étapes se suivent dans cet ordre : **Align** est possible après **Placer 
 
 ## Graphique de qualité
 
-L’étape Meilleurs frames montre la qualité des frames sous forme de barres, une barre par frame, le frame le plus net à gauche et le plus flou à droite. Les frames gardés sont en ambre, les écartés en gris. Une ligne en pointillés marque la limite : pour Au moins % de la meilleure qualité, une ligne horizontale à cette qualité, pour les autres modes une ligne verticale après le dernier frame qui reste. Avec plus de frames que de pixels, une barre représente plusieurs frames. Le graphique suit chaque modification de la valeur sur-le-champ.
+L’étape Meilleurs frames montre la qualité des frames sous forme de barres, une barre par frame, le frame le plus net à gauche et le plus flou à droite. Les frames gardés sont en orange, les écartés en gris. Une ligne en pointillés marque la limite : pour Au moins % de la meilleure qualité, une ligne horizontale à cette qualité, pour les autres modes une ligne verticale après le dernier frame qui reste. Avec plus de frames que de pixels, une barre représente plusieurs frames. Le graphique suit chaque modification de la valeur sur-le-champ.
 
 ## Cases à cocher du menu Afficher
 

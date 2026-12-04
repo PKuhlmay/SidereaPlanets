@@ -49,7 +49,7 @@ Fahr mit dem Mauszeiger über einen Button oder eine Einstellung, um eine kurze 
 
 ## Der nächste Schritt öffnet sich von selbst
 
-Außerhalb einer Berechnung ist im ganzen Fenster genau ein Button bernsteinfarben gefüllt: der Button unten im Schritt-Panel. Ist ein Schritt gelaufen, öffnet sich der nächste von selbst, und sein Button ist der gefüllte. Nach **Aufnahme auswählen** ist das Alignpoints, nach **Alles anwenden** Speichern. Während eine Berechnung läuft, ist der Button gesperrt, und nur **Abbrechen** ist gefüllt.
+Außerhalb einer Berechnung ist im ganzen Fenster genau ein Button orange gefüllt: der Button unten im Schritt-Panel. Ist ein Schritt gelaufen, öffnet sich der nächste von selbst, und sein Button ist der gefüllte. Nach **Aufnahme auswählen** ist das Alignpoints, nach **Alles anwenden** Speichern. Während eine Berechnung läuft, ist der Button gesperrt, und nur **Abbrechen** ist gefüllt.
 
 Nach **Bild speichern** bleibt der Schritt Speichern offen und zeigt das Ergebnis; statt *Danach:* bietet er **Bild erneut speichern** und **Andere Aufnahme auswählen…** an.
 
@@ -57,7 +57,7 @@ Nach **Bild speichern** bleibt der Schritt Speichern offen und zeigt das Ergebni
 
 | Aussehen eines Schritts | Bedeutung |
 |---|---|
-| Bernsteinfarbener Hintergrund | Der Schritt, den du gerade ansiehst |
+| Oranger Hintergrund | Der Schritt, den du gerade ansiehst |
 | Grünes Häkchen | Erledigt. Klick, um ihn wieder anzusehen; fahr darüber, um sein Ergebnis zu sehen |
 | Nummer | Möglich, noch nicht erledigt. Klick, um ihn zu öffnen |
 | Grau | Noch nicht möglich. Der Tooltip sagt, welcher Schritt fehlt |

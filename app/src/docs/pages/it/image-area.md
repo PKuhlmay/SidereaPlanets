@@ -52,7 +52,7 @@ Nei passi Wavelets e Salva la barra dello zoom ha un interruttore **Prima/Dopo**
 |---|---|
 | Punti rossi | Alignpoints dopo Imposta Alignpoints, con **Mostra Alignpoints** nel menu Mostra |
 | Anelli gialli con un tratto verde | Alignpoints dopo Mantieni i frame migliori, con **Mostra Alignpoints** (Stack, Wavelets, Salva). Il tratto mostra lo spostamento del punto, ingrandito |
-| Quadrato ambra tratteggiato | La Preview Area nei passi Wavelets e Salva, con **Mostra Preview Area**. La sua dimensione deriva da **Impostazioni ▸ Preview Area** |
+| Quadrato arancione tratteggiato | La Preview Area nei passi Wavelets e Salva, con **Mostra Preview Area**. La sua dimensione deriva da **Impostazioni ▸ Preview Area** |
 
 I segni si spostano e si ingrandiscono con l’immagine.
 

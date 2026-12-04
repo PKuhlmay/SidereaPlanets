@@ -20,7 +20,7 @@ Align, Stack et Tout appliquer peuvent prendre du temps. Pendant que l’un d’
 
 ## Annuler et Pause
 
-**Annuler** devient ambre pendant l’exécution d’une étape et l’arrête (**⌘.**, Windows et Linux **Ctrl+.**) ; la barre d’état indique alors *Annulé*. **Pause** (**⌘P**, Windows et Linux **Ctrl+P**) suspend l’étape et affiche **Reprendre** jusqu’à ce que vous cliquiez de nouveau dessus ; le temps écoulé ne compte pas pendant la pause. En dehors d’une étape, les deux boutons sont verrouillés.
+**Annuler** devient orange pendant l’exécution d’une étape et l’arrête (**⌘.**, Windows et Linux **Ctrl+.**) ; la barre d’état indique alors *Annulé*. **Pause** (**⌘P**, Windows et Linux **Ctrl+P**) suspend l’étape et affiche **Reprendre** jusqu’à ce que vous cliquiez de nouveau dessus ; le temps écoulé ne compte pas pendant la pause. En dehors d’une étape, les deux boutons sont verrouillés.
 
 ## Messages
 

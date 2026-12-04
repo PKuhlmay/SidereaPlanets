@@ -49,7 +49,7 @@ Survolez un bouton ou un réglage pour voir une courte explication. Les réglage
 
 ## L’étape suivante s’ouvre d’elle-même
 
-En dehors d’un calcul, exactement un bouton dans toute la fenêtre est rempli d’ambre : le bouton en bas du panneau d’étape. Quand une étape a tourné, l’étape suivante s’ouvre d’elle-même et son bouton est celui qui est rempli. Après **Sélectionner un enregistrement**, c’est Alignpoints ; après **Tout appliquer**, c’est Enregistrer. Pendant un calcul, le bouton est verrouillé et seul **Annuler** est rempli.
+En dehors d’un calcul, exactement un bouton dans toute la fenêtre est rempli d’orange : le bouton en bas du panneau d’étape. Quand une étape a tourné, l’étape suivante s’ouvre d’elle-même et son bouton est celui qui est rempli. Après **Sélectionner un enregistrement**, c’est Alignpoints ; après **Tout appliquer**, c’est Enregistrer. Pendant un calcul, le bouton est verrouillé et seul **Annuler** est rempli.
 
 Après **Enregistrer l’image**, l’étape Enregistrer reste ouverte et montre le résultat ; au lieu de *Ensuite :*, elle propose de nouveau **Enregistrer l’image** et **Sélectionner un autre enregistrement…**.
 
@@ -57,7 +57,7 @@ Après **Enregistrer l’image**, l’étape Enregistrer reste ouverte et montre
 
 | Aspect d’une étape | Signification |
 |---|---|
-| Fond ambre | L’étape que vous regardez |
+| Fond orange | L’étape que vous regardez |
 | Coche verte | Terminée. Cliquez pour la revoir ; survolez pour voir son résultat |
 | Numéro | Possible, pas encore faite. Cliquez pour l’ouvrir |
 | Gris | Pas encore possible. L’infobulle dit quelle étape manque |

@@ -20,7 +20,7 @@ Ausrichten, Stacken und Alles anwenden können eine Weile dauern. Solange eines 
 
 ## Abbrechen und Pause
 
-**Abbrechen** wird bernsteinfarben, solange ein Schritt läuft, und hält ihn an (**⌘.**, unter Windows und Linux **Ctrl+.**); die Statusleiste meldet dann *Abgebrochen*. **Pause** (**⌘P**, unter Windows und Linux **Ctrl+P**) unterbricht den Schritt und heißt **Fortsetzen**, bis du erneut drückst; während der Pause läuft die vergangene Zeit nicht weiter. Außerhalb eines Schritts sind beide Buttons gesperrt.
+**Abbrechen** wird orange, solange ein Schritt läuft, und hält ihn an (**⌘.**, unter Windows und Linux **Ctrl+.**); die Statusleiste meldet dann *Abgebrochen*. **Pause** (**⌘P**, unter Windows und Linux **Ctrl+P**) unterbricht den Schritt und heißt **Fortsetzen**, bis du erneut drückst; während der Pause läuft die vergangene Zeit nicht weiter. Außerhalb eines Schritts sind beide Buttons gesperrt.
 
 ## Meldungen
 

@@ -91,7 +91,7 @@ const canDrawRoi = computed(() => (session.step === "loaded" || session.step ===
 </template>
 
 <style scoped>
-/* the note of docs/design.md, "Hinweis": --accent-soft with a 3 px strip in --accent at the left */
+/* the note of docs/design.md, "Hinweis": --accent-soft with a strip in --accent at the left */
 .hint {
   margin: 0 0 var(--s-8);
   padding: var(--s-8) var(--s-8) var(--s-8) var(--s-12);

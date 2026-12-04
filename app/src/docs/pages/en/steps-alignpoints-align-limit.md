@@ -29,7 +29,7 @@ The steps follow each other in this order: **Align** is possible after **Set Ali
 
 ## Quality chart
 
-The Best Frames step shows the quality of the frames as bars, one bar per frame, the sharpest frame on the left and the blurriest on the right. Kept frames are amber, dropped ones gray. A dashed line marks the limit: for At least % of the best quality a horizontal line at that quality, for the other modes a vertical line after the last frame that stays. With more frames than pixels, one bar stands for several frames. The chart follows every change of the value at once.
+The Best Frames step shows the quality of the frames as bars, one bar per frame, the sharpest frame on the left and the blurriest on the right. Kept frames are orange, dropped ones gray. A dashed line marks the limit: for At least % of the best quality a horizontal line at that quality, for the other modes a vertical line after the last frame that stays. With more frames than pixels, one bar stands for several frames. The chart follows every change of the value at once.
 
 ## Check boxes in the Show menu
 

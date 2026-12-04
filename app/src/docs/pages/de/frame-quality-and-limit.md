@@ -27,7 +27,7 @@ Hak **Qualitätsdiagramm anzeigen** an, dann siehst du **Qualität** und **Diffe
 
 Wähle im Schritt *Beste Frames*, was behalten werden soll, und drück dann **Beste Frames behalten**. Mindestens ein Frame bleibt immer. Während der Lauf läuft, zeigt die Statusleiste zum Beispiel *8 von 10 Frames behalten*.
 
-Unter den Einstellungen zeigt der Schritt die Qualität aller Frames als Balken, den schärfsten Frame links und den unschärfsten rechts. Behaltene Frames sind bernsteinfarben, verworfene grau, und eine gestrichelte Linie markiert die Grenze: waagerecht bei der gewählten Qualität für Mindestens % der besten Qualität, senkrecht hinter dem letzten behaltenen Frame für die anderen Modi. Das Diagramm folgt jeder Änderung des Werts sofort, sodass du siehst, wie viele Frames bleiben, bevor du **Beste Frames behalten** drückst.
+Unter den Einstellungen zeigt der Schritt die Qualität aller Frames als Balken, den schärfsten Frame links und den unschärfsten rechts. Behaltene Frames sind orange, verworfene grau, und eine gestrichelte Linie markiert die Grenze: waagerecht bei der gewählten Qualität für Mindestens % der besten Qualität, senkrecht hinter dem letzten behaltenen Frame für die anderen Modi. Das Diagramm folgt jeder Änderung des Werts sofort, sodass du siehst, wie viele Frames bleiben, bevor du **Beste Frames behalten** drückst.
 
 | Modus | Was bleibt | Feld |
 |---|---|---|

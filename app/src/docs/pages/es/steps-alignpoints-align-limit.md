@@ -29,7 +29,7 @@ Los pasos se suceden en este orden: **Align** es posible tras **Definir Alignpoi
 
 ## Gráfico de calidad
 
-El paso Mejores frames muestra la calidad de los frames como barras, una barra por frame, el frame más nítido a la izquierda y el más borroso a la derecha. Los frames conservados son ámbar, los descartados grises. Una línea discontinua marca el límite: para Al menos el % de la mejor calidad, una línea horizontal en esa calidad; para los demás modos, una línea vertical tras el último frame que queda. Con más frames que píxeles, una barra representa varios frames. El gráfico sigue cada cambio del valor al instante.
+El paso Mejores frames muestra la calidad de los frames como barras, una barra por frame, el frame más nítido a la izquierda y el más borroso a la derecha. Los frames conservados son naranja, los descartados grises. Una línea discontinua marca el límite: para Al menos el % de la mejor calidad, una línea horizontal en esa calidad; para los demás modos, una línea vertical tras el último frame que queda. Con más frames que píxeles, una barra representa varios frames. El gráfico sigue cada cambio del valor al instante.
 
 ## Casillas del menú Mostrar
 

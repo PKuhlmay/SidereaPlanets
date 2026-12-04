@@ -29,7 +29,7 @@ Die Schritte folgen in dieser Reihenfolge aufeinander: **Ausrichten** geht nach 
 
 ## Qualitätsbalken
 
-Der Schritt Beste Frames zeigt die Qualität der Frames als Balken, ein Balken pro Frame, den schärfsten Frame links und den unschärfsten rechts. Behaltene Frames sind bernsteinfarben, verworfene grau. Eine gestrichelte Linie markiert die Grenze: bei Mindestens % der besten Qualität eine waagerechte Linie bei dieser Qualität, bei den anderen Modi eine senkrechte Linie hinter dem letzten verbleibenden Frame. Gibt es mehr Frames als Pixel, steht ein Balken für mehrere Frames. Das Diagramm folgt jeder Änderung des Werts sofort.
+Der Schritt Beste Frames zeigt die Qualität der Frames als Balken, ein Balken pro Frame, den schärfsten Frame links und den unschärfsten rechts. Behaltene Frames sind orange, verworfene grau. Eine gestrichelte Linie markiert die Grenze: bei Mindestens % der besten Qualität eine waagerechte Linie bei dieser Qualität, bei den anderen Modi eine senkrechte Linie hinter dem letzten verbleibenden Frame. Gibt es mehr Frames als Pixel, steht ein Balken für mehrere Frames. Das Diagramm folgt jeder Änderung des Werts sofort.
 
 ## Checkboxen im Menü Anzeigen
 

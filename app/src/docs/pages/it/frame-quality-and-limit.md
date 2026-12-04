@@ -27,7 +27,7 @@ Attiva **Mostra grafico della qualità** per vedere **Qualità** e **Differenza*
 
 Scegli nel passo *Frame migliori* che cosa mantenere, poi premi **Mantieni i frame migliori**. Almeno un frame resta sempre. Mentre il calcolo è in corso, la barra di stato mostra per esempio *Frame mantenuti: 8 su 10*.
 
-Sotto le impostazioni il passo mostra la qualità di tutti i frame come barre, il frame più nitido a sinistra e il più sfocato a destra. I frame mantenuti sono ambra, quelli scartati grigi, e una linea tratteggiata segna il limite: orizzontale alla qualità scelta per Almeno % della qualità migliore, verticale dopo l’ultimo frame mantenuto per le altre modalità. Il grafico segue subito ogni modifica del valore, così vedi quanti frame restano prima di premere **Mantieni i frame migliori**.
+Sotto le impostazioni il passo mostra la qualità di tutti i frame come barre, il frame più nitido a sinistra e il più sfocato a destra. I frame mantenuti sono arancioni, quelli scartati grigi, e una linea tratteggiata segna il limite: orizzontale alla qualità scelta per Almeno % della qualità migliore, verticale dopo l’ultimo frame mantenuto per le altre modalità. Il grafico segue subito ogni modifica del valore, così vedi quanti frame restano prima di premere **Mantieni i frame migliori**.
 
 | Modalità | Che cosa resta | Campo |
 |---|---|---|

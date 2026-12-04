@@ -20,7 +20,7 @@ Align, Stack e Applica tutto possono richiedere un po’ di tempo. Mentre uno di
 
 ## Annulla e Pausa
 
-**Annulla** diventa ambra mentre un passo è in corso e lo interrompe (**⌘.**, Windows e Linux **Ctrl+.**); la barra di stato dice allora *Annullato*. **Pausa** (**⌘P**, Windows e Linux **Ctrl+P**) mette in pausa il passo e dice **Riprendi** finché non lo premi di nuovo; il tempo trascorso non conta mentre è in pausa. Fuori da un passo entrambi i pulsanti sono bloccati.
+**Annulla** diventa arancione mentre un passo è in corso e lo interrompe (**⌘.**, Windows e Linux **Ctrl+.**); la barra di stato dice allora *Annullato*. **Pausa** (**⌘P**, Windows e Linux **Ctrl+P**) mette in pausa il passo e dice **Riprendi** finché non lo premi di nuovo; il tempo trascorso non conta mentre è in pausa. Fuori da un passo entrambi i pulsanti sono bloccati.
 
 ## Messaggi
 

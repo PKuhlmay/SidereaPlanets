@@ -52,7 +52,7 @@ Dans les étapes Wavelets et Enregistrer, la barre de zoom a un interrupteur **A
 |---|---|
 | Points rouges | Les alignpoints après Placer les Alignpoints, avec **Afficher les Alignpoints** dans le menu Afficher |
 | Anneaux jaunes avec un trait vert | Les alignpoints après Garder les meilleurs frames, avec **Afficher les Alignpoints** (Stack, Wavelets, Enregistrer). Le trait montre le décalage du point, agrandi |
-| Carré ambre en pointillés | La Preview Area dans les étapes Wavelets et Enregistrer, avec **Afficher la Preview Area**. Sa taille vient de **Réglages ▸ Preview Area** |
+| Carré orange en pointillés | La Preview Area dans les étapes Wavelets et Enregistrer, avec **Afficher la Preview Area**. Sa taille vient de **Réglages ▸ Preview Area** |
 
 Les repères se déplacent et zooment avec l’image.
 

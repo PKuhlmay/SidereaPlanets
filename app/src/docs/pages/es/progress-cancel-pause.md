@@ -20,7 +20,7 @@ Align, Stack y Aplicar todo pueden tardar un rato. Mientras uno de ellos se ejec
 
 ## Cancelar y Pausar
 
-**Cancelar** se vuelve ámbar mientras se ejecuta un paso y lo detiene (**⌘.**, en Windows y Linux **Ctrl+.**); la barra de estado dice entonces *Cancelado*. **Pausar** (**⌘P**, en Windows y Linux **Ctrl+P**) pausa el paso y dice **Reanudar** hasta que lo pulsas de nuevo; el tiempo usado no cuenta mientras está en pausa. Fuera de un paso, ambos botones están bloqueados.
+**Cancelar** se vuelve naranja mientras se ejecuta un paso y lo detiene (**⌘.**, en Windows y Linux **Ctrl+.**); la barra de estado dice entonces *Cancelado*. **Pausar** (**⌘P**, en Windows y Linux **Ctrl+P**) pausa el paso y dice **Reanudar** hasta que lo pulsas de nuevo; el tiempo usado no cuenta mientras está en pausa. Fuera de un paso, ambos botones están bloqueados.
 
 ## Mensajes
 

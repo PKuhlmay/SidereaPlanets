@@ -49,7 +49,7 @@ Passa con il mouse su un pulsante o su un’impostazione per vedere una breve sp
 
 ## Il passo successivo si apre da solo
 
-Fuori da un calcolo, esattamente un pulsante in tutta la finestra è pieno color ambra: il pulsante in fondo al pannello del passo. Quando un passo è stato eseguito, il passo successivo si apre da solo e il suo pulsante è quello pieno. Dopo **Seleziona registrazione** è Alignpoints, dopo **Applica tutto** è Salva. Mentre un calcolo è in corso, il pulsante è bloccato e solo **Annulla** è pieno.
+Fuori da un calcolo, esattamente un pulsante in tutta la finestra è pieno color arancione: il pulsante in fondo al pannello del passo. Quando un passo è stato eseguito, il passo successivo si apre da solo e il suo pulsante è quello pieno. Dopo **Seleziona registrazione** è Alignpoints, dopo **Applica tutto** è Salva. Mentre un calcolo è in corso, il pulsante è bloccato e solo **Annulla** è pieno.
 
 Dopo **Salva immagine** il passo Salva resta aperto e mostra il risultato; al posto di *Poi:* offre di nuovo **Salva immagine** e **Seleziona un’altra registrazione…**.
 
@@ -57,7 +57,7 @@ Dopo **Salva immagine** il passo Salva resta aperto e mostra il risultato; al po
 
 | Aspetto di un passo | Significato |
 |---|---|
-| Sfondo ambra | Il passo che stai guardando |
+| Sfondo arancione | Il passo che stai guardando |
 | Spunta verde | Completato. Fai clic per rivederlo; passaci sopra per vederne il risultato |
 | Numero | Possibile, non ancora completato. Fai clic per aprirlo |
 | Grigio | Non ancora possibile. Il suggerimento dice quale passo manca |
