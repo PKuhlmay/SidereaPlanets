@@ -1,69 +1,184 @@
-/* SidereaPlanets — design tokens. Single source of truth for colours, type and sizes; rules in docs/design.md.
-   Dark is the default. Light applies with <html data-theme="light">. */
-:root{
-  color-scheme:dark;
+/* Design tokens of the Siderea suite ("Carbon"). Copy of dist/carbon.css from SidereaDesign 83fb79d (2026-12-04),
+   brought over by `pnpm sync:design` (app/scripts/sync-design.mjs). Do not edit: the values change in SidereaDesign. */
+/* Siderea Carbon — generated from tokens/carbon.json by scripts/build.ts. Do not edit.
+   Themes: dark (default), light, redlight — set with data-theme="…".
+   Densities: desktop (default), touch — set with data-density="…". */
 
-  /* surfaces: neutral greys without tint, so the UI does not shift the perceived image colours */
-  --bg:#141518;          /* window background, gaps */
-  --panel:#1c1d21;       /* toolbar, tab row, action row, side panels, status bar */
-  --raised:#26282d;      /* buttons, menus, stepper arrows */
-  --raised-h:#30333a;    /* hover of raised elements */
-  --field:#101114;       /* number fields, selects, text inputs */
-  --line:#2e3036;        /* separators between regions and groups */
-  --line-strong:#40434b; /* control outlines, slider track */
-
-  /* text */
-  --text:#e7e8eb;        /* labels and values */
-  --muted:#9b9fa9;       /* sub headings, meta info, status bar */
-  --off:#5f636d;         /* disabled controls and locked steps */
-
-  /* accent: amber, the only accent colour */
-  --accent:#f2a93b;      /* next step, primary button, checked controls, slider thumb, progress */
-  --accent-h:#f7b955;    /* hover of accent fills */
-  --on-accent:#1d1300;   /* text on accent fills */
-  --accent-ink:#f2a93b;  /* accent used as text or outline on a surface */
-  --accent-soft:rgba(242,169,59,.14); /* selected segment, pressed toggle, menu hover */
-  --focus-ring:rgba(242,169,59,.5);   /* the soft ring around a focused control on the Mac */
-
-  /* status */
-  --ok:#4fc08d;          /* finished step, "Aligned" dot */
-  --info:#6fa8ff;        /* second series in graphs (Difference) */
-
-  /* histogram curves: image data, not UI colours */
-  --ch-r:#ff6b6b;
-  --ch-g:#4fc08d;
-  --ch-b:#6fa8ff;
-
-  /* image area: stays dark in both themes */
-  --canvas:#08080a;                   /* background around the image */
-  --canvas-chrome:rgba(24,25,29,.86); /* zoom bar on top of the image */
-  --canvas-line:#40434b;
-  --on-canvas:#e7e8eb;
-  --ap-point:#ff4d4d;    /* alignpoints after Set Alignpoints (red dots) */
-  --ap-ring:#ffd84a;     /* alignpoints after Limit (yellow rings) */
-  --ap-shift:#57e389;    /* shift marker inside a ring (green line) */
-
-  /* type */
-  --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
-  --fs:13px;             /* base size */
-  --fs-s:12px;           /* sub headings, status bar, meta info */
-
-  /* shape and size */
-  --r:6px;               /* buttons, segments */
-  --r-s:4px;             /* fields, menu items */
-  --r-l:8px;             /* menus, floating cards, zoom bar */
-  --h-btn:28px;
-  --h-field:26px;
-  --side:320px;          /* left panel */
-  --side-right:248px;    /* Functions panel (Wavelet tab) */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #202020;
+  --chrome: #262626;
+  --panel: #242424;
+  --raised: #333333;
+  --raised-h: #3c3c3c;
+  --field: #1a1a1a;
+  --line: #161616;
+  --line-strong: #8b8681;
+  --text: #e8e3dc;
+  --muted: #b0aaa2;
+  --off: #6e6963;
+  --icon: #b3ada4;
+  --accent: #f0963c;
+  --accent-h: #f5a95e;
+  --on-accent: #1a1105;
+  --accent-ink: #f0963c;
+  --accent-soft: rgba(240,150,60,.18);
+  --knob: #fbe7cf;
+  --ok: #8fc26a;
+  --danger: #f08b81;
+  --warning: #f57c3a;
+  --ch-r: #ff7a6e;
+  --ch-g: #8fc26a;
+  --ch-b: #7aa8f0;
+  --ch-l: #e8e3dc;
+  --series-2: #7aa8f0;
+  --canvas: #141414;
+  --canvas-chrome: rgba(32,32,32,.82);
+  --canvas-line: #3a3836;
+  --on-canvas: #e8e3dc;
+  --on-canvas-muted: #b0aaa2;
+  --present-bg: #000000;
+  --scrim: rgba(0,0,0,.5);
 }
-:root[data-theme="light"]{
-  color-scheme:light;
-  --bg:#e9ebef; --panel:#f6f7f9; --raised:#ffffff; --raised-h:#eef0f4; --field:#ffffff;
-  --line:#d8dce3; --line-strong:#bcc2cc;
-  --text:#1a1c21; --muted:#5a606c; --off:#a4a9b4;
-  --accent:#f2a93b; --accent-h:#eb9c22; --on-accent:#1d1300; --accent-ink:#8f5300; --accent-soft:rgba(242,169,59,.22); --focus-ring:rgba(213,129,0,.55);
-  --ok:#1e8a5a; --info:#2f6fd6;
-  --ch-r:#d93f3f; --ch-g:#1e8a5a; --ch-b:#2f6fd6;
-  --canvas:#0d0d10;
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2efea;
+  --chrome: #e9e5df;
+  --panel: #edeae4;
+  --raised: #ffffff;
+  --raised-h: #f6f3ee;
+  --field: #ffffff;
+  --line: #d6d1c9;
+  --line-strong: #857e75;
+  --text: #2a2622;
+  --muted: #524e48;
+  --off: #a39d94;
+  --icon: #5e5850;
+  --accent: #995615;
+  --accent-h: #874b10;
+  --on-accent: #ffffff;
+  --accent-ink: #844a12;
+  --accent-soft: rgba(153,86,21,.16);
+  --knob: #ffffff;
+  --ok: #3e7222;
+  --danger: #92342c;
+  --warning: #a84915;
+  --ch-r: #c8423a;
+  --ch-g: #3e7222;
+  --ch-b: #2f62b8;
+  --ch-l: #2a2622;
+  --series-2: #2f62b8;
+  --canvas: #141414;
+  --canvas-chrome: rgba(32,32,32,.82);
+  --canvas-line: #3a3836;
+  --on-canvas: #e8e3dc;
+  --on-canvas-muted: #b0aaa2;
+  --present-bg: #000000;
+  --scrim: rgba(0,0,0,.5);
+}
+
+[data-theme="redlight"] {
+  color-scheme: dark;
+  --bg: #0a0000;
+  --chrome: #110201;
+  --panel: #160302;
+  --raised: #220604;
+  --raised-h: #2e0906;
+  --field: #070000;
+  --line: #3f0c08;
+  --line-strong: #ba321d;
+  --text: #ff5a40;
+  --muted: #db523b;
+  --off: #7a2418;
+  --icon: #d94931;
+  --accent: #ff7a52;
+  --accent-h: #ff8f6c;
+  --on-accent: #1a0000;
+  --accent-ink: #ff7a52;
+  --accent-soft: rgba(255,122,82,.18);
+  --knob: #ff7a52;
+  --ok: #d94b33;
+  --danger: #ff8a66;
+  --warning: #ff8a66;
+  --ch-r: #ff5a40;
+  --ch-g: #ff5a40;
+  --ch-b: #ff5a40;
+  --ch-l: #ff5a40;
+  --series-2: #ff5a40;
+  --canvas: #070000;
+  --canvas-chrome: rgba(10,0,0,.6);
+  --canvas-line: #3f0c08;
+  --on-canvas: #ff5a40;
+  --on-canvas-muted: #d94931;
+  --present-bg: #000000;
+  --scrim: rgba(0,0,0,.7);
+}
+
+:root, [data-density="desktop"] {
+  --fs: 13px;
+  --fs-s: 12px;
+  --fs-xs: 11px;
+  --fs-l: 18px;
+  --fs-xl: 28px;
+  --r: 5px;
+  --r-l: 7px;
+  --h-btn: 28px;
+  --h-field: 24px;
+  --h-row: 28px;
+  --icon-size: 14px;
+  --switch-w: 32px;
+  --switch-h: 18px;
+}
+
+[data-density="touch"] {
+  --fs: 17px;
+  --fs-s: 15px;
+  --fs-xs: 13px;
+  --fs-l: 20px;
+  --fs-xl: 28px;
+  --r: 10px;
+  --r-l: 14px;
+  --h-btn: 44px;
+  --h-field: 44px;
+  --h-row: 44px;
+  --icon-size: 20px;
+  --switch-w: 51px;
+  --switch-h: 31px;
+}
+
+:root {
+  --font: "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",sans-serif;
+  --font-mono: ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --fw: 400;
+  --fw-strong: 600;
+  --lh: 1.35;
+  --lh-text: 1.55;
+  --s-2: 2px;
+  --s-4: 4px;
+  --s-6: 6px;
+  --s-8: 8px;
+  --s-12: 12px;
+  --s-16: 16px;
+  --s-24: 24px;
+  --s-32: 32px;
+  --r-pill: 999px;
+  --toolbar: 44px;
+  --status: 28px;
+  --side: 320px;
+  --measure: 816px;
+  --w-num: 64px;
+  --w-menu: 200px;
+  --w-dialog: 460px;
+  --icon-stroke: 1.5;
+  --hairline: 1px;
+  --focus-w: 2px;
+  --focus-offset: 1px;
+  --shadow: 0 10px 28px rgba(0,0,0,.45);
+  --blur: 6px;
+  --o-pressed: 0.7;
+  --o-disabled: 0.4;
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --ease: ease-out;
 }

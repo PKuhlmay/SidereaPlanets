@@ -1,0 +1,16 @@
+/* What only Siderea Planets needs. Every other colour, size and duration comes from the tokens of the Siderea suite
+   (docs/design/tokens.css, a copy from SidereaDesign); rules in docs/design.md. */
+:root {
+  /* alignpoints, drawn on the image; the image area is dark in dark and light, so one value serves both */
+  --ap-point: #ff4d4d; /* carbon-ok: app-own data colour, the dots after Set Alignpoints */
+  --ap-ring: #ffd84a; /* carbon-ok: app-own data colour, the rings after Best Frames */
+  --ap-shift: #57e389; /* carbon-ok: app-own data colour, the shift marker inside a ring */
+
+  /* layout of the window */
+  --side-right: 248px; /* Adjustments panel of the Wavelets step */
+
+  /* names of the former token file, until the components use the suite names */
+  --r-s: var(--r);
+  --focus-ring: var(--accent);
+  --info: var(--series-2);
+}

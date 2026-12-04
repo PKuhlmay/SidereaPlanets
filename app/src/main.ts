@@ -17,6 +17,7 @@ import { startSidereaStore } from "./siderea";
 import { isMac } from "./logic/platform";
 import { restoreTheme } from "./theme";
 import "../../docs/design/tokens.css";
+import "./app-tokens.css";
 import "./styles.css";
 
 restoreTheme();
