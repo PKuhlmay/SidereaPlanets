@@ -73,7 +73,7 @@ export async function showFrame(index: number): Promise<boolean> {
     session.frameImage = image;
     return true;
   } catch (e) {
-    if (request === latestRequest) status.result = failureText(t("recording.error.showFrame"), e);
+    if (request === latestRequest) status.result = status.failure = failureText(t("recording.error.showFrame"), e);
     return false;
   }
 }
@@ -83,7 +83,7 @@ export async function readFrameAhead(index: number): Promise<ImageData | null> {
   try {
     return await readFrameImage(index);
   } catch (e) {
-    status.result = failureText(t("recording.error.showFrame"), e);
+    status.result = status.failure = failureText(t("recording.error.showFrame"), e);
     return null;
   }
 }
@@ -127,7 +127,7 @@ export async function openRecording(paths: string[]): Promise<boolean> {
   try {
     info = await invoke<RecordingInfo>("open_recording", { paths });
   } catch (e) {
-    status.result = failureText(t("recording.error.open"), e);
+    status.result = status.failure = failureText(t("recording.error.open"), e);
     return false;
   } finally {
     opening.value = false;
@@ -225,7 +225,7 @@ export async function newProject(): Promise<boolean> {
   try {
     await invoke("close_recording");
   } catch (e) {
-    status.result = failureText(t("recording.error.newProject"), e);
+    status.result = status.failure = failureText(t("recording.error.newProject"), e);
     return false;
   }
   forgetWork();

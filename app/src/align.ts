@@ -84,7 +84,7 @@ export async function setThreshold(threshold: number) {
   try {
     showPoints(await invoke<AlignpointsAnswer>("set_alignpoint_threshold", { threshold }));
   } catch (e) {
-    status.result = failureText(t("alignpoints.threshold.label"), e);
+    status.result = status.failure = failureText(t("alignpoints.threshold.label"), e);
   }
 }
 
@@ -100,7 +100,7 @@ export async function refreshPointRegion() {
       status.result = t("alignpoints.status.noneInScanFrame");
     }
   } catch (e) {
-    status.result = failureText(t("alignpoints.keepInside.label"), e);
+    status.result = status.failure = failureText(t("alignpoints.keepInside.label"), e);
   }
 }
 

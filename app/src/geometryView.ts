@@ -98,7 +98,7 @@ export async function orientImage(slot: "shown" | "before", image: ImageData | n
   } catch (e) {
     if (request === requests[slot]) {
       session.oriented[slot] = null;
-      status.result = failureText(t("cards.function.flipAndRotate"), e);
+      status.result = status.failure = failureText(t("cards.function.flipAndRotate"), e);
     }
   }
 }

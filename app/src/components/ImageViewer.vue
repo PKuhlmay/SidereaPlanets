@@ -396,7 +396,7 @@ canvas,
 }
 .edge {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.07);
+  stroke: var(--canvas-line);
   vector-effect: non-scaling-stroke;
 }
 .empty {
@@ -450,7 +450,7 @@ canvas,
   border-radius: 5px;
 }
 .zoom button:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--canvas-line);
 }
 .zoom button[aria-pressed="true"] {
   font-weight: 600;

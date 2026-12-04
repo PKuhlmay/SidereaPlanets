@@ -141,6 +141,8 @@ export const status = reactive({
   progress: 0,
   action: "",
   result: "",
+  /** The last result text that reported a failure; while `result` still is this text, the bar shows it as an error. */
+  failure: "",
   position: "",
   timeUsed: 0,
   timeLeft: 0,

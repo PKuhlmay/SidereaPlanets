@@ -52,7 +52,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
       <p id="discard-body">{{ text.body }}</p>
       <div class="actions">
         <button type="button" class="btn next" @click="answerDiscard(false)">{{ t('common.cancel') }}</button>
-        <button type="button" class="btn" @click="answerDiscard(true)">{{ text.confirm }}</button>
+        <button type="button" class="btn danger" @click="answerDiscard(true)">{{ text.confirm }}</button>
       </div>
     </section>
   </div>
@@ -67,7 +67,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--scrim);
 }
 .dialog {
   display: flex;
@@ -79,7 +79,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   background: var(--panel);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-l);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow);
 }
 h2 {
   margin: 0;

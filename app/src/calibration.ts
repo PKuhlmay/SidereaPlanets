@@ -127,7 +127,7 @@ export async function removeCalibration(kind: CalibrationKind): Promise<void> {
   try {
     await invoke(removeCommand[kind]);
   } catch (e) {
-    status.result = failureText(t(`calibration.removeFailed.${kind}`), e);
+    status.result = status.failure = failureText(t(`calibration.removeFailed.${kind}`), e);
     return;
   }
   session.calibration[kind] = null;

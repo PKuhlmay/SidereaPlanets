@@ -62,7 +62,7 @@ function drawPlanet(index: number): Promise<ImageData> {
   canvas.height = H;
   const ctx = canvas.getContext("2d");
   if (!ctx) return Promise.reject(new Error("no 2d context"));
-  ctx.fillStyle = "#000";
+  ctx.fillStyle = "#000"; // carbon-ok: image content, the sky around the drawn planet
   ctx.fillRect(0, 0, W, H);
   ctx.filter = `blur(${(0.4 + (100 - QUALITY[index % QUALITY.length]) * 0.09).toFixed(2)}px)`;
   ctx.save();
@@ -71,14 +71,14 @@ function drawPlanet(index: number): Promise<ImageData> {
   ctx.ellipse(540, 345, 236, 222, 0, 0, Math.PI * 2);
   ctx.clip();
   const bands = ctx.createLinearGradient(0, 123, 0, 567);
-  [["#b39aae", 0], ["#cbb5c7", 0.2], ["#8b5a61", 0.29], ["#d9c7d6", 0.43], ["#875459", 0.58], ["#ccb6c6", 0.73], ["#8a7484", 1]].forEach(
-    ([color, at]) => bands.addColorStop(at as number, color as string),
-  );
+  // carbon-ok: image content, the cloud bands of the drawn planet
+  const stops = [["#b39aae", 0], ["#cbb5c7", 0.2], ["#8b5a61", 0.29], ["#d9c7d6", 0.43], ["#875459", 0.58], ["#ccb6c6", 0.73], ["#8a7484", 1]]; // carbon-ok
+  stops.forEach(([color, at]) => bands.addColorStop(at as number, color as string));
   ctx.fillStyle = bands;
   ctx.fillRect(0, 0, W, H);
   const limb = ctx.createRadialGradient(540, 345, 0, 540, 345, 236);
-  limb.addColorStop(0.7, "rgba(0,0,0,0)");
-  limb.addColorStop(1, "rgba(0,0,0,0.85)");
+  limb.addColorStop(0.7, "rgba(0,0,0,0)"); // carbon-ok: image content, the darkening towards the limb
+  limb.addColorStop(1, "rgba(0,0,0,0.85)"); // carbon-ok: image content, see above
   ctx.fillStyle = limb;
   ctx.fillRect(0, 0, W, H);
   ctx.restore();

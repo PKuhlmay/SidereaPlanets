@@ -74,7 +74,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
       <p v-if="!update.canInstall" class="hint">
         {{ t('update.cannotInstall', { url: RELEASES_URL }) }}
       </p>
-      <p v-if="state.error" class="hint">{{ state.error }}</p>
+      <p v-if="state.error" class="hint failed">{{ state.error }}</p>
 
       <div v-if="working" class="prog" role="status">
         <span>{{ progressText }}</span>
@@ -109,7 +109,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--scrim);
 }
 .dialog {
   display: flex;
@@ -122,7 +122,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   background: var(--panel);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-l);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow);
 }
 h2 {
   margin: 0;
@@ -161,6 +161,11 @@ h2 {
   overflow-wrap: anywhere;
   background: linear-gradient(to right, var(--accent) 3px, var(--accent-soft) 3px);
   border-radius: var(--r);
+}
+/* the failed installation: the text says what failed, stripe and text carry the danger colour */
+.hint.failed {
+  color: var(--danger);
+  background: linear-gradient(to right, var(--danger) 3px, transparent 3px);
 }
 .prog {
   display: flex;

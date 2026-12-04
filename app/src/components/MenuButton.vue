@@ -81,7 +81,7 @@ onBeforeUnmount(() => {
   background: var(--raised);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-l);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow);
 }
 .menu.wide {
   min-width: 310px;

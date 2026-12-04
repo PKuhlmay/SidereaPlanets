@@ -107,7 +107,7 @@ function key(event: KeyboardEvent) {
   bottom: 0;
   width: 2px;
   background: color-mix(in srgb, var(--on-canvas) 90%, transparent);
-  box-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 2px var(--scrim);
 }
 /* the image area stays dark in both themes, so the grip uses the colors of the other canvas controls */
 .grip {
@@ -119,7 +119,7 @@ function key(event: KeyboardEvent) {
   font-size: 11px;
   font-weight: 700;
   color: var(--accent);
-  background: rgba(0, 0, 0, 0.75);
+  background: var(--canvas-chrome);
   border: 1px solid var(--accent);
   border-radius: 14px;
 }

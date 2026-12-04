@@ -68,7 +68,8 @@ export async function runJob(name: string, job: (context: JobContext) => Promise
     });
     status.result = busy.cancelled ? t("jobs.cancelled") : (result ?? "");
   } catch (e) {
-    status.result = busy.cancelled ? t("jobs.cancelled") : failureText(jobLabel(name), e);
+    if (busy.cancelled) status.result = t("jobs.cancelled");
+    else status.result = status.failure = failureText(jobLabel(name), e);
   } finally {
     window.clearInterval(timer);
     // The bar only runs during a calculation: it is empty again after a finished, cancelled or failed one.

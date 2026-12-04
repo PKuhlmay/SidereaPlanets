@@ -77,7 +77,7 @@ function refreshPreview(): Promise<void> {
         status.result = await renderPreview();
       } while (again);
     } catch (e) {
-      status.result = failureText(t("wavelets.status.previewName"), e);
+      status.result = status.failure = failureText(t("wavelets.status.previewName"), e);
     } finally {
       running = null;
     }
@@ -172,7 +172,7 @@ export async function loadScheme(): Promise<void> {
     if (running) await running;
     status.result = t("wavelets.status.schemeLoaded", { name: fileName(path) });
   } catch (e) {
-    status.result = failureText(t("wavelets.schemes.loadName"), e);
+    status.result = status.failure = failureText(t("wavelets.schemes.loadName"), e);
   }
 }
 
@@ -183,7 +183,7 @@ export async function saveScheme(): Promise<void> {
     await invoke("save_wavelet_scheme", { path, settings: toBackend(settings.wavelet) });
     status.result = t("wavelets.status.schemeSaved", { name: fileName(path) });
   } catch (e) {
-    status.result = failureText(t("wavelets.schemes.saveName"), e);
+    status.result = status.failure = failureText(t("wavelets.schemes.saveName"), e);
   }
 }
 

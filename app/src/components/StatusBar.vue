@@ -4,6 +4,7 @@ import { cpu } from "../compute";
 import { t } from "../i18n";
 import { appBuildLabel } from "../logic/buildInfo";
 import { byteText, cpuReading, isHigh } from "../logic/processUsage";
+import { showsFailure } from "../logic/text";
 import { formatDuration } from "../logic/workflow";
 import { resourceSettings, usage } from "../resource";
 import { status } from "../state";
@@ -41,7 +42,9 @@ const build = appBuildLabel();
       <span>{{ t("statusbar.progress.value", { value: Math.round(status.progress * 100) }) }}</span>
     </div>
     <div class="msg action" :title="status.action">{{ status.action }}</div>
-    <div class="msg result" role="status" :title="status.result">{{ status.result }}</div>
+    <div class="msg result" :class="{ failed: showsFailure(status.result, status.failure) }" role="status" :title="status.result">
+      {{ status.result }}
+    </div>
     <div v-if="status.position" class="pos">{{ status.position }}</div>
     <div class="time">{{ t("statusbar.time", { used: formatDuration(status.timeUsed), left: formatDuration(status.timeLeft) }) }}</div>
     <div class="build" :title="t('statusbar.build.tip')">{{ build }}</div>
@@ -110,6 +113,10 @@ const build = appBuildLabel();
 .result {
   flex: 1 0 auto;
   max-width: 60%;
+}
+/* a failure names itself in words ("… failed: …"); the colour only adds to that */
+.result.failed {
+  color: var(--danger);
 }
 .pos {
   flex: none;

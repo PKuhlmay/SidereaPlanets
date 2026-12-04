@@ -53,7 +53,7 @@ const label = computed(() => `${props.rectangle.maxX - props.rectangle.minX} × 
 
 <template>
   <svg class="crop" :viewBox="`0 0 ${width} ${height}`" :width="width" :height="height" aria-hidden="true">
-    <path :d="dim" fill-rule="evenodd" :fill-opacity="editing ? 0.55 : 0.4" fill="#000" />
+    <path :d="dim" fill-rule="evenodd" :fill-opacity="editing ? 0.55 : 0.4" fill="var(--canvas)" />
     <rect :x="frame.x" :y="frame.y" :width="frame.w" :height="frame.h" class="under" />
     <rect :x="frame.x" :y="frame.y" :width="frame.w" :height="frame.h" class="border" />
     <template v-if="editing">
@@ -64,7 +64,7 @@ const label = computed(() => `${props.rectangle.maxX - props.rectangle.minX} × 
       <rect v-for="(g, i) in grips" :key="i" :x="g.x" :y="g.y" :width="GRIP" :height="GRIP" class="grip" />
     </template>
     <g :transform="`translate(${frame.x + 10} ${frame.y + 10})`">
-      <rect :width="label.length * 6.6 + 8" height="17" rx="3" fill="#000" fill-opacity="0.6" />
+      <rect :width="label.length * 6.6 + 8" height="17" rx="3" fill="var(--canvas)" fill-opacity="0.6" />
       <text x="4" y="12.5" class="plate">{{ label }}</text>
     </g>
   </svg>
@@ -79,13 +79,13 @@ const label = computed(() => `${props.rectangle.maxX - props.rectangle.minX} × 
 }
 .under {
   fill: none;
-  stroke: #000;
+  stroke: var(--canvas);
   stroke-opacity: 0.6;
   stroke-width: 3;
 }
 .border {
   fill: none;
-  stroke: #fff;
+  stroke: var(--on-canvas);
   stroke-width: 1;
 }
 .square {
@@ -93,19 +93,19 @@ const label = computed(() => `${props.rectangle.maxX - props.rectangle.minX} × 
 }
 .grid-under {
   fill: none;
-  stroke: #000;
+  stroke: var(--canvas);
   stroke-opacity: 0.35;
   stroke-width: 2;
 }
 .grid {
   fill: none;
-  stroke: #fff;
+  stroke: var(--on-canvas);
   stroke-opacity: 0.55;
   stroke-width: 0.5;
 }
 .grip {
-  fill: #fff;
-  stroke: #000;
+  fill: var(--on-canvas);
+  stroke: var(--canvas);
   stroke-opacity: 0.7;
   stroke-width: 1;
 }
@@ -113,6 +113,6 @@ const label = computed(() => `${props.rectangle.maxX - props.rectangle.minX} × 
   font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  fill: #fff;
+  fill: var(--on-canvas);
 }
 </style>

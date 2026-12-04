@@ -79,7 +79,7 @@ export async function saveImage(): Promise<void> {
       session.stackSaved = true;
     }
   } catch (e) {
-    status.result = failureText(t("save.name.image"), e);
+    status.result = status.failure = failureText(t("save.name.image"), e);
   }
 }
 
@@ -123,7 +123,7 @@ async function saveVideo({ job: name, command, suffix }: VideoKind): Promise<voi
       return savedVideoText(fileName(saved.path), saved.frames);
     });
   } catch (e) {
-    status.result = failureText(jobLabel(name), e);
+    status.result = status.failure = failureText(jobLabel(name), e);
   }
 }
 
@@ -148,7 +148,7 @@ export async function saveProject(): Promise<void> {
     });
     status.result = path ? t("save.status.saved", { name: fileName(path) }) : t("save.status.cancelled");
   } catch (e) {
-    status.result = failureText(t("save.name.project"), e);
+    status.result = status.failure = failureText(t("save.name.project"), e);
   }
 }
 
@@ -164,7 +164,7 @@ export async function openProject(): Promise<void> {
     const loaded = await invoke<LoadedProject | null>("project_open", { directory: folder() });
     if (loaded) await useProject(loaded);
   } catch (e) {
-    status.result = failureText(t("save.name.openProject"), e);
+    status.result = status.failure = failureText(t("save.name.openProject"), e);
   }
 }
 
@@ -173,7 +173,7 @@ export async function openProjectFile(path: string): Promise<void> {
   try {
     await useProject(await invoke<LoadedProject>("project_load", { path }));
   } catch (e) {
-    status.result = failureText(t("save.name.openProject"), e);
+    status.result = status.failure = failureText(t("save.name.openProject"), e);
   }
 }
 

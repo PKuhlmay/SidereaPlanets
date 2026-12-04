@@ -32,7 +32,7 @@ const emit = defineEmits<{ close: [] }>();
   background: color-mix(in srgb, var(--panel) 94%, transparent);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-l);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow);
   backdrop-filter: blur(10px);
   pointer-events: auto;
 }

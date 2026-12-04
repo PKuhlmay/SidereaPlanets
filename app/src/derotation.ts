@@ -38,7 +38,7 @@ function refresh(): void {
     } catch (e) {
       if (current !== generation) return;
       session.derotation = null;
-      status.result = failureText(t("derotation.name"), e);
+      status.result = status.failure = failureText(t("derotation.name"), e);
     }
   }, DELAY_MS);
 }

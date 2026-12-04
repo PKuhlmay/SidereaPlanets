@@ -82,7 +82,7 @@ async function refresh(): Promise<void> {
     } while (dirty);
   } catch (e) {
     session.adjustedImage = null;
-    status.result = failureText(t("colour.status.colourAndTone"), e);
+    status.result = status.failure = failureText(t("colour.status.colourAndTone"), e);
   } finally {
     running = false;
   }
@@ -105,7 +105,7 @@ export async function autoAlign(): Promise<void> {
     settings.wavelet.tone.shifts = found;
     status.result = t("colour.status.alignFound");
   } catch (e) {
-    status.result = failureText(functionLabel("RGB Align"), e);
+    status.result = status.failure = failureText(functionLabel("RGB Align"), e);
   }
 }
 
@@ -123,7 +123,7 @@ export async function autoBalance(): Promise<void> {
     tone.blue = found.blue;
     status.result = t("colour.status.balanceFound");
   } catch (e) {
-    status.result = failureText(functionLabel("RGB Balance"), e);
+    status.result = status.failure = failureText(functionLabel("RGB Balance"), e);
   }
 }
 
@@ -139,7 +139,7 @@ export async function autoLevels(): Promise<void> {
     tone.black = Math.round(found.black);
     tone.white = Math.round(found.white);
   } catch (e) {
-    status.result = failureText(functionLabel("Histogram"), e);
+    status.result = status.failure = failureText(functionLabel("Histogram"), e);
   }
 }
 
@@ -256,7 +256,7 @@ export async function refreshMaskOverlay(): Promise<void> {
   } catch (e) {
     if (request === maskRequest) {
       session.maskImage = null;
-      status.result = failureText(t("colour.mask.show"), e);
+      status.result = status.failure = failureText(t("colour.mask.show"), e);
     }
   }
 }

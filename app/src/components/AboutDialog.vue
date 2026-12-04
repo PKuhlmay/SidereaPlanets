@@ -113,7 +113,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   z-index: 100;
   display: grid;
   place-items: center;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--scrim);
 }
 .about {
   display: flex;
@@ -125,7 +125,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   background: var(--panel);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-l);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow);
   outline: none;
 }
 .about.wide {

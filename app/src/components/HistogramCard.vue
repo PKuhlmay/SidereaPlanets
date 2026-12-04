@@ -51,7 +51,7 @@ function load() {
     } catch (e) {
       if (request === latest) {
         data.value = null;
-        status.result = failureText(functionLabel("Histogram"), e);
+        status.result = status.failure = failureText(functionLabel("Histogram"), e);
       }
     }
   }, 80);

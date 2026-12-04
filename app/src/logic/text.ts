@@ -11,3 +11,11 @@ export function framesText(count: number): string {
 export function savedVideoText(name: string, frames: number): string {
   return t("common.savedVideo", { name, frames: framesText(frames) });
 }
+
+/**
+ * Whether the result field of the status bar shows a failure. `failure` is the last text that reported one; a later result
+ * replaces it, and an empty field shows nothing.
+ */
+export function showsFailure(result: string, failure: string): boolean {
+  return result !== "" && result === failure;
+}
