@@ -93,25 +93,25 @@ svg .none {
 .tools {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 6px 8px 2px;
+  gap: var(--s-4);
+  padding: var(--s-6) var(--s-8) var(--s-2);
 }
 .tools .btn {
   flex: 1;
   height: var(--h-field);
-  padding: 0 4px;
+  padding: 0 var(--s-4);
   font-size: var(--fs-s);
 }
 /* Go to Best Frame: a second row under the three buttons, the full width of the card */
 .best {
   width: calc(100% - 16px);
   height: var(--h-field);
-  margin: 4px 8px 2px;
-  padding: 0 4px;
+  margin: var(--s-4) var(--s-8) var(--s-2);
+  padding: 0 var(--s-4);
   font-size: var(--fs-s);
 }
 .list {
-  padding: 4px 10px 8px;
+  padding: var(--s-4) var(--s-8) var(--s-8);
   overflow: auto;
 }
 .list .chk {
@@ -123,15 +123,15 @@ svg .none {
   color: var(--muted);
 }
 .q + .q {
-  margin-left: 8px;
+  margin-left: var(--s-8);
 }
 .body {
-  padding: 8px 10px 10px;
+  padding: var(--s-8) var(--s-8) var(--s-8);
 }
 .legend {
   display: flex;
-  gap: 14px;
-  margin-top: 4px;
+  gap: var(--s-12);
+  margin-top: var(--s-4);
   font-size: var(--fs-s);
   color: var(--muted);
 }
@@ -139,7 +139,7 @@ svg .none {
   display: inline-block;
   width: 14px;
   height: 2px;
-  margin-right: 6px;
+  margin-right: var(--s-6);
   vertical-align: middle;
   border-radius: 1px;
 }

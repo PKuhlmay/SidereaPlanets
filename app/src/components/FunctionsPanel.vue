@@ -103,7 +103,7 @@ function resetContrast() {
 .fx {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--s-6);
 }
 .wrap {
   height: auto;
@@ -117,6 +117,6 @@ function resetContrast() {
   hyphens: auto;
 }
 .gap {
-  margin-top: 4px;
+  margin-top: var(--s-4);
 }
 </style>

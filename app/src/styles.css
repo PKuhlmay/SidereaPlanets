@@ -94,9 +94,9 @@ input[type="range"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--s-6);
   height: var(--h-btn);
-  padding: 0 12px;
+  padding: 0 var(--s-12);
   font-weight: var(--fw-strong);
   white-space: nowrap;
   background: var(--raised);
@@ -170,7 +170,7 @@ input[type="range"] {
 }
 .btn.small {
   height: var(--h-field);
-  padding: 0 8px;
+  padding: 0 var(--s-8);
 }
 .btn.done::before {
   content: "✓";
@@ -208,7 +208,7 @@ input[type="range"] {
   transform: rotate(45deg) translate(-1px, -1px);
 }
 .link {
-  padding: 2px 4px;
+  padding: var(--s-2) var(--s-4);
   font-weight: var(--fw-strong);
   color: var(--accent-ink);
   background: none;
@@ -232,7 +232,7 @@ input[type="range"] {
 .chk {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--s-6);
   min-height: var(--h-field);
   cursor: pointer;
 }
@@ -244,7 +244,7 @@ input[type="range"] {
 /* panels: groups, rows, sub headings */
 .side {
   min-height: 0;
-  padding: 0 12px 12px;
+  padding: 0 var(--s-12) var(--s-12);
   overflow: auto;
   background: var(--panel);
   border: 0;
@@ -260,10 +260,10 @@ fieldset.side {
   margin: 0;
 }
 .grp {
-  padding-top: 8px;
+  padding-top: var(--s-8);
 }
 .grp + .grp {
-  margin-top: 8px;
+  margin-top: var(--s-8);
   border-top: 1px solid var(--line);
 }
 .gh {
@@ -271,13 +271,13 @@ fieldset.side {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 2px 8px;
+  gap: var(--s-2) var(--s-8);
   min-height: var(--h-field);
-  margin-bottom: 4px;
+  margin-bottom: var(--s-4);
   font-weight: var(--fw-strong);
 }
 .sub {
-  margin: 8px 0 2px;
+  margin: var(--s-8) 0 var(--s-2);
   font-size: var(--fs-s);
   color: var(--muted);
 }
@@ -285,7 +285,7 @@ fieldset.side {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--s-8);
   min-height: var(--h-row);
 }
 .row:has(input:disabled) {
@@ -298,13 +298,13 @@ fieldset.side {
 .two {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 4px 12px;
+  gap: var(--s-4) var(--s-12);
   align-items: start;
 }
 .grid2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0 8px;
+  gap: 0 var(--s-8);
 }
 .ends {
   display: flex;
@@ -334,7 +334,7 @@ input[type="range"]::-webkit-slider-runnable-track {
 input[type="range"]::-webkit-slider-thumb {
   width: 14px;
   height: 14px;
-  margin-top: -5px;
+  margin-top: calc(-1 * var(--s-4));
   background: var(--knob);
   border: 1px solid var(--line-strong);
   border-radius: 50%;
@@ -347,7 +347,7 @@ input[type="range"]:disabled {
 
 select {
   height: var(--h-field);
-  padding: 0 6px;
+  padding: 0 var(--s-6);
   background: var(--field);
   border: 1px solid var(--line-strong);
   border-radius: var(--r);
@@ -357,7 +357,7 @@ select:disabled {
 }
 input[type="text"] {
   height: var(--h-field);
-  padding: 0 6px;
+  padding: 0 var(--s-6);
   background: var(--field);
   border: 1px solid var(--line-strong);
   border-radius: var(--r);
@@ -377,7 +377,7 @@ input[type="text"]:focus {
 .seg button {
   flex: 1;
   height: var(--h-field);
-  padding: 0 6px;
+  padding: 0 var(--s-6);
   font-weight: var(--fw);
   white-space: nowrap;
   background: var(--raised);
@@ -404,7 +404,7 @@ input[type="text"]:focus {
 /* body of a floating card behind a Functions button; a fieldset so that a grayscale recording can lock it */
 .cardbody {
   min-width: 0;
-  padding: 8px 10px 10px;
+  padding: var(--s-8) var(--s-8) var(--s-8);
   margin: 0;
   border: 0;
 }

@@ -139,7 +139,7 @@ function reset() {
 .cardbody {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--s-6);
 }
 .plot {
   fill: var(--field);
@@ -154,7 +154,7 @@ function reset() {
   cursor: ew-resize;
 }
 .sm {
-  gap: 3px;
+  gap: var(--s-4);
   font-size: var(--fs-s);
   color: var(--muted);
 }
@@ -162,7 +162,7 @@ function reset() {
   width: 100%;
 }
 .clip {
-  gap: 6px;
+  gap: var(--s-6);
   font-size: var(--fs-s);
   color: var(--muted);
 }

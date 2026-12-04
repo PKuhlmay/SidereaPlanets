@@ -85,16 +85,16 @@ onBeforeUnmount(stopPlayback);
 <style scoped>
 .framebar {
   display: flex;
-  gap: 14px;
+  gap: var(--s-12);
   align-items: center;
   height: var(--bar);
-  padding: 0 12px;
+  padding: 0 var(--s-12);
   background: var(--panel);
   border-top: 1px solid var(--line);
 }
 .state {
   display: inline-flex;
-  gap: 6px;
+  gap: var(--s-6);
   align-items: center;
   flex: none;
   min-width: 76px;
@@ -119,13 +119,13 @@ onBeforeUnmount(stopPlayback);
 .goto,
 .duration {
   display: flex;
-  gap: 8px;
+  gap: var(--s-8);
   align-items: center;
   white-space: nowrap;
 }
 .steps {
   display: flex;
-  gap: 2px;
+  gap: var(--s-2);
 }
 .nav {
   display: grid;

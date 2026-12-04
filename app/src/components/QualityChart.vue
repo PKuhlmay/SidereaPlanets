@@ -60,7 +60,7 @@ const line = computed(() => {
 
 <style scoped>
 .quality {
-  margin-top: 8px;
+  margin-top: var(--s-8);
 }
 svg {
   display: block;
@@ -84,7 +84,7 @@ svg {
   fill: var(--muted);
 }
 .ends {
-  margin-top: 2px;
+  margin-top: var(--s-2);
   font-size: var(--fs-xs);
 }
 </style>

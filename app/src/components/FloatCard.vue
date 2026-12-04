@@ -40,19 +40,19 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 6px 6px 10px;
+  padding: var(--s-6) var(--s-6) var(--s-6) var(--s-8);
   font-weight: var(--fw-strong);
   border-bottom: 1px solid var(--line);
 }
 .acts {
   display: flex;
-  gap: 2px;
+  gap: var(--s-2);
   align-items: center;
 }
 header button.link {
   width: auto;
   height: auto;
-  padding: 2px 4px;
+  padding: var(--s-2) var(--s-4);
   font-size: var(--fs);
   color: var(--accent-ink);
 }

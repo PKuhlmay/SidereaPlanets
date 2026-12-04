@@ -66,11 +66,11 @@ function key(event: KeyboardEvent) {
 }
 .side {
   position: absolute;
-  bottom: 12px;
+  bottom: var(--s-12);
   display: inline-flex;
   align-items: center;
   height: var(--h-field);
-  padding: 0 10px;
+  padding: 0 var(--s-8);
   font: var(--fs-s) var(--font-mono);
   color: var(--on-canvas);
   background: var(--canvas-chrome);
@@ -78,10 +78,10 @@ function key(event: KeyboardEvent) {
   border-radius: var(--r-l);
 }
 .before {
-  left: 12px;
+  left: var(--s-12);
 }
 .after {
-  right: 12px;
+  right: var(--s-12);
 }
 .divider {
   position: absolute;

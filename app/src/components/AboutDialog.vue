@@ -118,10 +118,10 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
 .about {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--s-8);
   width: min(460px, calc(100vw - 48px));
   max-height: calc(100vh - 48px);
-  padding: 20px 22px 16px;
+  padding: var(--s-24) var(--s-24) var(--s-16);
   background: var(--panel);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-l);
@@ -155,8 +155,8 @@ p {
 dl {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 4px 14px;
-  margin: 4px 0;
+  gap: var(--s-4) var(--s-12);
+  margin: var(--s-4) 0;
 }
 dt {
   color: var(--muted);
@@ -178,8 +178,8 @@ a {
 }
 .acts {
   display: flex;
-  gap: 8px;
+  gap: var(--s-8);
   justify-content: flex-end;
-  margin-top: 6px;
+  margin-top: var(--s-6);
 }
 </style>

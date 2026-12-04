@@ -77,7 +77,7 @@ onBeforeUnmount(() => {
   left: 0;
   z-index: 30;
   min-width: 270px;
-  padding: 4px;
+  padding: var(--s-4);
   background: var(--raised);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-l);

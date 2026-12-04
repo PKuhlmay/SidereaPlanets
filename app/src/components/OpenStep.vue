@@ -113,8 +113,8 @@ function removeFromMenu() {
 .loaded {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-bottom: 10px;
+  gap: var(--s-6);
+  padding-bottom: var(--s-8);
   border-bottom: 1px solid var(--line);
 }
 .loaded b {
@@ -127,7 +127,7 @@ function removeFromMenu() {
 .info {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 3px 10px;
+  gap: var(--s-2) var(--s-8);
   margin: 0;
   font-size: var(--fs-s);
 }
@@ -159,7 +159,7 @@ function removeFromMenu() {
 }
 .row {
   display: flex;
-  gap: 2px;
+  gap: var(--s-2);
   align-items: center;
   border-radius: var(--r);
 }
@@ -171,7 +171,7 @@ function removeFromMenu() {
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  padding: 5px 6px;
+  padding: var(--s-4) var(--s-6);
   text-align: left;
   background: none;
   border: 0;
@@ -180,13 +180,13 @@ function removeFromMenu() {
 }
 .clear {
   align-self: flex-start;
-  margin-top: 4px;
+  margin-top: var(--s-4);
 }
 .x {
   flex: none;
   width: var(--h-field);
   height: var(--h-field);
-  margin-right: 4px;
+  margin-right: var(--s-4);
   padding: 0;
   font-size: var(--fs-l);
   line-height: 1;

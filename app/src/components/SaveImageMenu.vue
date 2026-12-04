@@ -50,11 +50,11 @@ function choose(format: ExportFormatInfo, close: () => void) {
 <style scoped>
 .mi {
   display: flex;
-  gap: 8px;
+  gap: var(--s-8);
   align-items: center;
   width: 100%;
   min-height: var(--h-field);
-  padding: 0 8px;
+  padding: 0 var(--s-8);
   text-align: left;
   cursor: pointer;
   background: none;

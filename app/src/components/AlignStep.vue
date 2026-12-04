@@ -56,7 +56,7 @@ const scanHelp = computed(() => (scanning.value ? t("align.scanFrames.removeTip"
 <style scoped>
 .factor {
   display: block;
-  margin-top: 2px;
+  margin-top: var(--s-2);
   font-size: var(--fs-s);
   color: var(--muted);
 }
@@ -64,14 +64,14 @@ const scanHelp = computed(() => (scanning.value ? t("align.scanFrames.removeTip"
   margin-top: 0;
 }
 .indent {
-  padding-left: 20px;
+  padding-left: calc(var(--icon-size) + var(--s-6));
 }
 .dim {
   opacity: 0.45;
 }
 .inl {
   display: flex;
-  gap: 0 6px;
+  gap: 0 var(--s-6);
   align-items: center;
   min-height: var(--h-row);
 }

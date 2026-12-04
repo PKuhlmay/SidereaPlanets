@@ -36,13 +36,13 @@ const can = computed(() => canLoadCalibration());
 .cal {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 6px 0;
+  gap: var(--s-4);
+  padding: var(--s-6) 0;
 }
 .head {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: var(--s-2);
   min-width: 0;
 }
 .name {
@@ -60,6 +60,6 @@ const can = computed(() => canLoadCalibration());
 }
 .buttons {
   display: flex;
-  gap: 6px;
+  gap: var(--s-6);
 }
 </style>

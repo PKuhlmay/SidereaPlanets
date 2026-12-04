@@ -50,7 +50,7 @@ function reset() {
 
 <style scoped>
 .hint {
-  margin: 6px 0 0;
+  margin: var(--s-6) 0 0;
   font-size: var(--fs-s);
   color: var(--muted);
 }

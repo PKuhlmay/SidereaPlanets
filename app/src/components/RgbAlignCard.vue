@@ -44,7 +44,7 @@ const channels = [
 .line {
   display: grid;
   grid-template-columns: 44px 1fr 1fr;
-  gap: 6px;
+  gap: var(--s-6);
   align-items: center;
   min-height: var(--h-row);
 }
@@ -58,7 +58,7 @@ const channels = [
   justify-self: end;
 }
 .hint {
-  margin: 4px 0 0;
+  margin: var(--s-4) 0 0;
   font-size: var(--fs-s);
   color: var(--muted);
 }

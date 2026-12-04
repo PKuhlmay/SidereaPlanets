@@ -43,13 +43,13 @@ function reset() {
 .line {
   display: grid;
   grid-template-columns: 40px 1fr auto;
-  gap: 8px;
+  gap: var(--s-8);
   align-items: center;
   min-height: var(--h-row);
 }
 .pct {
   display: inline-flex;
-  gap: 4px;
+  gap: var(--s-4);
   align-items: center;
   font-size: var(--fs-s);
   color: var(--muted);

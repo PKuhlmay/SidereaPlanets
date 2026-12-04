@@ -77,31 +77,31 @@ function choose(matrix: number[], close: () => void) {
 
 <style scoped>
 .sub {
-  margin: 6px 0 0;
+  margin: var(--s-6) 0 0;
 }
 .line {
   display: grid;
   grid-template-columns: 40px 1fr auto;
-  gap: 8px;
+  gap: var(--s-8);
   align-items: center;
   min-height: var(--h-row);
 }
 .pct {
   display: inline-flex;
-  gap: 4px;
+  gap: var(--s-4);
   align-items: center;
   font-size: var(--fs-s);
   color: var(--muted);
 }
 .keep {
-  margin-top: 6px;
+  margin-top: var(--s-6);
 }
 .mi {
   display: flex;
   align-items: center;
   width: 100%;
   min-height: var(--h-row);
-  padding: 0 8px;
+  padding: 0 var(--s-8);
   text-align: left;
   white-space: nowrap;
   cursor: pointer;

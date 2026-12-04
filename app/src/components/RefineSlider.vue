@@ -15,6 +15,6 @@ const value = defineModel<number>({ required: true });
 
 <style scoped>
 .refine + .refine {
-  margin-top: 4px;
+  margin-top: var(--s-4);
 }
 </style>

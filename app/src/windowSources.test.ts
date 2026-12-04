@@ -20,7 +20,7 @@ describe("the minimum window", () => {
 
   it("fits the toolbar into 1120 px: the CPUs field keeps its arrows", () => {
     const toolbar = read("./components/Toolbar.vue");
-    expect(toolbar).toMatch(/\.select\s*\{[^}]*margin-right:\s*4px;[^}]*padding:\s*0 14px;/);
+    expect(toolbar).toMatch(/\.select\s*\{[^}]*margin-right:\s*var\(--s-4\);[^}]*padding:\s*0 var\(--s-12\);/);
   });
 });
 

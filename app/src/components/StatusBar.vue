@@ -69,7 +69,7 @@ const build = appBuildLabel();
 .statusbar > .usage-field {
   display: flex;
   flex: none;
-  gap: 14px;
+  gap: var(--s-12);
 }
 .usage-field b {
   display: inline-block;
@@ -131,7 +131,7 @@ const build = appBuildLabel();
   width: 210px;
   box-sizing: border-box;
   display: flex;
-  gap: 8px;
+  gap: var(--s-8);
   align-items: center;
 }
 .bar {

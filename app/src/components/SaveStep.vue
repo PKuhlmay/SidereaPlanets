@@ -70,18 +70,18 @@ const summary = computed(() => (session.crop.applied ? t("save.crop.summaryAppli
 
 <style scoped>
 .note {
-  margin: 0 0 4px;
+  margin: 0 0 var(--s-4);
   font-size: var(--fs-s);
   color: var(--muted);
 }
 .grp {
-  margin-top: 8px;
+  margin-top: var(--s-8);
   border-top: 1px solid var(--line);
 }
 .line {
   display: flex;
-  gap: 8px;
+  gap: var(--s-8);
   align-items: center;
-  margin-top: 4px;
+  margin-top: var(--s-4);
 }
 </style>

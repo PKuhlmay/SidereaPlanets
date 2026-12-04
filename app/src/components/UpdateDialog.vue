@@ -108,17 +108,17 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: var(--s-16);
   background: var(--scrim);
 }
 .dialog {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--s-8);
   width: 480px;
   max-width: 100%;
   max-height: 100%;
-  padding: 16px;
+  padding: var(--s-16);
   background: var(--panel);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-l);
@@ -134,14 +134,14 @@ h2 {
   color: var(--muted);
 }
 .cap {
-  margin-top: 4px;
+  margin-top: var(--s-4);
   font-size: var(--fs-s);
   color: var(--muted);
 }
 .notes {
   min-height: 48px;
   max-height: 220px;
-  padding: 8px 10px;
+  padding: var(--s-8) var(--s-8);
   overflow-y: auto;
   line-height: var(--lh-text);
   white-space: pre-wrap;
@@ -155,7 +155,7 @@ h2 {
 }
 .hint {
   margin: 0;
-  padding: 8px 10px 8px 13px;
+  padding: var(--s-8) var(--s-8) var(--s-8) var(--s-12);
   font-size: var(--fs-s);
   line-height: var(--lh);
   overflow-wrap: anywhere;
@@ -170,7 +170,7 @@ h2 {
 .prog {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--s-4);
   font-size: var(--fs-s);
   color: var(--muted);
 }
@@ -190,9 +190,9 @@ h2 {
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--s-8);
   justify-content: flex-end;
-  margin-top: 8px;
+  margin-top: var(--s-8);
 }
 /* a locked Install and Restart must not keep the amber fill */
 .btn.next:disabled {

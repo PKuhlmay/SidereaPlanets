@@ -102,21 +102,21 @@ function setLock(on: boolean) {
 
 <style scoped>
 .gap {
-  margin-top: 6px;
+  margin-top: var(--s-6);
 }
 .muted {
   font-size: var(--fs-s);
   color: var(--muted);
 }
 .note {
-  margin: 2px 0 0;
+  margin: var(--s-2) 0 0;
 }
 .mi {
   display: flex;
   align-items: center;
   width: 100%;
   min-height: var(--h-row);
-  padding: 0 8px;
+  padding: 0 var(--s-8);
   text-align: left;
   white-space: nowrap;
   cursor: pointer;

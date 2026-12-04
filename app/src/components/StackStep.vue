@@ -118,14 +118,14 @@ function onStartTime(event: Event) {
 .derot {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-left: 18px;
-  margin: 2px 0 4px;
+  gap: var(--s-6);
+  padding-left: calc(var(--icon-size) + var(--s-6));
+  margin: var(--s-2) 0 var(--s-4);
 }
 .starttime {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--s-2);
 }
 .label,
 .note {
@@ -143,13 +143,13 @@ function onStartTime(event: Event) {
 .summary {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--s-2);
 }
 .when {
   width: 150px;
   min-width: 0;
   height: var(--h-field);
-  padding: 0 4px;
+  padding: 0 var(--s-4);
   background: var(--field);
   border: 1px solid var(--line-strong);
   border-radius: var(--r);

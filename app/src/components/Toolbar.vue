@@ -347,16 +347,16 @@ const lockedSettings: MessageKey[] = [
 .toolbar {
   display: grid;
   grid-template-columns: auto 1fr auto;
-  gap: 12px;
+  gap: var(--s-12);
   align-items: center;
   height: var(--toolbar);
-  padding: 0 12px;
+  padding: 0 var(--s-12);
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
 .zone {
   display: flex;
-  gap: 4px;
+  gap: var(--s-4);
   align-items: center;
 }
 .zone.mid {
@@ -364,7 +364,7 @@ const lockedSettings: MessageKey[] = [
 }
 .zone.right {
   justify-content: flex-end;
-  gap: 10px;
+  gap: var(--s-8);
 }
 /* The frameless buttons of the toolbar get an outline, so it is clear which icon and text belong to which button. */
 .toolbar :deep(.btn.ghost) {
@@ -382,23 +382,23 @@ const lockedSettings: MessageKey[] = [
   stroke: currentColor;
 }
 .select {
-  margin-right: 4px;
-  padding: 0 14px;
+  margin-right: var(--s-4);
+  padding: 0 var(--s-12);
 }
 .cpus {
   display: flex;
-  gap: 8px;
+  gap: var(--s-8);
   align-items: center;
 }
 
 /* menu entries (the list itself is styled in MenuButton) */
 .mi {
   display: flex;
-  gap: 8px;
+  gap: var(--s-8);
   align-items: center;
   width: 100%;
   min-height: var(--h-field);
-  padding: 0 8px;
+  padding: 0 var(--s-8);
   text-align: left;
   background: none;
   border: 0;
@@ -455,23 +455,23 @@ const lockedSettings: MessageKey[] = [
 }
 .mi .v {
   margin-left: auto;
-  padding-left: 16px;
+  padding-left: var(--s-16);
   color: var(--muted);
 }
 .mi .arrow::after {
   content: " ›";
 }
 hr {
-  margin: 4px 0;
+  margin: var(--s-4) 0;
   border: 0;
   border-top: 1px solid var(--line);
 }
 .empty {
-  padding: 8px;
+  padding: var(--s-8);
   color: var(--muted);
 }
 .cap {
-  padding: 4px 8px 2px;
+  padding: var(--s-4) var(--s-8) var(--s-2);
   font-size: var(--fs-s);
   color: var(--muted);
 }
@@ -487,7 +487,7 @@ hr {
   z-index: 31;
   display: none;
   min-width: 220px;
-  padding: 4px;
+  padding: var(--s-4);
   background: var(--raised);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-l);

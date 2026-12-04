@@ -52,12 +52,12 @@ const group = computed(() => showGroup(kind.value));
 <style scoped>
 .topbar {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  left: 10px;
+  top: var(--s-8);
+  right: var(--s-8);
+  left: var(--s-8);
   z-index: 2;
   display: flex;
-  gap: 6px;
+  gap: var(--s-6);
   align-items: center;
   pointer-events: none;
 }
@@ -69,7 +69,7 @@ const group = computed(() => showGroup(kind.value));
   display: inline-flex;
   align-items: center;
   height: var(--h-btn);
-  padding: 0 10px;
+  padding: 0 var(--s-8);
   font-size: var(--fs-s);
   font-weight: var(--fw-strong);
   color: var(--on-canvas);
@@ -103,11 +103,11 @@ const group = computed(() => showGroup(kind.value));
 }
 .mi {
   display: flex;
-  gap: 8px;
+  gap: var(--s-8);
   align-items: center;
   width: 100%;
   min-height: var(--h-field);
-  padding: 0 8px;
+  padding: 0 var(--s-8);
   border-radius: var(--r);
   cursor: pointer;
 }
@@ -119,12 +119,12 @@ const group = computed(() => showGroup(kind.value));
   cursor: default;
 }
 hr {
-  margin: 4px 0;
+  margin: var(--s-4) 0;
   border: 0;
   border-top: 1px solid var(--line);
 }
 .cap {
-  padding: 4px 8px 2px;
+  padding: var(--s-4) var(--s-8) var(--s-2);
   font-size: var(--fs-s);
   color: var(--muted);
 }

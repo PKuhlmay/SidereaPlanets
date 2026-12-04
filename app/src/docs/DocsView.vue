@@ -118,16 +118,16 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 .list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 12px;
+  gap: var(--s-2);
+  padding: var(--s-12);
   overflow-y: auto;
   background: var(--panel);
   border-right: 1px solid var(--line);
 }
 .search {
   height: var(--h-field);
-  padding: 0 8px;
-  margin-bottom: 12px;
+  padding: 0 var(--s-8);
+  margin-bottom: var(--s-12);
   font: inherit;
   color: var(--text);
   background: var(--field);
@@ -144,19 +144,19 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 .group {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-bottom: 10px;
+  gap: var(--s-2);
+  margin-bottom: var(--s-8);
 }
 .group h2 {
   margin: 0;
-  padding: 4px 8px;
+  padding: var(--s-4) var(--s-8);
   font-size: var(--fs-s);
   font-weight: var(--fw);
   color: var(--muted);
 }
 .entry {
   height: var(--h-row);
-  padding: 0 8px;
+  padding: 0 var(--s-8);
   font: inherit;
   text-align: left;
   color: var(--text);
@@ -174,7 +174,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   background: var(--accent-soft);
 }
 .none {
-  margin: 4px 8px;
+  margin: var(--s-4) var(--s-8);
   color: var(--muted);
 }
 
@@ -188,15 +188,15 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   width: 100%;
   max-width: 816px;
   margin: 0 auto;
-  padding: 36px clamp(16px, 5vw, 48px) 48px;
+  padding: var(--s-32) clamp(var(--s-16), 5vw, calc(2 * var(--s-24))) calc(2 * var(--s-24));
 }
 .crumb {
-  margin: 0 0 14px;
+  margin: 0 0 var(--s-16);
   font-size: var(--fs-s);
   color: var(--muted);
 }
 .text :deep(h1) {
-  margin: 0 0 14px;
+  margin: 0 0 var(--s-16);
   font-size: var(--fs-xl);
   font-weight: var(--fw-strong);
   line-height: var(--lh);
@@ -207,7 +207,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   color: var(--muted);
 }
 .text :deep(h2) {
-  margin: 28px 0 14px;
+  margin: var(--s-24) 0 var(--s-16);
   font-size: var(--fs-l);
   font-weight: var(--fw-strong);
   line-height: var(--lh);
@@ -218,22 +218,22 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   line-height: var(--lh-text);
 }
 .text :deep(p) {
-  margin: 0 0 14px;
+  margin: 0 0 var(--s-16);
 }
 .text :deep(ol),
 .text :deep(ul) {
-  margin: 0 0 14px;
-  padding-left: 22px;
+  margin: 0 0 var(--s-16);
+  padding-left: var(--s-24);
 }
 .text :deep(li) {
-  margin-bottom: 8px;
+  margin-bottom: var(--s-8);
 }
 .text :deep(a) {
   color: var(--accent-ink);
 }
 .text :deep(table) {
   width: 100%;
-  margin: 0 0 14px;
+  margin: 0 0 var(--s-16);
   border-collapse: separate;
   border-spacing: 0;
   overflow: hidden;
@@ -243,7 +243,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 }
 .text :deep(th) {
   height: var(--h-row);
-  padding: 0 12px;
+  padding: 0 var(--s-12);
   font-size: var(--fs-s);
   font-weight: var(--fw-strong);
   text-align: left;
@@ -252,7 +252,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 }
 .text :deep(td) {
   min-height: 38px;
-  padding: 9px 12px;
+  padding: var(--s-8) var(--s-12);
   line-height: var(--lh-text);
   border-top: 1px solid var(--line);
 }
@@ -263,8 +263,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   color: var(--off);
 }
 .text :deep(blockquote) {
-  margin: 0 0 14px;
-  padding: 12px 14px;
+  margin: 0 0 var(--s-16);
+  padding: var(--s-12) var(--s-16);
   background: var(--accent-soft);
   border-left: 3px solid var(--accent);
   border-radius: var(--r);
@@ -280,7 +280,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 .pager {
   display: flex;
   justify-content: space-between;
-  padding-top: 16px;
+  padding-top: var(--s-16);
 }
 .pager button {
   padding: 0;

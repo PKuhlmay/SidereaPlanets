@@ -56,7 +56,7 @@ const countMode = computed(() => align.limitMode === "framesPerPoint" || align.l
 <style scoped>
 .mode {
   display: flex;
-  gap: 8px;
+  gap: var(--s-8);
   align-items: center;
   justify-content: space-between;
   min-height: var(--h-row);
@@ -73,6 +73,6 @@ const countMode = computed(() => align.limitMode === "framesPerPoint" || align.l
 }
 .best {
   width: 100%;
-  margin-top: 8px;
+  margin-top: var(--s-8);
 }
 </style>

@@ -126,19 +126,19 @@ function moveSlider(index: number, event: Event) {
 <style scoped>
 .colour {
   display: flex;
-  gap: 16px;
+  gap: var(--s-16);
 }
 .gap {
-  margin-top: 6px;
+  margin-top: var(--s-6);
 }
 .linked {
-  margin-top: 6px;
+  margin-top: var(--s-6);
 }
 .head,
 .layer {
   display: grid;
   grid-template-columns: 44px 1fr 1fr 60px;
-  gap: 2px 8px;
+  gap: var(--s-2) var(--s-8);
   align-items: center;
 }
 .head {
@@ -146,7 +146,7 @@ function moveSlider(index: number, event: Event) {
   color: var(--muted);
 }
 .layer {
-  padding: 3px 0 2px;
+  padding: var(--s-2) 0 var(--s-2);
 }
 .layer :deep(.num) {
   width: auto;
@@ -175,8 +175,8 @@ function moveSlider(index: number, event: Event) {
 .buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+  gap: var(--s-6);
+  margin-top: var(--s-8);
 }
 .buttons .btn {
   flex: 1 1 auto;
@@ -184,7 +184,7 @@ function moveSlider(index: number, event: Event) {
 .locked {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--s-2);
 }
 .factor {
   font-size: var(--fs-s);

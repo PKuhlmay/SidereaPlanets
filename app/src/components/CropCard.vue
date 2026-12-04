@@ -62,11 +62,11 @@ const size = computed(() => (session.crop.draft ? sizeText(session.crop.draft) :
   color: var(--muted);
 }
 .hint {
-  margin: 2px 0 8px;
+  margin: var(--s-2) 0 var(--s-8);
 }
 .buttons {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: var(--s-8);
 }
 </style>

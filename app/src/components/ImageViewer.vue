@@ -411,12 +411,12 @@ canvas,
 /* the cards start below the row with the caption and Show (slot "top") */
 .floats {
   position: absolute;
-  top: 48px;
-  right: 12px;
-  bottom: 56px;
+  top: calc(var(--h-btn) + var(--s-16));
+  right: var(--s-12);
+  bottom: calc(var(--h-btn) + var(--s-24));
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--s-8);
   width: 236px;
   overflow-y: auto;
   cursor: default;
@@ -424,12 +424,12 @@ canvas,
 }
 .zoom {
   position: absolute;
-  bottom: 12px;
+  bottom: var(--s-12);
   left: 50%;
   display: flex;
-  gap: 2px;
+  gap: var(--s-2);
   align-items: center;
-  padding: 3px;
+  padding: var(--s-2);
   font-family: var(--font-mono);
   color: var(--on-canvas);
   cursor: default;
@@ -442,7 +442,7 @@ canvas,
 .zoom button {
   min-width: var(--h-field);
   height: var(--h-field);
-  padding: 0 8px;
+  padding: 0 var(--s-8);
   color: inherit;
   cursor: pointer;
   background: none;
@@ -460,7 +460,7 @@ canvas,
 .d {
   width: 1px;
   height: 16px;
-  margin: 0 3px;
+  margin: 0 var(--s-2);
   background: var(--canvas-line);
 }
 </style>

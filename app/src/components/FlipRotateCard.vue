@@ -132,7 +132,7 @@ const reset = () => editOrientation((v) => Object.assign(v, defaultOrientation()
   margin-top: 0;
 }
 .gap {
-  margin-top: 6px;
+  margin-top: var(--s-6);
 }
 .small {
   width: 140px;
@@ -142,6 +142,6 @@ const reset = () => editOrientation((v) => Object.assign(v, defaultOrientation()
   color: var(--muted);
 }
 .note {
-  margin: 2px 0 0;
+  margin: var(--s-2) 0 0;
 }
 </style>

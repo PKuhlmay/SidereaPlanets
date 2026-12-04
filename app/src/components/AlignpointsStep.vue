@@ -93,8 +93,8 @@ const canDrawRoi = computed(() => (session.step === "loaded" || session.step ===
 <style scoped>
 /* the note of docs/design.md, "Hinweis": --accent-soft with a 3 px strip in --accent at the left */
 .hint {
-  margin: 0 0 8px;
-  padding: 8px 10px 8px 13px;
+  margin: 0 0 var(--s-8);
+  padding: var(--s-8) var(--s-8) var(--s-8) var(--s-12);
   font-size: var(--fs-s);
   line-height: var(--lh);
   background: linear-gradient(to right, var(--accent) 3px, var(--accent-soft) 3px);
@@ -103,7 +103,7 @@ const canDrawRoi = computed(() => (session.step === "loaded" || session.step ===
 .thr {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--s-2);
 }
 .thr b {
   font-size: var(--fs-s);
@@ -111,7 +111,7 @@ const canDrawRoi = computed(() => (session.step === "loaded" || session.step ===
   text-align: center;
 }
 .gap {
-  margin-top: 6px;
+  margin-top: var(--s-6);
 }
 /* a long label takes two lines instead of pushing its field out of the panel */
 .wrap {
@@ -119,7 +119,7 @@ const canDrawRoi = computed(() => (session.step === "loaded" || session.step ===
 }
 .roi {
   width: 100%;
-  margin-top: 6px;
+  margin-top: var(--s-6);
 }
 .first {
   margin-top: 0;
@@ -127,7 +127,7 @@ const canDrawRoi = computed(() => (session.step === "loaded" || session.step ===
 .inl {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 6px;
+  gap: 0 var(--s-6);
   align-items: center;
   min-height: var(--h-row);
 }

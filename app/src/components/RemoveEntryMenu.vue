@@ -49,7 +49,7 @@ onBeforeUnmount(() => {
   position: fixed;
   z-index: 40;
   min-width: 160px;
-  padding: 4px;
+  padding: var(--s-4);
   background: var(--raised);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-l);
@@ -60,7 +60,7 @@ onBeforeUnmount(() => {
   align-items: center;
   width: 100%;
   min-height: var(--h-field);
-  padding: 0 8px;
+  padding: 0 var(--s-8);
   text-align: left;
   background: none;
   border: 0;

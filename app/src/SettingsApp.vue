@@ -118,21 +118,21 @@ function onLanguage(event: Event) {
 <style scoped>
 .settings {
   height: 100vh;
-  padding: 4px 20px 20px;
+  padding: var(--s-4) var(--s-24) var(--s-24);
   overflow: auto;
   background: var(--panel);
 }
 .gh {
-  margin: 0 0 4px;
+  margin: 0 0 var(--s-4);
   font-size: var(--fs);
 }
 /* Every check box on a line of its own, never two side by side */
 .chk {
   display: flex;
-  margin: 4px 0;
+  margin: var(--s-4) 0;
 }
 .hint {
-  margin: 0 0 8px;
+  margin: 0 0 var(--s-8);
   font-size: var(--fs-s);
   color: var(--muted);
 }

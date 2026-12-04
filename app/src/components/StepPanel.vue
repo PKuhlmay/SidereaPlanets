@@ -153,7 +153,7 @@ function run(id: ViewStep) {
 .scroll {
   flex: 1;
   min-height: 0;
-  padding: 12px 12px 12px;
+  padding: var(--s-12) var(--s-12) var(--s-12);
   overflow: auto;
 }
 /* the panel is fixed at 320 px and the rows are built for one line, but a long label (German, French) wraps onto a second line
@@ -167,25 +167,25 @@ function run(id: ViewStep) {
 }
 .prev,
 .result {
-  margin: 0 0 10px;
+  margin: 0 0 var(--s-8);
   font-size: var(--fs-s);
   color: var(--ok);
 }
 .result {
-  margin-bottom: 8px;
+  margin-bottom: var(--s-8);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .head {
-  margin-bottom: 10px;
+  margin-bottom: var(--s-8);
 }
 .count {
   font-size: var(--fs-s);
   color: var(--muted);
 }
 .head h2 {
-  margin: 2px 0 4px;
+  margin: var(--s-2) 0 var(--s-4);
   font-size: var(--fs-l);
   font-weight: var(--fw-strong);
 }
@@ -201,7 +201,7 @@ function run(id: ViewStep) {
   justify-content: space-between;
   width: 100%;
   min-height: var(--h-row);
-  margin-top: 10px;
+  margin-top: var(--s-8);
   padding: 0;
   font-weight: var(--fw-strong);
   text-align: left;
@@ -221,8 +221,8 @@ function run(id: ViewStep) {
 .foot {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px;
+  gap: var(--s-6);
+  padding: var(--s-12);
   border-top: 1px solid var(--line);
 }
 .foot .result {
@@ -233,7 +233,7 @@ function run(id: ViewStep) {
 .line {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--s-6);
 }
 .line > .btn {
   flex: 1 1 auto;

@@ -53,7 +53,7 @@ function reset() {
 <style scoped>
 .checks {
   display: flex;
-  gap: 14px;
-  margin-top: 6px;
+  gap: var(--s-12);
+  margin-top: var(--s-6);
 }
 </style>

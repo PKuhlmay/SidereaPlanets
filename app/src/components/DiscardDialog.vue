@@ -66,16 +66,16 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: var(--s-16);
   background: var(--scrim);
 }
 .dialog {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--s-8);
   width: 440px;
   max-width: 100%;
-  padding: 16px;
+  padding: var(--s-16);
   background: var(--panel);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-l);
@@ -93,8 +93,8 @@ p {
 }
 .actions {
   display: flex;
-  gap: 8px;
+  gap: var(--s-8);
   justify-content: flex-end;
-  margin-top: 8px;
+  margin-top: var(--s-8);
 }
 </style>

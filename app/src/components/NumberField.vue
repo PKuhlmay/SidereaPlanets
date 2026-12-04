@@ -96,7 +96,7 @@ function onKey(event: KeyboardEvent) {
 }
 :root.mac .spin {
   width: 14px;
-  margin: 2px 2px 2px 0;
+  margin: var(--s-2) var(--s-2) var(--s-2) 0;
   overflow: hidden;
   border-left: 0;
   border-radius: var(--r);
@@ -127,7 +127,7 @@ input[type="text"] {
   width: 100%;
   min-width: 0;
   height: auto;
-  padding: 0 6px;
+  padding: 0 var(--s-6);
   font-family: var(--font-mono);
   text-align: right;
   background: none;

@@ -57,10 +57,10 @@ function title(id: ViewStep): string {
 <style scoped>
 .stepbar {
   display: flex;
-  gap: 16px;
+  gap: var(--s-16);
   align-items: center;
   height: var(--bar);
-  padding: 0 12px;
+  padding: 0 var(--s-12);
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
@@ -79,7 +79,7 @@ function title(id: ViewStep): string {
 .conn {
   width: 14px;
   height: 1px;
-  margin: 0 4px;
+  margin: 0 var(--s-4);
   background: var(--line-strong);
 }
 .conn.ok {
@@ -87,10 +87,10 @@ function title(id: ViewStep): string {
 }
 .pill {
   display: flex;
-  gap: 6px;
+  gap: var(--s-6);
   align-items: center;
   height: var(--h-btn);
-  padding: 0 10px 0 4px;
+  padding: 0 var(--s-8) 0 var(--s-4);
   font-size: var(--fs);
   white-space: nowrap;
   color: var(--text);
