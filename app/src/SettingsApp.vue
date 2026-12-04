@@ -13,6 +13,8 @@ import {
   type SettingsSnapshot,
 } from "./logic/settingsSync";
 import { closeSettings } from "./settingsWindow";
+import { theme } from "./state";
+import { setRedLight } from "./theme";
 
 // The Settings window of the Mac (Cmd+,). It holds no settings of its own: the main window does. This page shows the last state the
 // main window sent and sends every change back (settingsBridge.ts), so that both windows always show the same values.
@@ -87,6 +89,11 @@ function onLanguage(event: Event) {
         <select :value="language" :aria-label="t('settings.language')" @change="onLanguage">
           <option v-for="l in LANGUAGES" :key="l.code" :value="l.code" :lang="l.code">{{ l.name }}</option>
         </select>
+      </label>
+      <!-- The appearance follows macOS; red light is the one choice. It lives in the storage all windows share (theme.ts). -->
+      <label class="chk" :title="t('settings.redLightTip')">
+        <input type="checkbox" :checked="theme.current === 'redlight'" @change="setRedLight(checked($event))" />
+        {{ t('settings.themeRedLight') }}
       </label>
       <label class="chk" :title="t('settings.advancedControlsTip')">
         <input type="checkbox" :checked="state.advancedControls" @change="change({ key: 'advancedControls', value: checked($event) })" />

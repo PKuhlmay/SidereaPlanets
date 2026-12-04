@@ -13,6 +13,8 @@
   "settings.theme": "Theme",
   "settings.themeDark": "Dark",
   "settings.themeLight": "Light",
+  "settings.themeRedLight": "Red Light",
+  "settings.redLightTip": "Shows the window in red on black so that your eyes stay adapted to the dark; the image keeps its colors",
   "settings.language": "Language",
   "settings.languageTip": "Language of the menus, texts and documentation",
   "settings.advancedControls": "Show Advanced Controls",

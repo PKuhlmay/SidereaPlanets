@@ -11,7 +11,8 @@ export type WaveletScheme = "dyadic" | "linear";
 export type WaveletFilter = "default" | "gaussian";
 export type ProcessingArea = 2048 | 1024 | 512 | 256 | 128;
 export type StretchFit = "ask" | "yes" | "no";
-export type Theme = "dark" | "light";
+/** The appearances of the window: dark, light, and red light for the night at the telescope (everything red on near black). */
+export type Theme = "dark" | "light" | "redlight";
 export type Planet = "jupiter" | "saturn" | "mars";
 
 export interface WaveletLayer {
@@ -292,3 +293,13 @@ export function createSettings() {
 export const contrastField = (slider: number): number => Math.round(slider / CONTRAST_RATIO);
 export const contrastSlider = (field: number): number =>
   Math.min(CONTRAST_RANGE.max, Math.max(CONTRAST_RANGE.min, Math.round(field * CONTRAST_RATIO)));
+
+/**
+ * The appearance a window shows. `saved` is the remembered choice. On the Mac the window follows macOS (`systemDark`) and only red
+ * light is a choice of its own; elsewhere the choice is one of the three, dark when nothing is remembered.
+ */
+export function resolveTheme(saved: string | null, mac: boolean, systemDark: boolean): Theme {
+  if (saved === "redlight") return "redlight";
+  if (mac) return systemDark ? "dark" : "light";
+  return saved === "light" ? "light" : "dark";
+}

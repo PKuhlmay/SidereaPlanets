@@ -9,3 +9,9 @@
   /* layout of the window */
   --side-right: 248px; /* Adjustments panel of the Wavelets step */
 }
+/* Red light knows one hue: the marks keep apart by their shape (dot, ring, line), not by colour. */
+[data-theme="redlight"] {
+  --ap-point: var(--on-canvas);
+  --ap-ring: var(--accent);
+  --ap-shift: var(--on-canvas);
+}

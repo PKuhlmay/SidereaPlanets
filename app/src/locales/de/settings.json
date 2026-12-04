@@ -13,6 +13,8 @@
   "settings.theme": "Erscheinungsbild",
   "settings.themeDark": "Dunkel",
   "settings.themeLight": "Hell",
+  "settings.themeRedLight": "Rotlicht",
+  "settings.redLightTip": "Zeigt das Fenster in Rot auf Schwarz, damit die Augen an die Dunkelheit angepasst bleiben; das Bild behält seine Farben",
   "settings.language": "Sprache",
   "settings.languageTip": "Sprache der Menüs, Texte und Dokumentation",
   "settings.advancedControls": "Erweiterte Optionen zeigen",

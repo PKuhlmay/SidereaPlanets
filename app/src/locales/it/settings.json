@@ -13,6 +13,8 @@
   "settings.theme": "Tema",
   "settings.themeDark": "Scuro",
   "settings.themeLight": "Chiaro",
+  "settings.themeRedLight": "Luce rossa",
+  "settings.redLightTip": "Mostra la finestra in rosso su nero perché gli occhi restino adattati al buio; l’immagine mantiene i suoi colori",
   "settings.language": "Lingua",
   "settings.languageTip": "Lingua di menu, testi e documentazione",
   "settings.advancedControls": "Mostra controlli avanzati",

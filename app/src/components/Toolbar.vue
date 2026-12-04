@@ -94,6 +94,9 @@ watch(
 );
 
 const areaLabel = (size: number) => t("settings.previewAreaValue", { size });
+const themeLabel = computed(() =>
+  t(theme.current === "light" ? "settings.themeLight" : theme.current === "redlight" ? "settings.themeRedLight" : "settings.themeDark"),
+);
 
 // The entries of the Settings menu that no step reads yet: their values are only stored, so they are locked. Menus
 // without any working entry are not shown in the toolbar; their values stay in `settings.menu`.
@@ -166,14 +169,17 @@ const lockedSettings: MessageKey[] = [
             </label>
           </div>
         </div>
-        <!-- The theme switch: the light theme is part of the design (docs/design.md). The Mac follows macOS instead. -->
+        <!-- The theme switch: dark, light and red light are part of the design (docs/design.md). The Mac follows macOS and has red light in its Settings window. -->
         <div v-if="!isMac" class="sw">
           <button type="button" class="mi" aria-haspopup="menu">
-            {{ t('settings.theme') }} <span class="v arrow">{{ theme.current === "dark" ? t('settings.themeDark') : t('settings.themeLight') }}</span>
+            {{ t('settings.theme') }} <span class="v arrow">{{ themeLabel }}</span>
           </button>
           <div class="menu fly">
             <label class="mi"><input type="radio" name="theme" :checked="theme.current === 'dark'" @change="applyTheme('dark')" />{{ t('settings.themeDark') }}</label>
             <label class="mi"><input type="radio" name="theme" :checked="theme.current === 'light'" @change="applyTheme('light')" />{{ t('settings.themeLight') }}</label>
+            <label class="mi" :title="t('settings.redLightTip')">
+              <input type="radio" name="theme" :checked="theme.current === 'redlight'" @change="applyTheme('redlight')" />{{ t('settings.themeRedLight') }}
+            </label>
           </div>
         </div>
         <!-- Every language is named in its own language, so it can be found when the interface is in one that is not read. -->

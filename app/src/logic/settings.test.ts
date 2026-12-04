@@ -10,6 +10,7 @@ import {
   LAYER_RANGE,
   LAYER_VALUE_RANGE,
   parseProcessingArea,
+  resolveTheme,
   PROCESSING_AREAS,
 } from "./settings";
 import { functionHelp, isFunctionBuilt } from "./colour";
@@ -172,5 +173,24 @@ describe("the remembered Preview Area", () => {
     expect(parseProcessingArea("300")).toBe(512);
     expect(parseProcessingArea("256.5")).toBe(512);
     expect(parseProcessingArea("big")).toBe(512);
+  });
+});
+
+describe("resolveTheme", () => {
+  it("shows the remembered choice outside the Mac and dark when nothing is remembered", () => {
+    expect(resolveTheme("light", false, true)).toBe("light");
+    expect(resolveTheme("redlight", false, false)).toBe("redlight");
+    expect(resolveTheme("dark", false, false)).toBe("dark");
+    expect(resolveTheme(null, false, false)).toBe("dark");
+    expect(resolveTheme("something", false, false)).toBe("dark");
+  });
+
+  it("follows macOS on the Mac unless red light is on", () => {
+    expect(resolveTheme(null, true, true)).toBe("dark");
+    expect(resolveTheme(null, true, false)).toBe("light");
+    // A remembered dark or light is no choice on the Mac: the system decides.
+    expect(resolveTheme("dark", true, false)).toBe("light");
+    expect(resolveTheme("redlight", true, false)).toBe("redlight");
+    expect(resolveTheme("redlight", true, true)).toBe("redlight");
   });
 });

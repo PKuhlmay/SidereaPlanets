@@ -60,14 +60,14 @@ const difference = computed(() => seriesPoints(listed.value.map((f) => f.differe
         <text v-if="!rated" x="107" y="52" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.6">{{ t("cards.graph.empty") }}</text>
         <template v-else>
           <path d="M8 10V88H206" fill="none" stroke="currentColor" opacity="0.25" />
-          <polyline :points="difference" fill="none" stroke="var(--series-2)" stroke-width="2" stroke-linejoin="round" />
+          <polyline class="difference" :points="difference" fill="none" stroke="var(--series-2)" stroke-width="2" stroke-linejoin="round" />
           <polyline :points="quality" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" />
         </template>
       </svg>
       <div class="legend">
-        <span :title="t('cards.graph.qualityTip')"><i style="background: var(--accent)" />{{ t("cards.graph.quality") }}</span>
+        <span :title="t('cards.graph.qualityTip')"><i class="quality" />{{ t("cards.graph.quality") }}</span>
         <span :title="t('cards.graph.differenceTip')">
-          <i style="background: var(--series-2)" />{{ t("cards.graph.difference") }}
+          <i class="difference" />{{ t("cards.graph.difference") }}
         </span>
       </div>
     </div>
@@ -137,5 +137,18 @@ const difference = computed(() => seriesPoints(listed.value.map((f) => f.differe
   margin-right: 6px;
   vertical-align: middle;
   border-radius: 1px;
+}
+.legend i.quality {
+  background: var(--accent);
+}
+.legend i.difference {
+  background: var(--series-2);
+}
+/* Red light knows one hue, so there the second series is told apart by its dashes, in the graph and in the legend. */
+[data-theme="redlight"] polyline.difference {
+  stroke-dasharray: 4 3;
+}
+[data-theme="redlight"] .legend i.difference {
+  background: repeating-linear-gradient(to right, var(--series-2) 0 var(--s-4), transparent var(--s-4) var(--s-6));
 }
 </style>

@@ -36,7 +36,7 @@ Rechenkern, einer für alle Fenster) und steht nicht in der Projektdatei. Jedes 
 | Eintrag | Art | Standard / Auswahl |
 |---|---|---|
 | Preview Area | Auswahl | 2048 · 1024 · **512** · 256 · 128 (Pixel je Seite, angezeigt als „512 × 512 px“): Größe des Quadrats in der Bildmitte, das die Wavelet-Vorschau rechnet |
-| Theme | Auswahl | **Dark** · Light (auf dem Mac folgt die App dem System, der Eintrag fehlt dort) |
+| Theme | Auswahl | **Dark** · Light · Red Light (auf dem Mac folgt die App dem System, der Eintrag fehlt dort; Red Light ist dort ein Häkchen im Settings-Fenster) |
 | Language | Auswahl | English · Deutsch · Français · Italiano · Español (jede Sprache in ihrem eigenen Namen); Standard ist die Sprache des Systems, sonst English; gilt sofort in allen Fenstern und der Menüleiste, siehe `docs/design.md`, Abschnitt „Sprachen“ |
 | Show Advanced Controls | Häkchen | aus; öffnet den Abschnitt Advanced in jedem Schritt |
 | Show CPU and Memory Usage | Häkchen | an; blendet „CPU“ und „RAM“ in der Statusleiste ein |

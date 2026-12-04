@@ -11,7 +11,7 @@
 import { setFrameReader, showFrame, startSession } from "./recording";
 import { LAYER_COUNT } from "./logic/settings";
 import { atLeast, viewSteps, type Step, type ViewStep } from "./logic/workflow";
-import { applyTheme } from "./theme";
+import { showTheme } from "./theme";
 import { session, settings, status, type Alignpoint, type RecordingInfo } from "./state";
 import { advance, advancedOpen } from "./steps";
 import { updates } from "./updater";
@@ -121,7 +121,8 @@ export async function applyPreview(search: string) {
   const params = new URLSearchParams(search);
   const view = viewSteps.find((s) => s.id === params.get("view"))?.id ?? null;
   const named = STEPS.find((s) => s === params.get("step"));
-  if (params.get("theme") === "light") applyTheme("light");
+  const theme = params.get("theme");
+  if (theme === "light" || theme === "redlight") showTheme(theme);
   const update = params.get("update");
   if (update) previewUpdate(update);
   if (!named && !view) return;

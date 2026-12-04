@@ -13,6 +13,8 @@
   "settings.theme": "Thème",
   "settings.themeDark": "Sombre",
   "settings.themeLight": "Clair",
+  "settings.themeRedLight": "Lumière rouge",
+  "settings.redLightTip": "Affiche la fenêtre en rouge sur noir pour que les yeux restent adaptés à l’obscurité ; l’image garde ses couleurs",
   "settings.language": "Langue",
   "settings.languageTip": "Langue des menus, des textes et de la documentation",
   "settings.advancedControls": "Afficher les réglages avancés",
