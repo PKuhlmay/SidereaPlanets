@@ -80,41 +80,17 @@ function onKey(event: KeyboardEvent) {
 .num {
   display: inline-flex;
   flex: none;
-  width: 66px;
+  width: var(--w-num);
   height: var(--h-field);
   overflow: hidden;
   background: var(--field);
   border: var(--hairline) solid var(--line-strong);
   border-radius: var(--r);
 }
+/* the focus ring goes around the whole field, the input inside draws none */
 .num:focus-within {
-  border-color: var(--accent);
-}
-/* Mac: the soft focus ring around the whole field, the stepper as two chevrons without a line between them */
-:root.mac .num:focus-within {
-  box-shadow: 0 0 0 3px var(--accent);
-}
-:root.mac .spin {
-  width: 14px;
-  margin: var(--s-2) var(--s-2) var(--s-2) 0;
-  overflow: hidden;
-  border-left: 0;
-  border-radius: var(--r);
-}
-:root.mac .spin button + button {
-  border-top: 0;
-}
-:root.mac .spin button::after {
-  width: 5px;
-  height: 5px;
-  border: solid var(--muted);
-  border-width: 1.5px 1.5px 0 0;
-}
-:root.mac .spin button:first-child::after {
-  transform: translate(-50%, -30%) rotate(-45deg);
-}
-:root.mac .spin button:last-child::after {
-  transform: translate(-50%, -70%) rotate(135deg);
+  outline: var(--focus-w) solid var(--accent);
+  outline-offset: var(--focus-offset);
 }
 /* Locked: dimmed, with the text greyed as well. A label row does that for its fields, the values in Limit Setup
    stand without one. A panel that is a disabled fieldset locks its fields the same way. */
@@ -135,11 +111,14 @@ input[type="text"] {
   border-radius: 0;
   outline: 0;
 }
+/* the stepper: two chevrons, drawn as strokes like every symbol */
 .spin {
   display: grid;
   grid-template-rows: 1fr 1fr;
-  width: 16px;
-  border-left: var(--hairline) solid var(--line);
+  width: var(--icon-size);
+  margin: var(--s-2) var(--s-2) var(--s-2) 0;
+  overflow: hidden;
+  border-radius: calc(var(--r) - var(--s-2));
 }
 .spin button {
   position: relative;
@@ -151,23 +130,21 @@ input[type="text"] {
 .spin button:hover:not(:disabled) {
   background: var(--raised-h);
 }
-.spin button + button {
-  border-top: var(--hairline) solid var(--line);
-}
 .spin button::after {
   position: absolute;
   top: 50%;
   left: 50%;
+  width: var(--s-4);
+  height: var(--s-4);
   content: "";
-  border: 3.5px solid transparent;
+  border: solid var(--icon);
+  border-width: calc(var(--icon-stroke) * 1px) calc(var(--icon-stroke) * 1px) 0 0;
 }
 .spin button:first-child::after {
-  border-bottom-color: var(--muted);
-  transform: translate(-50%, -75%);
+  transform: translate(-50%, -30%) rotate(-45deg);
 }
 .spin button:last-child::after {
-  border-top-color: var(--muted);
-  transform: translate(-50%, -25%);
+  transform: translate(-50%, -70%) rotate(135deg);
 }
 .spin button:disabled {
   cursor: default;

@@ -60,7 +60,7 @@ const build = appBuildLabel();
   height: var(--status);
   font: var(--fs-s) var(--font-mono);
   color: var(--muted);
-  background: var(--panel);
+  background: var(--chrome);
   border-top: var(--hairline) solid var(--line);
 }
 .statusbar.usage {

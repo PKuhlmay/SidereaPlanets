@@ -97,7 +97,7 @@ const canDrawRoi = computed(() => (session.step === "loaded" || session.step ===
   padding: var(--s-8) var(--s-8) var(--s-8) var(--s-12);
   font-size: var(--fs-s);
   line-height: var(--lh);
-  background: linear-gradient(to right, var(--accent) 3px, var(--accent-soft) 3px);
+  background: linear-gradient(to right, var(--accent) var(--s-2), var(--accent-soft) var(--s-2));
   border-radius: var(--r);
 }
 .thr {

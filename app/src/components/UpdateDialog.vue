@@ -115,10 +115,10 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   display: flex;
   flex-direction: column;
   gap: var(--s-8);
-  width: 480px;
+  width: var(--w-dialog);
   max-width: 100%;
   max-height: 100%;
-  padding: var(--s-16);
+  padding: var(--s-24) var(--s-24) var(--s-16);
   background: var(--panel);
   border: var(--hairline) solid var(--line-strong);
   border-radius: var(--r-l);
@@ -159,13 +159,13 @@ h2 {
   font-size: var(--fs-s);
   line-height: var(--lh);
   overflow-wrap: anywhere;
-  background: linear-gradient(to right, var(--accent) 3px, var(--accent-soft) 3px);
+  background: linear-gradient(to right, var(--accent) var(--s-2), var(--accent-soft) var(--s-2));
   border-radius: var(--r);
 }
 /* the failed installation: the text says what failed, stripe and text carry the danger colour */
 .hint.failed {
   color: var(--danger);
-  background: linear-gradient(to right, var(--danger) 3px, transparent 3px);
+  background: linear-gradient(to right, var(--danger) var(--s-2), transparent var(--s-2));
 }
 .prog {
   display: flex;
@@ -192,7 +192,7 @@ h2 {
   flex-wrap: wrap;
   gap: var(--s-8);
   justify-content: flex-end;
-  margin-top: var(--s-8);
+  margin-top: var(--s-16);
 }
 /* a locked Install and Restart must not keep the amber fill */
 .btn.next:disabled {

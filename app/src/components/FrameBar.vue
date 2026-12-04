@@ -89,7 +89,7 @@ onBeforeUnmount(stopPlayback);
   align-items: center;
   height: var(--bar);
   padding: 0 var(--s-12);
-  background: var(--panel);
+  background: var(--chrome);
   border-top: var(--hairline) solid var(--line);
 }
 .state {
@@ -149,7 +149,7 @@ onBeforeUnmount(stopPlayback);
 .nav svg {
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.6;
+  stroke-width: var(--icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
 }

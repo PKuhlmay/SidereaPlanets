@@ -59,7 +59,7 @@ function choose(format: ExportFormatInfo, close: () => void) {
   cursor: pointer;
   background: none;
   border: 0;
-  border-radius: var(--r);
+  border-radius: calc(var(--r) - var(--hairline));
 }
 .mi:hover {
   background: var(--accent-soft);

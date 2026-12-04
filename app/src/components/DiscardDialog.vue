@@ -73,9 +73,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   display: flex;
   flex-direction: column;
   gap: var(--s-8);
-  width: 440px;
+  width: var(--w-dialog);
   max-width: 100%;
-  padding: var(--s-16);
+  padding: var(--s-24) var(--s-24) var(--s-16);
   background: var(--panel);
   border: var(--hairline) solid var(--line-strong);
   border-radius: var(--r-l);
@@ -95,6 +95,6 @@ p {
   display: flex;
   gap: var(--s-8);
   justify-content: flex-end;
-  margin-top: var(--s-8);
+  margin-top: var(--s-16);
 }
 </style>

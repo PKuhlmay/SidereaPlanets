@@ -61,7 +61,7 @@ function title(id: ViewStep): string {
   align-items: center;
   height: var(--bar);
   padding: 0 var(--s-12);
-  background: var(--panel);
+  background: var(--chrome);
   border-bottom: var(--hairline) solid var(--line);
 }
 .steps {

@@ -63,7 +63,6 @@ function onLanguage(event: Event) {
           :model-value="state.cpus"
           :min="1"
           :max="state.maxCpus"
-          :width="66"
           :label="t('settings.cpusLabel')"
           @update:model-value="change({ key: 'cpus', value: $event })"
         />

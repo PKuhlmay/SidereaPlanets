@@ -119,8 +119,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   display: flex;
   flex-direction: column;
   gap: var(--s-8);
-  width: min(460px, calc(100vw - 48px));
-  max-height: calc(100vh - 48px);
+  width: min(var(--w-dialog), calc(100vw - 2 * var(--s-24)));
+  max-height: calc(100vh - 2 * var(--s-24));
   padding: var(--s-24) var(--s-24) var(--s-16);
   background: var(--panel);
   border: var(--hairline) solid var(--line-strong);
@@ -129,8 +129,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   outline: none;
 }
 .about.wide {
-  width: min(820px, calc(100vw - 48px));
-  height: calc(100vh - 48px);
+  width: min(var(--measure), calc(100vw - 2 * var(--s-24)));
+  height: calc(100vh - 2 * var(--s-24));
 }
 .sr {
   position: absolute;

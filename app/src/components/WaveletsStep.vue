@@ -166,7 +166,7 @@ function moveSlider(index: number, event: Event) {
   margin: 0 auto;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.3;
+  stroke-width: var(--icon-stroke);
 }
 .wide {
   width: 100%;

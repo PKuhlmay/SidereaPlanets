@@ -39,20 +39,8 @@ input[type="range"] {
   accent-color: var(--accent);
 }
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-/* Mac: the focus ring of macOS, a soft ring right around the control instead of a line with a gap. Number fields draw it around the whole
-   field (NumberField.vue), text inputs and selects by their own outline. */
-:root.mac :focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 0;
-}
-:root.mac input[type="text"]:focus,
-:root.mac select:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 0;
+  outline: var(--focus-w) solid var(--accent);
+  outline-offset: var(--focus-offset);
 }
 
 /* scrollbars: narrow, no arrow buttons, thumb in the line colours of the tokens (docs/design.md, "Scrollbalken") */
@@ -124,32 +112,25 @@ input[type="range"] {
   opacity: var(--o-pressed);
 }
 .btn:disabled {
-  color: var(--off);
-  background: transparent;
-  border-color: var(--line);
   cursor: default;
+  opacity: var(--o-disabled);
 }
 .btn.next {
-  font-weight: var(--fw-strong);
   color: var(--on-accent);
   background: var(--accent);
   border-color: var(--accent);
 }
 .btn.next:hover {
   background: var(--accent-h);
-}
-/* a locked main action looks locked too; .btn.next would otherwise keep its accent fill */
-.btn.next:disabled,
-.btn.next:disabled:hover {
-  color: var(--off);
-  background: transparent;
-  border-color: var(--line);
+  border-color: var(--accent-h);
 }
 /* the action whose calculation runs now: locked, with a spinner, still readable */
 .btn.running:disabled,
 .btn.running:disabled:hover {
   color: var(--text);
+  background: transparent;
   border-color: var(--accent);
+  opacity: 1;
 }
 .busy-spinner {
   flex: none;
@@ -196,13 +177,13 @@ input[type="range"] {
 .btn[aria-pressed="true"] {
   color: var(--accent-ink);
   background: var(--accent-soft);
-  border-color: var(--accent);
+  border-color: transparent;
 }
 .ico {
   flex: none;
   fill: none;
-  stroke: var(--muted);
-  stroke-width: 1.5;
+  stroke: var(--icon);
+  stroke-width: var(--icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -287,6 +268,24 @@ fieldset.side {
   margin-bottom: var(--s-4);
   font-weight: var(--fw-strong);
 }
+/* In a panel the head of a section is a bar on chrome across the whole panel. The panels pad their content by s-12 at the sides,
+   which the bar takes back. */
+.side .gh,
+.steppanel .gh {
+  min-height: var(--h-row);
+  padding: 0 var(--s-12);
+  margin: 0 calc(-1 * var(--s-12)) var(--s-8);
+  font-size: var(--fs-s);
+  color: var(--muted);
+  background: var(--chrome);
+  border-top: var(--hairline) solid var(--line);
+  border-bottom: var(--hairline) solid var(--line);
+}
+.side .grp:has(> .gh:first-child),
+.steppanel .grp:has(> .gh:first-child) {
+  padding-top: 0;
+  border-top: 0;
+}
 .sub {
   margin: var(--s-8) 0 var(--s-2);
   font-size: var(--fs-s);
@@ -358,7 +357,7 @@ input[type="range"]:disabled {
 
 select {
   height: var(--h-field);
-  padding: 0 var(--s-6);
+  padding: 0 var(--s-8);
   background: var(--field);
   border: var(--hairline) solid var(--line-strong);
   border-radius: var(--r);
@@ -368,43 +367,41 @@ select:disabled {
 }
 input[type="text"] {
   height: var(--h-field);
-  padding: 0 var(--s-6);
+  padding: 0 var(--s-8);
   background: var(--field);
   border: var(--hairline) solid var(--line-strong);
   border-radius: var(--r);
 }
-input[type="text"]:focus {
-  outline: none;
-  border-color: var(--accent);
-}
 
-/* segments: joined buttons in one outline */
+/* segments: two to four states of equal rank in one field; the chosen one lies on accent-soft */
 .seg {
   display: flex;
-  overflow: hidden;
+  gap: var(--s-2);
+  height: var(--h-btn);
+  padding: var(--s-2);
+  background: var(--field);
   border: var(--hairline) solid var(--line-strong);
   border-radius: var(--r);
 }
 .seg button {
   flex: 1;
-  height: var(--h-field);
   padding: 0 var(--s-6);
-  font-weight: var(--fw);
   white-space: nowrap;
-  background: var(--raised);
+  color: var(--muted);
+  background: transparent;
   border: 0;
+  border-radius: calc(var(--r) - var(--s-2));
   cursor: pointer;
 }
-.seg button + button {
-  border-left: var(--hairline) solid var(--line);
-}
 .seg button:hover {
-  background: var(--raised-h);
+  color: var(--text);
 }
 .seg button:disabled {
-  color: var(--off);
-  background: transparent;
   cursor: default;
+  opacity: var(--o-disabled);
+}
+.seg button:disabled:hover {
+  color: var(--muted);
 }
 .seg button[aria-pressed="true"] {
   font-weight: var(--fw-strong);

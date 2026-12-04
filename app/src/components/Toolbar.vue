@@ -351,7 +351,7 @@ const lockedSettings: MessageKey[] = [
   align-items: center;
   height: var(--toolbar);
   padding: 0 var(--s-12);
-  background: var(--panel);
+  background: var(--chrome);
   border-bottom: var(--hairline) solid var(--line);
 }
 .zone {
@@ -402,7 +402,7 @@ const lockedSettings: MessageKey[] = [
   text-align: left;
   background: none;
   border: 0;
-  border-radius: var(--r);
+  border-radius: calc(var(--r) - var(--hairline));
   cursor: pointer;
 }
 .mi:hover:not(:disabled),

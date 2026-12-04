@@ -14,7 +14,6 @@ import { isFirstWindow } from "./windowEvents";
 import { startAdvancedControlsStore } from "./advancedControls";
 import { startPreviewAreaStore } from "./previewArea";
 import { startSidereaStore } from "./siderea";
-import { isMac } from "./logic/platform";
 import { restoreTheme } from "./theme";
 import "../../docs/design/tokens.css";
 import "./app-tokens.css";
@@ -24,8 +23,6 @@ restoreTheme();
 // The language of the interface: the remembered choice, else the one of the system (i18n/index.ts). Every window follows a choice made in another.
 initLanguage();
 void listenForLanguage();
-// The Mac look of focus rings, steppers and sliders (styles.css, NumberField.vue) hangs on this class.
-if (isMac) document.documentElement.classList.add("mac");
 // The help window loads the same page with ?view=help and shows only the documentation; the Settings window of the Mac loads it with
 // ?view=settings. Neither is the work view: they start none of what the main window starts below.
 const query = new URLSearchParams(location.search).toString();

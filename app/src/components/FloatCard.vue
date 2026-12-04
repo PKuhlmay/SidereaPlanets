@@ -29,11 +29,10 @@ const emit = defineEmits<{ close: [] }>();
   flex-direction: column;
   min-height: 0;
   cursor: default;
-  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  background: var(--panel);
   border: var(--hairline) solid var(--line-strong);
   border-radius: var(--r-l);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(var(--blur));
   pointer-events: auto;
 }
 header {

@@ -73,7 +73,7 @@ onBeforeUnmount(() => {
 }
 .menu {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + var(--s-4));
   left: 0;
   z-index: 30;
   min-width: 270px;
@@ -88,7 +88,7 @@ onBeforeUnmount(() => {
 }
 .menu.up {
   top: auto;
-  bottom: calc(100% + 4px);
+  bottom: calc(100% + var(--s-4));
 }
 .menu.end {
   right: 0;

@@ -115,7 +115,6 @@ function removeFromMenu() {
   flex-direction: column;
   gap: var(--s-6);
   padding-bottom: var(--s-8);
-  border-bottom: var(--hairline) solid var(--line);
 }
 .loaded b {
   overflow: hidden;
