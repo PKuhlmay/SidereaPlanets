@@ -459,7 +459,7 @@ weder ein Eingabefeld noch ein Button den Fokus hat. Der Ablauf liegt in `app/sr
 Höhe `--status`, auf `--chrome`. Sechs Felder, durch Linien getrennt, Schrift mono in `--fs-s` und `--muted`, Meldungen in `--text`, eine Fehlermeldung
 („… failed: …“) in `--danger`, zusammen mit dem Text:
 
-1. Fortschrittsbalken (`--s-6` hoch, `--accent`) mit Prozentzahl, 210 px breit
+1. Fortschrittsbalken (`--s-6` hoch, `--accent`) mit Prozentzahl, 176 px breit
 2. aktuelle Aktion, z. B. „Aligning frame: 4“
 3. Ergebnis, z. B. „Alignment finished“
 4. Position unter dem Mauszeiger in den Schritten Wavelets und Save, z. B. „X=200 Y=201 Stack=10“: das Pixel des angezeigten Bilds

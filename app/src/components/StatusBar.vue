@@ -126,9 +126,10 @@ const build = appBuildLabel();
 .build {
   flex: 0 3 auto;
 }
+/* narrower than it used to be: the mono font of the bar needs the room for the texts next to it */
 .prog {
   flex: none;
-  width: 210px;
+  width: 176px;
   box-sizing: border-box;
   display: flex;
   gap: var(--s-8);
