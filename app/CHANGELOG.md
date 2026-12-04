@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+## 1.6.0 — 2026-12-04
+
+### English
+
+- The window has a new look that it shares with the other Siderea apps: warm dark surfaces with an orange accent, semibold buttons and more compact fields; numbers, file names and the status bar stand in a fixed-width font. Group headings in the side panels are bars across the whole panel, dialogs have one width and a larger title, and number fields and sliders look the same on macOS, Windows and Linux. What the controls do is unchanged.
+- *Red Light* is a third appearance next to *Dark* and *Light*: red on black, so that your eyes stay adapted to the dark; the image keeps its colors. It is under *Settings ▸ Theme*, on the Mac as a check box in the Settings window.
+- A failure is shown in the status bar and in the update dialog in an error color in addition to its text; the button that discards an unsaved result is marked the same way.
+- The text of the help is larger.
+- The buttons of the update dialog and of the *Frame List* stay inside their box in every language.
+
+### Deutsch
+
+- Das Fenster hat ein neues Aussehen, das es mit den anderen Siderea-Apps teilt: warme dunkle Flächen mit orangem Akzent, halbfette Schaltflächen und kompaktere Felder; Zahlen, Dateinamen und die Statusleiste stehen in einer Schrift mit festen Breiten. Gruppenüberschriften in den Seitenpanels sind Balken über die ganze Breite, Dialoge sind einheitlich breit und haben einen größeren Titel, und Zahlenfelder und Regler sehen auf macOS, Windows und Linux gleich aus. Was die Bedienelemente tun, ist unverändert.
+- *Rotlicht* ist ein drittes Erscheinungsbild neben *Dunkel* und *Hell*: Rot auf Schwarz, damit die Augen an die Dunkelheit angepasst bleiben; das Bild behält seine Farben. Es steht unter *Einstellungen ▸ Erscheinungsbild*, auf dem Mac als Häkchen im Einstellungen-Fenster.
+- Ein Fehlschlag steht in der Statusleiste und im Update-Dialog zusätzlich zum Text in einer Fehlerfarbe; die Schaltfläche, die ein ungespeichertes Ergebnis verwirft, ist ebenso markiert.
+- Der Text der Hilfe ist größer.
+- Die Schaltflächen des Update-Dialogs und der *Frame-Liste* bleiben in jeder Sprache in ihrem Kasten.
+
 ## 1.5.2 — 2026-12-03
 
 ### English
