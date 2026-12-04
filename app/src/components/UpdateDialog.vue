@@ -120,7 +120,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   max-height: 100%;
   padding: var(--s-16);
   background: var(--panel);
-  border: 1px solid var(--line-strong);
+  border: var(--hairline) solid var(--line-strong);
   border-radius: var(--r-l);
   box-shadow: var(--shadow);
 }
@@ -147,7 +147,7 @@ h2 {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   background: var(--field);
-  border: 1px solid var(--line);
+  border: var(--hairline) solid var(--line);
   border-radius: var(--r);
 }
 .none {
@@ -178,13 +178,13 @@ h2 {
   height: var(--s-6);
   overflow: hidden;
   background: var(--raised);
-  border-radius: 3px;
+  border-radius: var(--r);
 }
 .bar i {
   display: block;
   height: 100%;
   background: var(--accent);
-  border-radius: 3px;
+  border-radius: var(--r);
 }
 /* The three actions fit one line in English; where a language needs more room the line wraps instead of pushing a button out of the dialog. */
 .actions {

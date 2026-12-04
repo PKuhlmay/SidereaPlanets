@@ -65,7 +65,7 @@ const line = computed(() => {
 svg {
   display: block;
   background: var(--field);
-  border: 1px solid var(--line);
+  border: var(--hairline) solid var(--line);
   border-radius: var(--r);
 }
 .kept {

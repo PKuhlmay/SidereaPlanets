@@ -62,7 +62,7 @@ function title(id: ViewStep): string {
   height: var(--bar);
   padding: 0 var(--s-12);
   background: var(--panel);
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--hairline) solid var(--line);
 }
 .steps {
   display: flex;
@@ -96,7 +96,7 @@ function title(id: ViewStep): string {
   color: var(--text);
   background: none;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--r);
   cursor: pointer;
 }
 .pill i {
@@ -108,7 +108,7 @@ function title(id: ViewStep): string {
   font-style: normal;
   font-weight: var(--fw-strong);
   color: var(--muted);
-  border: 1px solid var(--line-strong);
+  border: var(--hairline) solid var(--line-strong);
   border-radius: 50%;
 }
 .pill:hover:not(.locked, .busy, .shown) {

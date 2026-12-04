@@ -405,8 +405,7 @@ canvas,
   display: grid;
   place-items: center;
   margin: 0;
-  color: var(--on-canvas);
-  opacity: 0.6;
+  color: var(--on-canvas-muted);
 }
 /* the cards start below the row with the caption and Show (slot "top") */
 .floats {
@@ -434,9 +433,9 @@ canvas,
   color: var(--on-canvas);
   cursor: default;
   background: var(--canvas-chrome);
-  border: 1px solid var(--canvas-line);
+  border: var(--hairline) solid var(--canvas-line);
   border-radius: var(--r-l);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(var(--blur));
   transform: translateX(-50%);
 }
 .zoom button {
@@ -447,7 +446,7 @@ canvas,
   cursor: pointer;
   background: none;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--r);
 }
 .zoom button:hover {
   background: var(--canvas-line);
@@ -458,8 +457,8 @@ canvas,
   background: var(--accent);
 }
 .d {
-  width: 1px;
-  height: 16px;
+  width: var(--hairline);
+  height: var(--s-16);
   margin: 0 var(--s-2);
   background: var(--canvas-line);
 }

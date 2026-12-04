@@ -67,7 +67,7 @@ const scanHelp = computed(() => (scanning.value ? t("align.scanFrames.removeTip"
   padding-left: calc(var(--icon-size) + var(--s-6));
 }
 .dim {
-  opacity: 0.45;
+  opacity: var(--o-disabled);
 }
 .inl {
   display: flex;

@@ -30,10 +30,10 @@ const emit = defineEmits<{ close: [] }>();
   min-height: 0;
   cursor: default;
   background: color-mix(in srgb, var(--panel) 94%, transparent);
-  border: 1px solid var(--line-strong);
+  border: var(--hairline) solid var(--line-strong);
   border-radius: var(--r-l);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(var(--blur));
   pointer-events: auto;
 }
 header {
@@ -42,7 +42,7 @@ header {
   justify-content: space-between;
   padding: var(--s-6) var(--s-6) var(--s-6) var(--s-8);
   font-weight: var(--fw-strong);
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--hairline) solid var(--line);
 }
 .acts {
   display: flex;

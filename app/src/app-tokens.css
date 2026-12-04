@@ -9,6 +9,7 @@
   /* layout of the window */
   --side-right: 248px; /* Adjustments panel of the Wavelets step */
   --bar: 40px; /* step bar and frame bar */
+  --dur-spin: 800ms; /* one turn of the busy spinner; it tells that a calculation runs, so it stays under reduced motion, three times slower */
 }
 /* Red light knows one hue: the marks keep apart by their shape (dot, ring, line), not by colour. */
 [data-theme="redlight"] {

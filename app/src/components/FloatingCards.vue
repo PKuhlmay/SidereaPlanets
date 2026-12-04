@@ -137,11 +137,10 @@ svg .none {
 }
 .legend i {
   display: inline-block;
-  width: 14px;
-  height: 2px;
+  width: var(--s-12);
+  height: var(--s-2);
   margin-right: var(--s-6);
   vertical-align: middle;
-  border-radius: 1px;
 }
 .legend i.quality {
   background: var(--accent);

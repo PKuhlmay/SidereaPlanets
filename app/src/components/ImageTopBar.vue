@@ -75,9 +75,9 @@ const group = computed(() => showGroup(kind.value));
   color: var(--on-canvas);
   white-space: nowrap;
   background: var(--canvas-chrome);
-  border: 1px solid var(--canvas-line);
+  border: var(--hairline) solid var(--canvas-line);
   border-radius: var(--r-l);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(var(--blur));
 }
 /* the caption is a plate over the image: what it tells stands in the mono font, as every plate does */
 .chip:not(.ctl) {
@@ -121,7 +121,7 @@ const group = computed(() => showGroup(kind.value));
 hr {
   margin: var(--s-4) 0;
   border: 0;
-  border-top: 1px solid var(--line);
+  border-top: var(--hairline) solid var(--line);
 }
 .cap {
   padding: var(--s-4) var(--s-8) var(--s-2);

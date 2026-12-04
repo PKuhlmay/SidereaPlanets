@@ -74,7 +74,7 @@ function key(event: KeyboardEvent) {
   font: var(--fs-s) var(--font-mono);
   color: var(--on-canvas);
   background: var(--canvas-chrome);
-  border: 1px solid var(--canvas-line);
+  border: var(--hairline) solid var(--canvas-line);
   border-radius: var(--r-l);
 }
 .before {
@@ -89,7 +89,7 @@ function key(event: KeyboardEvent) {
   bottom: 0;
   display: grid;
   place-items: center;
-  width: 30px;
+  width: var(--s-32);
   cursor: ew-resize;
   pointer-events: auto;
   transform: translateX(-50%);
@@ -98,28 +98,28 @@ function key(event: KeyboardEvent) {
   outline: none;
 }
 .divider:focus-visible .grip {
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 var(--focus-w) var(--accent);
 }
 .line {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 2px;
-  background: color-mix(in srgb, var(--on-canvas) 90%, transparent);
-  box-shadow: 0 0 2px var(--scrim);
+  width: var(--s-2);
+  background: var(--on-canvas);
+  box-shadow: 0 0 var(--s-2) var(--scrim);
 }
 /* the image area stays dark in both themes, so the grip uses the colors of the other canvas controls */
 .grip {
   position: relative;
   display: grid;
   place-items: center;
-  width: 22px;
+  width: var(--h-field);
   height: var(--h-btn);
   font-size: var(--fs-xs);
   font-weight: var(--fw-strong);
   color: var(--accent);
   background: var(--canvas-chrome);
-  border: 1px solid var(--accent);
-  border-radius: 14px;
+  border: var(--hairline) solid var(--accent);
+  border-radius: var(--r);
 }
 </style>

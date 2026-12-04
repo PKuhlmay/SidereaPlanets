@@ -76,7 +76,7 @@ const summary = computed(() => (session.crop.applied ? t("save.crop.summaryAppli
 }
 .grp {
   margin-top: var(--s-8);
-  border-top: 1px solid var(--line);
+  border-top: var(--hairline) solid var(--line);
 }
 .line {
   display: flex;

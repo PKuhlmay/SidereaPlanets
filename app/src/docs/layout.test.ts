@@ -28,13 +28,13 @@ describe("documentation text column", () => {
   });
 
   it("stays at 720 px of text (plus padding) in a wide window", () => {
-    expect(page).toMatch(/max-width:\s*816px/);
+    expect(page).toMatch(/max-width:\s*var\(--measure\)/);
   });
 });
 
 describe("scrollbars", () => {
   it("are narrow, without arrow buttons, in colours of the tokens only", () => {
-    expect(rule(styles, "*::-webkit-scrollbar")).toMatch(/width:\s*\d+px/);
+    expect(rule(styles, "*::-webkit-scrollbar")).toMatch(/width:\s*calc\(var\(--s-6\) \+ 2 \* var\(--s-2\)\)/);
     expect(rule(styles, "*::-webkit-scrollbar-button")).toContain("display: none");
     const colours = rule(styles, "*::-webkit-scrollbar-thumb") + rule(styles, "*::-webkit-scrollbar-thumb:hover");
     expect(colours).toContain("var(--");
@@ -45,7 +45,7 @@ describe("scrollbars", () => {
 describe("number field in a locked panel", () => {
   // Outside a label row nothing else greys the text, so the field has to do it itself (the Limit Setup values).
   it("is greyed out with its own text colour too, also inside a disabled fieldset", () => {
-    expect(numberField).toMatch(/fieldset:disabled\s+\.num\s*\{[^}]*color:\s*var\(--off\)[^}]*opacity:\s*0\.45/);
+    expect(numberField).toMatch(/fieldset:disabled\s+\.num\s*\{[^}]*color:\s*var\(--off\)[^}]*opacity:\s*var\(--o-disabled\)/);
     expect(numberField).toMatch(/\.num:has\(input:disabled\)/);
   });
 });

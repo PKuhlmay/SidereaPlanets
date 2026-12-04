@@ -123,7 +123,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
   max-height: calc(100vh - 48px);
   padding: var(--s-24) var(--s-24) var(--s-16);
   background: var(--panel);
-  border: 1px solid var(--line-strong);
+  border: var(--hairline) solid var(--line-strong);
   border-radius: var(--r-l);
   box-shadow: var(--shadow);
   outline: none;
@@ -172,7 +172,7 @@ a {
   flex: 1;
   min-height: 0;
   width: 100%;
-  border: 1px solid var(--line);
+  border: var(--hairline) solid var(--line);
   border-radius: var(--r);
   background: var(--panel);
 }

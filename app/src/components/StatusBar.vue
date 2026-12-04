@@ -61,7 +61,7 @@ const build = appBuildLabel();
   font: var(--fs-s) var(--font-mono);
   color: var(--muted);
   background: var(--panel);
-  border-top: 1px solid var(--line);
+  border-top: var(--hairline) solid var(--line);
 }
 .statusbar.usage {
   container-type: inline-size;
@@ -99,7 +99,7 @@ const build = appBuildLabel();
   white-space: nowrap;
 }
 .statusbar > * + * {
-  border-left: 1px solid var(--line);
+  border-left: var(--hairline) solid var(--line);
 }
 .msg {
   color: var(--text);
@@ -139,13 +139,13 @@ const build = appBuildLabel();
   height: var(--s-6);
   overflow: hidden;
   background: var(--raised);
-  border-radius: 3px;
+  border-radius: var(--r);
 }
 .bar i {
   display: block;
   height: 100%;
   background: var(--accent);
-  border-radius: 3px;
+  border-radius: var(--r);
 }
 .prog span {
   min-width: 34px;

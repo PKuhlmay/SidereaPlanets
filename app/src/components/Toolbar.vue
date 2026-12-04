@@ -352,7 +352,7 @@ const lockedSettings: MessageKey[] = [
   height: var(--toolbar);
   padding: 0 var(--s-12);
   background: var(--panel);
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--hairline) solid var(--line);
 }
 .zone {
   display: flex;
@@ -464,7 +464,7 @@ const lockedSettings: MessageKey[] = [
 hr {
   margin: var(--s-4) 0;
   border: 0;
-  border-top: 1px solid var(--line);
+  border-top: var(--hairline) solid var(--line);
 }
 .empty {
   padding: var(--s-8);
@@ -482,14 +482,14 @@ hr {
 }
 .fly {
   position: absolute;
-  top: -5px;
-  left: calc(100% - 2px);
+  top: calc(-1 * (var(--s-4) + var(--hairline)));
+  left: calc(100% - var(--s-2));
   z-index: 31;
   display: none;
   min-width: 220px;
   padding: var(--s-4);
   background: var(--raised);
-  border: 1px solid var(--line-strong);
+  border: var(--hairline) solid var(--line-strong);
   border-radius: var(--r-l);
   box-shadow: var(--shadow);
 }

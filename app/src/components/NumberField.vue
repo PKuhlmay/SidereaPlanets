@@ -84,7 +84,7 @@ function onKey(event: KeyboardEvent) {
   height: var(--h-field);
   overflow: hidden;
   background: var(--field);
-  border: 1px solid var(--line-strong);
+  border: var(--hairline) solid var(--line-strong);
   border-radius: var(--r);
 }
 .num:focus-within {
@@ -121,7 +121,7 @@ function onKey(event: KeyboardEvent) {
 .num:has(input:disabled),
 fieldset:disabled .num {
   color: var(--off);
-  opacity: 0.45;
+  opacity: var(--o-disabled);
 }
 input[type="text"] {
   width: 100%;
@@ -139,7 +139,7 @@ input[type="text"] {
   display: grid;
   grid-template-rows: 1fr 1fr;
   width: 16px;
-  border-left: 1px solid var(--line);
+  border-left: var(--hairline) solid var(--line);
 }
 .spin button {
   position: relative;
@@ -152,7 +152,7 @@ input[type="text"] {
   background: var(--raised-h);
 }
 .spin button + button {
-  border-top: 1px solid var(--line);
+  border-top: var(--hairline) solid var(--line);
 }
 .spin button::after {
   position: absolute;

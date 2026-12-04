@@ -90,7 +90,7 @@ onBeforeUnmount(stopPlayback);
   height: var(--bar);
   padding: 0 var(--s-12);
   background: var(--panel);
-  border-top: 1px solid var(--line);
+  border-top: var(--hairline) solid var(--line);
 }
 .state {
   display: inline-flex;
@@ -103,11 +103,11 @@ onBeforeUnmount(stopPlayback);
   color: var(--muted);
 }
 .state i {
-  width: 9px;
-  height: 9px;
+  width: var(--s-8);
+  height: var(--s-8);
   background: var(--ok);
   border-radius: 50%;
-  opacity: 0.45;
+  opacity: var(--o-disabled);
 }
 .state.on i {
   opacity: 1;

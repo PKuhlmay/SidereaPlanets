@@ -122,7 +122,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   padding: var(--s-12);
   overflow-y: auto;
   background: var(--panel);
-  border-right: 1px solid var(--line);
+  border-right: var(--hairline) solid var(--line);
 }
 .search {
   height: var(--h-field);
@@ -131,7 +131,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   font: inherit;
   color: var(--text);
   background: var(--field);
-  border: 1px solid var(--line-strong);
+  border: var(--hairline) solid var(--line-strong);
   border-radius: var(--r);
 }
 .search:focus {
@@ -186,7 +186,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 .page {
   box-sizing: border-box;
   width: 100%;
-  max-width: 816px;
+  max-width: var(--measure);
   margin: 0 auto;
   padding: var(--s-32) clamp(var(--s-16), 5vw, calc(2 * var(--s-24))) calc(2 * var(--s-24));
 }
@@ -238,7 +238,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   border-spacing: 0;
   overflow: hidden;
   background: var(--panel);
-  border: 1px solid var(--line);
+  border: var(--hairline) solid var(--line);
   border-radius: var(--r-l);
 }
 .text :deep(th) {
@@ -254,7 +254,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   min-height: 38px;
   padding: var(--s-8) var(--s-12);
   line-height: var(--lh-text);
-  border-top: 1px solid var(--line);
+  border-top: var(--hairline) solid var(--line);
 }
 .text :deep(td:first-child) {
   font-weight: var(--fw-strong);
@@ -266,7 +266,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   margin: 0 0 var(--s-16);
   padding: var(--s-12) var(--s-16);
   background: var(--accent-soft);
-  border-left: 3px solid var(--accent);
+  border-left: var(--s-2) solid var(--accent);
   border-radius: var(--r);
 }
 .text :deep(blockquote p) {

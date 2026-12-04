@@ -148,7 +148,7 @@ function run(id: ViewStep) {
   min-width: 0;
   min-height: 0;
   background: var(--panel);
-  border-right: 1px solid var(--line);
+  border-right: var(--hairline) solid var(--line);
 }
 .scroll {
   flex: 1;
@@ -207,7 +207,7 @@ function run(id: ViewStep) {
   text-align: left;
   background: none;
   border: 0;
-  border-top: 1px solid var(--line);
+  border-top: var(--hairline) solid var(--line);
   cursor: pointer;
 }
 .adv .n {
@@ -223,7 +223,7 @@ function run(id: ViewStep) {
   flex-direction: column;
   gap: var(--s-6);
   padding: var(--s-12);
-  border-top: 1px solid var(--line);
+  border-top: var(--hairline) solid var(--line);
 }
 .foot .result {
   margin: 0;
