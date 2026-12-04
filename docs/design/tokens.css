@@ -1,4 +1,4 @@
-/* Design tokens of the Siderea suite ("Carbon"). Copy of dist/carbon.css from SidereaDesign 83fb79d (2026-12-04),
+/* Design tokens of the Siderea suite ("Carbon"). Copy of dist/carbon.css from SidereaDesign 2ef9352 (2026-12-04),
    brought over by `pnpm sync:design` (app/scripts/sync-design.mjs). Do not edit: the values change in SidereaDesign. */
 /* Siderea Carbon — generated from tokens/carbon.json by scripts/build.ts. Do not edit.
    Themes: dark (default), light, redlight — set with data-theme="…".
@@ -121,6 +121,7 @@
   --fs-xs: 11px;
   --fs-l: 18px;
   --fs-xl: 28px;
+  --fs-text: 16px;
   --r: 5px;
   --r-l: 7px;
   --h-btn: 28px;
@@ -137,6 +138,7 @@
   --fs-xs: 13px;
   --fs-l: 20px;
   --fs-xl: 28px;
+  --fs-text: 17px;
   --r: 10px;
   --r-l: 14px;
   --h-btn: 44px;

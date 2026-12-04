@@ -202,8 +202,6 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   line-height: var(--lh);
 }
 .text :deep(h1 + p) {
-  font-size: 15px;
-  line-height: var(--lh-text);
   color: var(--muted);
 }
 .text :deep(h2) {
@@ -212,9 +210,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   font-weight: var(--fw-strong);
   line-height: var(--lh);
 }
+/* reading text: larger than the interface, with more room between the lines */
 .text :deep(p),
-.text :deep(li) {
-  font-size: 14px;
+.text :deep(li),
+.text :deep(td) {
+  font-size: var(--fs-text);
   line-height: var(--lh-text);
 }
 .text :deep(p) {
@@ -274,7 +274,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 }
 .text :deep(code) {
   font-family: var(--font-mono);
-  font-size: var(--fs-s);
+  font-size: var(--fs);
 }
 
 .pager {
