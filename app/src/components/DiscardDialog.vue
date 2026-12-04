@@ -83,13 +83,13 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
 }
 h2 {
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--fs-l);
+  font-weight: var(--fw-strong);
 }
 p {
   margin: 0;
   color: var(--muted);
-  line-height: 18px;
+  line-height: var(--lh-text);
 }
 .actions {
   display: flex;

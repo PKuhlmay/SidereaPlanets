@@ -157,7 +157,7 @@ function moveSlider(index: number, event: Event) {
 }
 .value {
   font-size: var(--fs-s);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
   color: var(--muted);
   text-align: right;
 }
@@ -171,9 +171,15 @@ function moveSlider(index: number, event: Event) {
 .wide {
   width: 100%;
 }
+/* Load and save side by side; labels that are too long for half the panel in one language take a line each */
 .buttons {
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-top: 8px;
+}
+.buttons .btn {
+  flex: 1 1 auto;
 }
 .locked {
   display: flex;

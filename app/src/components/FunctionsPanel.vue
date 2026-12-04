@@ -107,10 +107,10 @@ function resetContrast() {
 }
 .wrap {
   height: auto;
-  min-height: 38px;
-  padding: 3px 4px;
+  min-height: calc(var(--h-btn) + var(--s-8));
+  padding: var(--s-2);
   font-size: var(--fs-s);
-  line-height: 1.2;
+  line-height: var(--lh);
   white-space: normal;
   /* a long word (German, French) breaks at a syllable or, failing that, anywhere, instead of leaving the button */
   overflow-wrap: anywhere;

@@ -125,7 +125,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   border-right: 1px solid var(--line);
 }
 .search {
-  height: 28px;
+  height: var(--h-field);
   padding: 0 8px;
   margin-bottom: 12px;
   font: inherit;
@@ -151,11 +151,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   margin: 0;
   padding: 4px 8px;
   font-size: var(--fs-s);
-  font-weight: 400;
+  font-weight: var(--fw);
   color: var(--muted);
 }
 .entry {
-  height: 30px;
+  height: var(--h-row);
   padding: 0 8px;
   font: inherit;
   text-align: left;
@@ -169,7 +169,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   background: var(--raised);
 }
 .entry[aria-current="page"] {
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   color: var(--accent-ink);
   background: var(--accent-soft);
 }
@@ -197,25 +197,25 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 }
 .text :deep(h1) {
   margin: 0 0 14px;
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 36px;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-strong);
+  line-height: var(--lh);
 }
 .text :deep(h1 + p) {
   font-size: 15px;
-  line-height: 22px;
+  line-height: var(--lh-text);
   color: var(--muted);
 }
 .text :deep(h2) {
   margin: 28px 0 14px;
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 26px;
+  font-size: var(--fs-l);
+  font-weight: var(--fw-strong);
+  line-height: var(--lh);
 }
 .text :deep(p),
 .text :deep(li) {
   font-size: 14px;
-  line-height: 20px;
+  line-height: var(--lh-text);
 }
 .text :deep(p) {
   margin: 0 0 14px;
@@ -242,10 +242,10 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   border-radius: var(--r-l);
 }
 .text :deep(th) {
-  height: 32px;
+  height: var(--h-row);
   padding: 0 12px;
   font-size: var(--fs-s);
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   text-align: left;
   color: var(--muted);
   background: var(--raised);
@@ -253,11 +253,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 .text :deep(td) {
   min-height: 38px;
   padding: 9px 12px;
-  line-height: 20px;
+  line-height: var(--lh-text);
   border-top: 1px solid var(--line);
 }
 .text :deep(td:first-child) {
-  font-weight: 600;
+  font-weight: var(--fw-strong);
 }
 .text :deep(tr.off td) {
   color: var(--off);
@@ -273,7 +273,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   margin: 0;
 }
 .text :deep(code) {
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-s);
 }
 
 .pager {

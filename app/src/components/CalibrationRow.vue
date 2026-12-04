@@ -46,12 +46,12 @@ const can = computed(() => canLoadCalibration());
   min-width: 0;
 }
 .name {
-  font-weight: 600;
+  font-weight: var(--fw-strong);
 }
 .file {
   overflow: hidden;
   font-size: var(--fs-s);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

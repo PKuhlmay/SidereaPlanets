@@ -59,7 +59,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 28px;
+  min-height: var(--h-field);
   padding: 0 8px;
   text-align: left;
   background: none;

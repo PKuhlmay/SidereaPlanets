@@ -45,7 +45,7 @@ function reset() {
   grid-template-columns: 40px 1fr auto;
   gap: 8px;
   align-items: center;
-  min-height: 30px;
+  min-height: var(--h-row);
 }
 .pct {
   display: inline-flex;

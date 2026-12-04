@@ -84,7 +84,7 @@ function choose(matrix: number[], close: () => void) {
   grid-template-columns: 40px 1fr auto;
   gap: 8px;
   align-items: center;
-  min-height: 28px;
+  min-height: var(--h-row);
 }
 .pct {
   display: inline-flex;
@@ -100,7 +100,7 @@ function choose(matrix: number[], close: () => void) {
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 28px;
+  min-height: var(--h-row);
   padding: 0 8px;
   text-align: left;
   white-space: nowrap;

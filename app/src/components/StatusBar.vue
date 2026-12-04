@@ -57,9 +57,8 @@ const build = appBuildLabel();
 .statusbar {
   display: flex;
   align-items: center;
-  height: 28px;
-  font-size: var(--fs-s);
-  font-variant-numeric: tabular-nums;
+  height: var(--status);
+  font: var(--fs-s) var(--font-mono);
   color: var(--muted);
   background: var(--panel);
   border-top: 1px solid var(--line);
@@ -75,14 +74,14 @@ const build = appBuildLabel();
 .usage-field b {
   display: inline-block;
   min-width: 50px;
-  font-weight: 400;
+  font-weight: var(--fw);
   color: var(--text);
   text-align: right;
   white-space: pre;
 }
 /* a high load is marked twice: in the accent colour and bold */
 .usage-field b.high {
-  font-weight: 700;
+  font-weight: var(--fw-strong);
   color: var(--accent-ink);
 }
 /* when the bar gets narrow the memory goes first; nothing wraps */
@@ -94,7 +93,7 @@ const build = appBuildLabel();
 .statusbar > * {
   flex: 0 1 auto;
   min-width: 0;
-  padding: 0 12px;
+  padding: 0 var(--s-8);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -137,7 +136,7 @@ const build = appBuildLabel();
 }
 .bar {
   flex: 1;
-  height: 6px;
+  height: var(--s-6);
   overflow: hidden;
   background: var(--raised);
   border-radius: 3px;

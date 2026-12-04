@@ -79,12 +79,12 @@ svg {
   stroke-width: 1;
 }
 .value {
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   fill: var(--muted);
 }
 .ends {
   margin-top: 2px;
-  font-size: 10px;
+  font-size: var(--fs-xs);
 }
 </style>

@@ -41,7 +41,7 @@ header {
   align-items: center;
   justify-content: space-between;
   padding: 6px 6px 6px 10px;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   border-bottom: 1px solid var(--line);
 }
 .acts {
@@ -60,9 +60,9 @@ header button.link:hover {
   background: var(--accent-soft);
 }
 header button {
-  width: 22px;
-  height: 22px;
-  font-size: 15px;
+  width: var(--h-field);
+  height: var(--h-field);
+  font-size: var(--fs-l);
   line-height: 1;
   color: var(--muted);
   cursor: pointer;

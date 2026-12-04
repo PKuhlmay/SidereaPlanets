@@ -169,7 +169,6 @@ function run(id: ViewStep) {
 .result {
   margin: 0 0 10px;
   font-size: var(--fs-s);
-  font-variant-numeric: tabular-nums;
   color: var(--ok);
 }
 .result {
@@ -187,13 +186,13 @@ function run(id: ViewStep) {
 }
 .head h2 {
   margin: 2px 0 4px;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--fs-l);
+  font-weight: var(--fw-strong);
 }
 .head p {
   margin: 0;
   font-size: var(--fs-s);
-  line-height: 17px;
+  line-height: var(--lh);
   color: var(--muted);
 }
 .adv {
@@ -201,10 +200,10 @@ function run(id: ViewStep) {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 29px;
+  min-height: var(--h-row);
   margin-top: 10px;
   padding: 0;
-  font-weight: 500;
+  font-weight: var(--fw-strong);
   text-align: left;
   background: none;
   border: 0;
@@ -213,7 +212,7 @@ function run(id: ViewStep) {
 }
 .adv .n {
   font-size: var(--fs-s);
-  font-weight: 400;
+  font-weight: var(--fw);
   color: var(--muted);
 }
 .adv:hover span:first-child {
@@ -229,9 +228,17 @@ function run(id: ViewStep) {
 .foot .result {
   margin: 0;
 }
+/* Two actions side by side in a panel of fixed width. Both share the line; a pair that is too long in one language takes two lines
+   instead of leaving the panel. */
 .line {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+}
+.line > .btn {
+  flex: 1 1 auto;
+  width: auto;
+  padding: 0 var(--s-8);
 }
 .wide {
   flex: 1;

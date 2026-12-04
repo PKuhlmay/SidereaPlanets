@@ -128,7 +128,7 @@ input[type="text"] {
   min-width: 0;
   height: auto;
   padding: 0 6px;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
   text-align: right;
   background: none;
   border: 0;

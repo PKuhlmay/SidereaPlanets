@@ -110,9 +110,8 @@ const label = computed(() => `${props.rectangle.maxX - props.rectangle.minX} × 
   stroke-width: 1;
 }
 .plate {
-  font-size: 11px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   fill: var(--on-canvas);
 }
 </style>

@@ -73,7 +73,7 @@ const scanHelp = computed(() => (scanning.value ? t("align.scanFrames.removeTip"
   display: flex;
   gap: 0 6px;
   align-items: center;
-  min-height: 29px;
+  min-height: var(--h-row);
 }
 .inl .factor {
   margin: 0 0 0 auto;

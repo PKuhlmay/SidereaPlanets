@@ -57,7 +57,7 @@ const difference = computed(() => seriesPoints(listed.value.map((f) => f.differe
   <FloatCard v-if="showGraph" :title="t('cards.graph.title')" @close="settings.align.showRegistrationgraph = false">
     <div class="body">
       <svg viewBox="0 0 214 96" width="100%" role="img" :aria-label="t('cards.graph.aria')">
-        <text v-if="!rated" x="107" y="52" text-anchor="middle" font-size="11" fill="currentColor" opacity="0.6">{{ t("cards.graph.empty") }}</text>
+        <text v-if="!rated" x="107" y="52" text-anchor="middle" class="none" fill="currentColor" opacity="0.6">{{ t("cards.graph.empty") }}</text>
         <template v-else>
           <path d="M8 10V88H206" fill="none" stroke="currentColor" opacity="0.25" />
           <polyline class="difference" :points="difference" fill="none" stroke="var(--series-2)" stroke-width="2" stroke-linejoin="round" />
@@ -83,6 +83,9 @@ const difference = computed(() => seriesPoints(listed.value.map((f) => f.differe
 </template>
 
 <style scoped>
+svg .none {
+  font-size: var(--fs-xs);
+}
 .grow {
   flex: 0 1 auto;
 }
@@ -93,14 +96,14 @@ const difference = computed(() => seriesPoints(listed.value.map((f) => f.differe
 }
 .tools .btn {
   flex: 1;
-  height: 24px;
+  height: var(--h-field);
   padding: 0 4px;
   font-size: var(--fs-s);
 }
 /* Go to Best Frame: a second row under the three buttons, the full width of the card */
 .best {
   width: calc(100% - 16px);
-  height: 24px;
+  height: var(--h-field);
   margin: 4px 8px 2px;
   padding: 0 4px;
   font-size: var(--fs-s);
@@ -108,13 +111,13 @@ const difference = computed(() => seriesPoints(listed.value.map((f) => f.differe
 .list {
   padding: 4px 10px 8px;
   overflow: auto;
-  font-variant-numeric: tabular-nums;
 }
 .list .chk {
   display: flex;
 }
 .q {
   margin-left: auto;
+  font-family: var(--font-mono);
   color: var(--muted);
 }
 .q + .q {

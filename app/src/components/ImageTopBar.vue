@@ -68,17 +68,21 @@ const group = computed(() => showGroup(kind.value));
 .show :deep(.btn) {
   display: inline-flex;
   align-items: center;
-  height: 28px;
+  height: var(--h-btn);
   padding: 0 10px;
   font-size: var(--fs-s);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-strong);
   color: var(--on-canvas);
   white-space: nowrap;
   background: var(--canvas-chrome);
   border: 1px solid var(--canvas-line);
   border-radius: var(--r-l);
   backdrop-filter: blur(10px);
+}
+/* the caption is a plate over the image: what it tells stands in the mono font, as every plate does */
+.chip:not(.ctl) {
+  font-family: var(--font-mono);
+  font-weight: var(--fw);
 }
 .ctl,
 .show {
@@ -102,7 +106,7 @@ const group = computed(() => showGroup(kind.value));
   gap: 8px;
   align-items: center;
   width: 100%;
-  min-height: 28px;
+  min-height: var(--h-field);
   padding: 0 8px;
   border-radius: var(--r);
   cursor: pointer;

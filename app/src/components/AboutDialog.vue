@@ -141,7 +141,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
 }
 h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--fs-l);
+  font-weight: var(--fw-strong);
 }
 p {
   margin: 0;

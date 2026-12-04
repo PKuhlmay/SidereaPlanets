@@ -59,7 +59,7 @@ function title(id: ViewStep): string {
   display: flex;
   gap: 16px;
   align-items: center;
-  height: 40px;
+  height: var(--bar);
   padding: 0 12px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
@@ -89,9 +89,9 @@ function title(id: ViewStep): string {
   display: flex;
   gap: 6px;
   align-items: center;
-  height: 28px;
+  height: var(--h-btn);
   padding: 0 10px 0 4px;
-  font-size: 13px;
+  font-size: var(--fs);
   white-space: nowrap;
   color: var(--text);
   background: none;
@@ -102,11 +102,11 @@ function title(id: ViewStep): string {
 .pill i {
   display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
-  font-size: 11px;
+  width: calc(var(--icon-size) + var(--s-4));
+  height: calc(var(--icon-size) + var(--s-4));
+  font-size: var(--fs-xs);
   font-style: normal;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   color: var(--muted);
   border: 1px solid var(--line-strong);
   border-radius: 50%;
@@ -131,7 +131,7 @@ function title(id: ViewStep): string {
   cursor: default;
 }
 .pill.shown {
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   color: var(--accent-ink);
   background: var(--accent-soft);
 }
@@ -145,7 +145,7 @@ function title(id: ViewStep): string {
   min-width: 0;
   overflow: hidden;
   font-size: var(--fs-s);
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
   color: var(--muted);
   text-align: right;
   text-overflow: ellipsis;

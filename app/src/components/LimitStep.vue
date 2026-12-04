@@ -59,7 +59,7 @@ const countMode = computed(() => align.limitMode === "framesPerPoint" || align.l
   gap: 8px;
   align-items: center;
   justify-content: space-between;
-  min-height: 29px;
+  min-height: var(--h-row);
 }
 /* The label may wrap so that the row never gets wider than the panel (a scroll bar takes room from it on Windows); the field
    keeps its size and the radio button its round shape. */

@@ -69,10 +69,9 @@ function key(event: KeyboardEvent) {
   bottom: 12px;
   display: inline-flex;
   align-items: center;
-  height: 24px;
+  height: var(--h-field);
   padding: 0 10px;
-  font-size: var(--fs-s);
-  font-weight: 500;
+  font: var(--fs-s) var(--font-mono);
   color: var(--on-canvas);
   background: var(--canvas-chrome);
   border: 1px solid var(--canvas-line);
@@ -115,9 +114,9 @@ function key(event: KeyboardEvent) {
   display: grid;
   place-items: center;
   width: 22px;
-  height: 28px;
-  font-size: 11px;
-  font-weight: 700;
+  height: var(--h-btn);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-strong);
   color: var(--accent);
   background: var(--canvas-chrome);
   border: 1px solid var(--accent);

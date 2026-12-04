@@ -96,7 +96,7 @@ const canDrawRoi = computed(() => (session.step === "loaded" || session.step ===
   margin: 0 0 8px;
   padding: 8px 10px 8px 13px;
   font-size: var(--fs-s);
-  line-height: 17px;
+  line-height: var(--lh);
   background: linear-gradient(to right, var(--accent) 3px, var(--accent-soft) 3px);
   border-radius: var(--r);
 }
@@ -107,7 +107,7 @@ const canDrawRoi = computed(() => (session.step === "loaded" || session.step ===
 }
 .thr b {
   font-size: var(--fs-s);
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   text-align: center;
 }
 .gap {
@@ -129,7 +129,7 @@ const canDrawRoi = computed(() => (session.step === "loaded" || session.step ===
   flex-wrap: wrap;
   gap: 0 6px;
   align-items: center;
-  min-height: 29px;
+  min-height: var(--h-row);
 }
 .factor {
   margin-left: auto;

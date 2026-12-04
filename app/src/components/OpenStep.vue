@@ -115,12 +115,11 @@ function removeFromMenu() {
   flex-direction: column;
   gap: 6px;
   padding-bottom: 10px;
-  font-variant-numeric: tabular-nums;
   border-bottom: 1px solid var(--line);
 }
 .loaded b {
   overflow: hidden;
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -138,6 +137,7 @@ function removeFromMenu() {
 .info dd {
   min-width: 0;
   margin: 0;
+  font-family: var(--font-mono);
   overflow-wrap: anywhere;
   user-select: text;
 }
@@ -184,11 +184,11 @@ function removeFromMenu() {
 }
 .x {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: var(--h-field);
+  height: var(--h-field);
   margin-right: 4px;
   padding: 0;
-  font-size: 16px;
+  font-size: var(--fs-l);
   line-height: 1;
   color: var(--muted);
   background: none;

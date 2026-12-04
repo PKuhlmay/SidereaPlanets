@@ -430,7 +430,7 @@ canvas,
   gap: 2px;
   align-items: center;
   padding: 3px;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
   color: var(--on-canvas);
   cursor: default;
   background: var(--canvas-chrome);
@@ -440,8 +440,8 @@ canvas,
   transform: translateX(-50%);
 }
 .zoom button {
-  min-width: 26px;
-  height: 24px;
+  min-width: var(--h-field);
+  height: var(--h-field);
   padding: 0 8px;
   color: inherit;
   cursor: pointer;
@@ -453,7 +453,7 @@ canvas,
   background: var(--canvas-line);
 }
 .zoom button[aria-pressed="true"] {
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   color: var(--on-accent);
   background: var(--accent);
 }

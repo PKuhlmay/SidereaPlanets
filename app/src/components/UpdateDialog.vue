@@ -126,8 +126,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey, true));
 }
 h2 {
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--fs-l);
+  font-weight: var(--fw-strong);
 }
 .sub {
   margin: 0;
@@ -143,7 +143,7 @@ h2 {
   max-height: 220px;
   padding: 8px 10px;
   overflow-y: auto;
-  line-height: 18px;
+  line-height: var(--lh-text);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   background: var(--field);
@@ -157,7 +157,7 @@ h2 {
   margin: 0;
   padding: 8px 10px 8px 13px;
   font-size: var(--fs-s);
-  line-height: 17px;
+  line-height: var(--lh);
   overflow-wrap: anywhere;
   background: linear-gradient(to right, var(--accent) 3px, var(--accent-soft) 3px);
   border-radius: var(--r);
@@ -172,11 +172,10 @@ h2 {
   flex-direction: column;
   gap: 4px;
   font-size: var(--fs-s);
-  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 .bar {
-  height: 6px;
+  height: var(--s-6);
   overflow: hidden;
   background: var(--raised);
   border-radius: 3px;

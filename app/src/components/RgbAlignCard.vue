@@ -46,7 +46,7 @@ const channels = [
   grid-template-columns: 44px 1fr 1fr;
   gap: 6px;
   align-items: center;
-  min-height: 30px;
+  min-height: var(--h-row);
 }
 .heads {
   min-height: 18px;

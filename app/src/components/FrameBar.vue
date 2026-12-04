@@ -87,7 +87,7 @@ onBeforeUnmount(stopPlayback);
   display: flex;
   gap: 14px;
   align-items: center;
-  height: 40px;
+  height: var(--bar);
   padding: 0 12px;
   background: var(--panel);
   border-top: 1px solid var(--line);
@@ -113,7 +113,7 @@ onBeforeUnmount(stopPlayback);
   opacity: 1;
 }
 .state.on {
-  font-weight: 600;
+  font-weight: var(--fw-strong);
   color: var(--ok);
 }
 .goto,
@@ -130,8 +130,8 @@ onBeforeUnmount(stopPlayback);
 .nav {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: var(--h-field);
+  height: var(--h-field);
   padding: 0;
   color: var(--text);
   background: none;
@@ -159,6 +159,5 @@ onBeforeUnmount(stopPlayback);
 .position {
   min-width: 118px;
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 </style>

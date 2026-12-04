@@ -53,7 +53,7 @@ function choose(format: ExportFormatInfo, close: () => void) {
   gap: 8px;
   align-items: center;
   width: 100%;
-  min-height: 28px;
+  min-height: var(--h-field);
   padding: 0 8px;
   text-align: left;
   cursor: pointer;

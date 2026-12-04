@@ -349,7 +349,8 @@ const lockedSettings: MessageKey[] = [
   grid-template-columns: auto 1fr auto;
   gap: 12px;
   align-items: center;
-  padding: 8px 12px;
+  height: var(--toolbar);
+  padding: 0 12px;
   background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
@@ -396,7 +397,7 @@ const lockedSettings: MessageKey[] = [
   gap: 8px;
   align-items: center;
   width: 100%;
-  min-height: 28px;
+  min-height: var(--h-field);
   padding: 0 8px;
   text-align: left;
   background: none;
@@ -426,10 +427,10 @@ const lockedSettings: MessageKey[] = [
 }
 .x {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: var(--h-field);
+  height: var(--h-field);
   padding: 0;
-  font-size: 16px;
+  font-size: var(--fs-l);
   line-height: 1;
   color: var(--muted);
   background: none;
